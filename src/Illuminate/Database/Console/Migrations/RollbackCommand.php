@@ -36,8 +36,6 @@ class RollbackCommand extends BaseCommand
 
     /**
      * Create a new migration rollback command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\Migrator  $migrator
      */
     public function __construct(Migrator $migrator)
     {
@@ -57,7 +55,7 @@ class RollbackCommand extends BaseCommand
             return self::FAILURE;
         }
 
-        $this->migrator->usingConnection($this->option('database'), function () {
+        $this->migrator->usingConnection($this->option('database'), function (): void {
             $this->migrator->setOutput($this->output)->rollback(
                 $this->getMigrationPaths(), [
                     'pretend' => $this->option('pretend'),

@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 class UsePusherChannelsNamesTest extends TestCase
 {
     #[DataProvider('channelsProvider')]
-    public function testChannelNameNormalization($requestChannelName, $normalizedName, $guarded)
+    public function testChannelNameNormalization($requestChannelName, $normalizedName, $guarded): void
     {
         $broadcaster = new FakeBroadcasterUsingPusherChannelsNames;
 
@@ -20,7 +20,7 @@ class UsePusherChannelsNamesTest extends TestCase
         );
     }
 
-    public function testChannelNameNormalizationSpecialCase()
+    public function testChannelNameNormalizationSpecialCase(): void
     {
         $broadcaster = new FakeBroadcasterUsingPusherChannelsNames;
 
@@ -30,7 +30,7 @@ class UsePusherChannelsNamesTest extends TestCase
         );
     }
 
-    public function testChannelNamePatternMatching()
+    public function testChannelNamePatternMatching(): void
     {
         $broadcaster = new FakeBroadcasterUsingPusherChannelsNames;
 
@@ -44,7 +44,7 @@ class UsePusherChannelsNamesTest extends TestCase
     }
 
     #[DataProvider('channelsProvider')]
-    public function testIsGuardedChannel($requestChannelName, $normalizedName, $guarded)
+    public function testIsGuardedChannel($requestChannelName, $normalizedName, $guarded): void
     {
         $broadcaster = new FakeBroadcasterUsingPusherChannelsNames;
 
@@ -54,7 +54,7 @@ class UsePusherChannelsNamesTest extends TestCase
         );
     }
 
-    public static function channelsProvider()
+    public static function channelsProvider(): array
     {
         $prefixesInfos = [
             ['prefix' => 'private-', 'guarded' => true],
@@ -102,17 +102,17 @@ class FakeBroadcasterUsingPusherChannelsNames extends Broadcaster
 {
     use UsePusherChannelConventions;
 
-    public function auth($request)
+    public function auth($request): void
     {
         //
     }
 
-    public function validAuthenticationResponse($request, $result)
+    public function validAuthenticationResponse($request, $result): void
     {
         //
     }
 
-    public function broadcast(array $channels, $event, array $payload = [])
+    public function broadcast(array $channels, $event, array $payload = []): void
     {
         //
     }

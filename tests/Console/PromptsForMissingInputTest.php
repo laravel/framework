@@ -28,7 +28,7 @@ class PromptsForMissingInputTest extends TestCase
         $this->assertTrue($stub->didReceiveOptions($input));
     }
 
-    protected function makeStub()
+    protected function makeStub(): object
     {
         return new class
         {

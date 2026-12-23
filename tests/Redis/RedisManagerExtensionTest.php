@@ -40,7 +40,7 @@ class RedisManagerExtensionTest extends TestCase
             ],
         ]);
 
-        $this->redis->extend('my_custom_driver', function () {
+        $this->redis->extend('my_custom_driver', function (): FakeRedisConnector {
             return new FakeRedisConnector;
         });
     }
@@ -110,11 +110,9 @@ class FakeRedisConnector implements Connector
     /**
      * Create a new clustered Predis connection.
      *
-     * @param  array  $config
-     * @param  array  $options
      * @return string
      */
-    public function connect(array $config, array $options)
+    public function connect(array $config, array $options): string
     {
         return 'my-redis-connection';
     }
@@ -122,12 +120,9 @@ class FakeRedisConnector implements Connector
     /**
      * Create a new clustered Predis connection.
      *
-     * @param  array  $config
-     * @param  array  $clusterOptions
-     * @param  array  $options
      * @return string
      */
-    public function connectToCluster(array $config, array $clusterOptions, array $options)
+    public function connectToCluster(array $config, array $clusterOptions, array $options): string
     {
         return 'my-redis-cluster-connection';
     }

@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class ContextualBindingTest extends TestCase
 {
-    public function testContainerCanInjectDifferentImplementationsDependingOnContext()
+    public function testContainerCanInjectDifferentImplementationsDependingOnContext(): void
     {
         $container = new Container;
 
@@ -53,7 +53,7 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStub::class, $one->impl);
     }
 
-    public function testContextualBindingWorksForExistingInstancedBindings()
+    public function testContextualBindingWorksForExistingInstancedBindings(): void
     {
         $container = new Container;
 
@@ -64,7 +64,7 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $container->make(ContainerTestContextInjectOne::class)->impl);
     }
 
-    public function testContextualBindingWorksForNewlyInstancedBindings()
+    public function testContextualBindingWorksForNewlyInstancedBindings(): void
     {
         $container = new Container;
 
@@ -78,7 +78,7 @@ class ContextualBindingTest extends TestCase
         );
     }
 
-    public function testContextualBindingWorksOnExistingAliasedInstances()
+    public function testContextualBindingWorksOnExistingAliasedInstances(): void
     {
         $container = new Container;
 
@@ -93,7 +93,7 @@ class ContextualBindingTest extends TestCase
         );
     }
 
-    public function testContextualBindingWorksOnNewAliasedInstances()
+    public function testContextualBindingWorksOnNewAliasedInstances(): void
     {
         $container = new Container;
 
@@ -108,7 +108,7 @@ class ContextualBindingTest extends TestCase
         );
     }
 
-    public function testContextualBindingWorksOnNewAliasedBindings()
+    public function testContextualBindingWorksOnNewAliasedBindings(): void
     {
         $container = new Container;
 
@@ -123,7 +123,7 @@ class ContextualBindingTest extends TestCase
         );
     }
 
-    public function testContextualBindingDoesNotFollowStaleAliases()
+    public function testContextualBindingDoesNotFollowStaleAliases(): void
     {
         $container = new Container;
 
@@ -140,7 +140,7 @@ class ContextualBindingTest extends TestCase
         );
     }
 
-    public function testContextualBindingWorksForMultipleClasses()
+    public function testContextualBindingWorksForMultipleClasses(): void
     {
         $container = new Container;
 
@@ -164,7 +164,7 @@ class ContextualBindingTest extends TestCase
         );
     }
 
-    public function testContextualBindingDoesntOverrideNonContextualResolution()
+    public function testContextualBindingDoesntOverrideNonContextualResolution(): void
     {
         $container = new Container;
 
@@ -184,7 +184,7 @@ class ContextualBindingTest extends TestCase
         );
     }
 
-    public function testContextuallyBoundInstancesAreNotUnnecessarilyRecreated()
+    public function testContextuallyBoundInstancesAreNotUnnecessarilyRecreated(): void
     {
         ContainerTestContextInjectInstantiations::$instantiations = 0;
 
@@ -205,7 +205,7 @@ class ContextualBindingTest extends TestCase
         $this->assertEquals(1, ContainerTestContextInjectInstantiations::$instantiations);
     }
 
-    public function testContainerCanInjectSimpleVariable()
+    public function testContainerCanInjectSimpleVariable(): void
     {
         $container = new Container;
         $container->when(ContainerInjectVariableStub::class)->needs('$something')->give(100);
@@ -220,7 +220,7 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerConcreteStub::class, $instance->something);
     }
 
-    public function testContextualBindingWorksWithAliasedTargets()
+    public function testContextualBindingWorksWithAliasedTargets(): void
     {
         $container = new Container;
 
@@ -239,11 +239,11 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $two->impl);
     }
 
-    public function testContextualBindingWorksForNestedOptionalDependencies()
+    public function testContextualBindingWorksForNestedOptionalDependencies(): void
     {
         $container = new Container;
 
-        $container->when(ContainerTestContextInjectTwoInstances::class)->needs(ContainerTestContextInjectTwo::class)->give(function () {
+        $container->when(ContainerTestContextInjectTwoInstances::class)->needs(ContainerTestContextInjectTwo::class)->give(function (): ContainerTestContextInjectTwo {
             return new ContainerTestContextInjectTwo(new ContainerContextImplementationStubTwo);
         });
 
@@ -261,11 +261,11 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $resolvedInstance->implTwo->impl);
     }
 
-    public function testContextualBindingWorksForVariadicDependencies()
+    public function testContextualBindingWorksForVariadicDependencies(): void
     {
         $container = new Container;
 
-        $container->when(ContainerTestContextInjectVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c) {
+        $container->when(ContainerTestContextInjectVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c): array {
             return [
                 $c->make(ContainerContextImplementationStub::class),
                 $c->make(ContainerContextImplementationStubTwo::class),
@@ -279,7 +279,7 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $resolvedInstance->stubs[1]);
     }
 
-    public function testContextualBindingWorksForVariadicDependenciesWithNothingBound()
+    public function testContextualBindingWorksForVariadicDependenciesWithNothingBound(): void
     {
         $container = new Container;
 
@@ -288,11 +288,11 @@ class ContextualBindingTest extends TestCase
         $this->assertCount(0, $resolvedInstance->stubs);
     }
 
-    public function testContextualBindingWorksForVariadicAfterNonVariadicDependencies()
+    public function testContextualBindingWorksForVariadicAfterNonVariadicDependencies(): void
     {
         $container = new Container;
 
-        $container->when(ContainerTestContextInjectVariadicAfterNonVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c) {
+        $container->when(ContainerTestContextInjectVariadicAfterNonVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c): array {
             return [
                 $c->make(ContainerContextImplementationStub::class),
                 $c->make(ContainerContextImplementationStubTwo::class),
@@ -306,7 +306,7 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $resolvedInstance->stubs[1]);
     }
 
-    public function testContextualBindingWorksForVariadicAfterNonVariadicDependenciesWithNothingBound()
+    public function testContextualBindingWorksForVariadicAfterNonVariadicDependenciesWithNothingBound(): void
     {
         $container = new Container;
 
@@ -315,7 +315,7 @@ class ContextualBindingTest extends TestCase
         $this->assertCount(0, $resolvedInstance->stubs);
     }
 
-    public function testContextualBindingWorksForVariadicDependenciesWithoutFactory()
+    public function testContextualBindingWorksForVariadicDependenciesWithoutFactory(): void
     {
         $container = new Container;
 
@@ -331,7 +331,7 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $resolvedInstance->stubs[1]);
     }
 
-    public function testContextualBindingGivesTagsForArrayWithNoTagsDefined()
+    public function testContextualBindingGivesTagsForArrayWithNoTagsDefined(): void
     {
         $container = new Container;
 
@@ -342,7 +342,7 @@ class ContextualBindingTest extends TestCase
         $this->assertCount(0, $resolvedInstance->stubs);
     }
 
-    public function testContextualBindingGivesTagsForVariadicWithNoTagsDefined()
+    public function testContextualBindingGivesTagsForVariadicWithNoTagsDefined(): void
     {
         $container = new Container;
 
@@ -353,7 +353,7 @@ class ContextualBindingTest extends TestCase
         $this->assertCount(0, $resolvedInstance->stubs);
     }
 
-    public function testContextualBindingGivesTagsForArray()
+    public function testContextualBindingGivesTagsForArray(): void
     {
         $container = new Container;
 
@@ -371,7 +371,7 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $resolvedInstance->stubs[1]);
     }
 
-    public function testContextualBindingGivesTagsForVariadic()
+    public function testContextualBindingGivesTagsForVariadic(): void
     {
         $container = new Container;
 
@@ -389,11 +389,11 @@ class ContextualBindingTest extends TestCase
         $this->assertInstanceOf(ContainerContextImplementationStubTwo::class, $resolvedInstance->stubs[1]);
     }
 
-    public function testContextualBindingGivesValuesFromConfigOptionalValueNull()
+    public function testContextualBindingGivesValuesFromConfigOptionalValueNull(): void
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'username' => 'laravel',
@@ -419,11 +419,11 @@ class ContextualBindingTest extends TestCase
         $this->assertNull($resolvedInstance->alias);
     }
 
-    public function testContextualBindingGivesValuesFromConfigOptionalValueSet()
+    public function testContextualBindingGivesValuesFromConfigOptionalValueSet(): void
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'username' => 'laravel',
@@ -455,11 +455,11 @@ class ContextualBindingTest extends TestCase
         $this->assertSame('lumen', $resolvedInstance->alias);
     }
 
-    public function testContextualBindingGivesValuesFromConfigWithDefault()
+    public function testContextualBindingGivesValuesFromConfigWithDefault(): void
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'password' => 'hunter42',
@@ -484,11 +484,11 @@ class ContextualBindingTest extends TestCase
         $this->assertNull($resolvedInstance->alias);
     }
 
-    public function testContextualBindingGivesValuesFromConfigArray()
+    public function testContextualBindingGivesValuesFromConfigArray(): void
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'username' => 'laravel',
@@ -510,7 +510,7 @@ class ContextualBindingTest extends TestCase
         $this->assertSame('lumen', $resolvedInstance->settings['alias']);
     }
 
-    public function testContextualBindingWorksForMethodInvocation()
+    public function testContextualBindingWorksForMethodInvocation(): void
     {
         $container = new Container;
 
@@ -647,31 +647,24 @@ class ContainerTestContextInjectVariadicAfterNonVariadic
 
 class ContainerTestContextInjectFromConfigIndividualValues
 {
-    public $username;
-    public $password;
-    public $alias = null;
-
-    public function __construct($username, $password, $alias = null)
-    {
-        $this->username = $username;
-        $this->password = $password;
-        $this->alias = $alias;
+    public function __construct(
+        public $username,
+        public $password,
+        public $alias = null,
+    ) {
     }
 }
 
 class ContainerTestContextInjectFromConfigArray
 {
-    public $settings;
-
-    public function __construct($settings)
+    public function __construct(public $settings)
     {
-        $this->settings = $settings;
     }
 }
 
 class ContainerTestContextInjectMethodArgument
 {
-    public function method(IContainerContextContractStub $dependency)
+    public function method(IContainerContextContractStub $dependency): \Illuminate\Tests\Container\IContainerContextContractStub
     {
         return $dependency;
     }

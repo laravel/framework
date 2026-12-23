@@ -4,6 +4,9 @@ namespace Illuminate\Http\Resources\Json;
 
 use Illuminate\Support\Arr;
 
+use function is_array;
+use function is_object;
+
 class PaginatedResourceResponse extends ResourceResponse
 {
     /**
@@ -26,7 +29,7 @@ class PaginatedResourceResponse extends ResourceResponse
             $this->calculateStatus(),
             [],
             $this->resource->jsonOptions()
-        ), function ($response) use ($request) {
+        ), function ($response) use ($request): void {
             $response->original = $this->resource->resource->map(function ($item) {
                 if (is_array($item)) {
                     return Arr::get($item, 'resource');

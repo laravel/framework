@@ -2,6 +2,8 @@
 
 namespace Illuminate\Support;
 
+use function is_int;
+
 class DefaultProviders
 {
     /**

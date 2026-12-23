@@ -4,6 +4,8 @@ namespace Illuminate\Console\View\Components;
 
 use InvalidArgumentException;
 
+use function sprintf;
+
 /**
  * @method void alert(string $string, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
  * @method mixed ask(string $question, string $default = null, bool $multiline = false)
@@ -23,20 +25,12 @@ use InvalidArgumentException;
 class Factory
 {
     /**
-     * The output interface implementation.
-     *
-     * @var \Illuminate\Console\OutputStyle
-     */
-    protected $output;
-
-    /**
      * Creates a new factory instance.
      *
-     * @param  \Illuminate\Console\OutputStyle  $output
+     * @param  \Illuminate\Console\OutputStyle  $output  The output interface implementation.
      */
-    public function __construct($output)
+    public function __construct(protected $output)
     {
-        $this->output = $output;
     }
 
     /**

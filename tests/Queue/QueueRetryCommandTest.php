@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Queue;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\Queue as QueueContract;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Application;
 use Illuminate\Queue\Attributes\RetryFor;
 use Illuminate\Queue\Console\RetryCommand;
@@ -24,6 +25,9 @@ use RuntimeException;
 use stdClass;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+
+use function count;
+use function is_null;
 
 class QueueRetryCommandTest extends TestCase
 {
@@ -154,7 +158,7 @@ class QueueRetryCommandTest extends TestCase
         $job = $this->failedJob(id: '1', connection: 'database', queue: 'default', payload: ['attempts' => 5]);
 
         $failer->expects('find')->with('1')->returns($job);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['attempts'] === 0;
         }), 'default', []);
         $failer->expects('forget')->with(1);
@@ -176,7 +180,7 @@ class QueueRetryCommandTest extends TestCase
         );
 
         $failer->expects('find')->with('1')->returns($job);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['retryUntil'] === 1234567890;
         }), 'default', []);
         $failer->expects('forget')->with(1);
@@ -200,7 +204,61 @@ class QueueRetryCommandTest extends TestCase
         );
 
         $failer->expects('find')->with('1')->returns($job);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
+            return json_decode($payload, true)['retryUntil'] === Carbon::now()->addSeconds(90)->getTimestamp();
+        }), 'default', []);
+        $failer->expects('forget')->with(1);
+
+        $this->runRetryCommand(['id' => ['1']], $failer, ['database' => $queue]);
+
+        Carbon::setTestNow();
+    }
+
+    public function testRefreshesTheRetryUntilTimestampWhenTheQueuedListenerDefinesRetryUntil()
+    {
+        $failer = Double::for(FailedJobProviderInterface::class);
+        $queue = Double::for(QueueContract::class);
+
+        $listener = new CallQueuedListener(QueueRetryCommandTestListenerWithRetryUntil::class, 'handle', [1234567890]);
+        $listener->retryUntil = 0;
+
+        $job = $this->failedJob(
+            id: '1',
+            connection: 'database',
+            queue: 'default',
+            payload: ['retryUntil' => 0],
+            job: $listener
+        );
+
+        $failer->expects('find')->with('1')->returns($job);
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
+            return json_decode($payload, true)['retryUntil'] === 1234567890;
+        }), 'default', []);
+        $failer->expects('forget')->with(1);
+
+        $this->runRetryCommand(['id' => ['1']], $failer, ['database' => $queue]);
+    }
+
+    public function testRefreshesTheRetryUntilTimestampWhenTheQueuedListenerDefinesRetryForAttribute()
+    {
+        Carbon::setTestNow('2026-01-01 00:00:00');
+
+        $failer = Double::for(FailedJobProviderInterface::class);
+        $queue = Double::for(QueueContract::class);
+
+        $listener = new CallQueuedListener(QueueRetryCommandTestListenerWithRetryForAttribute::class, 'handle', []);
+        $listener->retryUntil = 0;
+
+        $job = $this->failedJob(
+            id: '1',
+            connection: 'database',
+            queue: 'default',
+            payload: ['retryUntil' => 0],
+            job: $listener
+        );
+
+        $failer->expects('find')->with('1')->returns($job);
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['retryUntil'] === Carbon::now()->addSeconds(90)->getTimestamp();
         }), 'default', []);
         $failer->expects('forget')->with(1);
@@ -286,17 +344,17 @@ class QueueRetryCommandTest extends TestCase
         $failer->expects('find')->with('batch')->returns($jobs);
 
         $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-1'), 'default', []);
-        $failer->expects('forget')->with('job-1')->resolves(function () use (&$unresolvedCounts, &$pendingJobs) {
+        $failer->expects('forget')->with('job-1')->resolves(function () use (&$unresolvedCounts, &$pendingJobs): void {
             $unresolvedCounts[] = count($pendingJobs);
         });
 
         $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-2'), 'default', []);
-        $failer->expects('forget')->with('job-2')->resolves(function () use (&$unresolvedCounts, &$pendingJobs) {
+        $failer->expects('forget')->with('job-2')->resolves(function () use (&$unresolvedCounts, &$pendingJobs): void {
             $unresolvedCounts[] = count($pendingJobs);
         });
 
         $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-3'), 'default', []);
-        $failer->expects('forget')->with('job-3')->resolves(function () use (&$unresolvedCounts, &$pendingJobs) {
+        $failer->expects('forget')->with('job-3')->resolves(function () use (&$unresolvedCounts, &$pendingJobs): void {
             $unresolvedCounts[] = count($pendingJobs);
         });
 
@@ -318,7 +376,7 @@ class QueueRetryCommandTest extends TestCase
         ]);
 
         $failer->expects('find')->with('batch')->returns($jobs);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['attempts'] === 0;
         }), 'default', []);
         $failer->expects('forget')->with('job-1');
@@ -342,7 +400,7 @@ class QueueRetryCommandTest extends TestCase
         ]);
 
         $failer->expects('find')->with('batch')->returns($jobs);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['retryUntil'] === 1234567890;
         }), 'default', []);
         $failer->expects('forget')->with('job-1');
@@ -494,7 +552,7 @@ class QueueRetryCommandTest extends TestCase
 
         $dispatched = [];
 
-        $events->expects('dispatch')->times(2)->with(Argument::type(JobRetryRequested::class))->resolves(function ($event) use (&$dispatched) {
+        $events->expects('dispatch')->times(2)->with(Argument::type(JobRetryRequested::class))->resolves(function ($event) use (&$dispatched): void {
             $dispatched[] = $event->job->id;
         });
 
@@ -601,15 +659,15 @@ class QueueRetryCommandTest extends TestCase
 
         $sequence = [];
 
-        $events->expects('dispatch')->with(Argument::type(JobRetryRequested::class))->resolves(function () use (&$sequence) {
+        $events->expects('dispatch')->with(Argument::type(JobRetryRequested::class))->resolves(function () use (&$sequence): void {
             $sequence[] = 'dispatch';
         });
 
-        $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-1'), 'default', [])->resolves(function () use (&$sequence) {
+        $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-1'), 'default', [])->resolves(function () use (&$sequence): void {
             $sequence[] = 'push';
         });
 
-        $failer->expects('forget')->with('job-1')->resolves(function () use (&$sequence) {
+        $failer->expects('forget')->with('job-1')->resolves(function () use (&$sequence): void {
             $sequence[] = 'forget';
         });
 
@@ -698,9 +756,9 @@ class QueueRetryCommandTest extends TestCase
             'queue' => $queue,
             'payload' => json_encode([
                 'uuid' => $id,
-                'displayName' => get_class($job),
+                'displayName' => $job::class,
                 'data' => [
-                    'commandName' => get_class($job),
+                    'commandName' => $job::class,
                     'command' => serialize($job),
                 ],
                 ...$payload,
@@ -714,7 +772,7 @@ class QueueRetryCommandTest extends TestCase
             'uuid' => $id,
             'displayName' => QueueRetryCommandTestJob::class,
             'data' => [
-                'commandName' => get_class($job),
+                'commandName' => $job::class,
                 'command' => serialize($job),
             ],
         ]);
@@ -758,12 +816,12 @@ class QueueRetryCommandTestJob
 
 class QueueRetryCommandTestJobWithRetryUntil
 {
-    public function __construct(private int $retryUntil = 0)
+    public function __construct(private readonly int $retryUntil = 0)
     {
         //
     }
 
-    public function retryUntil()
+    public function retryUntil(): int
     {
         return $this->retryUntil;
     }
@@ -771,6 +829,20 @@ class QueueRetryCommandTestJobWithRetryUntil
 
 #[RetryFor(90)]
 class QueueRetryCommandTestJobWithRetryForAttribute
+{
+    //
+}
+
+class QueueRetryCommandTestListenerWithRetryUntil
+{
+    public function retryUntil(int $retryUntil): int
+    {
+        return $retryUntil;
+    }
+}
+
+#[RetryFor(90)]
+class QueueRetryCommandTestListenerWithRetryForAttribute
 {
     //
 }

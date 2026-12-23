@@ -5,19 +5,11 @@ namespace Illuminate\Log\Context\Events;
 class ContextHydrated
 {
     /**
-     * The context instance.
-     *
-     * @var \Illuminate\Log\Context\Repository
-     */
-    public $context;
-
-    /**
      * Create a new event instance.
      *
-     * @param  \Illuminate\Log\Context\Repository  $context
+     * @param  \Illuminate\Log\Context\Repository  $context  The context instance.
      */
-    public function __construct($context)
+    public function __construct(public $context)
     {
-        $this->context = $context;
     }
 }

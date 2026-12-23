@@ -31,7 +31,6 @@ use Illuminate\Support\Testing\Fakes\MailFake;
  * @method static \Illuminate\Mail\SentMessage|null sendNow(\Illuminate\Contracts\Mail\Mailable|string|array $mailable, array $data = [], \Closure|string|null $callback = null)
  * @method static mixed queue(\Illuminate\Contracts\Mail\Mailable $view, \BackedEnum|string|null $queue = null)
  * @method static mixed onQueue(\BackedEnum|string|null $queue, \Illuminate\Contracts\Mail\Mailable $view)
- * @method static mixed queueOn(string $queue, \Illuminate\Contracts\Mail\Mailable $view)
  * @method static mixed later(\DateTimeInterface|\DateInterval|int $delay, \Illuminate\Contracts\Mail\Mailable $view, string|null $queue = null)
  * @method static mixed laterOn(string $queue, \DateTimeInterface|\DateInterval|int $delay, \Illuminate\Contracts\Mail\Mailable $view)
  * @method static \Symfony\Component\Mailer\Transport\TransportInterface getSymfonyTransport()
@@ -61,6 +60,8 @@ use Illuminate\Support\Testing\Fakes\MailFake;
  * @method static bool hasSent(string $mailable)
  * @method static \Illuminate\Support\Collection queued(string|\Closure $mailable, callable|null $callback = null)
  * @method static bool hasQueued(string $mailable)
+ * @method static \Illuminate\Support\Testing\Fakes\MailFake|mixed when(\Closure|mixed|null $value = null, callable|null $callback = null, callable|null $default = null)
+ * @method static \Illuminate\Support\Testing\Fakes\MailFake|mixed unless(\Closure|mixed|null $value = null, callable|null $callback = null, callable|null $default = null)
  *
  * @see \Illuminate\Mail\MailManager
  * @see \Illuminate\Support\Testing\Fakes\MailFake
@@ -78,7 +79,7 @@ class Mail extends Facade
             ? static::getFacadeRoot()->manager
             : static::getFacadeRoot();
 
-        return tap(new MailFake($actualMailManager), function ($fake) {
+        return tap(new MailFake($actualMailManager), function ($fake): void {
             static::swap($fake);
         });
     }

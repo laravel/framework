@@ -19,6 +19,8 @@ use Illuminate\Support\Queue\Concerns\ResolvesQueueRoutes;
 use Illuminate\Support\Traits\ReadsClassAttributes;
 use RuntimeException;
 
+use function array_key_exists;
+
 class Dispatcher implements QueueingDispatcher
 {
     use ReadsClassAttributes, ResolvesQueueRoutes;
@@ -220,7 +222,7 @@ class Dispatcher implements QueueingDispatcher
      */
     public function hasCommandHandler($command)
     {
-        return array_key_exists(get_class($command), $this->handlers);
+        return array_key_exists($command::class, $this->handlers);
     }
 
     /**
@@ -232,7 +234,7 @@ class Dispatcher implements QueueingDispatcher
     public function getCommandHandler($command)
     {
         if ($this->hasCommandHandler($command)) {
-            return $this->container->make($this->handlers[get_class($command)]);
+            return $this->container->make($this->handlers[$command::class]);
         }
 
         return false;
@@ -313,8 +315,8 @@ class Dispatcher implements QueueingDispatcher
             return;
         }
 
-        $this->container->terminating(function () use ($command, $handler) {
-            rescue(function () use ($command, $handler) {
+        $this->container->terminating(function () use ($command, $handler): void {
+            rescue(function () use ($command, $handler): void {
                 $this->dispatchSync($command, $handler);
             }, report: true);
         });

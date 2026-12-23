@@ -13,6 +13,7 @@ use Illuminate\Queue\Middleware\FailOnException;
 use InvalidArgumentException;
 use LogicException;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Throwable;
@@ -61,7 +62,10 @@ class FailOnExceptionMiddlewareTest extends TestCase
             $instance->call($fakeJob, [
                 'command' => serialize($job),
             ]);
+
             $this->fail('Did not throw exception');
+        } catch (AssertionFailedError $e) {
+            throw $e;
         } catch (Throwable $e) {
             $this->assertInstanceOf($thrown, $e);
         }
@@ -69,12 +73,23 @@ class FailOnExceptionMiddlewareTest extends TestCase
         $expectedToFail ? $job->assertFailed() : $job->assertNotFailed();
     }
 
+    #[DataProvider('middlewareDataProvider')]
+    public function test_middleware_can_be_serialized(
+        string $thrown,
+        FailOnException $middleware,
+        bool $expectedToFail
+    ): void {
+        $this->test_middleware($thrown, unserialize(serialize($middleware)), $expectedToFail);
+    }
+
     #[TestWith(['abc', true])]
     #[TestWith(['tots', false])]
-    public function test_can_test_against_job_properties($value, bool $expectedToFail): void
+    public function test_middleware_with_closure_can_be_serialized($value, bool $expectedToFail): void
     {
+        $expected = 'abc';
+
         FailOnExceptionMiddlewareTestJob::$_middleware = [
-            new FailOnException(fn ($thrown, $job) => $job->value === 'abc'),
+            unserialize(serialize(new FailOnException(fn ($thrown, $job): bool => $job->value === $expected))),
         ];
 
         $job = new FailOnExceptionMiddlewareTestJob(InvalidArgumentException::class, $value);
@@ -94,6 +109,33 @@ class FailOnExceptionMiddlewareTest extends TestCase
 
         $expectedToFail ? $job->assertFailed() : $job->assertNotFailed();
     }
+
+    #[TestWith(['abc', true])]
+    #[TestWith(['tots', false])]
+    public function test_can_test_against_job_properties($value, bool $expectedToFail): void
+    {
+        FailOnExceptionMiddlewareTestJob::$_middleware = [
+            new FailOnException(fn ($thrown, $job): bool => $job->value === 'abc'),
+        ];
+
+        $job = new FailOnExceptionMiddlewareTestJob(InvalidArgumentException::class, $value);
+        $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
+
+        $fakeJob = new FakeJob();
+        $job->setJob($fakeJob);
+
+        try {
+            $instance->call($fakeJob, [
+                'command' => serialize($job),
+            ]);
+
+            $this->fail('Did not throw exception');
+        } catch (InvalidArgumentException) {
+            //
+        }
+
+        $expectedToFail ? $job->assertFailed() : $job->assertNotFailed();
+    }
 }
 
 class FailOnExceptionMiddlewareTestJob implements ShouldQueue
@@ -108,7 +150,7 @@ class FailOnExceptionMiddlewareTestJob implements ShouldQueue
     {
     }
 
-    public function handle()
+    public function handle(): never
     {
         throw new $this->throws;
     }

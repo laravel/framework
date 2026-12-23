@@ -4,6 +4,11 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function in_array;
+use function is_string;
+use function sprintf;
+
 class ResourceRegistrar
 {
     /**
@@ -60,8 +65,6 @@ class ResourceRegistrar
 
     /**
      * Create a new resource registrar instance.
-     *
-     * @param  \Illuminate\Routing\Router  $router
      */
     public function __construct(Router $router)
     {
@@ -73,8 +76,7 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function register($name, $controller, array $options = [])
     {
@@ -140,8 +142,7 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function singleton($name, $controller, array $options = [])
     {
@@ -203,7 +204,6 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @param  array  $options
      * @return \Illuminate\Routing\Router
      */
     protected function prefixedResource($name, $controller, array $options)
@@ -213,7 +213,7 @@ class ResourceRegistrar
         // We need to extract the base resource from the resource name. Nested resources
         // are supported in the framework, but we need to know what name to use for a
         // place-holder on the route parameters, which should be the base resources.
-        $callback = function ($me) use ($name, $controller, $options) {
+        $callback = function ($me) use ($name, $controller, $options): void {
             $me->resource($name, $controller, $options);
         };
 
@@ -225,7 +225,6 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @param  array  $options
      * @return \Illuminate\Routing\Router
      */
     protected function prefixedSingleton($name, $controller, array $options)
@@ -235,7 +234,7 @@ class ResourceRegistrar
         // We need to extract the base resource from the resource name. Nested resources
         // are supported in the framework, but we need to know what name to use for a
         // place-holder on the route parameters, which should be the base resources.
-        $callback = function ($me) use ($name, $controller, $options) {
+        $callback = function ($me) use ($name, $controller, $options): void {
             $me->singleton($name, $controller, $options);
         };
 
@@ -593,7 +592,6 @@ class ResourceRegistrar
     /**
      * Get the URI for a nested resource segment array.
      *
-     * @param  array  $segments
      * @return string
      */
     protected function getNestedResourceUri(array $segments)
@@ -601,7 +599,7 @@ class ResourceRegistrar
         // We will spin through the segments and create a place-holder for each of the
         // resource segments, as well as the resource itself. Then we should get an
         // entire string for the resource URI that contains all nested resources.
-        return implode('/', array_map(function ($s) {
+        return implode('/', array_map(function ($s): string {
             return $s.'/{'.$this->getResourceWildcard($s).'}';
         }, $segments));
     }
@@ -721,7 +719,6 @@ class ResourceRegistrar
     /**
      * Set the global parameter mapping.
      *
-     * @param  array  $parameters
      * @return void
      */
     public static function setParameters(array $parameters = [])
@@ -732,12 +729,11 @@ class ResourceRegistrar
     /**
      * Get or set the action verbs used in the resource URIs.
      *
-     * @param  array  $verbs
      * @return array
      */
     public static function verbs(array $verbs = [])
     {
-        if (empty($verbs)) {
+        if ($verbs === []) {
             return static::$verbs;
         }
 

@@ -9,6 +9,13 @@ use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 
+use function array_key_exists;
+use function in_array;
+use function is_callable;
+use function is_int;
+use function is_string;
+use function sprintf;
+
 class Vite implements Htmlable
 {
     use Macroable;
@@ -60,7 +67,7 @@ class Vite implements Htmlable
      *
      * @var callable|null
      */
-    protected $assetPathResolver = null;
+    protected $assetPathResolver;
 
     /**
      * The script tag attributes resolvers.
@@ -102,7 +109,7 @@ class Vite implements Htmlable
      *
      * @var \Illuminate\Foundation\ViteFonts|null
      */
-    protected $fonts = null;
+    protected $fonts;
 
     /**
      * The name of the font manifest file.
@@ -116,7 +123,7 @@ class Vite implements Htmlable
      *
      * @var null|'waterfall'|'aggressive'
      */
-    protected $prefetchStrategy = null;
+    protected $prefetchStrategy;
 
     /**
      * The number of assets to load concurrently when using the "waterfall" strategy.
@@ -480,10 +487,10 @@ class Vite implements Htmlable
         return (new Collection($entrypoints))
             ->flatMap(fn ($entrypoint) => (new Collection($manifest[$entrypoint]['dynamicImports'] ?? []))
                 ->map(fn ($import) => $manifest[$import])
-                ->filter(fn ($chunk) => str_ends_with($chunk['file'], '.js') || str_ends_with($chunk['file'], '.css'))
+                ->filter(fn ($chunk): bool => str_ends_with($chunk['file'], '.js') || str_ends_with($chunk['file'], '.css'))
                 ->flatMap($f = function ($chunk) use (&$f, $manifest, &$discoveredImports) {
                     return (new Collection([...$chunk['imports'] ?? [], ...$chunk['dynamicImports'] ?? []]))
-                        ->reject(function ($import) use (&$discoveredImports) {
+                        ->reject(function ($import) use (&$discoveredImports): bool {
                             if (isset($discoveredImports[$import])) {
                                 return true;
                             }
@@ -495,7 +502,7 @@ class Vite implements Htmlable
                                 $f($manifest[$import])
                             ), new Collection([$chunk]))
                         ->merge((new Collection($chunk['css'] ?? []))->map(
-                            fn ($css) => (new Collection($manifest))->first(fn ($chunk) => $chunk['file'] === $css) ?? [
+                            fn ($css) => (new Collection($manifest))->first(fn ($chunk): bool => $chunk['file'] === $css) ?? [
                                 'file' => $css,
                             ],
                         ));
@@ -513,11 +520,11 @@ class Vite implements Htmlable
                         'href' => $url,
                     ]))->reject(
                         fn ($value) => in_array($value, [null, false], true)
-                    )->mapWithKeys(fn ($value, $key) => [
+                    )->mapWithKeys(fn ($value, $key): array => [
                         $key = (is_int($key) ? $value : $key) => $value === true ? $key : $value,
                     ])->all();
                 })
-                ->reject(fn ($attributes) => isset($this->preloadedAssets[$attributes['href']])))
+                ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']])))
             ->unique('href')
             ->values()
             ->pipe(fn ($assets) => with(Js::from($assets), fn ($assets) => match ($this->prefetchStrategy) {
@@ -828,7 +835,7 @@ class Vite implements Htmlable
     {
         return (new Collection($attributes))
             ->reject(fn ($value, $key) => in_array($value, [false, null], true))
-            ->flatMap(fn ($value, $key) => $value === true ? [$key] : [$key => $value])
+            ->flatMap(fn ($value, $key): array => $value === true ? [$key] : [$key => $value])
             ->map(fn ($value, $key) => is_int($key) ? $value : $key.'="'.$value.'"')
             ->values()
             ->all();

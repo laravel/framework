@@ -37,13 +37,13 @@ class CustomPayloadTest extends TestCase
 
 class QueueServiceProvider extends ServiceProvider
 {
-    public function register()
+    public function register(): void
     {
-        $this->app->bind('one.time.password', function () {
+        $this->app->bind('one.time.password', function (): int {
             return random_int(1, 10);
         });
 
-        Queue::createPayloadUsing(function () {
+        Queue::createPayloadUsing(function (): array {
             $password = $this->app->make('one.time.password');
 
             $this->app->offsetUnset('one.time.password');
@@ -57,7 +57,7 @@ class MyJob implements ShouldQueue
 {
     public $connection = 'sync';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

@@ -14,7 +14,13 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Traits\Macroable;
 
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
 
 class Blueprint
 {
@@ -82,7 +88,7 @@ class Blueprint
     /**
      * The column to add new columns after.
      *
-     * @var string
+     * @var string|null
      */
     public $after;
 
@@ -96,7 +102,6 @@ class Blueprint
     /**
      * Create a new schema blueprint.
      *
-     * @param  \Illuminate\Database\Connection  $connection
      * @param  string  $table
      * @param  (\Closure(self): void)|null  $callback
      */
@@ -177,7 +182,6 @@ class Blueprint
      *
      * @deprecated Will be removed in a future Laravel version.
      *
-     * @param  array  $names
      * @return \Illuminate\Support\Collection
      */
     protected function commandsNamed(array $names)
@@ -327,7 +331,7 @@ class Blueprint
     public function creating()
     {
         return (new Collection($this->commands))
-            ->contains(fn ($command) => ! $command instanceof ColumnDefinition && $command->name === 'create');
+            ->contains(fn ($command): bool => ! $command instanceof ColumnDefinition && $command->name === 'create');
     }
 
     /**
@@ -846,7 +850,7 @@ class Blueprint
      */
     public function char($column, $length = null)
     {
-        $length = ! is_null($length) ? $length : Builder::$defaultStringLength;
+        $length ??= Builder::$defaultStringLength;
 
         return $this->addColumn('char', $column, ['length' => $length]);
     }
@@ -1174,7 +1178,6 @@ class Blueprint
      * Create a new enum column on the table.
      *
      * @param  string  $column
-     * @param  array  $allowed
      * @return \Illuminate\Database\Schema\ColumnDefinition
      */
     public function enum($column, array $allowed)
@@ -1188,7 +1191,6 @@ class Blueprint
      * Create a new set column on the table.
      *
      * @param  string  $column
-     * @param  array  $allowed
      * @return \Illuminate\Database\Schema\ColumnDefinition
      */
     public function set($column, array $allowed)
@@ -1330,10 +1332,10 @@ class Blueprint
     /**
      * Add nullable creation and update timestamps to the table.
      *
-     * Alias for self::timestamps().
-     *
      * @param  int|null  $precision
      * @return \Illuminate\Support\Collection<int, \Illuminate\Database\Schema\ColumnDefinition>
+     *
+     * @deprecated Use the `timestamps()` method instead.
      */
     public function nullableTimestamps($precision = null)
     {
@@ -1357,10 +1359,10 @@ class Blueprint
     /**
      * Add nullable creation and update timestampTz columns to the table.
      *
-     * Alias for self::timestampsTz().
-     *
      * @param  int|null  $precision
      * @return \Illuminate\Support\Collection<int, \Illuminate\Database\Schema\ColumnDefinition>
+     *
+     * @deprecated Use the `timestampsTz()` method instead.
      */
     public function nullableTimestampsTz($precision = null)
     {
@@ -1820,7 +1822,6 @@ class Blueprint
      * Create a default index name for the table.
      *
      * @param  string  $type
-     * @param  array  $columns
      * @return string
      */
     protected function createIndexName($type, array $columns)
@@ -1843,7 +1844,6 @@ class Blueprint
      *
      * @param  string  $type
      * @param  string  $name
-     * @param  array  $parameters
      * @return \Illuminate\Database\Schema\ColumnDefinition
      */
     public function addColumn($type, $name, array $parameters = [])
@@ -1900,11 +1900,11 @@ class Blueprint
      */
     public function removeColumn($name)
     {
-        $this->columns = array_values(array_filter($this->columns, function ($c) use ($name) {
+        $this->columns = array_values(array_filter($this->columns, function ($c) use ($name): bool {
             return $c['name'] != $name;
         }));
 
-        $this->commands = array_values(array_filter($this->commands, function ($c) use ($name) {
+        $this->commands = array_values(array_filter($this->commands, function ($c) use ($name): bool {
             return ! $c instanceof ColumnDefinition || $c['name'] != $name;
         }));
 
@@ -1915,7 +1915,6 @@ class Blueprint
      * Add a new command to the blueprint.
      *
      * @param  string  $name
-     * @param  array  $parameters
      * @return \Illuminate\Support\Fluent
      */
     protected function addCommand($name, array $parameters = [])
@@ -1929,7 +1928,6 @@ class Blueprint
      * Create a new Fluent command.
      *
      * @param  string  $name
-     * @param  array  $parameters
      * @return \Illuminate\Support\Fluent
      */
     protected function createCommand($name, array $parameters = [])
@@ -1981,8 +1979,6 @@ class Blueprint
 
     /**
      * Determine if the blueprint has state.
-     *
-     * @return bool
      */
     private function hasState(): bool
     {
@@ -2006,7 +2002,7 @@ class Blueprint
      */
     public function getAddedColumns()
     {
-        return array_filter($this->columns, function ($column) {
+        return array_filter($this->columns, function ($column): bool {
             return ! $column->change;
         });
     }
@@ -2020,7 +2016,7 @@ class Blueprint
      */
     public function getChangedColumns()
     {
-        return array_filter($this->columns, function ($column) {
+        return array_filter($this->columns, function ($column): bool {
             return (bool) $column->change;
         });
     }

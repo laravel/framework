@@ -6,6 +6,8 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function array_key_exists;
+
 trait ManagesLayouts
 {
     /**

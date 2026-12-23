@@ -5,6 +5,8 @@ namespace Illuminate\Process\Exceptions;
 use Illuminate\Contracts\Process\ProcessResult;
 use RuntimeException;
 
+use function sprintf;
+
 class ProcessFailedException extends RuntimeException
 {
     /**
@@ -16,8 +18,6 @@ class ProcessFailedException extends RuntimeException
 
     /**
      * Create a new exception instance.
-     *
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      */
     public function __construct(ProcessResult $result)
     {

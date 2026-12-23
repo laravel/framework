@@ -27,7 +27,7 @@ class InteractsWithContainerTest extends TestCase
         parent::tearDown();
     }
 
-    public function testWithoutViteBindsEmptyHandlerAndReturnsInstance()
+    public function testWithoutViteBindsEmptyHandlerAndReturnsInstance(): void
     {
         $instance = $this->withoutVite();
 
@@ -35,7 +35,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutViteHandlesReactRefresh()
+    public function testWithoutViteHandlesReactRefresh(): void
     {
         $instance = $this->withoutVite();
 
@@ -43,7 +43,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutViteHandlesAsset()
+    public function testWithoutViteHandlesAsset(): void
     {
         $instance = $this->withoutVite();
 
@@ -51,7 +51,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithViteRestoresOriginalHandlerAndReturnsInstance()
+    public function testWithViteRestoresOriginalHandlerAndReturnsInstance(): void
     {
         $handler = new stdClass;
         $this->app->instance(Vite::class, $handler);
@@ -71,7 +71,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutMixBindsEmptyHandlerAndReturnsInstance()
+    public function testWithoutMixBindsEmptyHandlerAndReturnsInstance(): void
     {
         $instance = $this->withoutMix();
 
@@ -79,7 +79,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithMixRestoresOriginalHandlerAndReturnsInstance()
+    public function testWithMixRestoresOriginalHandlerAndReturnsInstance(): void
     {
         $handler = new stdClass;
         $this->app->instance(Mix::class, $handler);
@@ -91,16 +91,16 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutDefer()
+    public function testWithoutDefer(): void
     {
         $called = [];
-        defer(function () use (&$called) {
+        defer(function () use (&$called): void {
             $called[] = 1;
         });
         $this->assertSame([], $called);
 
         $instance = $this->withoutDefer();
-        defer(function () use (&$called) {
+        defer(function () use (&$called): void {
             $called[] = 2;
         });
         $this->assertSame([2], $called);
@@ -112,11 +112,11 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame([2, 1], $called);
     }
 
-    public function testForgetMock()
+    public function testForgetMock(): void
     {
         $this->app->instance(InstanceStub::class, new class extends InstanceStub
         {
-            public function execute()
+            public function execute(): string
             {
                 return 'bar';
             }
@@ -128,7 +128,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame('foo', $this->app->make(InstanceStub::class)->execute());
     }
 
-    public function testMockWithDouble()
+    public function testMockWithDouble(): void
     {
         Facade::useDouble();
 
@@ -144,7 +144,7 @@ class InteractsWithContainerTest extends TestCase
         $this->app->make(InstanceStub::class)->other();
     }
 
-    public function testMockCallbackWithDouble()
+    public function testMockCallbackWithDouble(): void
     {
         Facade::useDouble();
 
@@ -155,7 +155,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame('bar', $double->execute());
     }
 
-    public function testPartialMockWithDouble()
+    public function testPartialMockWithDouble(): void
     {
         Facade::useDouble();
 
@@ -165,19 +165,19 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame('baz', $this->app->make(InstanceStub::class)->other());
     }
 
-    public function testSpyWithDouble()
+    public function testSpyWithDouble(): void
     {
         Facade::useDouble();
 
         $spy = $this->spy(InstanceStub::class);
 
         $this->assertInstanceOf(DoubleInterface::class, $spy);
-        $this->assertNull($this->app->make(InstanceStub::class)->execute());
+        $this->assertSame('', $this->app->make(InstanceStub::class)->execute());
 
         $spy->received('execute');
     }
 
-    public function testFacadeUsesMockWithDouble()
+    public function testFacadeUsesMockWithDouble(): void
     {
         Facade::useDouble();
 
@@ -188,7 +188,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($response, Response::noContent());
     }
 
-    public function testFacadeUsesSpyWithDouble()
+    public function testFacadeUsesSpyWithDouble(): void
     {
         Facade::useDouble();
 
@@ -203,7 +203,7 @@ class InteractsWithContainerTest extends TestCase
         Response::shouldNotHaveReceived('noContent');
     }
 
-    public function testMockWithReservedMethodNamesWithDouble()
+    public function testMockWithReservedMethodNamesWithDouble(): void
     {
         Facade::useDouble();
 
@@ -214,7 +214,7 @@ class InteractsWithContainerTest extends TestCase
         $double->received('allows')->with('a');
     }
 
-    public function testMockCallbackWithReservedMethodNamesWithDouble()
+    public function testMockCallbackWithReservedMethodNamesWithDouble(): void
     {
         Facade::useDouble();
 
@@ -225,7 +225,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertTrue(Gate::allows('a'));
     }
 
-    public function testFacadeExpectsWithReservedMethodNamesWithDouble()
+    public function testFacadeExpectsWithReservedMethodNamesWithDouble(): void
     {
         Facade::useDouble();
 
@@ -235,7 +235,7 @@ class InteractsWithContainerTest extends TestCase
         Gate::shouldHaveReceived('allows', ['a']);
     }
 
-    public function testFacadeSpyWithReservedMethodNamesWithDouble()
+    public function testFacadeSpyWithReservedMethodNamesWithDouble(): void
     {
         Facade::useDouble();
 
@@ -247,7 +247,7 @@ class InteractsWithContainerTest extends TestCase
         Gate::shouldNotHaveReceived('denies');
     }
 
-    public function testFacadePartialMockWithReservedMethodNamesWithDouble()
+    public function testFacadePartialMockWithReservedMethodNamesWithDouble(): void
     {
         Facade::useDouble();
 
@@ -257,7 +257,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame([], Gate::policies());
     }
 
-    public function testFacadeUsesSwappedDouble()
+    public function testFacadeUsesSwappedDouble(): void
     {
         Facade::useDouble();
 
@@ -271,7 +271,7 @@ class InteractsWithContainerTest extends TestCase
 
 class InstanceStub
 {
-    public function execute()
+    public function execute(): string
     {
         return 'foo';
     }

@@ -6,6 +6,8 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Traits\Macroable;
 use RuntimeException;
 
+use function in_array;
+
 class CloudManager
 {
     use Macroable;

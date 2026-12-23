@@ -18,6 +18,9 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
+use function is_string;
+use function sprintf;
+
 class Command extends SymfonyCommand
 {
     use Concerns\CallsCommands,
@@ -241,10 +244,6 @@ class Command extends SymfonyCommand
 
     /**
      * Run the console command.
-     *
-     * @param  \Symfony\Component\Console\Input\InputInterface  $input
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
-     * @return int
      */
     #[\Override]
     public function run(InputInterface $input, OutputInterface $output): int
@@ -268,9 +267,6 @@ class Command extends SymfonyCommand
 
     /**
      * Execute the console command.
-     *
-     * @param  \Symfony\Component\Console\Input\InputInterface  $input
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
      */
     #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -343,16 +339,13 @@ class Command extends SymfonyCommand
     /**
      * Fail the command manually.
      *
-     * @param  \Throwable|string|null  $exception
      * @return never
      *
      * @throws \Illuminate\Console\ManuallyFailedException|\Throwable
      */
     public function fail(Throwable|string|null $exception = null)
     {
-        if (is_null($exception)) {
-            $exception = 'Command failed manually.';
-        }
+        $exception ??= 'Command failed manually.';
 
         if (is_string($exception)) {
             $exception = new ManuallyFailedException($exception);
@@ -363,8 +356,6 @@ class Command extends SymfonyCommand
 
     /**
      * {@inheritdoc}
-     *
-     * @return bool
      */
     #[\Override]
     public function isHidden(): bool

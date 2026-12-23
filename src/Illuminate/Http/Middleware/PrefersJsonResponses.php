@@ -4,13 +4,14 @@ namespace Illuminate\Http\Middleware;
 
 use Closure;
 
+use function in_array;
+
 class PrefersJsonResponses
 {
     /**
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      */
     public function handle($request, Closure $next)

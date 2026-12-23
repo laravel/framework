@@ -31,7 +31,6 @@ class PreventStaleDatabaseReads
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @param  int  $seconds
      * @return mixed
      */

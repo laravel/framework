@@ -4,13 +4,13 @@ namespace Illuminate\Tests\Integration\Http\Fixtures;
 
 class AuthorResourceWithOptionalRelationship extends PostResource
 {
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             'name' => $this->name,
-            'posts_count' => $this->whenLoaded('posts', function () {
+            'posts_count' => $this->whenLoaded('posts', function (): string {
                 return $this->posts->count().' posts';
-            }, function () {
+            }, function (): string {
                 return 'not loaded';
             }),
             'latest_post_title' => $this->whenLoaded('posts', function () {

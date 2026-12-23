@@ -5,15 +5,21 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Container\Container;
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Connectors\ConnectionFactory;
+use Illuminate\Database\Connectors\ConnectorInterface;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\SqlServerConnection;
 use InvalidArgumentException;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PDO;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
+
+use function is_null;
 
 class DatabaseConnectionFactoryTest extends TestCase
 {
@@ -107,8 +113,8 @@ class DatabaseConnectionFactoryTest extends TestCase
     public function testSingleConnectionNotCreatedUntilNeeded()
     {
         $connection = $this->db->getConnection();
-        $pdo = new ReflectionProperty(get_class($connection), 'pdo');
-        $readPdo = new ReflectionProperty(get_class($connection), 'readPdo');
+        $pdo = new ReflectionProperty($connection::class, 'pdo');
+        $readPdo = new ReflectionProperty($connection::class, 'readPdo');
 
         $this->assertNotInstanceOf(PDO::class, $pdo->getValue($connection));
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
@@ -117,8 +123,8 @@ class DatabaseConnectionFactoryTest extends TestCase
     public function testReadWriteConnectionsNotCreatedUntilNeeded()
     {
         $connection = $this->db->getConnection('read_write');
-        $pdo = new ReflectionProperty(get_class($connection), 'pdo');
-        $readPdo = new ReflectionProperty(get_class($connection), 'readPdo');
+        $pdo = new ReflectionProperty($connection::class, 'pdo');
+        $readPdo = new ReflectionProperty($connection::class, 'readPdo');
 
         $this->assertNotInstanceOf(PDO::class, $pdo->getValue($connection));
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
@@ -128,13 +134,56 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $connection = $this->db->getConnection('read_write');
 
-        $readPdoConfig = new ReflectionProperty(get_class($connection), 'readPdoConfig');
+        $readPdoConfig = new ReflectionProperty($connection::class, 'readPdoConfig');
 
         $config = $readPdoConfig->getValue($connection);
 
         $this->assertNotEmpty($config);
         $this->assertArrayHasKey('database', $config);
         $this->assertSame(':memory:', $config['database']);
+    }
+
+    public function testQueryExceptionReportsTheReplicaUsedByTheReadConnection()
+    {
+        $replicas = [
+            ['host' => 'replica-a', 'port' => 5432],
+            ['host' => 'replica-b', 'port' => 5433],
+        ];
+        $query = 'SELECT * FROM doesnt_exist_table';
+        $queryException = new PDOException('Query failed');
+
+        $readPdo = Double::for(PDO::class);
+        $readPdo->expects('prepare')->with($query)->throws($queryException);
+
+        $connectedConfig = null;
+        $container = new Container;
+        $connector = Double::for(ConnectorInterface::class);
+        $connector->expects('connect')->with(Argument::capture($connectedConfig))->returns($readPdo);
+        $container->instance('db.connector.pgsql', $connector);
+
+        $factory = Double::for(new ConnectionFactory($container))->passthru();
+
+        $connection = $factory->make([
+            'driver' => 'pgsql',
+            'database' => 'laravel',
+            'read' => $replicas,
+            'write' => ['host' => 'primary'],
+        ], 'pgsql');
+
+        $factory->received('getReadWriteConfig')
+            ->with(Argument::contains($replicas), 'read')
+            ->times(1);
+
+        $connectionDetails = [];
+
+        try {
+            $connection->select($query);
+        } catch (QueryException $e) {
+            $connectionDetails = $e->getConnectionDetails();
+        }
+
+        $this->assertSame($connectedConfig['host'], $connectionDetails['host']);
+        $this->assertSame($connectedConfig['port'], $connectionDetails['port']);
     }
 
     public function testPostgresDirectConnectionConfigurationIsAttached()
@@ -159,7 +208,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         ], 'pooled_pgsql');
 
         $connection = $this->db->getConnection('pooled_pgsql');
-        $directPdo = new ReflectionProperty(get_class($connection), 'directPdo');
+        $directPdo = new ReflectionProperty($connection::class, 'directPdo');
 
         $this->assertTrue($connection->hasDirectConnection());
         $this->assertNotInstanceOf(PDO::class, $directPdo->getValue($connection));
@@ -239,7 +288,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     }
 
     #[DataProvider('pooledPostgresEmulatePreparesProvider')]
-    public function testPooledPostgresEmulatePreparesPrecedence($baseOption, $directOption, $expectedPooledOption, $expectedDirectOption)
+    public function testPooledPostgresEmulatePreparesPrecedence(?bool $baseOption, ?bool $directOption, bool $expectedPooledOption, bool $expectedDirectOption)
     {
         $config = [
             'driver' => 'pgsql',
@@ -334,7 +383,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $warning = null;
 
-        set_error_handler(function ($level, $message) use (&$warning) {
+        set_error_handler(function ($level, $message) use (&$warning): bool {
             $warning = [$level, $message];
 
             return true;

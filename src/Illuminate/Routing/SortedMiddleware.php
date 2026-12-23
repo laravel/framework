@@ -4,12 +4,14 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Collection;
 
+use function is_null;
+use function is_string;
+
 class SortedMiddleware extends Collection
 {
     /**
      * Create a new Sorted Middleware container.
      *
-     * @param  array  $priorityMap
      * @param  \Illuminate\Support\Collection|array  $middlewares
      */
     public function __construct(array $priorityMap, $middlewares)
@@ -89,7 +91,7 @@ class SortedMiddleware extends Collection
      */
     protected function middlewareNames($middleware)
     {
-        $stripped = head(explode(':', $middleware));
+        $stripped = str_contains($middleware, ':') ? strstr($middleware, ':', true) : $middleware;
 
         yield $stripped;
 

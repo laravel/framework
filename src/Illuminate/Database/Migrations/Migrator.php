@@ -19,13 +19,24 @@ use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Str;
 use ReflectionClass;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
+use function array_slice;
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+
 class Migrator
 {
+    use InteractsWithTime;
+
     /**
      * The event dispatcher instance.
      *
@@ -98,11 +109,6 @@ class Migrator
 
     /**
      * Create a new migrator instance.
-     *
-     * @param  \Illuminate\Database\Migrations\MigrationRepositoryInterface  $repository
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
-     * @param  \Illuminate\Filesystem\Filesystem  $files
-     * @param  \Illuminate\Contracts\Events\Dispatcher|null  $dispatcher
      */
     public function __construct(
         MigrationRepositoryInterface $repository,
@@ -154,7 +160,7 @@ class Migrator
         $migrationsToSkip = $this->migrationsToSkip();
 
         return (new Collection($files))
-            ->reject(fn ($file) => in_array($migrationName = $this->getMigrationName($file), $ran) ||
+            ->reject(fn ($file): bool => in_array($migrationName = $this->getMigrationName($file), $ran) ||
                 in_array($migrationName, $migrationsToSkip)
             )
             ->values()
@@ -252,7 +258,7 @@ class Migrator
 
             $this->write(Task::class, $name, fn () => MigrationResult::Skipped->value);
         } else {
-            $this->write(Task::class, $name, fn () => $this->runMigration($migration, 'up', $name));
+            $this->writeMigrationTask($name, fn () => $this->runMigration($migration, 'up', $name));
 
             // Once we have run a migrations class, we will log that it was run in this
             // repository so that we don't try to run it next time we do a migration
@@ -283,7 +289,7 @@ class Migrator
             return [];
         }
 
-        return tap($this->rollbackMigrations($migrations, $paths, $options), function () {
+        return tap($this->rollbackMigrations($migrations, $paths, $options), function (): void {
             $this->output?->writeln('');
         });
     }
@@ -310,7 +316,6 @@ class Migrator
     /**
      * Rollback the given migrations.
      *
-     * @param  array  $migrations
      * @param  string[]|string  $paths
      * @param  array<string, mixed>  $options
      * @return string[]
@@ -370,7 +375,7 @@ class Migrator
             return [];
         }
 
-        return tap($this->resetMigrations($migrations, Arr::wrap($paths), $pretend), function () {
+        return tap($this->resetMigrations($migrations, Arr::wrap($paths), $pretend), function (): void {
             $this->output?->writeln('');
         });
     }
@@ -388,7 +393,7 @@ class Migrator
         // Since the getRan method that retrieves the migration name just gives us the
         // migration name, we will format the names into objects with the name as a
         // property on the objects so that we can pass it to the rollback method.
-        $migrations = (new Collection($migrations))->map(fn ($m) => (object) ['migration' => $m])->all();
+        $migrations = (new Collection($migrations))->map(fn ($m): object => (object) ['migration' => $m])->all();
 
         return $this->rollbackMigrations(
             $migrations, $paths, ['pretend' => $pretend]
@@ -416,7 +421,7 @@ class Migrator
             return $this->pretendToRun($instance, 'down');
         }
 
-        $this->write(Task::class, $name, fn () => $this->runMigration($instance, 'down', $name));
+        $this->writeMigrationTask($name, fn () => $this->runMigration($instance, 'down', $name));
 
         // Once we have successfully run the migration "down" we will remove it from
         // the migration repository so it will be considered to have not been run
@@ -438,7 +443,7 @@ class Migrator
             $migration->getConnection()
         );
 
-        $callback = function () use ($connection, $migration, $method, $name) {
+        $callback = function () use ($connection, $migration, $method, $name): void {
             if (method_exists($migration, $method)) {
                 $this->fireMigrationEvent(new MigrationStarted($migration, $method, $name));
 
@@ -473,7 +478,7 @@ class Migrator
      */
     protected function pretendToRun($migration, $method)
     {
-        $name = get_class($migration);
+        $name = $migration::class;
 
         $reflectionClass = new ReflectionClass($migration);
 
@@ -505,7 +510,7 @@ class Migrator
             $migration->getConnection()
         );
 
-        return $db->pretend(function () use ($db, $migration, $method) {
+        return $db->pretend(function () use ($db, $migration, $method): void {
             if (method_exists($migration, $method)) {
                 $this->runMethod($db, $migration, $method);
             }
@@ -549,7 +554,6 @@ class Migrator
     /**
      * Resolve a migration instance from a migration path.
      *
-     * @param  string  $path
      * @return object
      */
     protected function resolvePath(string $path)
@@ -586,9 +590,6 @@ class Migrator
 
     /**
      * Generate a migration class name based on the migration file name.
-     *
-     * @param  string  $migrationName
-     * @return string
      */
     protected function getMigrationClass(string $migrationName): string
     {
@@ -856,7 +857,6 @@ class Migrator
     /**
      * Set the output implementation that should be used by the console.
      *
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
      * @return $this
      */
     public function setOutput(OutputInterface $output)
@@ -883,6 +883,37 @@ class Migrator
                     $argument();
                 }
             }
+        }
+    }
+
+    /**
+     * Write a migration task to the console's output, splitting it over two lines when verbose.
+     *
+     * @param  string  $name
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    protected function writeMigrationTask($name, Closure $task)
+    {
+        if (! $this->output?->isVerbose()) {
+            return $this->write(Task::class, $name, $task);
+        }
+
+        $this->write(TwoColumnDetail::class, $name, '<fg=yellow;options=bold>RUNNING</>');
+
+        $startTime = microtime(true);
+
+        $result = '<fg=red;options=bold>FAIL</>';
+
+        try {
+            $task();
+
+            $result = '<fg=green;options=bold>DONE</>';
+        } finally {
+            $runTime = $this->runTimeForHumans($startTime);
+
+            $this->write(TwoColumnDetail::class, $name, "<fg=gray>$runTime</> $result");
         }
     }
 

@@ -9,16 +9,16 @@ use Illuminate\Tests\Database\Fixtures\Models\Integration\User;
 
 class EloquentCollectionFreshTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->timestamps();
         });
     }
 
-    public function testEloquentCollectionFresh()
+    public function testEloquentCollectionFresh(): void
     {
         User::insert([
             ['email' => 'laravel@framework.com'],

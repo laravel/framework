@@ -11,16 +11,16 @@ class CallCommandsTest extends TestCase
 {
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
-            Artisan::command('test:a', function () {
+        $this->afterApplicationCreated(function (): void {
+            Artisan::command('test:a', function (): void {
                 $this->call('view:clear');
             });
 
-            Artisan::command('test:b', function () {
+            Artisan::command('test:b', function (): void {
                 $this->call(ViewClearCommand::class);
             });
 
-            Artisan::command('test:c', function () {
+            Artisan::command('test:c', function (): void {
                 $this->call($this->laravel->make(ViewClearCommand::class));
             });
         });

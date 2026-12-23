@@ -15,6 +15,21 @@ use SortDirection;
 use Traversable;
 use WeakMap;
 
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function func_num_args;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
+
 class Arr
 {
     use Macroable;
@@ -190,7 +205,7 @@ class Arr
             foreach ($data as $key => $value) {
                 $newKey = $prefix.$key;
 
-                if (is_array($value) && ! empty($value) && $currentDepth < $depth) {
+                if (is_array($value) && $value !== [] && $currentDepth < $depth) {
                     $flatten($value, $newKey.'.', $currentDepth + 1);
                 } else {
                     $results[$newKey] = $value;
@@ -249,7 +264,7 @@ class Arr
     {
         $values = (array) $values;
 
-        return array_filter($array, function ($value) use ($values, $strict) {
+        return array_filter($array, function ($value) use ($values, $strict): bool {
             return ! in_array($value, $values, $strict);
         });
     }
@@ -496,7 +511,7 @@ class Arr
      */
     public static function get($array, $key, $default = null)
     {
-        if (! static::accessible($array)) {
+        if (! is_array($array) && ! $array instanceof ArrayAccess) {
             return value($default);
         }
 
@@ -504,7 +519,11 @@ class Arr
             return $array;
         }
 
-        if (static::exists($array, $key)) {
+        if (is_array($array)) {
+            if (array_key_exists(is_float($key) ? (string) $key : $key, $array)) {
+                return $array[$key];
+            }
+        } elseif (static::exists($array, $key)) {
             return $array[$key];
         }
 
@@ -513,7 +532,13 @@ class Arr
         }
 
         foreach (explode('.', $key) as $segment) {
-            if (static::accessible($array) && static::exists($array, $segment)) {
+            if (is_array($array)) {
+                if (! array_key_exists($segment, $array)) {
+                    return value($default);
+                }
+
+                $array = $array[$segment];
+            } elseif ($array instanceof ArrayAccess && static::exists($array, $segment)) {
                 $array = $array[$segment];
             } else {
                 return value($default);
@@ -541,12 +566,22 @@ class Arr
         foreach ($keys as $key) {
             $subKeyArray = $array;
 
-            if (static::exists($array, $key)) {
+            if (is_array($array)) {
+                if (array_key_exists(is_float($key) || is_null($key) ? (string) $key : $key, $array)) {
+                    continue;
+                }
+            } elseif (static::exists($array, $key)) {
                 continue;
             }
 
             foreach (explode('.', $key) as $segment) {
-                if (static::accessible($subKeyArray) && static::exists($subKeyArray, $segment)) {
+                if (is_array($subKeyArray)) {
+                    if (! array_key_exists($segment, $subKeyArray)) {
+                        return false;
+                    }
+
+                    $subKeyArray = $subKeyArray[$segment];
+                } elseif ($subKeyArray instanceof ArrayAccess && static::exists($subKeyArray, $segment)) {
                     $subKeyArray = $subKeyArray[$segment];
                 } else {
                     return false;
@@ -668,7 +703,6 @@ class Arr
      *
      * An array is "associative" if it doesn't have sequential numerical keys beginning with zero.
      *
-     * @param  array  $array
      * @return ($array is list ? false : true)
      */
     public static function isAssoc(array $array)
@@ -739,7 +773,7 @@ class Arr
      */
     public static function prependKeysWith($array, $prependWith)
     {
-        return static::mapWithKeys($array, fn ($item, $key) => [$prependWith.$key => $item]);
+        return static::mapWithKeys($array, fn ($item, $key): array => [$prependWith.$key => $item]);
     }
 
     /**
@@ -766,7 +800,7 @@ class Arr
     {
         $values = (array) $values;
 
-        return array_filter($array, function ($value) use ($values, $strict) {
+        return array_filter($array, function ($value) use ($values, $strict): bool {
             return in_array($value, $values, $strict);
         });
     }
@@ -782,7 +816,7 @@ class Arr
     {
         $keys = static::wrap($keys);
 
-        return static::map($array, function ($item) use ($keys) {
+        return static::map($array, function ($item) use ($keys): array {
             $result = [];
 
             foreach ($keys as $key) {
@@ -856,8 +890,6 @@ class Arr
     /**
      * Run a map over each of the items in the array.
      *
-     * @param  array  $array
-     * @param  callable  $callback
      * @return array
      */
     public static function map(array $array, callable $callback)
@@ -931,7 +963,7 @@ class Arr
      */
     public static function prepend($array, $value, $key = null)
     {
-        if (func_num_args() == 2) {
+        if (func_num_args() === 2) {
             array_unshift($array, $value);
         } else {
             $array = [$key => $value] + $array;
@@ -980,7 +1012,7 @@ class Arr
      */
     public static function random($array, $number = null, $preserveKeys = false)
     {
-        $requested = is_null($number) ? 1 : $number;
+        $requested = $number ?? 1;
 
         $count = count($array);
 
@@ -1058,11 +1090,6 @@ class Arr
     /**
      * Push an item into an array using "dot" notation.
      *
-     * @param  \ArrayAccess|array  $array
-     * @param  string|int|null  $key
-     * @param  mixed  $values
-     * @return \ArrayAccess|array
-     *
      * @phpstan-return ($array is array ? array : \ArrayAccess|array)
      */
     public static function push(ArrayAccess|array &$array, string|int|null $key, mixed ...$values): ArrayAccess|array
@@ -1088,8 +1115,12 @@ class Arr
     /**
      * Get the first item in the array, but only if exactly one item exists. Otherwise, throw an exception.
      *
-     * @param  array  $array
-     * @param  (callable(mixed, array-key): array)|null  $callback
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param  array<TKey, TValue>  $array
+     * @param  (callable(TValue, TKey): bool)|null  $callback
+     * @return TValue
      *
      * @throws \Illuminate\Support\ItemNotFoundException
      * @throws \Illuminate\Support\MultipleItemsFoundException
@@ -1283,7 +1314,7 @@ class Arr
      */
     public static function reject($array, callable $callback)
     {
-        return static::where($array, fn ($value, $key) => ! $callback($value, $key));
+        return static::where($array, fn ($value, $key): bool => ! $callback($value, $key));
     }
 
     /**
@@ -1323,7 +1354,7 @@ class Arr
      */
     public static function whereNotNull($array)
     {
-        return static::where($array, fn ($value) => ! is_null($value));
+        return static::where($array, fn ($value): bool => ! is_null($value));
     }
 
     /**

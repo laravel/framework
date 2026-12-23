@@ -45,8 +45,6 @@ class EnvironmentEncryptCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      */
     public function __construct(Filesystem $files)
     {
@@ -150,11 +148,6 @@ class EnvironmentEncryptCommand extends Command
 
     /**
      * Encrypt the environment file in readable format.
-     *
-     * @param  string  $contents
-     * @param  \Illuminate\Encryption\Encrypter  $encrypter
-     * @param  string|null  $previous
-     * @return string
      */
     protected function encryptWhileMaintainingReadability(string $contents, Encrypter $encrypter, ?string $previous = null): string
     {
@@ -198,10 +191,6 @@ class EnvironmentEncryptCommand extends Command
 
     /**
      * Authenticate the existing readable entries, preserving order and duplicate names.
-     *
-     * @param  string  $contents
-     * @param  \Illuminate\Encryption\Encrypter  $encrypter
-     * @return array
      */
     protected function readEncryptedEntries(string $contents, Encrypter $encrypter): array
     {
@@ -226,7 +215,7 @@ class EnvironmentEncryptCommand extends Command
 
             try {
                 $value = $encrypter->decryptString($encrypted);
-            } catch (Exception $e) {
+            } catch (Exception) {
                 $this->fail('Unable to decrypt the encrypted environment entry on line '.($index + 1).'.');
             }
 
@@ -241,7 +230,6 @@ class EnvironmentEncryptCommand extends Command
     /**
      * Parse the encryption key.
      *
-     * @param  string  $key
      * @return string
      */
     protected function parseKey(string $key)

@@ -65,7 +65,7 @@ class AuthEloquentUserProviderTest extends TestCase
 
     public function testRetrieveByCredentialsAcceptsCallback()
     {
-        $user = $this->newProvider()->retrieveByCredentials([function ($builder) {
+        $user = $this->newProvider()->retrieveByCredentials([function ($builder): void {
             $builder->where('username', 'dayle');
             $builder->whereIn('group', ['one', 'two']);
         }]);
@@ -153,13 +153,13 @@ class AuthEloquentUserProviderTest extends TestCase
 
     public function testRegistersQueryHandler()
     {
-        $callback = function ($builder) {
+        $callback = function ($builder): void {
             $builder->whereIn('group', ['one', 'two']);
         };
 
         $provider = $this->newProvider();
         $provider->withQuery($callback);
-        $user = $provider->retrieveByCredentials([function ($builder) {
+        $user = $provider->retrieveByCredentials([function ($builder): void {
             $builder->where('username', 'dayle');
         }]);
 

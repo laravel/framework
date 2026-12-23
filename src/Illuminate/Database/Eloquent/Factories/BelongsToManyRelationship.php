@@ -5,47 +5,28 @@ namespace Illuminate\Database\Eloquent\Factories;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
+use function call_user_func;
+use function is_callable;
+
 class BelongsToManyRelationship
 {
     /**
-     * The related factory instance.
-     *
-     * @var \Illuminate\Database\Eloquent\Factories\Factory|\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Model|array
-     */
-    protected $factory;
-
-    /**
-     * The pivot attributes / attribute resolver.
-     *
-     * @var callable|array
-     */
-    protected $pivot;
-
-    /**
-     * The relationship name.
-     *
-     * @var string
-     */
-    protected $relationship;
-
-    /**
      * Create a new attached relationship definition.
      *
-     * @param  \Illuminate\Database\Eloquent\Factories\Factory|\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Model|array  $factory
-     * @param  callable|array  $pivot
-     * @param  string  $relationship
+     * @param  \Illuminate\Database\Eloquent\Factories\Factory|\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Model|array  $factory  The related factory instance.
+     * @param  callable|array  $pivot  The pivot attributes / attribute resolver.
+     * @param  string  $relationship  The relationship name.
      */
-    public function __construct($factory, $pivot, $relationship)
-    {
-        $this->factory = $factory;
-        $this->pivot = $pivot;
-        $this->relationship = $relationship;
+    public function __construct(
+        protected $factory,
+        protected $pivot,
+        protected $relationship,
+    ) {
     }
 
     /**
      * Create the attached relationship for the given model.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
      * @return void
      */
     public function createFor(Model $model)
@@ -56,7 +37,7 @@ class BelongsToManyRelationship
             $relationship = $model->{$this->relationship}();
         }
 
-        Collection::wrap($factoryInstance ? $this->factory->prependState($relationship->getQuery()->pendingAttributes)->create([], $model) : $this->factory)->each(function ($attachable) use ($model) {
+        Collection::wrap($factoryInstance ? $this->factory->prependState($relationship->getQuery()->pendingAttributes)->create([], $model) : $this->factory)->each(function ($attachable) use ($model): void {
             $model->{$this->relationship}()->attach(
                 $attachable,
                 is_callable($this->pivot) ? call_user_func($this->pivot, $model) : $this->pivot

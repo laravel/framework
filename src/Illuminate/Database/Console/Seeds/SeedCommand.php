@@ -9,6 +9,8 @@ use Illuminate\Database\ConnectionResolverInterface as Resolver;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function in_array;
+
 #[AsCommand(name: 'db:seed')]
 class SeedCommand extends Command
 {
@@ -41,8 +43,6 @@ class SeedCommand extends Command
 
     /**
      * Create a new database seed command instance.
-     *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
      */
     public function __construct(Resolver $resolver)
     {
@@ -78,14 +78,14 @@ class SeedCommand extends Command
 
         if ($shouldReportProgress) {
             $this->components->twoColumnDetail(
-                get_class($seeder), '<fg=yellow;options=bold>RUNNING</>'
+                $seeder::class, '<fg=yellow;options=bold>RUNNING</>'
             );
         }
 
         $startTime = microtime(true);
 
         try {
-            Model::unguarded(function () use ($seeder) {
+            Model::unguarded(function () use ($seeder): void {
                 $seeder->__invoke();
             });
         } finally {
@@ -98,7 +98,7 @@ class SeedCommand extends Command
             $runTime = number_format((microtime(true) - $startTime) * 1000);
 
             $this->components->twoColumnDetail(
-                get_class($seeder), "<fg=gray>$runTime ms</> <fg=green;options=bold>DONE</>"
+                $seeder::class, "<fg=gray>$runTime ms</> <fg=green;options=bold>DONE</>"
             );
 
             $this->newLine();

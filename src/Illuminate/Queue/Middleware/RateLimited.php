@@ -8,6 +8,7 @@ use Illuminate\Container\Container;
 use Illuminate\Support\Collection;
 
 use function Illuminate\Support\enum_value;
+use function is_null;
 
 class RateLimited
 {
@@ -73,7 +74,7 @@ class RateLimited
         return $this->handleJob(
             $job,
             $next,
-            Collection::wrap($limiterResponse)->map(function ($limit) {
+            Collection::wrap($limiterResponse)->map(function ($limit): object {
                 return (object) [
                     'key' => md5($this->limiterName.$limit->key),
                     'maxAttempts' => $limit->maxAttempts,
@@ -88,7 +89,6 @@ class RateLimited
      *
      * @param  mixed  $job
      * @param  callable  $next
-     * @param  array  $limits
      * @return mixed
      */
     protected function handleJob($job, $next, array $limits)

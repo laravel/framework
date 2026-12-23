@@ -6,6 +6,8 @@ use Closure;
 use LogicException;
 use Throwable;
 
+use function is_null;
+
 class MiddlewareNameResolver
 {
     /**

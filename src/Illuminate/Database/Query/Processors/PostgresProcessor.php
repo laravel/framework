@@ -4,12 +4,13 @@ namespace Illuminate\Database\Query\Processors;
 
 use Illuminate\Database\Query\Builder;
 
+use function is_object;
+
 class PostgresProcessor extends Processor
 {
     /**
      * Process an "insert get ID" query.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  string  $sql
      * @param  array  $values
      * @param  string|null  $sequence
@@ -33,7 +34,7 @@ class PostgresProcessor extends Processor
     /** @inheritDoc */
     public function processTypes($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [
@@ -77,7 +78,7 @@ class PostgresProcessor extends Processor
     /** @inheritDoc */
     public function processColumns($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             $autoincrement = $result->default !== null && str_starts_with($result->default, 'nextval(');
@@ -106,7 +107,7 @@ class PostgresProcessor extends Processor
     /** @inheritDoc */
     public function processIndexes($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [
@@ -122,7 +123,7 @@ class PostgresProcessor extends Processor
     /** @inheritDoc */
     public function processForeignKeys($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [

@@ -30,7 +30,7 @@ class PostFactory extends Factory
 
 assertType('UserFactory', $factory = UserFactory::new());
 assertType('UserFactory', UserFactory::new(['string' => 'string']));
-assertType('UserFactory', UserFactory::new(function ($attributes) {
+assertType('UserFactory', UserFactory::new(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
@@ -44,7 +44,7 @@ assertType('UserFactory', $factory->configure());
 
 assertType('array<int|string, mixed>', $factory->raw());
 assertType('array<int|string, mixed>', $factory->raw(['string' => 'string']));
-assertType('array<int|string, mixed>', $factory->raw(function ($attributes) {
+assertType('array<int|string, mixed>', $factory->raw(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
@@ -52,7 +52,7 @@ assertType('array<int|string, mixed>', $factory->raw(function ($attributes) {
 
 assertType('User', $factory->createOne());
 assertType('User', $factory->createOne(['string' => 'string']));
-assertType('User', $factory->createOne(function ($attributes) {
+assertType('User', $factory->createOne(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
@@ -60,7 +60,7 @@ assertType('User', $factory->createOne(function ($attributes) {
 
 assertType('User', $factory->createOneQuietly());
 assertType('User', $factory->createOneQuietly(['string' => 'string']));
-assertType('User', $factory->createOneQuietly(function ($attributes) {
+assertType('User', $factory->createOneQuietly(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
@@ -76,7 +76,7 @@ assertType('Illuminate\Database\Eloquent\Collection<int, User>', $factory->creat
 
 assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->create());
 assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->create(['string' => 'string']));
-assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->create(function ($attributes) {
+assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->create(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
@@ -84,7 +84,7 @@ assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->
 
 assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->createQuietly());
 assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->createQuietly(['string' => 'string']));
-assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->createQuietly(function ($attributes) {
+assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->createQuietly(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
@@ -95,7 +95,7 @@ assertType('Closure(): (Illuminate\Database\Eloquent\Collection<int, User>|User)
 
 assertType('User', $factory->makeOne());
 assertType('User', $factory->makeOne(['string' => 'string']));
-assertType('User', $factory->makeOne(function ($attributes) {
+assertType('User', $factory->makeOne(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
@@ -103,19 +103,19 @@ assertType('User', $factory->makeOne(function ($attributes) {
 
 assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->make());
 assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->make(['string' => 'string']));
-assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->make(function ($attributes) {
+assertType('Illuminate\Database\Eloquent\Collection<int, User>|User', $factory->make(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
 }));
 
 assertType('UserFactory', $factory->state(['string' => 'string']));
-assertType('UserFactory', $factory->state(function ($attributes) {
+assertType('UserFactory', $factory->state(function ($attributes): array {
     assertType('array<string, mixed>', $attributes);
 
     return ['string' => 'string'];
 }));
-assertType('UserFactory', $factory->state(function ($attributes, $model) {
+assertType('UserFactory', $factory->state(function ($attributes, $model): array {
     assertType('array<string, mixed>', $attributes);
     assertType('Illuminate\Database\Eloquent\Model|null', $model);
 
@@ -128,20 +128,20 @@ assertType('UserFactory', $factory->has($factory));
 
 assertType('UserFactory', $factory->hasAttached($factory, ['string' => 'string']));
 assertType('UserFactory', $factory->hasAttached($factory->createOne(), ['string' => 'string']));
-assertType('UserFactory', $factory->hasAttached($factory->createOne(), function () {
+assertType('UserFactory', $factory->hasAttached($factory->createOne(), function (): array {
     return ['string' => 'string'];
 }));
 
 assertType('UserFactory', $factory->for($factory));
 assertType('UserFactory', $factory->for($factory->createOne()));
 
-assertType('UserFactory', $factory->afterMaking(function ($user) {
+assertType('UserFactory', $factory->afterMaking(function ($user): string {
     assertType('User', $user);
 
     return 'string';
 }));
 
-assertType('UserFactory', $factory->afterCreating(function ($user) {
+assertType('UserFactory', $factory->afterCreating(function ($user): string {
     assertType('User', $user);
 
     return 'string';
@@ -179,13 +179,13 @@ Factory::guessFactoryNamesUsing(function (string $modelName) {
 
 UserFactory::new()->has(
     PostFactory::new()
-        ->state(function ($attributes, $user) {
+        ->state(function ($attributes, $user): array {
             assertType('array<string, mixed>', $attributes);
             assertType('Illuminate\Database\Eloquent\Model|null', $user);
 
             return ['user_id' => $user?->getKey()];
         })
-        ->prependState(function ($attributes, $user) {
+        ->prependState(function ($attributes, $user): array {
             assertType('array<string, mixed>', $attributes);
             assertType('Illuminate\Database\Eloquent\Model|null', $user);
 

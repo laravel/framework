@@ -13,14 +13,14 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresOperatingSystem('Linux|Darwin')]
 class JoinLateralTest extends PostgresTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id('id');
             $table->string('name');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->id('id');
             $table->string('title');
             $table->integer('rating');
@@ -28,7 +28,7 @@ class JoinLateralTest extends PostgresTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('posts');
         Schema::drop('users');
@@ -50,7 +50,7 @@ class JoinLateralTest extends PostgresTestCase
         ]);
     }
 
-    public function testJoinLateral()
+    public function testJoinLateral(): void
     {
         $subquery = DB::table('posts')
             ->select('title as best_post_title', 'rating as best_post_rating')
@@ -75,7 +75,7 @@ class JoinLateralTest extends PostgresTestCase
         $this->assertCount(0, $userWithoutPosts);
     }
 
-    public function testLeftJoinLateral()
+    public function testLeftJoinLateral(): void
     {
         $subquery = DB::table('posts')
             ->select('title as best_post_title', 'rating as best_post_rating')

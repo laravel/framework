@@ -20,7 +20,7 @@ use Orchestra\Testbench\TestCase;
 
 class SendingNotificationsWithLocaleTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.driver', 'array');
 
@@ -43,14 +43,14 @@ class SendingNotificationsWithLocaleTest extends TestCase
     {
         parent::setUp();
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->string('name')->nullable();
         });
     }
 
-    public function testMailIsSentWithDefaultLocale()
+    public function testMailIsSentWithDefaultLocale(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -64,7 +64,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailIsSentWithFacadeSelectedLocale()
+    public function testMailIsSentWithFacadeSelectedLocale(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -78,7 +78,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailIsSentWithFacadeSelectedLocaleAfterAnotherNotificationWasSent()
+    public function testMailIsSentWithFacadeSelectedLocaleAfterAnotherNotificationWasSent(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -94,7 +94,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         $this->assertStringContainsString('bonjour', $messages[1]->toString());
     }
 
-    public function testFacadeSelectedLocaleIsNotUsedForLaterNotifications()
+    public function testFacadeSelectedLocaleIsNotUsedForLaterNotifications(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -112,7 +112,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         $this->assertStringNotContainsString('bonjour', $messages[2]->toString());
     }
 
-    public function testMailIsSentWithNotificationSelectedLocale()
+    public function testMailIsSentWithNotificationSelectedLocale(): void
     {
         $users = [
             NotifiableLocalizedUser::forceCreate([
@@ -136,7 +136,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailableIsSentWithSelectedLocale()
+    public function testMailableIsSentWithSelectedLocale(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -150,11 +150,11 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailIsSentWithLocaleUpdatedListenersCalled()
+    public function testMailIsSentWithLocaleUpdatedListenersCalled(): void
     {
         Carbon::setTestNow('2018-07-25');
 
-        Event::listen(LocaleUpdated::class, function ($event) {
+        Event::listen(LocaleUpdated::class, function ($event): void {
             Carbon::setLocale($event->locale);
         });
 
@@ -178,7 +178,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         $this->assertSame('en', Carbon::getLocale());
     }
 
-    public function testLocaleIsSentWithNotifiablePreferredLocale()
+    public function testLocaleIsSentWithNotifiablePreferredLocale(): void
     {
         $recipient = new NotifiableEmailLocalePreferredUser([
             'email' => 'test@mail.com',
@@ -192,7 +192,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testLocaleIsSentWithNotifiablePreferredLocaleForMultipleRecipients()
+    public function testLocaleIsSentWithNotifiablePreferredLocaleForMultipleRecipients(): void
     {
         $recipients = [
             new NotifiableEmailLocalePreferredUser([
@@ -223,7 +223,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testLocaleIsSentWithNotificationSelectedLocaleOverridingNotifiablePreferredLocale()
+    public function testLocaleIsSentWithNotificationSelectedLocaleOverridingNotifiablePreferredLocale(): void
     {
         $recipient = new NotifiableEmailLocalePreferredUser([
             'email' => 'test@mail.com',
@@ -239,7 +239,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testLocaleIsSentWithFacadeSelectedLocaleOverridingNotifiablePreferredLocale()
+    public function testLocaleIsSentWithFacadeSelectedLocaleOverridingNotifiablePreferredLocale(): void
     {
         $recipient = new NotifiableEmailLocalePreferredUser([
             'email' => 'test@mail.com',
@@ -281,7 +281,7 @@ class NotifiableEmailLocalePreferredUser extends Model implements HasLocalePrefe
 
 class GreetingMailNotification extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -296,7 +296,7 @@ class GreetingMailNotification extends Notification
 
 class GreetingMailNotificationWithMailable extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }

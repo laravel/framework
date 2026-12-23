@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabasePostgresConnectionTest extends TestCase
 {
-    public function testBooleanBindingsAreStringifiedWhenUsingEmulatedPrepares()
+    public function testBooleanBindingsAreStringifiedWhenUsingEmulatedPrepares(): void
     {
         $connection = new PostgresConnection(new DatabasePostgresConnectionTestMockPDO, 'database', '', [
             'options' => [
@@ -19,7 +19,7 @@ class DatabasePostgresConnectionTest extends TestCase
         $this->assertSame(['true', 'false'], $connection->prepareBindings([true, false]));
     }
 
-    public function testBooleanBindingsAreStringifiedWhenUsingTruthyEmulatedPreparesOption()
+    public function testBooleanBindingsAreStringifiedWhenUsingTruthyEmulatedPreparesOption(): void
     {
         $connection = new PostgresConnection(new DatabasePostgresConnectionTestMockPDO, 'database', '', [
             'options' => [
@@ -30,7 +30,7 @@ class DatabasePostgresConnectionTest extends TestCase
         $this->assertSame(['true', 'false'], $connection->prepareBindings([true, false]));
     }
 
-    public function testBooleanBindingsUseDefaultIntegerConversionWhenNotUsingEmulatedPrepares()
+    public function testBooleanBindingsUseDefaultIntegerConversionWhenNotUsingEmulatedPrepares(): void
     {
         $connection = new PostgresConnection(new DatabasePostgresConnectionTestMockPDO, 'database', '', [
             'options' => [
@@ -41,7 +41,7 @@ class DatabasePostgresConnectionTest extends TestCase
         $this->assertSame([1, 0], $connection->prepareBindings([true, false]));
     }
 
-    public function testBooleanBindingsUseReadPdoConfigWhenReadConnectionIsActive()
+    public function testBooleanBindingsUseReadPdoConfigWhenReadConnectionIsActive(): void
     {
         $connection = new PostgresConnection(new DatabasePostgresConnectionTestMockPDO, 'database', '', [
             'options' => [
@@ -58,7 +58,7 @@ class DatabasePostgresConnectionTest extends TestCase
         $this->assertSame(['true', 'false'], $connection->prepareBindings([true, false]));
     }
 
-    public function testBooleanBindingsUseDirectPdoConfigWhenDirectConnectionIsActive()
+    public function testBooleanBindingsUseDirectPdoConfigWhenDirectConnectionIsActive(): void
     {
         $connection = new PostgresConnection(new DatabasePostgresConnectionTestMockPDO, 'database', '', [
             'options' => [

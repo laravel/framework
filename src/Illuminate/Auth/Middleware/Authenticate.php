@@ -8,6 +8,8 @@ use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Http\Request;
 
+use function call_user_func;
+
 class Authenticate implements AuthenticatesRequests
 {
     /**
@@ -26,8 +28,6 @@ class Authenticate implements AuthenticatesRequests
 
     /**
      * Create a new middleware instance.
-     *
-     * @param  \Illuminate\Contracts\Auth\Factory  $auth
      */
     public function __construct(Auth $auth)
     {
@@ -50,7 +50,6 @@ class Authenticate implements AuthenticatesRequests
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @param  string  ...$guards
      * @return mixed
      *
@@ -67,14 +66,13 @@ class Authenticate implements AuthenticatesRequests
      * Determine if the user is logged in to any of the given guards.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  array  $guards
      * @return void
      *
      * @throws \Illuminate\Auth\AuthenticationException
      */
     protected function authenticate($request, array $guards)
     {
-        if (empty($guards)) {
+        if ($guards === []) {
             $guards = [null];
         }
 
@@ -91,7 +89,6 @@ class Authenticate implements AuthenticatesRequests
      * Handle an unauthenticated user.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  array  $guards
      * @return never
      *
      * @throws \Illuminate\Auth\AuthenticationException
@@ -108,7 +105,6 @@ class Authenticate implements AuthenticatesRequests
     /**
      * Get the path the user should be redirected to when they are not authenticated.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return string|null
      */
     protected function redirectTo(Request $request)
@@ -121,7 +117,6 @@ class Authenticate implements AuthenticatesRequests
     /**
      * Specify the callback that should be used to generate the redirect path.
      *
-     * @param  callable  $redirectToCallback
      * @return void
      */
     public static function redirectUsing(callable $redirectToCallback)

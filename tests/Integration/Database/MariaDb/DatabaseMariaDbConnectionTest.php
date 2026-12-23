@@ -18,23 +18,23 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     const JSON_COL = 'json_col';
     const FLOAT_VAL = 0.2;
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable(self::TABLE)) {
-            Schema::create(self::TABLE, function (Blueprint $table) {
+            Schema::create(self::TABLE, function (Blueprint $table): void {
                 $table->json(self::JSON_COL)->nullable();
                 $table->float(self::FLOAT_COL)->nullable();
             });
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop(self::TABLE);
     }
 
     #[DataProvider('floatComparisonsDataProvider')]
-    public function testJsonFloatComparison($value, $operator, $shouldMatch)
+    public function testJsonFloatComparison($value, $operator, $shouldMatch): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => '{"rank":'.self::FLOAT_VAL.'}']);
 
@@ -45,7 +45,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         );
     }
 
-    public static function floatComparisonsDataProvider()
+    public static function floatComparisonsDataProvider(): array
     {
         return [
             [0.2, '=', true],
@@ -60,7 +60,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         ];
     }
 
-    public function testFloatValueStoredCorrectly()
+    public function testFloatValueStoredCorrectly(): void
     {
         DB::table(self::TABLE)->insert([self::FLOAT_COL => self::FLOAT_VAL]);
 
@@ -68,7 +68,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     }
 
     #[DataProvider('jsonWhereNullDataProvider')]
-    public function testJsonWhereNull($expected, $key, array $value = ['value' => 123])
+    public function testJsonWhereNull($expected, $key, array $value = ['value' => 123]): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => json_encode($value)]);
 
@@ -76,14 +76,14 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     }
 
     #[DataProvider('jsonWhereNullDataProvider')]
-    public function testJsonWhereNotNull($expected, $key, array $value = ['value' => 123])
+    public function testJsonWhereNotNull($expected, $key, array $value = ['value' => 123]): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => json_encode($value)]);
 
         $this->assertSame(! $expected, DB::table(self::TABLE)->whereNotNull(self::JSON_COL.'->'.$key)->exists());
     }
 
-    public static function jsonWhereNullDataProvider()
+    public static function jsonWhereNullDataProvider(): array
     {
         return [
             'key not exists' => [true, 'invalid'],
@@ -105,7 +105,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         ];
     }
 
-    public function testJsonPathUpdate()
+    public function testJsonPathUpdate(): void
     {
         DB::table(self::TABLE)->insert([
             [self::JSON_COL => '{"foo":["bar"]}'],
@@ -118,7 +118,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     }
 
     #[DataProvider('jsonContainsKeyDataProvider')]
-    public function testWhereJsonContainsKey($count, $column)
+    public function testWhereJsonContainsKey($count, $column): void
     {
         DB::table(self::TABLE)->insert([
             ['json_col' => '{"foo":{"bar":["baz"]}}'],
@@ -131,7 +131,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         $this->assertSame($count, DB::table(self::TABLE)->whereJsonContainsKey($column)->count());
     }
 
-    public function testLastCommitReadAfterWrite()
+    public function testLastCommitReadAfterWrite(): void
     {
         if (! DB::scalar('select @@log_bin')) {
             $this->markTestSkipped('Commit IDs require log_bin = ON.');
@@ -150,7 +150,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         $this->assertFalse(DB::hasCommitId('4294967295-4294967295-18446744073709551615'));
     }
 
-    public static function jsonContainsKeyDataProvider()
+    public static function jsonContainsKeyDataProvider(): array
     {
         return [
             'string key' => [4, 'json_col->foo'],

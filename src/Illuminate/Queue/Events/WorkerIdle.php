@@ -8,10 +8,6 @@ class WorkerIdle
 {
     /**
      * Create a new event instance.
-     *
-     * @param  string  $connectionName
-     * @param  string  $queue
-     * @param  \Illuminate\Queue\WorkerOptions  $workerOptions
      */
     public function __construct(
         public string $connectionName,

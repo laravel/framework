@@ -9,6 +9,8 @@ use ReflectionClass;
 use ReflectionMethod;
 use Throwable;
 
+use function count;
+
 trait CanConfigureMigrationCommands
 {
     /**

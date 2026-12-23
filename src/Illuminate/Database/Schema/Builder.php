@@ -11,6 +11,12 @@ use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_null;
+use function is_string;
+
 class Builder
 {
     use Macroable;
@@ -57,8 +63,6 @@ class Builder
 
     /**
      * Create a new database Schema manager.
-     *
-     * @param  \Illuminate\Database\Connection  $connection
      */
     public function __construct(Connection $connection)
     {
@@ -88,7 +92,6 @@ class Builder
     /**
      * Set the default morph key type for migrations.
      *
-     * @param  string  $type
      * @return void
      *
      * @throws \InvalidArgumentException
@@ -173,7 +176,7 @@ class Builder
         $table = $this->connection->getTablePrefix().$table;
 
         if ($sql = $this->grammar->compileTableExists($schema, $table)) {
-            return (bool) $this->connection->scalar($sql);
+            return (bool) $this->connection->scalar($sql, [], false);
         }
 
         foreach ($this->getTables($schema ?? $this->getCurrentSchemaName()) as $value) {
@@ -291,9 +294,6 @@ class Builder
     /**
      * Execute a table builder callback if the given table has a given column.
      *
-     * @param  string  $table
-     * @param  string  $column
-     * @param  \Closure  $callback
      * @return void
      */
     public function whenTableHasColumn(string $table, string $column, Closure $callback)
@@ -306,9 +306,6 @@ class Builder
     /**
      * Execute a table builder callback if the given table doesn't have a given column.
      *
-     * @param  string  $table
-     * @param  string  $column
-     * @param  \Closure  $callback
      * @return void
      */
     public function whenTableDoesntHaveColumn(string $table, string $column, Closure $callback)
@@ -321,10 +318,6 @@ class Builder
     /**
      * Execute a table builder callback if the given table has a given index.
      *
-     * @param  string  $table
-     * @param  string|array  $index
-     * @param  \Closure  $callback
-     * @param  string|null  $type
      * @return void
      */
     public function whenTableHasIndex(string $table, string|array $index, Closure $callback, ?string $type = null)
@@ -337,10 +330,6 @@ class Builder
     /**
      * Execute a table builder callback if the given table doesn't have a given index.
      *
-     * @param  string  $table
-     * @param  string|array  $index
-     * @param  \Closure  $callback
-     * @param  string|null  $type
      * @return void
      */
     public function whenTableDoesntHaveIndex(string $table, string|array $index, Closure $callback, ?string $type = null)
@@ -520,7 +509,6 @@ class Builder
      * Modify a table on the schema.
      *
      * @param  string  $table
-     * @param  \Closure  $callback
      * @return void
      */
     public function table($table, Closure $callback)
@@ -532,12 +520,11 @@ class Builder
      * Create a new table on the schema.
      *
      * @param  string  $table
-     * @param  \Closure  $callback
      * @return void
      */
     public function create($table, Closure $callback)
     {
-        $this->build(tap($this->createBlueprint($table), function ($blueprint) use ($callback) {
+        $this->build(tap($this->createBlueprint($table), function ($blueprint) use ($callback): void {
             $blueprint->create();
 
             $callback($blueprint);
@@ -552,7 +539,7 @@ class Builder
      */
     public function drop($table)
     {
-        $this->build(tap($this->createBlueprint($table), function ($blueprint) {
+        $this->build(tap($this->createBlueprint($table), function ($blueprint): void {
             $blueprint->drop();
         }));
     }
@@ -565,7 +552,7 @@ class Builder
      */
     public function dropIfExists($table)
     {
-        $this->build(tap($this->createBlueprint($table), function ($blueprint) {
+        $this->build(tap($this->createBlueprint($table), function ($blueprint): void {
             $blueprint->dropIfExists();
         }));
     }
@@ -579,7 +566,7 @@ class Builder
      */
     public function dropColumns($table, $columns)
     {
-        $this->table($table, function (Blueprint $blueprint) use ($columns) {
+        $this->table($table, function (Blueprint $blueprint) use ($columns): void {
             $blueprint->dropColumn($columns);
         });
     }
@@ -629,7 +616,7 @@ class Builder
      */
     public function rename($from, $to)
     {
-        $this->build(tap($this->createBlueprint($from), function ($blueprint) use ($to) {
+        $this->build(tap($this->createBlueprint($from), function ($blueprint) use ($to): void {
             $blueprint->rename($to);
         }));
     }
@@ -714,7 +701,6 @@ class Builder
     /**
      * Execute the blueprint to build / modify the table.
      *
-     * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
      * @return void
      */
     protected function build(Blueprint $blueprint)
@@ -726,7 +712,6 @@ class Builder
      * Create a new command set with a Closure.
      *
      * @param  string  $table
-     * @param  \Closure|null  $callback
      * @return \Illuminate\Database\Schema\Blueprint
      */
     protected function createBlueprint($table, ?Closure $callback = null)

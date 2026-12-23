@@ -21,7 +21,7 @@ class ValidationNotPwnedVerifierTest extends TestCase
     }
 
     #[DataProvider('dataProviderEmptyValues')]
-    public function testEmptyValues($password): void
+    public function testEmptyValues(string|bool|int $password): void
     {
         $http = new HttpFactory;
         $http->fake();
@@ -42,7 +42,7 @@ class ValidationNotPwnedVerifierTest extends TestCase
         yield 'zero' => [0];
     }
 
-    public function testApiResponseGoesWrong()
+    public function testApiResponseGoesWrong(): void
     {
         $http = new HttpFactory;
         $http->fake(['api.pwnedpasswords.com/*' => HttpFactory::response('', 200)]);
@@ -56,7 +56,7 @@ class ValidationNotPwnedVerifierTest extends TestCase
         $http->assertSentCount(1);
     }
 
-    public function testApiGoesDown()
+    public function testApiGoesDown(): void
     {
         $http = new HttpFactory;
         $http->fake(['api.pwnedpasswords.com/*' => HttpFactory::response('', 500)]);
@@ -70,7 +70,7 @@ class ValidationNotPwnedVerifierTest extends TestCase
         $http->assertSentCount(1);
     }
 
-    public function testMagicHashDoesNotCauseFalsePositive()
+    public function testMagicHashDoesNotCauseFalsePositive(): void
     {
         // "aaroZmOk" produces a SHA-1 hash that is all digits prefixed with "0E",
         // which PHP treats as scientific notation (zero) during loose comparison,
@@ -90,16 +90,16 @@ class ValidationNotPwnedVerifierTest extends TestCase
             'threshold' => 0,
         ]));
 
-        $http->assertSent(fn ($request) => $request->url() === 'https://api.pwnedpasswords.com/range/'.$hashPrefix
+        $http->assertSent(fn ($request): bool => $request->url() === 'https://api.pwnedpasswords.com/range/'.$hashPrefix
             && $request->hasHeader('Add-Padding'));
     }
 
-    public function testDnsDown()
+    public function testDnsDown(): void
     {
         $container = Container::getInstance();
 
         $exceptionHandler = new ExceptionHandlerFake(new Handler($container));
-        $container->bind(ExceptionHandler::class, function () use ($exceptionHandler) {
+        $container->bind(ExceptionHandler::class, function () use ($exceptionHandler): ExceptionHandlerFake {
             return $exceptionHandler;
         });
 

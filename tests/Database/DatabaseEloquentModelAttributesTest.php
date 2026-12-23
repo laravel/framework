@@ -580,6 +580,32 @@ class DatabaseEloquentModelAttributesTest extends TestCase
 
         $this->assertSame('primary', $model->getConnectionName());
     }
+
+    public function test_class_attributes_are_not_resolved_again_after_clearing_booted_models(): void
+    {
+        $table = ModelWithAttributesResolvedOnce::tableAttribute();
+
+        Model::clearBootedModels();
+        $model = new ModelWithAttributesResolvedOnce;
+
+        $this->assertSame($table, ModelWithAttributesResolvedOnce::tableAttribute());
+        $this->assertSame('resolved_once', $model->getTable());
+        $this->assertSame(['name'], $model->getFillable());
+        $this->assertSame(['secret'], $model->getHidden());
+        $this->assertSame(['url'], $model->getAppends());
+    }
+}
+
+#[Table('resolved_once')]
+#[Fillable(['name'])]
+#[Hidden(['secret'])]
+#[Appends(['url'])]
+class ModelWithAttributesResolvedOnce extends Model
+{
+    public static function tableAttribute(): ?Table
+    {
+        return static::resolveClassAttribute(Table::class);
+    }
 }
 
 enum ConnectionUnitEnum

@@ -24,14 +24,14 @@ class DatabaseEloquentRelationNoConstraintsTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
-        DB::schema()->create('users', function ($table) {
+        DB::schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        DB::schema()->create('tokens', function ($table) {
+        DB::schema()->create('tokens', function ($table): void {
             $table->increments('id');
             $table->string('tokenable_type');
             $table->unsignedInteger('tokenable_id');
@@ -47,7 +47,7 @@ class DatabaseEloquentRelationNoConstraintsTest extends TestCase
         DB::schema()->drop('tokens');
     }
 
-    public function testRelationshipAccessWhileResolvingEagerLoadPreservesConstraints()
+    public function testRelationshipAccessWhileResolvingEagerLoadPreservesConstraints(): void
     {
         $admin = NoConstraintsTestUser::create(['name' => 'Admin User']);
         $normalUser = NoConstraintsTestUser::create(['name' => 'Normal User']);
@@ -66,7 +66,7 @@ class DatabaseEloquentRelationNoConstraintsTest extends TestCase
         ));
     }
 
-    public function testRelationshipAccessInsideExplicitNoConstraintsRemainsUnconstrained()
+    public function testRelationshipAccessInsideExplicitNoConstraintsRemainsUnconstrained(): void
     {
         $admin = NoConstraintsTestUser::create(['name' => 'Admin User']);
         $normalUser = NoConstraintsTestUser::create(['name' => 'Normal User']);

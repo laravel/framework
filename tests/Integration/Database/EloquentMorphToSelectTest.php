@@ -10,14 +10,14 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentMorphToSelectTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -27,26 +27,26 @@ class EloquentMorphToSelectTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($post)->save();
     }
 
-    public function testSelect()
+    public function testSelect(): void
     {
         $comments = Comment::with('commentable:id')->get();
 
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testSelectRaw()
+    public function testSelectRaw(): void
     {
-        $comments = Comment::with(['commentable' => function ($query) {
+        $comments = Comment::with(['commentable' => function ($query): void {
             $query->selectRaw('id');
         }])->get();
 
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testSelectSub()
+    public function testSelectSub(): void
     {
-        $comments = Comment::with(['commentable' => function ($query) {
-            $query->selectSub(function ($query) {
+        $comments = Comment::with(['commentable' => function ($query): void {
+            $query->selectSub(function ($query): void {
                 $query->select('id');
             }, 'id');
         }])->get();
@@ -54,16 +54,16 @@ class EloquentMorphToSelectTest extends DatabaseTestCase
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testAddSelect()
+    public function testAddSelect(): void
     {
-        $comments = Comment::with(['commentable' => function ($query) {
+        $comments = Comment::with(['commentable' => function ($query): void {
             $query->addSelect('id');
         }])->get();
 
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testLazyLoading()
+    public function testLazyLoading(): void
     {
         $comment = Comment::first();
         $post = $comment->commentable()->select('id')->first();

@@ -9,36 +9,36 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentWithCountTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('one', function (Blueprint $table) {
+        Schema::create('one', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('two', function (Blueprint $table) {
+        Schema::create('two', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('one_id');
         });
 
-        Schema::create('three', function (Blueprint $table) {
+        Schema::create('three', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('two_id');
         });
 
-        Schema::create('four', function (Blueprint $table) {
+        Schema::create('four', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('one_id');
         });
     }
 
-    public function testItBasic()
+    public function testItBasic(): void
     {
         $one = Model1::create();
         $two = $one->twos()->Create();
         $two->threes()->Create();
 
         $results = Model1::withCount([
-            'twos' => function ($query) {
+            'twos' => function ($query): void {
                 $query->where('id', '>=', 1);
             },
         ]);
@@ -48,7 +48,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         ], $results->get()->toArray());
     }
 
-    public function testGlobalScopes()
+    public function testGlobalScopes(): void
     {
         $one = Model1::create();
         $one->fours()->create();
@@ -60,7 +60,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         $this->assertEquals(1, $result->all_fours_count);
     }
 
-    public function testWithExists()
+    public function testWithExists(): void
     {
         Model1::create()->twos()->create();
         Model1::create();
@@ -69,7 +69,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         $this->assertSame([true, false], Model1::orderBy('id')->get()->loadExists('twos')->pluck('twos_exists')->all());
     }
 
-    public function testSortingScopes()
+    public function testSortingScopes(): void
     {
         $one = Model1::create();
         $one->twos()->create();
@@ -110,11 +110,11 @@ class Model2 extends Model
     protected $guarded = [];
     protected $withCount = ['threes'];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::addGlobalScope('app', function ($builder) {
+        static::addGlobalScope('app', function ($builder): void {
             $builder->latest();
         });
     }
@@ -131,11 +131,11 @@ class Model3 extends Model
     public $timestamps = false;
     protected $guarded = [];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::addGlobalScope('app', function ($builder) {
+        static::addGlobalScope('app', function ($builder): void {
             $builder->where('id', '>', 0);
         });
     }
@@ -147,11 +147,11 @@ class Model4 extends Model
     public $timestamps = false;
     protected $guarded = [];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::addGlobalScope('app', function ($builder) {
+        static::addGlobalScope('app', function ($builder): void {
             $builder->where('id', '>', 1);
         });
     }

@@ -32,6 +32,8 @@ use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
 
+use function in_array;
+
 abstract class InterventionDriver implements Driver
 {
     /**
@@ -114,7 +116,7 @@ abstract class InterventionDriver implements Driver
                 $transformation instanceof Sharpen => $image->sharpen($transformation->amount),
                 $transformation instanceof FlipVertically => $image->flip(Direction::VERTICAL),
                 $transformation instanceof FlipHorizontally => $image->flip(Direction::HORIZONTAL),
-                default => throw new ImageException('The image transformation ['.get_class($transformation).'] is not supported.'),
+                default => throw new ImageException('The image transformation ['.$transformation::class.'] is not supported.'),
             };
         }
 

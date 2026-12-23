@@ -5,13 +5,14 @@ namespace Illuminate\Http\Middleware;
 use Closure;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 
+use function ini_get;
+
 class ValidatePostSize
 {
     /**
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      *
      * @throws \Illuminate\Http\Exceptions\PostTooLargeException

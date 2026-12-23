@@ -8,6 +8,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
+use function count;
+use function func_num_args;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
+use function sprintf;
+
 class PostgresGrammar extends Grammar
 {
     /**
@@ -49,7 +57,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a basic where clause.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
      * @return string
      */
@@ -70,7 +77,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a bitwise operator where clause.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
      * @return string
      */
@@ -86,7 +92,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a "where like" clause.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
      * @return string
      */
@@ -102,7 +107,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a "where date" clause.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
      * @return string
      */
@@ -121,7 +125,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a "where time" clause.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
      * @return string
      */
@@ -141,7 +144,6 @@ class PostgresGrammar extends Grammar
      * Compile a date based where clause.
      *
      * @param  string  $type
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
      * @return string
      */
@@ -155,7 +157,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a "where fulltext" clause.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
      * @return string
      */
@@ -163,7 +164,8 @@ class PostgresGrammar extends Grammar
     {
         $language = $where['options']['language'] ?? 'english';
 
-        if (! in_array($language, $this->validFullTextLanguages())) {
+        if (! in_array($language, $this->validFullTextLanguages()) ||
+            ! $this->serverSupportsFullTextLanguage($language)) {
             $language = 'english';
         }
 
@@ -236,6 +238,30 @@ class PostgresGrammar extends Grammar
     }
 
     /**
+     * Determine if the database server ships with the given full text language.
+     *
+     * @param  string  $language
+     * @return bool
+     */
+    protected function serverSupportsFullTextLanguage($language)
+    {
+        $version = match ($language) {
+            'estonian' => '18',
+            'esperanto', 'polish' => '19',
+            default => null,
+        };
+
+        if (is_null($version)) {
+            return true;
+        }
+
+        // Reopen a closed connection first, just like running the query would...
+        $this->connection->reconnectIfMissingConnection();
+
+        return version_compare($this->connection->getServerVersion(), $version, '>=');
+    }
+
+    /**
      * Compile a vector distance expression for the given column.
      *
      * @param  string  $column
@@ -259,7 +285,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile the "select *" portion of the query.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $columns
      * @return string|null
      */
@@ -349,7 +374,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a single having clause.
      *
-     * @param  array  $having
      * @return string
      */
     protected function compileHaving(array $having)
@@ -379,7 +403,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile the lock into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  bool|string  $value
      * @return string
      */
@@ -405,8 +428,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile an insert ignore statement into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $values
      * @return string
      */
     public function compileInsertOrIgnore(Builder $query, array $values)
@@ -415,12 +436,28 @@ class PostgresGrammar extends Grammar
     }
 
     /**
+     * Compile an insert statement with a returning clause into SQL.
+     *
+     * @return string
+     */
+    public function compileInsertReturning(Builder $query, array $values, array $returning)
+    {
+        return $this->compileInsert($query, $values).' returning '.$this->columnize($returning);
+    }
+
+    /**
+     * Determine if the grammar supports insert statements with a returning clause.
+     *
+     * @return bool
+     */
+    public function supportsInsertReturning()
+    {
+        return true;
+    }
+
+    /**
      * Compile an insert or ignore statement with a returning clause into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $values
-     * @param  array  $returning
-     * @param  array|null  $uniqueBy
      * @return string
      */
     public function compileInsertOrIgnoreReturning(Builder $query, array $values, array $returning, ?array $uniqueBy)
@@ -436,9 +473,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile an insert ignore statement using a subquery into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $columns
-     * @param  string  $sql
      * @return string
      */
     public function compileInsertOrIgnoreUsing(Builder $query, array $columns, string $sql)
@@ -449,7 +483,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile an insert and get ID statement into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $values
      * @param  string|null  $sequence
      * @return string
@@ -462,8 +495,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile an update statement into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $values
      * @return string
      */
     public function compileUpdate(Builder $query, array $values)
@@ -478,8 +509,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile the columns for an update statement.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $values
      * @return string
      */
     protected function compileUpdateColumns(Builder $query, array $values)
@@ -498,10 +527,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile an "upsert" statement into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $values
-     * @param  array  $uniqueBy
-     * @param  array  $update
      * @return string
      */
     public function compileUpsert(Builder $query, array $values, array $uniqueBy, array $update)
@@ -521,10 +546,6 @@ class PostgresGrammar extends Grammar
 
     /**
      * Compile a "lateral join" clause.
-     *
-     * @param  \Illuminate\Database\Query\JoinLateralClause  $join
-     * @param  string  $expression
-     * @return string
      */
     public function compileJoinLateral(JoinLateralClause $join, string $expression): string
     {
@@ -552,7 +573,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile an update from statement into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $values
      * @return string
      */
@@ -588,7 +608,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile the additional where clauses for updates with joins.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @return string
      */
     protected function compileUpdateWheres(Builder $query)
@@ -604,7 +623,7 @@ class PostgresGrammar extends Grammar
         // strip the leading boolean we will do so when using as the only where.
         $joinWheres = $this->compileUpdateJoinWheres($query);
 
-        if (trim($baseWheres) == '') {
+        if (trim($baseWheres) === '') {
             return 'where '.$this->removeLeadingBoolean($joinWheres);
         }
 
@@ -614,7 +633,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile the "join" clause where clauses for an update.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @return string
      */
     protected function compileUpdateJoinWheres(Builder $query)
@@ -638,8 +656,6 @@ class PostgresGrammar extends Grammar
     /**
      * Prepare the bindings for an update statement.
      *
-     * @param  array  $bindings
-     * @param  array  $values
      * @return array
      */
     public function prepareBindingsForUpdateFrom(array $bindings, array $values)
@@ -662,8 +678,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile an update statement with joins or limit into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $values
      * @return string
      */
     protected function compileUpdateWithJoinsOrLimit(Builder $query, array $values)
@@ -682,8 +696,6 @@ class PostgresGrammar extends Grammar
     /**
      * Prepare the bindings for an update statement.
      *
-     * @param  array  $bindings
-     * @param  array  $values
      * @return array
      */
     #[\Override]
@@ -707,7 +719,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a delete statement into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @return string
      */
     public function compileDelete(Builder $query)
@@ -722,7 +733,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a delete statement with joins or limit into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @return string
      */
     protected function compileDeleteWithJoinsOrLimit(Builder $query)
@@ -739,7 +749,6 @@ class PostgresGrammar extends Grammar
     /**
      * Compile a truncate table statement into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @return array
      */
     public function compileTruncate(Builder $query)
@@ -894,20 +903,18 @@ class PostgresGrammar extends Grammar
     /**
      * Set any Postgres grammar specific custom operators.
      *
-     * @param  array  $operators
      * @return void
      */
     public static function customOperators(array $operators)
     {
         static::$customOperators = array_values(
-            array_merge(static::$customOperators, array_filter(array_filter($operators, 'is_string')))
+            array_merge(static::$customOperators, array_filter(array_filter($operators, is_string(...))))
         );
     }
 
     /**
      * Enable or disable the "cascade" option when compiling the truncate statement.
      *
-     * @param  bool  $value
      * @return void
      */
     public static function cascadeOnTruncate(bool $value = true)

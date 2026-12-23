@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 class RenderableViewExceptionTest extends TestCase
 {
-    public function testRenderMethodOfExceptionThrownInViewGetsHandled()
+    public function testRenderMethodOfExceptionThrownInViewGetsHandled(): void
     {
         Route::get('/', function () {
             return View::make('renderable-exception');
@@ -21,7 +21,7 @@ class RenderableViewExceptionTest extends TestCase
         $response->assertSee('This is a renderable exception.');
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('view.paths', [__DIR__.'/Fixtures/templates']);
     }
@@ -29,7 +29,7 @@ class RenderableViewExceptionTest extends TestCase
 
 class RenderableException extends Exception
 {
-    public function render($request)
+    public function render($request): Response
     {
         return new Response('This is a renderable exception.');
     }

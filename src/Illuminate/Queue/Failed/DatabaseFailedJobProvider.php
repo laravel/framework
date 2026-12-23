@@ -6,6 +6,9 @@ use DateTimeInterface;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Support\Facades\Date;
 
+use function is_int;
+use function is_null;
+
 class DatabaseFailedJobProvider implements CountableFailedJobProvider, FailedJobProviderInterface, PrunableFailedJobProvider
 {
     /**
@@ -16,31 +19,17 @@ class DatabaseFailedJobProvider implements CountableFailedJobProvider, FailedJob
     protected $resolver;
 
     /**
-     * The database connection name.
-     *
-     * @var string
-     */
-    protected $database;
-
-    /**
-     * The database table.
-     *
-     * @var string
-     */
-    protected $table;
-
-    /**
      * Create a new database failed job provider.
      *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
-     * @param  string  $database
-     * @param  string  $table
+     * @param  string  $database  The database connection name.
+     * @param  string  $table  The database table.
      */
-    public function __construct(ConnectionResolverInterface $resolver, $database, $table)
-    {
-        $this->table = $table;
+    public function __construct(
+        ConnectionResolverInterface $resolver,
+        protected $database,
+        protected $table,
+    ) {
         $this->resolver = $resolver;
-        $this->database = $database;
     }
 
     /**
@@ -120,9 +109,9 @@ class DatabaseFailedJobProvider implements CountableFailedJobProvider, FailedJob
      */
     public function flush($hours = null, $queue = null)
     {
-        $this->getTable()->when($hours, function ($query, $hours) {
+        $this->getTable()->when($hours, function ($query, $hours): void {
             $query->where('failed_at', '<=', Date::now()->subHours($hours));
-        })->when(! is_null($queue), function ($query) use ($queue) {
+        })->when(! is_null($queue), function ($query) use ($queue): void {
             $query->where('queue', $queue);
         })->delete();
     }
@@ -130,7 +119,6 @@ class DatabaseFailedJobProvider implements CountableFailedJobProvider, FailedJob
     /**
      * Prune all of the entries older than the given date.
      *
-     * @param  \DateTimeInterface  $before
      * @return int
      */
     public function prune(DateTimeInterface $before)

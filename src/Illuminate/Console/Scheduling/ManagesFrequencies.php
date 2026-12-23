@@ -5,7 +5,10 @@ namespace Illuminate\Console\Scheduling;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
 
 trait ManagesFrequencies
 {

@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ExceptionsTest extends TestCase
 {
-    public function testStopIgnoring()
+    public function testStopIgnoring(): void
     {
         $container = new Container;
         $exceptions = new Exceptions($handler = new class($container) extends Handler
@@ -34,18 +34,18 @@ class ExceptionsTest extends TestCase
         $this->assertNotContains(ModelNotFoundException::class, $handler->getDontReport());
     }
 
-    public function testShouldRenderJsonWhen()
+    public function testShouldRenderJsonWhen(): void
     {
         $exceptions = new Exceptions(new Handler(new Container));
 
         $shouldReturnJson = (fn () => $this->shouldReturnJson(new Request, new Exception()))->call($exceptions->handler);
         $this->assertFalse($shouldReturnJson);
 
-        $exceptions->shouldRenderJsonWhen(fn () => true);
+        $exceptions->shouldRenderJsonWhen(fn (): bool => true);
         $shouldReturnJson = (fn () => $this->shouldReturnJson(new Request, new Exception()))->call($exceptions->handler);
         $this->assertTrue($shouldReturnJson);
 
-        $exceptions->shouldRenderJsonWhen(fn () => false);
+        $exceptions->shouldRenderJsonWhen(fn (): bool => false);
         $shouldReturnJson = (fn () => $this->shouldReturnJson(new Request, new Exception()))->call($exceptions->handler);
         $this->assertFalse($shouldReturnJson);
     }

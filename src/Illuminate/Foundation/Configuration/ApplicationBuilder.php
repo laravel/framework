@@ -18,27 +18,27 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Laravel\Folio\Folio;
+use WeakMap;
+
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
 
 class ApplicationBuilder
 {
     /**
      * The service provider that are marked for registration.
-     *
-     * @var array
      */
     protected array $pendingProviders = [];
 
     /**
      * Any additional routing callbacks that should be invoked while registering routes.
-     *
-     * @var array
      */
     protected array $additionalRoutingCallbacks = [];
 
     /**
      * The Folio / page middleware that have been defined by the user.
-     *
-     * @var array
      */
     protected array $pageMiddleware = [];
 
@@ -72,8 +72,6 @@ class ApplicationBuilder
     /**
      * Register additional service providers.
      *
-     * @param  array  $providers
-     * @param  bool  $withBootstrapProviders
      * @return $this
      */
     public function withProviders(array $providers = [], bool $withBootstrapProviders = true)
@@ -105,7 +103,7 @@ class ApplicationBuilder
         }
 
         if (! isset($this->pendingProviders[AppEventServiceProvider::class])) {
-            $this->app->booting(function () {
+            $this->app->booting(function (): void {
                 $this->app->register(AppEventServiceProvider::class);
             });
         }
@@ -118,13 +116,11 @@ class ApplicationBuilder
     /**
      * Register the broadcasting services for the application.
      *
-     * @param  string  $channels
-     * @param  array  $attributes
      * @return $this
      */
     public function withBroadcasting(string $channels, array $attributes = [])
     {
-        $this->app->booted(function () use ($channels, $attributes) {
+        $this->app->booted(function () use ($channels, $attributes): void {
             Broadcast::routes(! empty($attributes) ? $attributes : null);
 
             if (file_exists($channels)) {
@@ -138,15 +134,6 @@ class ApplicationBuilder
     /**
      * Register the routing services for the application.
      *
-     * @param  \Closure|null  $using
-     * @param  array|string|null  $web
-     * @param  array|string|null  $api
-     * @param  string|null  $commands
-     * @param  string|null  $channels
-     * @param  string|null  $pages
-     * @param  string|null  $health
-     * @param  string  $apiPrefix
-     * @param  callable|null  $then
      * @return $this
      */
     public function withRouting(?Closure $using = null,
@@ -169,7 +156,7 @@ class ApplicationBuilder
 
         AppRouteServiceProvider::loadRoutesUsing($using);
 
-        $this->app->booting(function () {
+        $this->app->booting(function (): void {
             $this->app->register(AppRouteServiceProvider::class, force: true);
         });
 
@@ -187,12 +174,6 @@ class ApplicationBuilder
     /**
      * Create the routing callback for the application.
      *
-     * @param  array|string|null  $web
-     * @param  array|string|null  $api
-     * @param  string|null  $pages
-     * @param  string|null  $health
-     * @param  string  $apiPrefix
-     * @param  callable|null  $then
      * @return \Closure
      *
      * @throws \Throwable
@@ -204,7 +185,7 @@ class ApplicationBuilder
         string $apiPrefix,
         ?callable $then)
     {
-        return function () use ($web, $api, $pages, $health, $apiPrefix, $then) {
+        return function () use ($web, $api, $pages, $health, $apiPrefix, $then): void {
             if (is_string($api) || is_array($api)) {
                 if (is_array($api)) {
                     foreach ($api as $apiRoute) {
@@ -252,12 +233,11 @@ class ApplicationBuilder
     /**
      * Register the global middleware, middleware groups, and middleware aliases for the application.
      *
-     * @param  callable|null  $callback
      * @return $this
      */
     public function withMiddleware(?callable $callback = null)
     {
-        $this->app->afterResolving(HttpKernel::class, function ($kernel) use ($callback) {
+        $this->app->afterResolving(HttpKernel::class, function ($kernel) use ($callback): void {
             $middleware = (new Middleware)
                 ->redirectGuestsTo(fn () => route('login'));
 
@@ -287,7 +267,7 @@ class ApplicationBuilder
             }
         });
 
-        $this->app->afterResolving(ConsoleKernel::class, function () use ($callback) {
+        $this->app->afterResolving(ConsoleKernel::class, function () use ($callback): void {
             if (! is_null($callback)) {
                 $callback(new Middleware);
             }
@@ -299,20 +279,19 @@ class ApplicationBuilder
     /**
      * Register additional Artisan commands with the application.
      *
-     * @param  array  $commands
      * @return $this
      */
     public function withCommands(array $commands = [])
     {
-        if (empty($commands)) {
+        if ($commands === []) {
             $commands = [$this->app->path('Console/Commands')];
         }
 
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel) use ($commands) {
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($commands): void {
             [$commands, $paths] = (new Collection($commands))->partition(fn ($command) => class_exists($command));
             [$routes, $paths] = $paths->partition(fn ($path) => is_file($path));
 
-            $this->app->booted(static function () use ($kernel, $commands, $paths, $routes) {
+            $app->booted(static function () use ($kernel, $commands, $paths, $routes): void {
                 $kernel->addCommands($commands->all());
                 $kernel->addCommandPaths($paths->all());
                 $kernel->addCommandRoutePaths($routes->all());
@@ -325,13 +304,12 @@ class ApplicationBuilder
     /**
      * Register additional Artisan route paths.
      *
-     * @param  array  $paths
      * @return $this
      */
     protected function withCommandRouting(array $paths)
     {
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel) use ($paths) {
-            $this->app->booted(fn () => $kernel->addCommandRoutePaths($paths));
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($paths): void {
+            $app->booted(fn () => $kernel->addCommandRoutePaths($paths));
         });
 
         return $this;
@@ -345,11 +323,23 @@ class ApplicationBuilder
      */
     public function withSchedule(callable $callback)
     {
-        Artisan::starting(function () use ($callback) {
-            $this->app->afterResolving(Schedule::class, fn ($schedule) => $callback($schedule));
+        $scheduled = new WeakMap;
 
-            if ($this->app->resolved(Schedule::class)) {
-                $callback($this->app->make(Schedule::class));
+        $apply = static function (Schedule $schedule) use ($callback, $scheduled): void {
+            if (! isset($scheduled[$schedule])) {
+                $scheduled[$schedule] = true;
+
+                $callback($schedule);
+            }
+        };
+
+        Artisan::starting(static function ($artisan) use ($apply): void {
+            $app = $artisan->getLaravel();
+
+            if ($app->resolved(Schedule::class)) {
+                $apply($app->make(Schedule::class));
+            } else {
+                $app->afterResolving(Schedule::class, $apply);
             }
         });
 
@@ -382,12 +372,11 @@ class ApplicationBuilder
     /**
      * Register an array of container bindings to be bound when the application is booting.
      *
-     * @param  array  $bindings
      * @return $this
      */
     public function withBindings(array $bindings)
     {
-        return $this->registered(function ($app) use ($bindings) {
+        return $this->registered(function ($app) use ($bindings): void {
             foreach ($bindings as $abstract => $concrete) {
                 $app->bind($abstract, $concrete);
             }
@@ -397,12 +386,11 @@ class ApplicationBuilder
     /**
      * Register an array of singleton container bindings to be bound when the application is booting.
      *
-     * @param  array  $singletons
      * @return $this
      */
     public function withSingletons(array $singletons)
     {
-        return $this->registered(function ($app) use ($singletons) {
+        return $this->registered(function ($app) use ($singletons): void {
             foreach ($singletons as $abstract => $concrete) {
                 if (is_string($abstract)) {
                     $app->singleton($abstract, $concrete);
@@ -416,12 +404,11 @@ class ApplicationBuilder
     /**
      * Register an array of scoped singleton container bindings to be bound when the application is booting.
      *
-     * @param  array  $scopedSingletons
      * @return $this
      */
     public function withScopedSingletons(array $scopedSingletons)
     {
-        return $this->registered(function ($app) use ($scopedSingletons) {
+        return $this->registered(function ($app) use ($scopedSingletons): void {
             foreach ($scopedSingletons as $abstract => $concrete) {
                 if (is_string($abstract)) {
                     $app->scoped($abstract, $concrete);
@@ -435,7 +422,6 @@ class ApplicationBuilder
     /**
      * Globally prefer JSON responses when the incoming "Accept" header is broad.
      *
-     * @param  bool  $prefer
      * @return $this
      */
     public function prefersJsonResponses(bool $prefer = true)
@@ -444,7 +430,7 @@ class ApplicationBuilder
             return $this;
         }
 
-        $this->app->booted(function () {
+        $this->app->booted(function (): void {
             $this->app->make(HttpKernel::class)->prependMiddleware(PrefersJsonResponses::class);
         });
 
@@ -454,7 +440,6 @@ class ApplicationBuilder
     /**
      * Register a callback to be invoked when the application's service providers are registered.
      *
-     * @param  callable  $callback
      * @return $this
      */
     public function registered(callable $callback)
@@ -467,7 +452,6 @@ class ApplicationBuilder
     /**
      * Register a callback to be invoked when the application is "booting".
      *
-     * @param  callable  $callback
      * @return $this
      */
     public function booting(callable $callback)
@@ -480,7 +464,6 @@ class ApplicationBuilder
     /**
      * Register a callback to be invoked when the application is "booted".
      *
-     * @param  callable  $callback
      * @return $this
      */
     public function booted(callable $callback)

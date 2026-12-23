@@ -8,9 +8,9 @@ use Illuminate\Tests\Integration\Foundation\Fixtures\Console\ThrowExceptionComma
 
 class ThrowExceptionServiceProvider extends ServiceProvider
 {
-    public function boot()
+    public function boot(): void
     {
-        Application::starting(function ($artisan) {
+        Application::starting(function ($artisan): void {
             $artisan->add(new ThrowExceptionCommand);
         });
     }

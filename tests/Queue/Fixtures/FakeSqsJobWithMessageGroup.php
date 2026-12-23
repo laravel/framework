@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Queue\Fixtures;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+use function call_user_func;
+
 class FakeSqsJobWithMessageGroup implements ShouldQueue
 {
     use Queueable;
@@ -18,8 +20,6 @@ class FakeSqsJobWithMessageGroup implements ShouldQueue
 
     /**
      * Message group method called by SqsQueue.
-     *
-     * @return string
      */
     public function messageGroup(): string
     {
@@ -30,21 +30,16 @@ class FakeSqsJobWithMessageGroup implements ShouldQueue
 
     /**
      * Set the callable that will be used to generate message groups.
-     *
-     * @param  callable|null  $factory
-     * @return void
      */
-    public static function createMessageGroupsUsing(?callable $factory = null)
+    public static function createMessageGroupsUsing(?callable $factory = null): void
     {
         static::$messageGroupFactory = $factory;
     }
 
     /**
      * Indicate that message groups should be created normally and not using a custom factory.
-     *
-     * @return void
      */
-    public static function createMessageGroupsNormally()
+    public static function createMessageGroupsNormally(): void
     {
         static::$messageGroupFactory = null;
     }

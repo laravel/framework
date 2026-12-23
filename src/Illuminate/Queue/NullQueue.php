@@ -95,7 +95,6 @@ class NullQueue extends Queue implements QueueContract
      * Get the pending jobs for the given queue.
      *
      * @param  string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function pendingJobs($queue = null): Collection
     {
@@ -106,7 +105,6 @@ class NullQueue extends Queue implements QueueContract
      * Get the delayed jobs for the given queue.
      *
      * @param  string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function delayedJobs($queue = null): Collection
     {
@@ -117,7 +115,6 @@ class NullQueue extends Queue implements QueueContract
      * Get the reserved jobs for the given queue.
      *
      * @param  string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function reservedJobs($queue = null): Collection
     {
@@ -126,8 +123,6 @@ class NullQueue extends Queue implements QueueContract
 
     /**
      * Get all pending jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allPendingJobs(): Collection
     {
@@ -136,8 +131,6 @@ class NullQueue extends Queue implements QueueContract
 
     /**
      * Get all delayed jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allDelayedJobs(): Collection
     {
@@ -146,8 +139,6 @@ class NullQueue extends Queue implements QueueContract
 
     /**
      * Get all reserved jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allReservedJobs(): Collection
     {
@@ -183,7 +174,6 @@ class NullQueue extends Queue implements QueueContract
      *
      * @param  string  $payload
      * @param  string|null  $queue
-     * @param  array  $options
      * @return mixed
      */
     public function pushRaw($payload, $queue = null, array $options = [])

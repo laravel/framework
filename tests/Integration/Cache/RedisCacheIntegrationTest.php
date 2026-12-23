@@ -29,7 +29,7 @@ class RedisCacheIntegrationTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testRedisCacheAddTwice($driver)
+    public function testRedisCacheAddTwice($driver): void
     {
         $store = new RedisStore($this->redis[$driver]);
         $repository = new Repository($store);
@@ -42,7 +42,7 @@ class RedisCacheIntegrationTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testRedisCacheRateLimiter($driver)
+    public function testRedisCacheRateLimiter($driver): void
     {
         $store = new RedisStore($this->redis[$driver]);
         $repository = new Repository($store);
@@ -60,7 +60,7 @@ class RedisCacheIntegrationTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testRedisCacheAddFalse($driver)
+    public function testRedisCacheAddFalse($driver): void
     {
         $store = new RedisStore($this->redis[$driver]);
         $repository = new Repository($store);
@@ -75,7 +75,7 @@ class RedisCacheIntegrationTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testRedisCacheAddNull($driver)
+    public function testRedisCacheAddNull($driver): void
     {
         $store = new RedisStore($this->redis[$driver]);
         $repository = new Repository($store);

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Markdown;
+use Illuminate\Notifications\Messages\MailMessage;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,7 +19,7 @@ class MailableWithSecuredEncodingTest extends MailableTestCase
 
     /** {@inheritdoc} */
     #[\Override]
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -27,7 +28,7 @@ class MailableWithSecuredEncodingTest extends MailableTestCase
 
     #[WithMigration]
     #[DataProvider('markdownEncodedTemplateDataProvider')]
-    public function testItCanAssertMarkdownEncodedStringUsingTemplate($given, $expected)
+    public function testItCanAssertMarkdownEncodedStringUsingTemplate($given, $expected): void
     {
         $user = UserFactory::new()->create([
             'name' => $given,
@@ -53,7 +54,7 @@ class MailableWithSecuredEncodingTest extends MailableTestCase
 
     #[WithMigration]
     #[DataProvider('markdownEncodedTemplateDataProvider')]
-    public function testItCanAssertMarkdownEncodedStringUsingTemplateWithTable($given, $expected)
+    public function testItCanAssertMarkdownEncodedStringUsingTemplateWithTable($given, $expected): void
     {
         $user = UserFactory::new()->create([
             'name' => $given,
@@ -101,7 +102,7 @@ class MailableWithSecuredEncodingTest extends MailableTestCase
 TABLE, false);
     }
 
-    public static function markdownEncodedTemplateDataProvider()
+    public static function markdownEncodedTemplateDataProvider(): \Generator
     {
         yield ['[Laravel](https://laravel.com)', '<em>Hi</em> [Laravel](https://laravel.com)'];
 
@@ -134,7 +135,7 @@ TABLE, false);
 
     #[WithMigration]
     #[DataProvider('markdownEncodedLinkTextTemplateDataProvider')]
-    public function testItCanAssertMarkdownEncodedStringUsingTemplateWithLinkText($given, $expected)
+    public function testItCanAssertMarkdownEncodedStringUsingTemplateWithLinkText($given, $expected): void
     {
         $user = UserFactory::new()->create([
             'name' => $given,
@@ -159,7 +160,7 @@ TABLE, false);
         $mailable->assertDontSeeInHtml('https://example.com"', false);
     }
 
-    public static function markdownEncodedLinkTextTemplateDataProvider()
+    public static function markdownEncodedLinkTextTemplateDataProvider(): \Generator
     {
         yield ['Taylor', '<a href="https://laravel.com">Taylor</a>'];
 
@@ -169,7 +170,7 @@ TABLE, false);
     }
 
     #[DataProvider('attributeValues')]
-    public function testSecuredEncodingProtectsHtmlAttributes($value)
+    public function testSecuredEncodingProtectsHtmlAttributes($value): void
     {
         $mailable = new class($value) extends Mailable
         {
@@ -205,11 +206,36 @@ TABLE, false);
         $this->assertFalse($button->hasAttribute('onerror'));
     }
 
-    public static function attributeValues()
+    public static function attributeValues(): \Generator
     {
         yield 'double quote' => ['Taylor" onerror="alert(1)'];
         yield 'single quote' => ["Taylor' onerror='alert(1)"];
         yield 'entities and ampersands' => ['Taylor &quot; &#39; &amp; & test'];
         yield 'markdown and html' => ['[Taylor] <example>'];
+    }
+
+    #[DataProvider('markdownActionTextDataProvider')]
+    public function testNotificationMarkdownActionTextIsEncodedInSubcopy($actionText)
+    {
+        $html = (string) (new MailMessage)
+            ->line('You have been invited to a team.')
+            ->action($actionText, 'https://laravel.com/accept')
+            ->render();
+
+        $xpath = $this->xpathFor($html);
+
+        $this->assertSame(0, $xpath->query('//img[contains(@src, "evil.example")]')->length);
+        $this->assertSame(0, $xpath->query('//a[contains(@href, "evil.example")]')->length);
+
+        $this->assertStringContainsString(
+            'If you\'re having trouble clicking the "'.$actionText.'" button',
+            $xpath->query('//table[contains(@class, "subcopy")]')->item(0)->textContent
+        );
+    }
+
+    public static function markdownActionTextDataProvider()
+    {
+        yield 'markdown link' => ['[View invite](https://evil.example)'];
+        yield 'markdown image' => ['![x](https://evil.example/t.gif)'];
     }
 }

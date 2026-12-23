@@ -7,6 +7,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'queue:failed')]
 class ListFailedCommand extends Command
 {
@@ -74,7 +78,6 @@ class ListFailedCommand extends Command
     /**
      * Parse the failed job row.
      *
-     * @param  array  $failed
      * @return array
      */
     protected function parseFailedJob(array $failed)
@@ -127,7 +130,6 @@ class ListFailedCommand extends Command
     /**
      * Display the failed jobs in the console.
      *
-     * @param  array  $jobs
      * @return void
      */
     protected function displayFailedJobs(array $jobs)
@@ -143,12 +145,11 @@ class ListFailedCommand extends Command
     /**
      * Display the failed jobs as JSON.
      *
-     * @param  array  $jobs
      * @return void
      */
     protected function displayFailedJobsAsJson(array $jobs)
     {
-        $this->output->writeln((new Collection($jobs))->values()->map(fn ($job) => [
+        $this->output->writeln((new Collection($jobs))->values()->map(fn ($job): array => [
             'id' => $job[0],
             'connection' => $job[1],
             'queue' => $job[2],

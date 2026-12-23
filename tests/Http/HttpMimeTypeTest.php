@@ -8,32 +8,32 @@ use Symfony\Component\Mime\MimeTypesInterface;
 
 class HttpMimeTypeTest extends TestCase
 {
-    public function testMimeTypeFromFileNameExistsTrue()
+    public function testMimeTypeFromFileNameExistsTrue(): void
     {
         $this->assertSame('image/jpeg', MimeType::from('foo.jpg'));
     }
 
-    public function testMimeTypeFromFileNameExistsFalse()
+    public function testMimeTypeFromFileNameExistsFalse(): void
     {
         $this->assertSame('application/octet-stream', MimeType::from('foo.bar'));
     }
 
-    public function testMimeTypeFromExtensionExistsTrue()
+    public function testMimeTypeFromExtensionExistsTrue(): void
     {
         $this->assertSame('image/jpeg', MimeType::get('jpg'));
     }
 
-    public function testMimeTypeFromExtensionExistsFalse()
+    public function testMimeTypeFromExtensionExistsFalse(): void
     {
         $this->assertSame('application/octet-stream', MimeType::get('bar'));
     }
 
-    public function testMimeTypeSymfonyInstance()
+    public function testMimeTypeSymfonyInstance(): void
     {
         $this->assertInstanceOf(MimeTypesInterface::class, MimeType::getMimeTypes());
     }
 
-    public function testSearchExtensionFromMimeType()
+    public function testSearchExtensionFromMimeType(): void
     {
         $this->assertContains(MimeType::search('video/quicktime'), ['qt', 'mov']);
         $this->assertNull(MimeType::search('foo/bar'));

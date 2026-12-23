@@ -6,6 +6,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Onceable;
 use WeakMap;
 
+use function array_key_exists;
+use function call_user_func;
+use function is_callable;
+use function is_null;
+
 trait PreventsCircularRecursion
 {
     /**
@@ -53,7 +58,6 @@ trait PreventsCircularRecursion
      * Remove an entry from the recursion cache for an object.
      *
      * @param  object  $object
-     * @param  string  $hash
      */
     protected static function clearRecursiveCallValue($object, string $hash)
     {
@@ -68,7 +72,6 @@ trait PreventsCircularRecursion
      * Get the stack of methods being called recursively for the current object.
      *
      * @param  object  $object
-     * @return array
      */
     protected static function getRecursiveCallStack($object): array
     {
@@ -91,7 +94,6 @@ trait PreventsCircularRecursion
      * Set a value in the recursion cache for the given object and method.
      *
      * @param  object  $object
-     * @param  string  $hash
      * @param  mixed  $value
      * @return mixed
      */

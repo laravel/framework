@@ -13,7 +13,7 @@ use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 class WithoutOverlappingJobsTest extends QueueTestCase
 {
-    public function testNonOverlappingJobsAreExecuted()
+    public function testNonOverlappingJobsAreExecuted(): void
     {
         OverlappingTestJob::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -32,7 +32,7 @@ class WithoutOverlappingJobsTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($lockKey, 10)->acquire());
     }
 
-    public function testLockIsReleasedOnJobExceptions()
+    public function testLockIsReleasedOnJobExceptions(): void
     {
         FailedOverlappingTestJob::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -53,7 +53,7 @@ class WithoutOverlappingJobsTest extends QueueTestCase
         }
     }
 
-    public function testOverlappingJobsAreReleased()
+    public function testOverlappingJobsAreReleased(): void
     {
         OverlappingTestJob::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -72,7 +72,7 @@ class WithoutOverlappingJobsTest extends QueueTestCase
         $this->assertFalse(OverlappingTestJob::$handled);
     }
 
-    public function testOverlappingJobsCanBeSkipped()
+    public function testOverlappingJobsCanBeSkipped(): void
     {
         SkipOverlappingTestJob::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -91,7 +91,7 @@ class WithoutOverlappingJobsTest extends QueueTestCase
         $this->assertFalse(SkipOverlappingTestJob::$handled);
     }
 
-    public function testCanShareKeyAcrossJobs()
+    public function testCanShareKeyAcrossJobs(): void
     {
         OverlappingTestJobWithSharedKeyOne::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -110,7 +110,7 @@ class WithoutOverlappingJobsTest extends QueueTestCase
         $this->assertFalse(OverlappingTestJob::$handled);
     }
 
-    public function testGetLock()
+    public function testGetLock(): void
     {
         $job = new OverlappingTestJob;
 
@@ -135,7 +135,7 @@ class WithoutOverlappingJobsTest extends QueueTestCase
         );
     }
 
-    public function testGetLockUsesDisplayName()
+    public function testGetLockUsesDisplayName(): void
     {
         $job = new OverlappingTestJobWithDisplayName;
 
@@ -192,7 +192,7 @@ class OverlappingTestJob
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new WithoutOverlapping];
     }
@@ -200,7 +200,7 @@ class OverlappingTestJob
 
 class SkipOverlappingTestJob extends OverlappingTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new WithoutOverlapping)->dontRelease()];
     }
@@ -208,7 +208,7 @@ class SkipOverlappingTestJob extends OverlappingTestJob
 
 class FailedOverlappingTestJob extends OverlappingTestJob
 {
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 
@@ -222,12 +222,12 @@ class OverlappingTestJobWithSharedKeyOne
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new WithoutOverlapping)->shared()];
     }
@@ -239,12 +239,12 @@ class OverlappingTestJobWithSharedKeyTwo
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new WithoutOverlapping)->shared()];
     }

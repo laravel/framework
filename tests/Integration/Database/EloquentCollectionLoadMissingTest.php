@@ -10,54 +10,54 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentCollectionLoadMissingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('parent_id')->nullable();
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('revisions', function (Blueprint $table) {
+        Schema::create('revisions', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('comment_id');
         });
 
-        Schema::create('post_relations', function (Blueprint $table) {
+        Schema::create('post_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('post_sub_relations', function (Blueprint $table) {
+        Schema::create('post_sub_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_relation_id');
         });
 
-        Schema::create('post_sub_sub_relations', function (Blueprint $table) {
+        Schema::create('post_sub_sub_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_sub_relation_id');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('images', function (Blueprint $table) {
+        Schema::create('images', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('imageable');
             $table->string('name');
         });
 
-        Schema::create('activities', function (Blueprint $table) {
+        Schema::create('activities', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('subject');
         });
@@ -82,7 +82,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         PostSubSubRelation::create(['post_sub_relation_id' => 1]);
     }
 
-    public function testLoadMissing()
+    public function testLoadMissing(): void
     {
         $posts = Post::with('comments', 'user')->get();
 
@@ -96,13 +96,13 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('id', $posts[0]->comments[1]->parent->revisions[0]->getAttributes());
     }
 
-    public function testLoadMissingWithClosure()
+    public function testLoadMissingWithClosure(): void
     {
         $posts = Post::with('comments')->get();
 
         DB::enableQueryLog();
 
-        $posts->loadMissing(['comments.parent' => function ($query) {
+        $posts->loadMissing(['comments.parent' => function ($query): void {
             $query->select('id');
         }]);
 
@@ -111,7 +111,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('post_id', $posts[0]->comments[1]->parent->getAttributes());
     }
 
-    public function testLoadMissingWithDuplicateRelationName()
+    public function testLoadMissingWithDuplicateRelationName(): void
     {
         $posts = Post::with('comments')->get();
 
@@ -124,7 +124,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertTrue($posts[0]->comments[1]->parent->relationLoaded('parent'));
     }
 
-    public function testLoadMissingWithoutInitialLoad()
+    public function testLoadMissingWithoutInitialLoad(): void
     {
         $user = User::first();
         $user->loadMissing('posts.postRelation.postSubRelations.postSubSubRelations');
@@ -138,7 +138,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertInstanceOf(PostSubSubRelation::class, $user->posts[1]->postRelation->postSubRelations[0]->postSubSubRelations[0]);
     }
 
-    public function testLoadMissingWithNestedArraySyntax()
+    public function testLoadMissingWithNestedArraySyntax(): void
     {
         $posts = Post::with('user')->get();
 
@@ -154,7 +154,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertTrue($posts[0]->relationLoaded('user'));
     }
 
-    public function testLoadMissingWithMultipleDotNotationRelations()
+    public function testLoadMissingWithMultipleDotNotationRelations(): void
     {
         $posts = Post::with('comments')->get();
 
@@ -171,7 +171,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertTrue($posts[0]->user->relationLoaded('posts'));
     }
 
-    public function testLoadMissingWithNestedArrayWithColon()
+    public function testLoadMissingWithNestedArrayWithColon(): void
     {
         $posts = Post::with('comments')->get();
 
@@ -184,7 +184,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('post_id', $posts[0]->comments[1]->parent->getAttributes());
     }
 
-    public function testLoadMissingWithNestedArray()
+    public function testLoadMissingWithNestedArray(): void
     {
         $posts = Post::with('comments')->get();
 
@@ -196,13 +196,13 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertTrue($posts[0]->comments[0]->relationLoaded('parent'));
     }
 
-    public function testLoadMissingWithNestedArrayWithClosure()
+    public function testLoadMissingWithNestedArrayWithClosure(): void
     {
         $posts = Post::with('comments')->get();
 
         DB::enableQueryLog();
 
-        $posts->loadMissing(['comments' => ['parent' => function ($query) {
+        $posts->loadMissing(['comments' => ['parent' => function ($query): void {
             $query->select('id');
         }]]);
 
@@ -211,7 +211,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('post_id', $posts[0]->comments[1]->parent->getAttributes());
     }
 
-    public function testLoadMissingWithMultipleNestedArrays()
+    public function testLoadMissingWithMultipleNestedArrays(): void
     {
         $users = User::get();
         $users->loadMissing([
@@ -234,7 +234,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertInstanceOf(PostSubSubRelation::class, $user->posts[1]->postRelation->postSubRelations[0]->postSubSubRelations[0]);
     }
 
-    public function testLoadMissingWithNestedRelationOnMorphToOfDifferentTypes()
+    public function testLoadMissingWithNestedRelationOnMorphToOfDifferentTypes(): void
     {
         $post = Post::find(1);
         $video = Video::create();
@@ -253,7 +253,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertEquals(['video image'], $activities[1]->subject->images->pluck('name')->all());
     }
 
-    public function testLoadMissingWithMultipleNestedArraysCombinedWithDotNotation()
+    public function testLoadMissingWithMultipleNestedArraysCombinedWithDotNotation(): void
     {
         $users = User::get();
         $users->loadMissing([

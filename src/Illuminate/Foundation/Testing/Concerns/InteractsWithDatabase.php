@@ -13,6 +13,10 @@ use Illuminate\Testing\Constraints\NotSoftDeletedInDatabase;
 use Illuminate\Testing\Constraints\SoftDeletedInDatabase;
 use PHPUnit\Framework\Constraint\LogicalNot as ReverseConstraint;
 
+use function is_array;
+use function is_null;
+use function is_object;
+
 trait InteractsWithDatabase
 {
     /**
@@ -101,7 +105,6 @@ trait InteractsWithDatabase
      * Assert the count of table entries.
      *
      * @param  iterable<class-string<\Illuminate\Database\Eloquent\Model>|string, int>|\Illuminate\Database\Eloquent\Model|class-string<\Illuminate\Database\Eloquent\Model>|string  $table
-     * @param  int|null  $count
      * @param  string|null  $connection
      * @return $this
      */
@@ -277,13 +280,13 @@ trait InteractsWithDatabase
 
         $actual = 0;
 
-        $connectionInstance->listen(function (QueryExecuted $event) use (&$actual, $connectionInstance, $connection) {
+        $connectionInstance->listen(function (QueryExecuted $event) use (&$actual, $connectionInstance, $connection): void {
             if (is_null($connection) || $connectionInstance === $event->connection) {
                 $actual++;
             }
         });
 
-        $this->beforeApplicationDestroyed(function () use (&$actual, $expected, $connectionInstance) {
+        $this->beforeApplicationDestroyed(function () use (&$actual, $expected, $connectionInstance): void {
             $this->assertSame(
                 $expected,
                 $actual,

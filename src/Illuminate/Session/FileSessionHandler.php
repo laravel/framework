@@ -2,11 +2,11 @@
 
 namespace Illuminate\Session;
 
+use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
 use RuntimeException;
 use SessionHandlerInterface;
-use Symfony\Component\Finder\Finder;
 
 class FileSessionHandler implements SessionHandlerInterface
 {
@@ -18,37 +18,21 @@ class FileSessionHandler implements SessionHandlerInterface
     protected $files;
 
     /**
-     * The path where sessions should be stored.
-     *
-     * @var string
-     */
-    protected $path;
-
-    /**
-     * The number of minutes the session should be valid.
-     *
-     * @var int
-     */
-    protected $minutes;
-
-    /**
      * Create a new file driven handler instance.
      *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
-     * @param  string  $path
-     * @param  int  $minutes
+     * @param  string  $path  The path where sessions should be stored.
+     * @param  int  $minutes  The number of minutes the session should be valid.
      */
-    public function __construct(Filesystem $files, $path, $minutes)
-    {
-        $this->path = $path;
+    public function __construct(
+        Filesystem $files,
+        protected $path,
+        protected $minutes,
+    ) {
         $this->files = $files;
-        $this->minutes = $minutes;
     }
 
     /**
      * {@inheritdoc}
-     *
-     * @return bool
      */
     public function open($savePath, $sessionName): bool
     {
@@ -57,8 +41,6 @@ class FileSessionHandler implements SessionHandlerInterface
 
     /**
      * {@inheritdoc}
-     *
-     * @return bool
      */
     public function close(): bool
     {
@@ -67,8 +49,6 @@ class FileSessionHandler implements SessionHandlerInterface
 
     /**
      * {@inheritdoc}
-     *
-     * @return string
      */
     public function create_sid(): string
     {
@@ -77,8 +57,6 @@ class FileSessionHandler implements SessionHandlerInterface
 
     /**
      * {@inheritdoc}
-     *
-     * @return bool
      */
     public function validateId($id): bool
     {
@@ -87,8 +65,6 @@ class FileSessionHandler implements SessionHandlerInterface
 
     /**
      * {@inheritdoc}
-     *
-     * @return string|false
      */
     public function read($sessionId): string|false
     {
@@ -102,8 +78,6 @@ class FileSessionHandler implements SessionHandlerInterface
 
     /**
      * {@inheritdoc}
-     *
-     * @return bool
      */
     public function write($sessionId, $data): bool
     {
@@ -114,8 +88,6 @@ class FileSessionHandler implements SessionHandlerInterface
 
     /**
      * {@inheritdoc}
-     *
-     * @return bool
      */
     public function destroy($sessionId): bool
     {
@@ -126,22 +98,18 @@ class FileSessionHandler implements SessionHandlerInterface
 
     /**
      * {@inheritdoc}
-     *
-     * @return int
      */
     public function gc($lifetime): int
     {
-        $files = Finder::create()
-            ->in($this->path)
-            ->files()
-            ->ignoreDotFiles(true)
-            ->date('<= now - '.$lifetime.' seconds');
+        $expiration = Carbon::now()->subSeconds($lifetime)->getTimestamp();
 
         $deletedSessions = 0;
 
-        foreach ($files as $file) {
-            $this->files->delete($file->getRealPath());
-            $deletedSessions++;
+        foreach (new FilesystemIterator($this->path) as $file) {
+            if (! str_starts_with($file->getFilename(), '.') && $file->isFile() && $file->getMTime() <= $expiration) {
+                $this->files->delete($file->getPathname());
+                $deletedSessions++;
+            }
         }
 
         return $deletedSessions;

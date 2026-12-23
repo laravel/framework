@@ -6,6 +6,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Traits\Dumpable;
 use Illuminate\Support\Traits\InteractsWithData;
 
+use function func_get_args;
+use function is_array;
+
 class CommandInput
 {
     use Dumpable, InteractsWithData;
@@ -26,9 +29,6 @@ class CommandInput
 
     /**
      * Create a new command input container.
-     *
-     * @param  array  $arguments
-     * @param  array  $options
      */
     public function __construct(array $arguments = [], array $options = [])
     {

@@ -101,7 +101,7 @@ class AttachmentTest extends TestCase
 
     public function testFromDataCreatesAttachment(): void
     {
-        $attachment = Attachment::fromData(fn () => 'file content', 'report.txt');
+        $attachment = Attachment::fromData(fn (): string => 'file content', 'report.txt');
 
         $this->assertInstanceOf(Attachment::class, $attachment);
         $this->assertSame('report.txt', $attachment->as);

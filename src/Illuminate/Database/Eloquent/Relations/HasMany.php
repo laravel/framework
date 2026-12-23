@@ -4,6 +4,8 @@ namespace Illuminate\Database\Eloquent\Relations;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
+use function is_null;
+
 /**
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
@@ -26,7 +28,7 @@ class HasMany extends HasOneOrMany
                 $this->foreignKey,
                 $this->localKey
             ),
-            function ($hasOne) {
+            function ($hasOne): void {
                 if ($inverse = $this->getInverseRelationship()) {
                     $hasOne->inverse($inverse);
                 }

@@ -33,6 +33,9 @@ use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+use function dirname;
+use function strlen;
+
 class FilesystemAdapterTest extends TestCase
 {
     use VerifiesDoubles;
@@ -713,7 +716,7 @@ class FilesystemAdapterTest extends TestCase
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
-        $filesystemAdapter->buildTemporaryUrlsUsing(function ($path, Carbon $expiration, $options) {
+        $filesystemAdapter->buildTemporaryUrlsUsing(function ($path, Carbon $expiration, $options): string {
             return $path.$expiration->toString().implode('', $options);
         });
 
@@ -801,7 +804,7 @@ class FilesystemAdapterTest extends TestCase
 
         $exceptionHandler = new ExceptionHandlerFake(new Handler($container));
 
-        $container->bind(ExceptionHandler::class, function () use ($exceptionHandler) {
+        $container->bind(ExceptionHandler::class, function () use ($exceptionHandler): ExceptionHandlerFake {
             return $exceptionHandler;
         });
 
@@ -813,7 +816,7 @@ class FilesystemAdapterTest extends TestCase
             $this->fail('Exception was thrown.');
         }
 
-        $exceptionHandler->assertReported(fn (UnableToReadFile $e) => str_contains($e->getMessage(), 'Unable to read file from location: foo.txt.'));
+        $exceptionHandler->assertReported(fn (UnableToReadFile $e): bool => str_contains($e->getMessage(), 'Unable to read file from location: foo.txt.'));
     }
 
     public function testReportExceptionsForReadStream()
@@ -834,7 +837,7 @@ class FilesystemAdapterTest extends TestCase
             $this->fail('Exception was thrown.');
         }
 
-        $exceptionHandler->assertReported(fn (UnableToReadFile $e) => str_contains($e->getMessage(), 'Unable to read file from location: foo.txt.'));
+        $exceptionHandler->assertReported(fn (UnableToReadFile $e): bool => str_contains($e->getMessage(), 'Unable to read file from location: foo.txt.'));
     }
 
     public function testReportExceptionsForPut()
@@ -861,7 +864,7 @@ class FilesystemAdapterTest extends TestCase
             chmod(__DIR__.'/tmp/foo.txt', 0600);
         }
 
-        $exceptionHandler->assertReported(fn (UnableToWriteFile $e) => str_contains($e->getMessage(), 'Unable to write file at location: foo.txt.'));
+        $exceptionHandler->assertReported(fn (UnableToWriteFile $e): bool => str_contains($e->getMessage(), 'Unable to write file at location: foo.txt.'));
     }
 
     public function testReportExceptionsForMimeType()
@@ -884,7 +887,7 @@ class FilesystemAdapterTest extends TestCase
             $this->fail('Exception was thrown.');
         }
 
-        $exceptionHandler->assertReported(fn (UnableToRetrieveMetadata $e) => str_contains($e->getMessage(), 'Unable to retrieve the mime_type for file at location: unknown.mime-type.'));
+        $exceptionHandler->assertReported(fn (UnableToRetrieveMetadata $e): bool => str_contains($e->getMessage(), 'Unable to retrieve the mime_type for file at location: unknown.mime-type.'));
     }
 
     public function testGetAllFiles()
@@ -917,7 +920,7 @@ class FilesystemAdapterTest extends TestCase
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
-        $filesystemAdapter->buildTemporaryUrlsUsing(function ($path, Carbon $expiration, $options) {
+        $filesystemAdapter->buildTemporaryUrlsUsing(function ($path, Carbon $expiration, $options): string {
             return $path.$expiration->toString().implode('', $options);
         });
 
@@ -992,7 +995,7 @@ class FilesystemAdapterTest extends TestCase
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
-        $filesystemAdapter->buildTemporaryUploadUrlsUsing(function ($path, Carbon $expiration, $options) {
+        $filesystemAdapter->buildTemporaryUploadUrlsUsing(function ($path, Carbon $expiration, $options): array {
             return [
                 'url' => $path.$expiration->toString().implode('', $options),
                 'headers' => ['X-Custom' => 'header'],
@@ -1030,7 +1033,7 @@ class FilesystemAdapterTest extends TestCase
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
-        $filesystemAdapter->buildTemporaryUploadUrlsUsing(function ($path, Carbon $expiration, $options) {
+        $filesystemAdapter->buildTemporaryUploadUrlsUsing(function ($path, Carbon $expiration, $options): array {
             return [
                 'url' => $path.$expiration->toString().implode('', $options),
                 'headers' => [],

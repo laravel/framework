@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Notifications\Fixtures;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+use function dirname;
+
 class SentMessageMailNotification extends Notification
 {
     public function via(): array

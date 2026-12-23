@@ -11,12 +11,12 @@ use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Question\Question;
 
+use function sprintf;
+
 class QuestionHelper extends SymfonyQuestionHelper
 {
     /**
      * {@inheritdoc}
-     *
-     * @return void
      */
     #[\Override]
     protected function writePrompt(OutputInterface $output, Question $question): void
@@ -30,7 +30,7 @@ class QuestionHelper extends SymfonyQuestionHelper
         $default = $question->getDefault();
 
         if ($question->isMultiline()) {
-            $text .= sprintf(' (press %s to continue)', 'Windows' == PHP_OS_FAMILY
+            $text .= sprintf(' (press %s to continue)', 'Windows' === PHP_OS_FAMILY
                 ? '<comment>Ctrl+Z</comment> then <comment>Enter</comment>'
                 : '<comment>Ctrl+D</comment>');
         }

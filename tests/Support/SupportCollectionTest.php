@@ -39,7 +39,13 @@ use UnexpectedValueException;
 use ValueError;
 use WeakMap;
 
+use function count;
+use function gettype;
+use function is_null;
+use function is_string;
 use function Orchestra\Testbench\php_version_compare;
+use function sprintf;
+use function strlen;
 
 include_once 'Fixtures/Common.php';
 include_once 'Fixtures/Enums.php';
@@ -59,7 +65,7 @@ class SupportCollectionTest extends TestCase
     public function testFirstWithCallback($collection)
     {
         $data = new $collection(['foo', 'bar', 'baz']);
-        $result = $data->first(function ($value) {
+        $result = $data->first(function ($value): bool {
             return $value === 'bar';
         });
         $this->assertSame('bar', $result);
@@ -69,7 +75,7 @@ class SupportCollectionTest extends TestCase
     public function testFirstWithCallbackAndDefault($collection)
     {
         $data = new $collection(['foo', 'bar']);
-        $result = $data->first(function ($value) {
+        $result = $data->first(function ($value): bool {
             return $value === 'baz';
         }, 'default');
         $this->assertSame('default', $result);
@@ -131,7 +137,7 @@ class SupportCollectionTest extends TestCase
     public function testSoleReturnsFirstItemInCollectionIfOnlyOneExistsWithCallback($collection)
     {
         $data = new $collection(['foo', 'bar', 'baz']);
-        $result = $data->sole(function ($value) {
+        $result = $data->sole(function ($value): bool {
             return $value === 'bar';
         });
         $this->assertSame('bar', $result);
@@ -144,7 +150,7 @@ class SupportCollectionTest extends TestCase
 
         $data = new $collection(['foo', 'bar', 'baz']);
 
-        $data->sole(function ($value) {
+        $data->sole(function ($value): bool {
             return $value === 'invalid';
         });
     }
@@ -156,9 +162,35 @@ class SupportCollectionTest extends TestCase
 
         $data = new $collection(['foo', 'bar', 'bar']);
 
-        $data->sole(function ($value) {
+        $data->sole(function ($value): bool {
             return $value === 'bar';
         });
+    }
+
+    public function testLazyCollectionSoleThrowsExceptionWhenItemsHaveTheSameKey()
+    {
+        $collection = LazyCollection::make(function () {
+            yield 'id' => 'first';
+            yield 'id' => 'second';
+        });
+
+        $this->expectExceptionObject(new MultipleItemsFoundException(2));
+
+        $collection->sole();
+    }
+
+    public function testLazyCollectionSoleFiltersUsingOriginalKeys()
+    {
+        $collection = LazyCollection::make(function () {
+            yield 'id' => 'first';
+            yield 'id' => 'second';
+        });
+
+        $this->assertSame('second', $collection->sole(fn ($value, $key): bool => $key === 'id' && $value === 'second'));
+
+        $this->expectExceptionObject(new MultipleItemsFoundException(2));
+
+        $collection->sole(fn ($value, $key): bool => $key === 'id');
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -173,9 +205,9 @@ class SupportCollectionTest extends TestCase
         $this->assertFalse($collection->where('age', 1)->hasSole());
         $this->assertTrue($collection->where('age', 2)->hasSole());
 
-        $this->assertFalse($collection->hasSole(fn () => true));
-        $this->assertFalse($collection->hasSole(fn () => false));
-        $this->assertTrue($collection->hasSole(fn ($item) => $item['age'] === 2));
+        $this->assertFalse($collection->hasSole(fn (): bool => true));
+        $this->assertFalse($collection->hasSole(fn (): bool => false));
+        $this->assertTrue($collection->hasSole(fn ($item): bool => $item['age'] === 2));
 
         $this->assertFalse($collection->hasSole('age', '>', 1));
         $this->assertFalse($collection->hasSole('age', '<', 1));
@@ -201,9 +233,9 @@ class SupportCollectionTest extends TestCase
         $this->assertFalse($collection->where('age', 1)->hasMany());
         $this->assertFalse($collection->where('age', 2)->hasMany());
 
-        $this->assertTrue($collection->hasMany(fn () => true));
-        $this->assertFalse($collection->hasMany(fn () => false));
-        $this->assertFalse($collection->hasMany(fn ($item) => $item['age'] === 2));
+        $this->assertTrue($collection->hasMany(fn (): bool => true));
+        $this->assertFalse($collection->hasMany(fn (): bool => false));
+        $this->assertFalse($collection->hasMany(fn ($item): bool => $item['age'] === 2));
 
         $this->assertTrue($collection->hasMany('age', '>', 1));
         $this->assertFalse($collection->hasMany('age', '<', 1));
@@ -259,7 +291,7 @@ class SupportCollectionTest extends TestCase
     public function testFirstOrFailReturnsFirstItemInCollectionIfOnlyOneExistsWithCallback($collection)
     {
         $data = new $collection(['foo', 'bar', 'baz']);
-        $result = $data->firstOrFail(function ($value) {
+        $result = $data->firstOrFail(function ($value): bool {
             return $value === 'bar';
         });
         $this->assertSame('bar', $result);
@@ -272,7 +304,7 @@ class SupportCollectionTest extends TestCase
 
         $data = new $collection(['foo', 'bar', 'baz']);
 
-        $data->firstOrFail(function ($value) {
+        $data->firstOrFail(function ($value): bool {
             return $value === 'invalid';
         });
     }
@@ -284,7 +316,7 @@ class SupportCollectionTest extends TestCase
 
         $this->assertSame(
             'bar',
-            $data->firstOrFail(function ($value) {
+            $data->firstOrFail(function ($value): bool {
                 return $value === 'bar';
             })
         );
@@ -294,13 +326,13 @@ class SupportCollectionTest extends TestCase
     public function testFirstOrFailStopsIteratingAtFirstMatch($collection)
     {
         $data = new $collection([
-            function () {
+            function (): bool {
                 return false;
             },
-            function () {
+            function (): bool {
                 return true;
             },
-            function () {
+            function (): never {
                 throw new Exception();
             },
         ]);
@@ -323,10 +355,10 @@ class SupportCollectionTest extends TestCase
         $this->assertNull($data->firstWhere('material', 'nonexistent'));
         $this->assertNull($data->firstWhere('nonexistent', 'key'));
 
-        $this->assertSame('book', $data->firstWhere(fn ($value) => $value['material'] === 'paper')['type']);
-        $this->assertSame('gasket', $data->firstWhere(fn ($value) => $value['material'] === 'rubber')['type']);
-        $this->assertNull($data->firstWhere(fn ($value) => $value['material'] === 'nonexistent'));
-        $this->assertNull($data->firstWhere(fn ($value) => ($value['nonexistent'] ?? null) === 'key'));
+        $this->assertSame('book', $data->firstWhere(fn ($value): bool => $value['material'] === 'paper')['type']);
+        $this->assertSame('gasket', $data->firstWhere(fn ($value): bool => $value['material'] === 'rubber')['type']);
+        $this->assertNull($data->firstWhere(fn ($value): bool => $value['material'] === 'nonexistent'));
+        $this->assertNull($data->firstWhere(fn ($value): bool => ($value['nonexistent'] ?? null) === 'key'));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -357,17 +389,17 @@ class SupportCollectionTest extends TestCase
     public function testLastWithCallback($collection)
     {
         $data = new $collection([100, 200, 300]);
-        $result = $data->last(function ($value) {
+        $result = $data->last(function ($value): bool {
             return $value < 250;
         });
         $this->assertEquals(200, $result);
 
-        $result = $data->last(function ($value, $key) {
+        $result = $data->last(function ($value, $key): bool {
             return $key < 2;
         });
         $this->assertEquals(200, $result);
 
-        $result = $data->last(function ($value) {
+        $result = $data->last(function ($value): bool {
             return $value > 300;
         });
         $this->assertNull($result);
@@ -377,13 +409,13 @@ class SupportCollectionTest extends TestCase
     public function testLastWithCallbackAndDefault($collection)
     {
         $data = new $collection(['foo', 'bar']);
-        $result = $data->last(function ($value) {
+        $result = $data->last(function ($value): bool {
             return $value === 'baz';
         }, 'default');
         $this->assertSame('default', $result);
 
         $data = new $collection(['foo', 'bar', 'Bar']);
-        $result = $data->last(function ($value) {
+        $result = $data->last(function ($value): bool {
             return $value === 'bar';
         }, 'default');
         $this->assertSame('bar', $result);
@@ -621,21 +653,21 @@ class SupportCollectionTest extends TestCase
         $this->assertSame([], $data->skipUntil(5)->values()->all());
 
         // Item at the beginning of the collection
-        $data = $data->skipUntil(function ($value, $key) {
+        $data = $data->skipUntil(function ($value, $key): bool {
             return $value <= 1;
         })->values();
 
         $this->assertSame([1, 1, 2, 2, 3, 3, 4, 4], $data->all());
 
         // Item at the middle of the collection
-        $data = $data->skipUntil(function ($value, $key) {
+        $data = $data->skipUntil(function ($value, $key): bool {
             return $value >= 3;
         })->values();
 
         $this->assertSame([3, 3, 4, 4], $data->all());
 
         // Item not in the collection
-        $data = $data->skipUntil(function ($value, $key) {
+        $data = $data->skipUntil(function ($value, $key): bool {
             return $value >= 5;
         })->values();
 
@@ -657,21 +689,21 @@ class SupportCollectionTest extends TestCase
         $this->assertSame([1, 1, 2, 2, 3, 3, 4, 4], $data->skipWhile(2)->values()->all());
 
         // Item not in the collection
-        $data = $data->skipWhile(function ($value, $key) {
+        $data = $data->skipWhile(function ($value, $key): bool {
             return $value >= 5;
         })->values();
 
         $this->assertSame([1, 1, 2, 2, 3, 3, 4, 4], $data->all());
 
         // Item in the collection but not at the beginning
-        $data = $data->skipWhile(function ($value, $key) {
+        $data = $data->skipWhile(function ($value, $key): bool {
             return $value >= 2;
         })->values();
 
         $this->assertSame([1, 1, 2, 2, 3, 3, 4, 4], $data->all());
 
         // Item at the beginning of the collection
-        $data = $data->skipWhile(function ($value, $key) {
+        $data = $data->skipWhile(function ($value, $key): bool {
             return $value < 3;
         })->values();
 
@@ -791,9 +823,9 @@ class SupportCollectionTest extends TestCase
         $this->assertSame('taylor', $c['name']);
         $c['name'] = 'dayle';
         $this->assertSame('dayle', $c['name']);
-        $this->assertTrue(isset($c['name']));
+        $this->assertArrayHasKey('name', $c);
         unset($c['name']);
-        $this->assertFalse(isset($c['name']));
+        $this->assertArrayNotHasKey('name', $c);
         $c[] = 'jason';
         $this->assertSame('jason', $c[0]);
     }
@@ -811,18 +843,18 @@ class SupportCollectionTest extends TestCase
         // indexed array
         $input = ['foo', null];
         $c = new Collection($input);
-        $this->assertEquals(isset($input[0]), isset($c[0])); // existing value
-        $this->assertEquals(isset($input[1]), isset($c[1])); // existing but null value
-        $this->assertEquals(isset($input[1000]), isset($c[1000])); // non-existing value
+        $this->assertSame(isset($input[0]), isset($c[0])); // existing value
+        $this->assertSame(isset($input[1]), isset($c[1])); // existing but null value
+        $this->assertSame(isset($input[1000]), isset($c[1000])); // non-existing value
         $this->assertEquals($input[0], $c[0]);
         $this->assertEquals($input[1], $c[1]);
 
         // associative array
         $input = ['k1' => 'foo', 'k2' => null];
         $c = new Collection($input);
-        $this->assertEquals(isset($input['k1']), isset($c['k1'])); // existing value
-        $this->assertEquals(isset($input['k2']), isset($c['k2'])); // existing but null value
-        $this->assertEquals(isset($input['k3']), isset($c['k3'])); // non-existing value
+        $this->assertSame(isset($input['k1']), isset($c['k1'])); // existing value
+        $this->assertSame(isset($input['k2']), isset($c['k2'])); // existing but null value
+        $this->assertSame(isset($input['k3']), isset($c['k3'])); // non-existing value
         $this->assertEquals($input['k1'], $c['k1']);
         $this->assertEquals($input['k2'], $c['k2']);
     }
@@ -857,44 +889,44 @@ class SupportCollectionTest extends TestCase
     {
         $c = new Collection(['foo', 'bar']);
         $c = $c->forget(0)->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertFalse(isset($c[0]));
-        $this->assertTrue(isset($c[1]));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayNotHasKey(0, $c);
+        $this->assertArrayHasKey(1, $c);
 
         $c = new Collection(['foo' => 'bar', 'baz' => 'qux']);
         $c = $c->forget('foo')->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertTrue(isset($c['baz']));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayHasKey('baz', $c);
     }
 
     public function testForgetArrayOfKeys()
     {
         $c = new Collection(['foo', 'bar', 'baz']);
         $c = $c->forget([0, 2])->all();
-        $this->assertFalse(isset($c[0]));
-        $this->assertFalse(isset($c[2]));
-        $this->assertTrue(isset($c[1]));
+        $this->assertArrayNotHasKey(0, $c);
+        $this->assertArrayNotHasKey(2, $c);
+        $this->assertArrayHasKey(1, $c);
 
         $c = new Collection(['name' => 'taylor', 'foo' => 'bar', 'baz' => 'qux']);
         $c = $c->forget(['foo', 'baz'])->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertFalse(isset($c['baz']));
-        $this->assertTrue(isset($c['name']));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayNotHasKey('baz', $c);
+        $this->assertArrayHasKey('name', $c);
     }
 
     public function testForgetCollectionOfKeys()
     {
         $c = new Collection(['foo', 'bar', 'baz']);
         $c = $c->forget(collect([0, 2]))->all();
-        $this->assertFalse(isset($c[0]));
-        $this->assertFalse(isset($c[2]));
-        $this->assertTrue(isset($c[1]));
+        $this->assertArrayNotHasKey(0, $c);
+        $this->assertArrayNotHasKey(2, $c);
+        $this->assertArrayHasKey(1, $c);
 
         $c = new Collection(['name' => 'taylor', 'foo' => 'bar', 'baz' => 'qux']);
         $c = $c->forget(collect(['foo', 'baz']))->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertFalse(isset($c['baz']));
-        $this->assertTrue(isset($c['name']));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayNotHasKey('baz', $c);
+        $this->assertArrayHasKey('name', $c);
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -940,12 +972,12 @@ class SupportCollectionTest extends TestCase
     public function testCountableByWithCallback($collection)
     {
         $c = new $collection(['alice', 'aaron', 'bob', 'carla']);
-        $this->assertEquals(['a' => 2, 'b' => 1, 'c' => 1], $c->countBy(function ($name) {
+        $this->assertEquals(['a' => 2, 'b' => 1, 'c' => 1], $c->countBy(function ($name): string {
             return substr($name, 0, 1);
         })->all());
 
         $c = new $collection([1, 2, 3, 4, 5]);
-        $this->assertEquals([true => 2, false => 3], $c->countBy(function ($i) {
+        $this->assertEquals([true => 2, false => 3], $c->countBy(function ($i): bool {
             return $i % 2 === 0;
         })->all());
 
@@ -972,9 +1004,9 @@ class SupportCollectionTest extends TestCase
         $this->assertTrue((new $collection([1]))->containsOneItem());
         $this->assertFalse((new $collection([1, 2]))->containsOneItem());
 
-        $this->assertFalse(collect([1, 2, 2])->containsOneItem(fn ($number) => $number === 2));
-        $this->assertTrue(collect(['ant', 'bear', 'cat'])->containsOneItem(fn ($word) => strlen($word) === 4));
-        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsOneItem(fn ($word) => strlen($word) > 4));
+        $this->assertFalse(collect([1, 2, 2])->containsOneItem(fn ($number): bool => $number === 2));
+        $this->assertTrue(collect(['ant', 'bear', 'cat'])->containsOneItem(fn ($word): bool => strlen($word) === 4));
+        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsOneItem(fn ($word): bool => strlen($word) > 4));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -985,10 +1017,10 @@ class SupportCollectionTest extends TestCase
         $this->assertTrue((new $collection([1, 2]))->containsManyItems());
         $this->assertTrue((new $collection([1, 2, 3]))->containsManyItems());
 
-        $this->assertTrue(collect([1, 2, 2])->containsManyItems(fn ($number) => $number === 2));
-        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word) => strlen($word) === 4));
-        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word) => strlen($word) > 4));
-        $this->assertTrue(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word) => strlen($word) === 3));
+        $this->assertTrue(collect([1, 2, 2])->containsManyItems(fn ($number): bool => $number === 2));
+        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word): bool => strlen($word) === 4));
+        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word): bool => strlen($word) > 4));
+        $this->assertTrue(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word): bool => strlen($word) === 3));
     }
 
     public function testIterable()
@@ -1009,7 +1041,7 @@ class SupportCollectionTest extends TestCase
     public function testFilter($collection)
     {
         $c = new $collection([['id' => 1, 'name' => 'Hello'], ['id' => 2, 'name' => 'World']]);
-        $this->assertEquals([1 => ['id' => 2, 'name' => 'World']], $c->filter(function ($item) {
+        $this->assertEquals([1 => ['id' => 2, 'name' => 'World']], $c->filter(function ($item): bool {
             return $item['id'] == 2;
         })->all());
 
@@ -1017,7 +1049,7 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals(['Hello', 'World'], $c->filter()->values()->toArray());
 
         $c = new $collection(['id' => 1, 'first' => 'Hello', 'second' => 'World']);
-        $this->assertEquals(['first' => 'Hello', 'second' => 'World'], $c->filter(function ($item, $key) {
+        $this->assertEquals(['first' => 'Hello', 'second' => 'World'], $c->filter(function ($item, $key): bool {
             return $key !== 'id';
         })->all());
 
@@ -1055,7 +1087,7 @@ class SupportCollectionTest extends TestCase
             {
                 public $name = 'Alex';
 
-                public function active()
+                public function active(): bool
                 {
                     return true;
                 }
@@ -1064,7 +1096,7 @@ class SupportCollectionTest extends TestCase
             {
                 public $name = 'John';
 
-                public function active()
+                public function active(): bool
                 {
                     return false;
                 }
@@ -1169,12 +1201,12 @@ class SupportCollectionTest extends TestCase
 
         $this->assertEquals(
             [['v' => 3], ['v' => '3']],
-            $c->where(fn ($value) => $value['v'] == 3)->values()->all()
+            $c->where(fn ($value): bool => $value['v'] == 3)->values()->all()
         );
 
         $this->assertEquals(
             [['v' => 3]],
-            $c->where(fn ($value) => $value['v'] === 3)->values()->all()
+            $c->where(fn ($value): bool => $value['v'] === 3)->values()->all()
         );
 
         $c = new $collection([['v' => 1], ['v' => $object]]);
@@ -1278,7 +1310,7 @@ class SupportCollectionTest extends TestCase
     public function testValues($collection)
     {
         $c = new $collection([['id' => 1, 'name' => 'Hello'], ['id' => 2, 'name' => 'World']]);
-        $this->assertEquals([['id' => 2, 'name' => 'World']], $c->filter(function ($item) {
+        $this->assertEquals([['id' => 2, 'name' => 'World']], $c->filter(function ($item): bool {
             return $item['id'] == 2;
         })->values()->all());
     }
@@ -1314,7 +1346,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection([['id' => 1, 'name' => StaffEnum::Taylor], ['id' => 2, 'name' => StaffEnum::Joe]]);
 
         $this->assertSame(StaffEnum::Taylor, $c->value('name'));
-        $this->assertEquals(StaffEnum::Joe, $c->where('id', 2)->value('name'));
+        $this->assertSame(StaffEnum::Joe, $c->where('id', 2)->value('name'));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -1698,6 +1730,24 @@ class SupportCollectionTest extends TestCase
     }
 
     #[DataProvider('collectionClassProvider')]
+    public function testDuplicatesPreserveSparseKeysAndNullValues($collection)
+    {
+        $items = $collection::make([
+            4 => 'first',
+            'again' => 'first',
+            12 => null,
+            16 => 'second',
+            'last' => null,
+            25 => 'second',
+        ]);
+
+        $expected = ['again' => 'first', 'last' => null, 25 => 'second'];
+
+        $this->assertSame($expected, $items->duplicates()->all());
+        $this->assertSame($expected, $items->duplicatesStrict()->all());
+    }
+
+    #[DataProvider('collectionClassProvider')]
     public function testDuplicatesWithKey($collection)
     {
         $items = [['framework' => 'vue'], ['framework' => 'laravel'], ['framework' => 'laravel']];
@@ -1746,7 +1796,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection($original = [1, 2, 'foo' => 'bar', 'bam' => 'baz']);
 
         $result = [];
-        $c->each(function ($item, $key) use (&$result) {
+        $c->each(function ($item, $key) use (&$result): void {
             $result[$key] = $item;
         });
         $this->assertEquals($original, $result);
@@ -1767,13 +1817,13 @@ class SupportCollectionTest extends TestCase
         $c = new $collection([[1, 'a'], [2, 'b']]);
 
         $result = [];
-        $c->eachSpread(function ($number, $character) use (&$result) {
+        $c->eachSpread(function ($number, $character) use (&$result): void {
             $result[] = [$number, $character];
         });
         $this->assertEquals($c->all(), $result);
 
         $result = [];
-        $c->eachSpread(function ($number, $character) use (&$result) {
+        $c->eachSpread(function ($number, $character) use (&$result): bool {
             $result[] = [$number, $character];
 
             return false;
@@ -1781,17 +1831,26 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals([[1, 'a']], $result);
 
         $result = [];
-        $c->eachSpread(function ($number, $character, $key) use (&$result) {
+        $c->eachSpread(function ($number, $character, $key) use (&$result): void {
             $result[] = [$number, $character, $key];
         });
         $this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
 
         $c = new $collection([new Collection([1, 'a']), new Collection([2, 'b'])]);
         $result = [];
-        $c->eachSpread(function ($number, $character, $key) use (&$result) {
+        $c->eachSpread(function ($number, $character, $key) use (&$result): void {
             $result[] = [$number, $character, $key];
         });
         $this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
+        $this->assertSame([[1, 'a'], [2, 'b']], $c->map->all()->all());
+
+        $c = (new $collection([1, 'a', 2, 'b']))->chunk(2);
+        $result = [];
+        $c->eachSpread(function ($number, $character, $key) use (&$result): void {
+            $result[] = [$number, $character, $key];
+        });
+        $this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
+        $this->assertSame([[1, 'a'], [2 => 2, 3 => 'b']], $c->map->all()->all());
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -1906,14 +1965,14 @@ class SupportCollectionTest extends TestCase
             1 => ['id' => 1, 'first' => 'Taylor', 'last' => 'Otwell'],
             3 => ['id' => 3, 'first' => 'Abigail', 'last' => 'Otwell'],
             5 => ['id' => 5, 'first' => 'Taylor', 'last' => 'Swift'],
-        ], $c->unique(function ($item) {
+        ], $c->unique(function ($item): string {
             return $item['first'].$item['last'];
         })->all());
 
         $this->assertEquals([
             1 => ['id' => 1, 'first' => 'Taylor', 'last' => 'Otwell'],
             2 => ['id' => 2, 'first' => 'Taylor', 'last' => 'Otwell'],
-        ], $c->unique(function ($item, $key) {
+        ], $c->unique(function ($item, $key): int {
             return $key % 2;
         })->all());
     }
@@ -2108,7 +2167,7 @@ class SupportCollectionTest extends TestCase
     #[DataProvider('collectionClassProvider')]
     public function testSortWithCallback($collection)
     {
-        $data = (new $collection([5, 3, 1, 2, 4]))->sort(fn ($a, $b) => $a <=> $b);
+        $data = (new $collection([5, 3, 1, 2, 4]))->sort(fn ($a, $b): int => $a <=> $b);
 
         $this->assertEquals(range(1, 5), array_values($data->all()));
     }
@@ -2483,7 +2542,7 @@ class SupportCollectionTest extends TestCase
     public function testChunkWhileOnEqualElements($collection)
     {
         $data = (new $collection(['A', 'A', 'B', 'B', 'C', 'C', 'C']))
-            ->chunkWhile(function ($current, $key, $chunk) {
+            ->chunkWhile(function ($current, $key, $chunk): bool {
                 return $chunk->last() === $current;
             });
 
@@ -2498,7 +2557,7 @@ class SupportCollectionTest extends TestCase
     public function testChunkWhileOnContiguouslyIncreasingIntegers($collection)
     {
         $data = (new $collection([1, 4, 9, 10, 11, 12, 15, 16, 19, 20, 21]))
-            ->chunkWhile(function ($current, $key, $chunk) {
+            ->chunkWhile(function ($current, $key, $chunk): bool {
                 return $chunk->last() + 1 == $current;
             });
 
@@ -2515,7 +2574,7 @@ class SupportCollectionTest extends TestCase
     public function testChunkWhilePreservingStringKeys($collection)
     {
         $data = (new $collection(['a' => 1, 'b' => 1, 'c' => 2, 'd' => 2, 'e' => 3, 'f' => 3, 'g' => 3]))
-            ->chunkWhile(function ($current, $key, $chunk) {
+            ->chunkWhile(function ($current, $key, $chunk): bool {
                 return $chunk->last() === $current;
             });
 
@@ -2616,22 +2675,22 @@ class SupportCollectionTest extends TestCase
     {
         $c = new $collection([]);
         $this->assertTrue($c->every('key', 'value'));
-        $this->assertTrue($c->every(function () {
+        $this->assertTrue($c->every(function (): bool {
             return false;
         }));
 
         $c = new $collection([['age' => 18], ['age' => 20], ['age' => 20]]);
         $this->assertFalse($c->every('age', 18));
         $this->assertTrue($c->every('age', '>=', 18));
-        $this->assertTrue($c->every(function ($item) {
+        $this->assertTrue($c->every(function ($item): bool {
             return $item['age'] >= 18;
         }));
-        $this->assertFalse($c->every(function ($item) {
+        $this->assertFalse($c->every(function ($item): bool {
             return $item['age'] >= 20;
         }));
 
         $c = new $collection([null, null]);
-        $this->assertTrue($c->every(function ($item) {
+        $this->assertTrue($c->every(function ($item): bool {
             return $item === null;
         }));
 
@@ -2722,8 +2781,8 @@ class SupportCollectionTest extends TestCase
             ],
         ]);
 
-        $this->assertEquals(['amir (verified)', 'taylor (verified)'], $data->pluck(fn (array $row) => "{$row['name']} (verified)")->all());
-        $this->assertEquals(['php/python' => 'amir', 'php/asp/java' => 'taylor'], $data->pluck('name', fn (array $row) => implode('/', $row['skill']['backend']))->all());
+        $this->assertEquals(['amir (verified)', 'taylor (verified)'], $data->pluck(fn (array $row): string => "{$row['name']} (verified)")->all());
+        $this->assertEquals(['php/python' => 'amir', 'php/asp/java' => 'taylor'], $data->pluck('name', fn (array $row): string => implode('/', $row['skill']['backend']))->all());
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -2788,8 +2847,8 @@ class SupportCollectionTest extends TestCase
         $this->assertSame('taylor_dayle', $data->implode('_'));
 
         $data = new $collection([['name' => 'taylor', 'email' => 'foo'], ['name' => 'dayle', 'email' => 'bar']]);
-        $this->assertSame('taylor-foodayle-bar', $data->implode(fn ($user) => $user['name'].'-'.$user['email']));
-        $this->assertSame('taylor-foo,dayle-bar', $data->implode(fn ($user) => $user['name'].'-'.$user['email'], ','));
+        $this->assertSame('taylor-foodayle-bar', $data->implode(fn ($user): string => $user['name'].'-'.$user['email']));
+        $this->assertSame('taylor-foo,dayle-bar', $data->implode(fn ($user): string => $user['name'].'-'.$user['email'], ','));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -2829,15 +2888,15 @@ class SupportCollectionTest extends TestCase
 
         $data = new Collection(['name' => 'taylor', 'email' => 'foo']);
 
-        $this->assertSame('taylor', $data->getOrPut('name', function () {
+        $this->assertSame('taylor', $data->getOrPut('name', function (): null {
             return null;
         }));
 
-        $this->assertSame('foo', $data->getOrPut('email', function () {
+        $this->assertSame('foo', $data->getOrPut('email', function (): null {
             return null;
         }));
 
-        $this->assertSame('male', $data->getOrPut('gender', function () {
+        $this->assertSame('male', $data->getOrPut('gender', function (): string {
             return 'male';
         }));
 
@@ -2965,7 +3024,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection([1, 2, 3, 4]);
 
-        $data = $data->takeUntil(function ($item) {
+        $data = $data->takeUntil(function ($item): bool {
             return $item >= 3;
         });
 
@@ -2981,7 +3040,7 @@ class SupportCollectionTest extends TestCase
 
         $this->assertSame($data->toArray(), $actual->toArray());
 
-        $actual = $data->takeUntil(function ($item) {
+        $actual = $data->takeUntil(function ($item): bool {
             return $item >= 99;
         });
 
@@ -3019,7 +3078,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection([1, 2, 3, 4]);
 
-        $data = $data->takeWhile(function ($item) {
+        $data = $data->takeWhile(function ($item): bool {
             return $item < 3;
         });
 
@@ -3035,7 +3094,7 @@ class SupportCollectionTest extends TestCase
 
         $this->assertSame([], $actual->toArray());
 
-        $actual = $data->takeWhile(function ($item) {
+        $actual = $data->takeWhile(function ($item): bool {
             return $item == 99;
         });
 
@@ -3064,7 +3123,7 @@ class SupportCollectionTest extends TestCase
     {
         // Foo() macro : unique values starting with A
         $collection::macro('foo', function () {
-            return $this->filter(function ($item) {
+            return $this->filter(function ($item): bool {
                 return str_starts_with($item, 'a');
             })
                 ->unique()
@@ -3080,7 +3139,7 @@ class SupportCollectionTest extends TestCase
     public function testCanAddMethodsToProxy($collection)
     {
         $collection::macro('adults', function ($callback) {
-            return $this->filter(function ($item) use ($callback) {
+            return $this->filter(function ($item) use ($callback): bool {
                 return $callback($item) >= 18;
             });
         });
@@ -3204,15 +3263,15 @@ class SupportCollectionTest extends TestCase
     #[DataProvider('collectionClassProvider')]
     public function testTimesMethod($collection)
     {
-        $two = $collection::times(2, function ($number) {
+        $two = $collection::times(2, function ($number): string {
             return 'slug-'.$number;
         });
 
-        $zero = $collection::times(0, function ($number) {
+        $zero = $collection::times(0, function ($number): string {
             return 'slug-'.$number;
         });
 
-        $negative = $collection::times(-4, function ($number) {
+        $negative = $collection::times(-4, function ($number): string {
             return 'slug-'.$number;
         });
 
@@ -3390,14 +3449,14 @@ class SupportCollectionTest extends TestCase
     public function testMap($collection)
     {
         $data = new $collection([1, 2, 3]);
-        $mapped = $data->map(function ($item, $key) {
+        $mapped = $data->map(function ($item, $key): int|float {
             return $item * 2;
         });
         $this->assertEquals([2, 4, 6], $mapped->all());
         $this->assertEquals([1, 2, 3], $data->all());
 
         $data = new $collection(['first' => 'taylor', 'last' => 'otwell']);
-        $data = $data->map(function ($item, $key) {
+        $data = $data->map(function ($item, $key): string {
             return $key.'-'.strrev($item);
         });
         $this->assertEquals(['first' => 'first-rolyat', 'last' => 'last-llewto'], $data->all());
@@ -3408,21 +3467,29 @@ class SupportCollectionTest extends TestCase
     {
         $c = new $collection([[1, 'a'], [2, 'b']]);
 
-        $result = $c->mapSpread(function ($number, $character) {
+        $result = $c->mapSpread(function ($number, $character): string {
             return "{$number}-{$character}";
         });
         $this->assertEquals(['1-a', '2-b'], $result->all());
 
-        $result = $c->mapSpread(function ($number, $character, $key) {
+        $result = $c->mapSpread(function ($number, $character, $key): string {
             return "{$number}-{$character}-{$key}";
         });
         $this->assertEquals(['1-a-0', '2-b-1'], $result->all());
 
         $c = new $collection([new Collection([1, 'a']), new Collection([2, 'b'])]);
-        $result = $c->mapSpread(function ($number, $character, $key) {
+        $result = $c->mapSpread(function ($number, $character, $key): string {
             return "{$number}-{$character}-{$key}";
         });
         $this->assertEquals(['1-a-0', '2-b-1'], $result->all());
+        $this->assertSame([[1, 'a'], [2, 'b']], $c->map->all()->all());
+
+        $c = (new $collection([1, 'a', 2, 'b']))->chunk(2);
+        $result = $c->mapSpread(function ($number, $character, $key): string {
+            return "{$number}-{$character}-{$key}";
+        });
+        $this->assertEquals(['1-a-0', '2-b-1'], $result->all());
+        $this->assertSame([[1, 'a'], [2 => 2, 3 => 'b']], $c->map->all()->all());
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -3448,7 +3515,7 @@ class SupportCollectionTest extends TestCase
             ['id' => 4, 'name' => 'B'],
         ]);
 
-        $groups = $data->mapToDictionary(function ($item, $key) {
+        $groups = $data->mapToDictionary(function ($item, $key): array {
             return [$item['name'] => $item['id']];
         });
 
@@ -3462,7 +3529,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection([1, 2, 3, 2, 1]);
 
-        $groups = $data->mapToDictionary(function ($item, $key) {
+        $groups = $data->mapToDictionary(function ($item, $key): array {
             return [$item => $key];
         });
 
@@ -3479,7 +3546,7 @@ class SupportCollectionTest extends TestCase
             ['id' => 4, 'name' => 'B'],
         ]);
 
-        $groups = $data->mapToGroups(function ($item, $key) {
+        $groups = $data->mapToGroups(function ($item, $key): array {
             return [$item['name'] => $item['id']];
         });
 
@@ -3493,7 +3560,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection([1, 2, 3, 2, 1]);
 
-        $groups = $data->mapToGroups(function ($item, $key) {
+        $groups = $data->mapToGroups(function ($item, $key): array {
             return [$item => $key];
         });
 
@@ -3509,7 +3576,7 @@ class SupportCollectionTest extends TestCase
             ['name' => 'Charmander', 'type' => 'Fire', 'idx' => 4],
             ['name' => 'Dragonair', 'type' => 'Dragon', 'idx' => 148],
         ]);
-        $data = $data->mapWithKeys(function ($pokemon) {
+        $data = $data->mapWithKeys(function ($pokemon): array {
             return [$pokemon['name'] => $pokemon['type']];
         });
         $this->assertEquals(
@@ -3526,7 +3593,7 @@ class SupportCollectionTest extends TestCase
             ['id' => 3, 'name' => 'B'],
             ['id' => 2, 'name' => 'C'],
         ]);
-        $data = $data->mapWithKeys(function ($item) {
+        $data = $data->mapWithKeys(function ($item): array {
             return [$item['id'] => $item];
         });
         $this->assertSame(
@@ -3543,7 +3610,7 @@ class SupportCollectionTest extends TestCase
             ['id' => 2, 'name' => 'B'],
             ['id' => 3, 'name' => 'C'],
         ]);
-        $data = $data->mapWithKeys(function ($item) {
+        $data = $data->mapWithKeys(function ($item): array {
             return [$item['id'] => $item['name'], $item['name'] => $item['id']];
         });
         $this->assertSame(
@@ -3567,7 +3634,7 @@ class SupportCollectionTest extends TestCase
             5 => ['id' => 3, 'name' => 'B'],
             4 => ['id' => 2, 'name' => 'C'],
         ]);
-        $data = $data->mapWithKeys(function ($item, $key) {
+        $data = $data->mapWithKeys(function ($item, $key): array {
             return [$key => $item['id']];
         });
         $this->assertSame(
@@ -3696,7 +3763,7 @@ class SupportCollectionTest extends TestCase
             ['id' => 2, 'name' => 'B'],
             ['id' => 1, 'name' => 'C'],
         ]);
-        $data = $data->mapWithKeys(function ($item) {
+        $data = $data->mapWithKeys(function ($item): array {
             return [$item['id'] => $item['name']];
         });
         $this->assertSame(
@@ -3711,7 +3778,7 @@ class SupportCollectionTest extends TestCase
     public function testTransform()
     {
         $data = new Collection(['first' => 'taylor', 'last' => 'otwell']);
-        $data->transform(function ($item, $key) {
+        $data->transform(function ($item, $key): string {
             return $key.'-'.strrev($item);
         });
         $this->assertEquals(['first' => 'first-rolyat', 'last' => 'last-llewto'], $data->all());
@@ -3737,7 +3804,7 @@ class SupportCollectionTest extends TestCase
             ['name' => new HtmlString('Laravel'), 'url' => '1'],
             ['name' => new class()
             {
-                public function __toString()
+                public function __toString(): string
                 {
                     return 'Framework';
                 }
@@ -3772,10 +3839,10 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection([['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1'], ['rating' => 2, 'url' => '2']]);
 
-        $result = $data->groupBy([$this, 'sortByRating']);
+        $result = $data->groupBy($this->sortByRating(...));
         $this->assertEquals([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->toArray());
 
-        $result = $data->groupBy([$this, 'sortByUrl']);
+        $result = $data->groupBy($this->sortByUrl(...));
         $this->assertEquals([1 => [['rating' => 1, 'url' => '1'], ['rating' => 1, 'url' => '1']], 2 => [['rating' => 2, 'url' => '2']]], $result->toArray());
     }
 
@@ -3969,7 +4036,7 @@ class SupportCollectionTest extends TestCase
         $result = $data->keyBy('rating');
         $this->assertEquals([1 => ['rating' => 1, 'name' => '1'], 2 => ['rating' => 2, 'name' => '2'], 3 => ['rating' => 3, 'name' => '3']], $result->all());
 
-        $result = $data->keyBy(function ($item) {
+        $result = $data->keyBy(function ($item): int|float {
             return $item['rating'] * 2;
         });
         $this->assertEquals([2 => ['rating' => 1, 'name' => '1'], 4 => ['rating' => 2, 'name' => '2'], 6 => ['rating' => 3, 'name' => '3']], $result->all());
@@ -3996,7 +4063,7 @@ class SupportCollectionTest extends TestCase
             ['firstname' => 'Taylor', 'lastname' => 'Otwell', 'locale' => 'US'],
             ['firstname' => 'Lucas', 'lastname' => 'Michot', 'locale' => 'FR'],
         ]);
-        $result = $data->keyBy(function ($item, $key) {
+        $result = $data->keyBy(function ($item, $key): string {
             return strtolower($key.'-'.$item['firstname'].$item['lastname']);
         });
         $this->assertEquals([
@@ -4057,10 +4124,10 @@ class SupportCollectionTest extends TestCase
         $this->assertTrue($c->contains(false));
         $this->assertTrue($c->contains(null));
 
-        $this->assertTrue($c->contains(function ($value) {
+        $this->assertTrue($c->contains(function ($value): bool {
             return $value < 5;
         }));
-        $this->assertFalse($c->contains(function ($value) {
+        $this->assertFalse($c->contains(function ($value): bool {
             return $value > 5;
         }));
 
@@ -4084,7 +4151,7 @@ class SupportCollectionTest extends TestCase
             null, 1, 2,
         ]);
 
-        $this->assertTrue($c->contains(function ($value) {
+        $this->assertTrue($c->contains(function ($value): bool {
             return is_null($value);
         }));
     }
@@ -4116,10 +4183,10 @@ class SupportCollectionTest extends TestCase
         $this->assertFalse($c->doesntContain(false));
         $this->assertFalse($c->doesntContain(null));
 
-        $this->assertFalse($c->doesntContain(function ($value) {
+        $this->assertFalse($c->doesntContain(function ($value): bool {
             return $value < 5;
         }));
-        $this->assertTrue($c->doesntContain(function ($value) {
+        $this->assertTrue($c->doesntContain(function ($value): bool {
             return $value > 5;
         }));
 
@@ -4143,7 +4210,7 @@ class SupportCollectionTest extends TestCase
             null, 1, 2,
         ]);
 
-        $this->assertFalse($c->doesntContain(function ($value) {
+        $this->assertFalse($c->doesntContain(function ($value): bool {
             return is_null($value);
         }));
     }
@@ -4159,10 +4226,10 @@ class SupportCollectionTest extends TestCase
         $this->assertFalse($c->doesntContainStrict('02'));
         $this->assertTrue($c->doesntContainStrict('2'));
         $this->assertTrue($c->doesntContainStrict(true));
-        $this->assertFalse($c->doesntContainStrict(function ($value) {
+        $this->assertFalse($c->doesntContainStrict(function ($value): bool {
             return $value < 5;
         }));
-        $this->assertTrue($c->doesntContainStrict(function ($value) {
+        $this->assertTrue($c->doesntContainStrict(function ($value): bool {
             return $value > 5;
         }));
 
@@ -4203,10 +4270,10 @@ class SupportCollectionTest extends TestCase
 
         $this->assertTrue($c->some(1));
         $this->assertFalse($c->some(2));
-        $this->assertTrue($c->some(function ($value) {
+        $this->assertTrue($c->some(function ($value): bool {
             return $value < 5;
         }));
-        $this->assertFalse($c->some(function ($value) {
+        $this->assertFalse($c->some(function ($value): bool {
             return $value > 5;
         }));
 
@@ -4230,7 +4297,7 @@ class SupportCollectionTest extends TestCase
             null, 1, 2,
         ]);
 
-        $this->assertTrue($c->some(function ($value) {
+        $this->assertTrue($c->some(function ($value): bool {
             return is_null($value);
         }));
     }
@@ -4239,8 +4306,8 @@ class SupportCollectionTest extends TestCase
     public function testContainsStrict($collection)
     {
         $c = new $collection([1, null, 2]);
-        $this->assertTrue($c->containsStrict(fn ($value) => is_null($value)));
-        $this->assertFalse($c->containsStrict(fn ($value) => $value === 0));
+        $this->assertTrue($c->containsStrict(fn ($value): bool => is_null($value)));
+        $this->assertFalse($c->containsStrict(fn ($value): bool => $value === 0));
 
         $c = new $collection([1, 3, 5, '02']);
 
@@ -4249,10 +4316,10 @@ class SupportCollectionTest extends TestCase
         $this->assertFalse($c->containsStrict(2));
         $this->assertTrue($c->containsStrict('02'));
         $this->assertFalse($c->containsStrict(true));
-        $this->assertTrue($c->containsStrict(function ($value) {
+        $this->assertTrue($c->containsStrict(function ($value): bool {
             return $value < 5;
         }));
-        $this->assertFalse($c->containsStrict(function ($value) {
+        $this->assertFalse($c->containsStrict(function ($value): bool {
             return $value > 5;
         }));
 
@@ -4396,7 +4463,7 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals(['foo'], $c->reject('bar')->values()->all());
 
         $c = new $collection(['foo', 'bar']);
-        $this->assertEquals(['foo'], $c->reject(function ($v) {
+        $this->assertEquals(['foo'], $c->reject(function ($v): bool {
             return $v === 'bar';
         })->values()->all());
 
@@ -4407,12 +4474,12 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $c->reject('baz')->values()->all());
 
         $c = new $collection(['foo', 'bar']);
-        $this->assertEquals(['foo', 'bar'], $c->reject(function ($v) {
+        $this->assertEquals(['foo', 'bar'], $c->reject(function ($v): bool {
             return $v === 'baz';
         })->values()->all());
 
         $c = new $collection(['id' => 1, 'primary' => 'foo', 'secondary' => 'bar']);
-        $this->assertEquals(['primary' => 'foo', 'secondary' => 'bar'], $c->reject(function ($item, $key) {
+        $this->assertEquals(['primary' => 'foo', 'secondary' => 'bar'], $c->reject(function ($item, $key): bool {
             return $key === 'id';
         })->all());
     }
@@ -4446,10 +4513,10 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals(1, $c->search(2));
         $this->assertEquals(1, $c->search('2'));
         $this->assertSame('foo', $c->search('bar'));
-        $this->assertEquals(4, $c->search(function ($value) {
+        $this->assertEquals(4, $c->search(function ($value): bool {
             return $value > 4;
         }));
-        $this->assertSame('foo', $c->search(function ($value) {
+        $this->assertSame('foo', $c->search(function ($value): bool {
             return ! is_numeric($value);
         }));
     }
@@ -4474,10 +4541,10 @@ class SupportCollectionTest extends TestCase
 
         $this->assertFalse($c->search(6));
         $this->assertFalse($c->search('foo'));
-        $this->assertFalse($c->search(function ($value) {
+        $this->assertFalse($c->search(function ($value): bool {
             return $value < 1 && is_numeric($value);
         }));
-        $this->assertFalse($c->search(function ($value) {
+        $this->assertFalse($c->search(function ($value): bool {
             return $value === 'nope';
         }));
     }
@@ -4491,10 +4558,10 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals(1, $c->before('2'));
         $this->assertEquals(5, $c->before('taylor'));
         $this->assertSame('taylor', $c->before('laravel'));
-        $this->assertEquals(4, $c->before(function ($value) {
+        $this->assertEquals(4, $c->before(function ($value): bool {
             return $value > 4;
         }));
-        $this->assertEquals(5, $c->before(function ($value) {
+        $this->assertEquals(5, $c->before(function ($value): bool {
             return ! is_numeric($value);
         }));
     }
@@ -4519,10 +4586,10 @@ class SupportCollectionTest extends TestCase
 
         $this->assertNull($c->before(6));
         $this->assertNull($c->before('foo'));
-        $this->assertNull($c->before(function ($value) {
+        $this->assertNull($c->before(function ($value): bool {
             return $value < 1 && is_numeric($value);
         }));
-        $this->assertNull($c->before(function ($value) {
+        $this->assertNull($c->before(function ($value): bool {
             return $value === 'nope';
         }));
     }
@@ -4533,7 +4600,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection([1, 2, 3, 4, 5, 'foo' => 'bar']);
 
         $this->assertNull($c->before(1));
-        $this->assertNull($c->before(function ($value) {
+        $this->assertNull($c->before(function ($value): bool {
             return $value < 2 && is_numeric($value);
         }));
 
@@ -4553,10 +4620,10 @@ class SupportCollectionTest extends TestCase
         $this->assertSame('taylor', $c->after(5));
         $this->assertSame('laravel', $c->after('taylor'));
 
-        $this->assertEquals(4, $c->after(function ($value) {
+        $this->assertEquals(4, $c->after(function ($value): bool {
             return $value > 2;
         }));
-        $this->assertSame('laravel', $c->after(function ($value) {
+        $this->assertSame('laravel', $c->after(function ($value): bool {
             return ! is_numeric($value);
         }));
     }
@@ -4581,10 +4648,10 @@ class SupportCollectionTest extends TestCase
 
         $this->assertNull($c->after(6));
         $this->assertNull($c->after('foo'));
-        $this->assertNull($c->after(function ($value) {
+        $this->assertNull($c->after(function ($value): bool {
             return $value < 1 && is_numeric($value);
         }));
-        $this->assertNull($c->after(function ($value) {
+        $this->assertNull($c->after(function ($value): bool {
             return $value === 'nope';
         }));
     }
@@ -4595,7 +4662,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection([1, 2, 3, 4, 5, 'foo' => 'bar']);
 
         $this->assertNull($c->after('bar'));
-        $this->assertNull($c->after(function ($value) {
+        $this->assertNull($c->after(function ($value): bool {
             return $value > 4 && ! is_numeric($value);
         }));
 
@@ -4887,6 +4954,24 @@ class SupportCollectionTest extends TestCase
     }
 
     #[DataProvider('collectionClassProvider')]
+    public function testSelectPreservesKeys($collection)
+    {
+        $data = new $collection([
+            ['id' => 10, 'name' => 'Taylor'],
+            ['id' => 20, 'name' => 'Jess'],
+        ]);
+
+        $this->assertSame([
+            10 => ['name' => 'Taylor'],
+            20 => ['name' => 'Jess'],
+        ], $data->keyBy('id')->select('name')->all());
+
+        $this->assertSame([
+            1 => ['name' => 'Jess'],
+        ], $data->filter(fn ($item): bool => $item['id'] === 20)->select('name')->all());
+    }
+
+    #[DataProvider('collectionClassProvider')]
     public function testSelectWithArrayAccess($collection)
     {
         $data = new $collection([
@@ -5141,7 +5226,7 @@ class SupportCollectionTest extends TestCase
     {
         $log = new Collection;
 
-        VarDumper::setHandler(function ($value) use ($log) {
+        VarDumper::setHandler(function ($value) use ($log): void {
             $log->add($value);
         });
 
@@ -5173,7 +5258,7 @@ class SupportCollectionTest extends TestCase
     public function testReduceInto($collection)
     {
         $data = new $collection([1, 2, 3]);
-        $this->assertEquals(6, $data->reduceInto(0, function (&$result, $element) {
+        $this->assertEquals(6, $data->reduceInto(0, function (&$result, $element): void {
             $result += $element;
         }));
 
@@ -5181,12 +5266,12 @@ class SupportCollectionTest extends TestCase
             'foo' => 'bar',
             'baz' => 'qux',
         ]);
-        $this->assertSame('foobarbazqux', $data->reduceInto('', function (&$result, $element, $key) {
+        $this->assertSame('foobarbazqux', $data->reduceInto('', function (&$result, $element, $key): void {
             $result .= $key.$element;
         }));
 
         $data = new $collection([1, 2, 3, 4, 5]);
-        $result = $data->reduceInto([], function (&$result, $value) {
+        $result = $data->reduceInto([], function (&$result, $value): void {
             if ($value % 2 === 0) {
                 $result[] = $value;
             }
@@ -5199,7 +5284,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection([-1, 0, 1, 2, 3, 4, 5]);
 
-        [$sum, $max, $min] = $data->reduceSpread(function ($sum, $max, $min, $value) {
+        [$sum, $max, $min] = $data->reduceSpread(function ($sum, $max, $min, $value): array {
             $sum += $value;
             $max = max($max, $value);
             $min = min($min, $value);
@@ -5219,7 +5304,7 @@ class SupportCollectionTest extends TestCase
 
         $this->expectException(UnexpectedValueException::class);
 
-        $data->reduceSpread(function () {
+        $data->reduceSpread(function (): bool {
             return false;
         }, null);
     }
@@ -5231,6 +5316,15 @@ class SupportCollectionTest extends TestCase
 
         $data = new $collection([1, 2, 3]);
         $data->random(4);
+    }
+
+    #[DataProvider('collectionClassProvider')]
+    public function testRandomThrowsAnExceptionUsingGlobalFunctionName($collection)
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $data = new $collection([1, 2, 3]);
+        $data->random('count');
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -5686,7 +5780,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection(range(1, 10));
 
-        [$firstPartition, $secondPartition] = $data->partition(function ($i) {
+        [$firstPartition, $secondPartition] = $data->partition(function ($i): bool {
             return $i <= 5;
         })->all();
 
@@ -5699,7 +5793,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection(['zero', 'one', 'two', 'three']);
 
-        [$even, $odd] = $data->partition(function ($item, $index) {
+        [$even, $odd] = $data->partition(function ($item, $index): bool {
             return $index % 2 === 0;
         })->all();
 
@@ -5773,7 +5867,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection;
 
-        $this->assertCount(2, $data->partition(function () {
+        $this->assertCount(2, $data->partition(function (): bool {
             return true;
         }));
     }
@@ -5799,7 +5893,7 @@ class SupportCollectionTest extends TestCase
 
         $fromTap = [];
         $tappedInstance = null;
-        $data = $data->tap(function ($data) use (&$fromTap, &$tappedInstance) {
+        $data = $data->tap(function ($data) use (&$fromTap, &$tappedInstance): void {
             $fromTap = $data->slice(0, 1)->toArray();
             $tappedInstance = $data;
         });
@@ -5848,7 +5942,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection(['michael', 'tom']);
 
-        $data = $data->whenEmpty(function () {
+        $data = $data->whenEmpty(function (): never {
             throw new Exception('whenEmpty() should not trigger on a collection with items');
         });
 
@@ -6105,7 +6199,7 @@ class SupportCollectionTest extends TestCase
     public function testGetWithCallbackAsDefaultValue($collection)
     {
         $data = new $collection(['name' => 'taylor', 'framework' => 'laravel']);
-        $result = $data->get('email', function () {
+        $result = $data->get('email', function (): string {
             return 'taylor@example.com';
         });
         $this->assertSame('taylor@example.com', $result);
@@ -6310,7 +6404,7 @@ class SupportCollectionTest extends TestCase
 
         $wrongType = new $collection;
         $data = $collection::make([new \Error, new \Error, $wrongType]);
-        $this->expectExceptionObject(new UnexpectedValueException(sprintf("Collection should only include [%s] items, but '%s' found at position %d.", \Throwable::class, get_class($wrongType), 2)));
+        $this->expectExceptionObject(new UnexpectedValueException(sprintf("Collection should only include [%s] items, but '%s' found at position %d.", \Throwable::class, $wrongType::class, 2)));
         $data->ensure(\Throwable::class);
     }
 
@@ -6322,7 +6416,7 @@ class SupportCollectionTest extends TestCase
 
         $wrongType = new $collection;
         $data = $collection::make([new \Error, new \Error, $wrongType]);
-        $this->expectExceptionObject(new UnexpectedValueException(sprintf('Collection should only include [%s] items, but \'%s\' found at position %d.', implode(', ', [\Throwable::class, 'int']), get_class($wrongType), 2)));
+        $this->expectExceptionObject(new UnexpectedValueException(sprintf('Collection should only include [%s] items, but \'%s\' found at position %d.', implode(', ', [\Throwable::class, 'int']), $wrongType::class, 2)));
         $data->ensure([\Throwable::class, 'int']);
     }
 
@@ -6331,10 +6425,10 @@ class SupportCollectionTest extends TestCase
     {
         $collection = new $collection([1, 1, 2, 2, 2, 3]);
 
-        $this->assertSame(33.33, $collection->percentage(fn ($value) => $value === 1));
-        $this->assertSame(50.00, $collection->percentage(fn ($value) => $value === 2));
-        $this->assertSame(16.67, $collection->percentage(fn ($value) => $value === 3));
-        $this->assertSame(0.0, $collection->percentage(fn ($value) => $value === 5));
+        $this->assertSame(33.33, $collection->percentage(fn ($value): bool => $value === 1));
+        $this->assertSame(50.00, $collection->percentage(fn ($value): bool => $value === 2));
+        $this->assertSame(16.67, $collection->percentage(fn ($value): bool => $value === 3));
+        $this->assertSame(0.0, $collection->percentage(fn ($value): bool => $value === 5));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -6347,10 +6441,10 @@ class SupportCollectionTest extends TestCase
             ['name' => 'Jess', 'foo' => 'baz'],
         ]);
 
-        $this->assertSame(25.00, $collection->percentage(fn ($value) => $value['foo'] === 'foo'));
-        $this->assertSame(50.00, $collection->percentage(fn ($value) => $value['foo'] === 'bar'));
-        $this->assertSame(25.00, $collection->percentage(fn ($value) => $value['foo'] === 'baz'));
-        $this->assertSame(0.0, $collection->percentage(fn ($value) => $value['foo'] === 'test'));
+        $this->assertSame(25.00, $collection->percentage(fn ($value): bool => $value['foo'] === 'foo'));
+        $this->assertSame(50.00, $collection->percentage(fn ($value): bool => $value['foo'] === 'bar'));
+        $this->assertSame(25.00, $collection->percentage(fn ($value): bool => $value['foo'] === 'baz'));
+        $this->assertSame(0.0, $collection->percentage(fn ($value): bool => $value['foo'] === 'test'));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -6371,7 +6465,7 @@ class SupportCollectionTest extends TestCase
     {
         $collection = new $collection([]);
 
-        $this->assertNull($collection->percentage(fn ($value) => $value === 1));
+        $this->assertNull($collection->percentage(fn ($value): bool => $value === 1));
     }
 
     public function testNewInstanceIsUsedByCollectionMethods()
@@ -6379,24 +6473,24 @@ class SupportCollectionTest extends TestCase
         $collection = new TestCollectionWithExtraState([1, 2, 3, 4, 5], 'my-tag');
 
         // filter
-        $filtered = $collection->filter(fn ($v) => $v > 3);
+        $filtered = $collection->filter(fn ($v): bool => $v > 3);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $filtered);
         $this->assertSame('my-tag', $filtered->tag);
         $this->assertSame([3 => 4, 4 => 5], $filtered->all());
 
         // filter returning empty
-        $empty = $collection->filter(fn ($v) => $v > 100);
+        $empty = $collection->filter(fn ($v): bool => $v > 100);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $empty);
         $this->assertSame('my-tag', $empty->tag);
         $this->assertEmpty($empty->all());
 
         // reject
-        $rejected = $collection->reject(fn ($v) => $v <= 2);
+        $rejected = $collection->reject(fn ($v): bool => $v <= 2);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $rejected);
         $this->assertSame('my-tag', $rejected->tag);
 
         // map
-        $mapped = $collection->map(fn ($v) => $v * 2);
+        $mapped = $collection->map(fn ($v): int|float => $v * 2);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $mapped);
         $this->assertSame('my-tag', $mapped->tag);
         $this->assertSame([2, 4, 6, 8, 10], $mapped->all());
@@ -6445,7 +6539,7 @@ class SupportCollectionTest extends TestCase
         $this->assertSame('my-tag', $diff->tag);
 
         // partition
-        [$pass, $fail] = $collection->partition(fn ($v) => $v > 3);
+        [$pass, $fail] = $collection->partition(fn ($v): bool => $v > 3);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $pass);
         $this->assertSame('my-tag', $pass->tag);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $fail);
@@ -6503,7 +6597,7 @@ class SupportCollectionTest extends TestCase
         $this->assertSame([1, 2, 3], $range->all());
 
         // times
-        $times = TestCollectionWithExtraState::times(3, fn ($i) => $i * 10, 'times-tag');
+        $times = TestCollectionWithExtraState::times(3, fn ($i): int|float => $i * 10, 'times-tag');
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $times);
         $this->assertSame('times-tag', $times->tag);
         $this->assertSame([10, 20, 30], $times->all());
@@ -6537,19 +6631,16 @@ class SupportCollectionTest extends TestCase
 
 class TestSupportCollectionHigherOrderItem
 {
-    public $name;
-
-    public function __construct($name = 'taylor')
+    public function __construct(public $name = 'taylor')
     {
-        $this->name = $name;
     }
 
-    public function uppercase()
+    public function uppercase(): string
     {
         return $this->name = strtoupper($this->name);
     }
 
-    public function is($name)
+    public function is($name): bool
     {
         return $this->name === $name;
     }
@@ -6557,12 +6648,12 @@ class TestSupportCollectionHigherOrderItem
 
 class TestSupportCollectionHigherOrderStaticClass1
 {
-    public static function transform($name)
+    public static function transform($name): string
     {
         return strtoupper($name);
     }
 
-    public static function matches($name)
+    public static function matches($name): bool
     {
         return str_starts_with($name, 'T');
     }
@@ -6570,12 +6661,12 @@ class TestSupportCollectionHigherOrderStaticClass1
 
 class TestSupportCollectionHigherOrderStaticClass2
 {
-    public static function transform($name)
+    public static function transform($name): string
     {
         return trim(chunk_split($name, 1, ' '));
     }
 
-    public static function matches($name)
+    public static function matches($name): bool
     {
         return str_starts_with($name, 'O');
     }
@@ -6583,11 +6674,9 @@ class TestSupportCollectionHigherOrderStaticClass2
 
 class TestAccessorEloquentTestStub
 {
-    protected $attributes = [];
-
-    public function __construct($attributes)
-    {
-        $this->attributes = $attributes;
+    public function __construct(
+        protected $attributes,
+    ) {
     }
 
     public function __get($attribute)
@@ -6600,7 +6689,7 @@ class TestAccessorEloquentTestStub
         return $this->$attribute;
     }
 
-    public function __isset($attribute)
+    public function __isset($attribute): bool
     {
         $accessor = 'get'.lcfirst($attribute).'Attribute';
 
@@ -6619,11 +6708,8 @@ class TestAccessorEloquentTestStub
 
 class TestArrayAccessImplementation implements ArrayAccess
 {
-    private $arr;
-
-    public function __construct($arr)
+    public function __construct(private $arr)
     {
-        $this->arr = $arr;
     }
 
     public function offsetExists($offset): bool
@@ -6657,11 +6743,8 @@ class TestJsonSerializeToStringObject implements JsonSerializable
 
 class TestCollectionMapIntoObject
 {
-    public $value;
-
-    public function __construct($value)
+    public function __construct(public $value)
     {
-        $this->value = $value;
     }
 }
 
@@ -6672,12 +6755,9 @@ class TestCollectionSubclass extends Collection
 
 class TestCollectionWithExtraState extends Collection
 {
-    public string $tag;
-
-    public function __construct($items = [], string $tag = '')
+    public function __construct($items = [], public string $tag = '')
     {
         parent::__construct($items);
-        $this->tag = $tag;
     }
 
     protected function newInstance($items = []): static

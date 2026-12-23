@@ -22,7 +22,6 @@ class LoadConfiguration
     /**
      * Bootstrap the given application.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @return void
      */
     public function bootstrap(Application $app)
@@ -70,8 +69,6 @@ class LoadConfiguration
     /**
      * Load the configuration items from all of the files.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
-     * @param  \Illuminate\Contracts\Config\Repository  $repository
      * @return void
      *
      * @throws \Exception
@@ -104,10 +101,8 @@ class LoadConfiguration
     /**
      * Load the given configuration file.
      *
-     * @param  \Illuminate\Contracts\Config\Repository  $repository
      * @param  string  $name
      * @param  string  $path
-     * @param  array  $base
      * @return array
      */
     protected function loadConfigurationFile(RepositoryContract $repository, $name, $path, array $base)
@@ -154,7 +149,6 @@ class LoadConfiguration
     /**
      * Get all of the configuration files for the application.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @return array
      */
     protected function getConfigurationFiles(Application $app)
@@ -181,7 +175,6 @@ class LoadConfiguration
     /**
      * Get the configuration file nesting path.
      *
-     * @param  \SplFileInfo  $file
      * @param  string  $configPath
      * @return string
      */
@@ -216,7 +209,6 @@ class LoadConfiguration
      * Set a callback to return the permanent, static configuration values.
      *
      * @param  (Closure(Application): array<array-key, mixed>)|null  $alwaysUseConfig
-     * @return void
      */
     public static function alwaysUse(?Closure $alwaysUseConfig): void
     {

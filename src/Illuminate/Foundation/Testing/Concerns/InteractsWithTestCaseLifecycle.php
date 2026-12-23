@@ -94,8 +94,6 @@ trait InteractsWithTestCaseLifecycle
      * Setup the test environment.
      *
      * @internal
-     *
-     * @return void
      */
     protected function setUpTheTestEnvironment(): void
     {
@@ -126,8 +124,6 @@ trait InteractsWithTestCaseLifecycle
      * Clean up the testing environment before the next test.
      *
      * @internal
-     *
-     * @return void
      *
      * @throws \Throwable
      */
@@ -317,7 +313,7 @@ trait InteractsWithTestCaseLifecycle
     public static function tearDownAfterClassUsingTestCase()
     {
         if (class_exists(PHPUnitRegistry::class)) {
-            (function () {
+            (function (): void {
                 $this->classDocBlocks = [];
                 $this->methodDocBlocks = [];
             })->call(PHPUnitRegistry::getInstance());
@@ -327,7 +323,6 @@ trait InteractsWithTestCaseLifecycle
     /**
      * Register a callback to be run after the application is created.
      *
-     * @param  callable  $callback
      * @return void
      */
     public function afterApplicationCreated(callable $callback)
@@ -342,7 +337,6 @@ trait InteractsWithTestCaseLifecycle
     /**
      * Register a callback to be run before the application is destroyed.
      *
-     * @param  callable  $callback
      * @return void
      */
     protected function beforeApplicationDestroyed(callable $callback)

@@ -86,7 +86,6 @@ interface Filesystem
      *
      * @param  string  $path
      * @param  resource  $resource
-     * @param  array  $options
      * @return bool
      */
     public function writeStream($path, $resource, array $options = []);
@@ -173,7 +172,7 @@ interface Filesystem
      *
      * @param  string|null  $directory
      * @param  bool  $recursive
-     * @return array<string>
+     * @return list<string>
      */
     public function files($directory = null, $recursive = false);
 
@@ -181,7 +180,7 @@ interface Filesystem
      * Get all of the files from the given directory (recursive).
      *
      * @param  string|null  $directory
-     * @return array<string>
+     * @return list<string>
      */
     public function allFiles($directory = null);
 
@@ -190,7 +189,7 @@ interface Filesystem
      *
      * @param  string|null  $directory
      * @param  bool  $recursive
-     * @return array<string>
+     * @return list<string>
      */
     public function directories($directory = null, $recursive = false);
 
@@ -198,7 +197,7 @@ interface Filesystem
      * Get all (recursive) of the directories within a given directory.
      *
      * @param  string|null  $directory
-     * @return array<string>
+     * @return list<string>
      */
     public function allDirectories($directory = null);
 

@@ -6,6 +6,10 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Symfony\Component\HttpFoundation\HeaderBag;
 use Throwable;
 
+use function func_get_args;
+use function function_exists;
+use function is_string;
+
 trait ResponseTrait
 {
     /**
@@ -144,7 +148,6 @@ trait ResponseTrait
     /**
      * Add multiple cookies to the response.
      *
-     * @param  array  $cookies
      * @return $this
      */
     public function withCookies(array $cookies)
@@ -178,7 +181,6 @@ trait ResponseTrait
     /**
      * Expire multiple cookies when sending the response.
      *
-     * @param  array  $cookies
      * @param  string|null  $path
      * @param  string|null  $domain
      * @return $this
@@ -205,7 +207,6 @@ trait ResponseTrait
     /**
      * Set the exception to attach to the response.
      *
-     * @param  \Throwable  $e
      * @return $this
      */
     public function withException(Throwable $e)

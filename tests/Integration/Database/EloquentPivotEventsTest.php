@@ -19,38 +19,38 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         PivotEventsTestCollaborator::$eventsCalled = [];
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->timestamps();
         });
 
-        Schema::create('projects', function (Blueprint $table) {
+        Schema::create('projects', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('equipments', function (Blueprint $table) {
+        Schema::create('equipments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('equipmentables', function (Blueprint $table) {
+        Schema::create('equipmentables', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('equipmentable');
             $table->foreignId('equipment_id');
         });
 
-        Schema::create('equipmentables_no_id', function (Blueprint $table) {
+        Schema::create('equipmentables_no_id', function (Blueprint $table): void {
             $table->morphs('equipmentable');
             $table->foreignId('equipment_id');
         });
 
-        Schema::create('project_users', function (Blueprint $table) {
+        Schema::create('project_users', function (Blueprint $table): void {
             $table->integer('user_id');
             $table->integer('project_id');
             $table->text('permissions')->nullable();
@@ -58,7 +58,7 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         });
     }
 
-    public function testPivotWillTriggerEventsToBeFired()
+    public function testPivotWillTriggerEventsToBeFired(): void
     {
         $user = PivotEventsTestUser::forceCreate(['email' => 'taylor@laravel.com']);
         $user2 = PivotEventsTestUser::forceCreate(['email' => 'ralph@ralphschindler.com']);
@@ -80,7 +80,7 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         $this->assertEquals(['deleting', 'deleted'], PivotEventsTestCollaborator::$eventsCalled);
     }
 
-    public function testPivotWithPivotValueWillTriggerEventsToBeFired()
+    public function testPivotWithPivotValueWillTriggerEventsToBeFired(): void
     {
         $user = PivotEventsTestUser::forceCreate(['email' => 'taylor@laravel.com']);
         $user2 = PivotEventsTestUser::forceCreate(['email' => 'ralph@ralphschindler.com']);
@@ -108,7 +108,7 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         $this->assertEquals(['deleting', 'deleted'], PivotEventsTestCollaborator::$eventsCalled);
     }
 
-    public function testPivotWithPivotCriteriaTriggerEventsToBeFiredOnCreateUpdateNoneOnDetach()
+    public function testPivotWithPivotCriteriaTriggerEventsToBeFiredOnCreateUpdateNoneOnDetach(): void
     {
         $user = PivotEventsTestUser::forceCreate(['email' => 'taylor@laravel.com']);
         $user2 = PivotEventsTestUser::forceCreate(['email' => 'ralph@ralphschindler.com']);
@@ -122,7 +122,7 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         $this->assertSame([], PivotEventsTestCollaborator::$eventsCalled);
     }
 
-    public function testCustomPivotUpdateEventHasExistingAttributes()
+    public function testCustomPivotUpdateEventHasExistingAttributes(): void
     {
         $_SERVER['pivot_attributes'] = false;
 
@@ -149,7 +149,7 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         );
     }
 
-    public function testCustomPivotUpdateEventHasDirtyCorrect()
+    public function testCustomPivotUpdateEventHasDirtyCorrect(): void
     {
         $_SERVER['pivot_dirty_attributes'] = false;
 
@@ -168,13 +168,13 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         $this->assertSame(['role' => 'Lead Developer'], $_SERVER['pivot_dirty_attributes']);
     }
 
-    public function testCustomMorphPivotClassDetachAttributes()
+    public function testCustomMorphPivotClassDetachAttributes(): void
     {
         $project = PivotEventsTestProject::forceCreate([
             'name' => 'Test Project',
         ]);
 
-        PivotEventsTestModelEquipment::deleting(function ($model) use ($project) {
+        PivotEventsTestModelEquipment::deleting(function ($model) use ($project): void {
             $this->assertInstanceOf(PivotEventsTestProject::class, $model->equipmentable);
             $this->assertEquals($project->id, $model->equipmentable->id);
         });
@@ -197,7 +197,7 @@ class EloquentPivotEventsTest extends DatabaseTestCase
         );
     }
 
-    public function testCustomMorphPivotWithoutPrimaryKeyTouchesOwnersOnDetach()
+    public function testCustomMorphPivotWithoutPrimaryKeyTouchesOwnersOnDetach(): void
     {
         Carbon::setTestNow('2017-10-10 10:10:10');
 
@@ -224,7 +224,7 @@ class PivotEventsTestEquipment extends Model
 {
     public $table = 'equipments';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'equipment_id';
     }
@@ -280,46 +280,46 @@ class PivotEventsTestModelEquipment extends MorphPivot
 
     public static $eventsMorphTypes = [];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::created(function ($model) {
+        static::created(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::updating(function ($model) {
+        static::updating(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::updated(function ($model) {
+        static::updated(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::saving(function ($model) {
+        static::saving(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::saved(function ($model) {
+        static::saved(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::deleting(function ($model) {
+        static::deleting(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::deleted(function ($model) {
+        static::deleted(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
@@ -360,41 +360,41 @@ class PivotEventsTestCollaborator extends Pivot
 
     public static $eventsCalled = [];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             static::$eventsCalled[] = 'creating';
         });
 
-        static::created(function ($model) {
+        static::created(function ($model): void {
             static::$eventsCalled[] = 'created';
         });
 
-        static::updating(function ($model) {
+        static::updating(function ($model): void {
             static::$eventsCalled[] = 'updating';
         });
 
-        static::updated(function ($model) {
+        static::updated(function ($model): void {
             $_SERVER['pivot_attributes'] = $model->getAttributes();
             $_SERVER['pivot_dirty_attributes'] = $model->getDirty();
             static::$eventsCalled[] = 'updated';
         });
 
-        static::saving(function ($model) {
+        static::saving(function ($model): void {
             static::$eventsCalled[] = 'saving';
         });
 
-        static::saved(function ($model) {
+        static::saved(function ($model): void {
             static::$eventsCalled[] = 'saved';
         });
 
-        static::deleting(function ($model) {
+        static::deleting(function ($model): void {
             static::$eventsCalled[] = 'deleting';
         });
 
-        static::deleted(function ($model) {
+        static::deleted(function ($model): void {
             static::$eventsCalled[] = 'deleted';
         });
     }

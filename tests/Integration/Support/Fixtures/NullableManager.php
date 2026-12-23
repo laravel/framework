@@ -8,10 +8,8 @@ class NullableManager extends Manager
 {
     /**
      * Get the default driver name.
-     *
-     * @return string|null
      */
-    public function getDefaultDriver()
+    public function getDefaultDriver(): void
     {
         //
     }

@@ -13,6 +13,8 @@ use Jose\Component\Encryption\Serializer\CompactSerializer;
 use LogicException;
 use SensitiveParameter;
 
+use function strlen;
+
 /**
  * Encrypts Mercure updates end to end, so the hub never sees their content.
  *
@@ -36,8 +38,6 @@ class ChannelEncrypter
 
     /**
      * Create a new Mercure channel encrypter.
-     *
-     * @param  string  $key
      */
     public function __construct(#[SensitiveParameter] protected string $key)
     {

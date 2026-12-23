@@ -20,7 +20,7 @@ class EloquentTransactionWithAfterCommitUsingRefreshDatabaseTest extends TestCas
     /** {@inheritDoc} */
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             foreach (array_keys($this->app['db']->getConnections()) as $name) {
                 $this->app['db']->purge($name);
             }

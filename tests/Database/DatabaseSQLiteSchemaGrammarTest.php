@@ -118,7 +118,7 @@ class DatabaseSQLiteSchemaGrammarTest extends TestCase
 
         $schema = $db->getConnection()->getSchemaBuilder();
 
-        $schema->create('users', function (Blueprint $table) {
+        $schema->create('users', function (Blueprint $table): void {
             $table->string('email');
             $table->string('name');
         });
@@ -126,7 +126,7 @@ class DatabaseSQLiteSchemaGrammarTest extends TestCase
         $this->assertTrue($schema->hasTable('users'));
         $this->assertTrue($schema->hasColumn('users', 'name'));
 
-        $schema->table('users', function (Blueprint $table) {
+        $schema->table('users', function (Blueprint $table): void {
             $table->dropColumn('name');
         });
 
@@ -164,12 +164,12 @@ class DatabaseSQLiteSchemaGrammarTest extends TestCase
 
         $schema = $db->getConnection()->getSchemaBuilder();
 
-        $schema->create('users', function (Blueprint $table) {
+        $schema->create('users', function (Blueprint $table): void {
             $table->string('name');
             $table->string('email');
         });
 
-        $schema->table('users', function (Blueprint $table) {
+        $schema->table('users', function (Blueprint $table): void {
             $table->index(['name', 'email'], 'index1');
         });
 
@@ -178,13 +178,13 @@ class DatabaseSQLiteSchemaGrammarTest extends TestCase
         $this->assertContains('index1', $indexes);
         $this->assertNotContains('index2', $indexes);
 
-        $schema->table('users', function (Blueprint $table) {
+        $schema->table('users', function (Blueprint $table): void {
             $table->renameIndex('index1', 'index2');
         });
 
         $this->assertFalse($schema->hasIndex('users', 'index1'));
         $this->assertTrue(collect($schema->getIndexes('users'))->contains(
-            fn ($index) => $index['name'] === 'index2' && $index['columns'] === ['name', 'email']
+            fn ($index): bool => $index['name'] === 'index2' && $index['columns'] === ['name', 'email']
         ));
     }
 
@@ -956,7 +956,7 @@ class DatabaseSQLiteSchemaGrammarTest extends TestCase
     public function testGrammarsAreMacroable()
     {
         // compileReplace macro.
-        $this->getGrammar()::macro('compileReplace', function () {
+        $this->getGrammar()::macro('compileReplace', function (): bool {
             return true;
         });
 
@@ -1047,7 +1047,7 @@ class DatabaseSQLiteSchemaGrammarTest extends TestCase
 
     public function testDroppingColumnsWorks()
     {
-        $blueprint = new Blueprint($this->getConnection(), 'users', function ($table) {
+        $blueprint = new Blueprint($this->getConnection(), 'users', function ($table): void {
             $table->dropColumn('name');
         });
 

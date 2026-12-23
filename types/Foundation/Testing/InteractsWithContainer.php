@@ -17,15 +17,15 @@ class InteractsWithContainerTestCase
     public function test(): void
     {
         assertType('Mockery\MockInterface&User', $this->mock(User::class));
-        assertType('Mockery\MockInterface&User', $this->mock(User::class, function ($mock) {
+        assertType('Mockery\MockInterface&User', $this->mock(User::class, function ($mock): void {
         }));
 
         assertType('Mockery\MockInterface&User', $this->partialMock(User::class));
-        assertType('Mockery\MockInterface&User', $this->partialMock(User::class, function ($mock) {
+        assertType('Mockery\MockInterface&User', $this->partialMock(User::class, function ($mock): void {
         }));
 
         assertType('Mockery\MockInterface&User', $this->spy(User::class));
-        assertType('Mockery\MockInterface&User', $this->spy(User::class, function ($mock) {
+        assertType('Mockery\MockInterface&User', $this->spy(User::class, function ($mock): void {
         }));
 
         assertType('Mockery\MockInterface', $this->mock('my.service'));

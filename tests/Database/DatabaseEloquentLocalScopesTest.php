@@ -21,7 +21,7 @@ class DatabaseEloquentLocalScopesTest extends TestCase
         Model::unsetConnectionResolver();
     }
 
-    public function testCanCheckExistenceOfLocalScope()
+    public function testCanCheckExistenceOfLocalScope(): void
     {
         $model = new EloquentLocalScopesTestModel;
 
@@ -31,7 +31,7 @@ class DatabaseEloquentLocalScopesTest extends TestCase
         $this->assertFalse($model->hasNamedScope('nonExistentLocalScope'));
     }
 
-    public function testLocalScopeIsApplied()
+    public function testLocalScopeIsApplied(): void
     {
         $model = new EloquentLocalScopesTestModel;
         $query = $model->newQuery()->active();
@@ -40,7 +40,7 @@ class DatabaseEloquentLocalScopesTest extends TestCase
         $this->assertEquals([true], $query->getBindings());
     }
 
-    public function testDynamicLocalScopeIsApplied()
+    public function testDynamicLocalScopeIsApplied(): void
     {
         $model = new EloquentLocalScopesTestModel;
         $query = $model->newQuery()->type('foo');
@@ -49,7 +49,7 @@ class DatabaseEloquentLocalScopesTest extends TestCase
         $this->assertEquals(['foo'], $query->getBindings());
     }
 
-    public function testLocalScopesCanChained()
+    public function testLocalScopesCanChained(): void
     {
         $model = new EloquentLocalScopesTestModel;
         $query = $model->newQuery()->active()->type('foo');
@@ -58,7 +58,7 @@ class DatabaseEloquentLocalScopesTest extends TestCase
         $this->assertEquals([true, 'foo'], $query->getBindings());
     }
 
-    public function testLocalScopeNestingDoesntDoubleFirstWhereClauseNegation()
+    public function testLocalScopeNestingDoesntDoubleFirstWhereClauseNegation(): void
     {
         $model = new EloquentLocalScopesTestModel;
         $query = $model
@@ -71,7 +71,7 @@ class DatabaseEloquentLocalScopesTest extends TestCase
         $this->assertEquals([true, true, true], $query->getBindings());
     }
 
-    public function testLocalScopeNestingGroupsOrNotWhereClause()
+    public function testLocalScopeNestingGroupsOrNotWhereClause(): void
     {
         $model = new EloquentLocalScopesTestModel;
         $query = $model
@@ -89,12 +89,12 @@ class EloquentLocalScopesTestModel extends Model
 {
     protected $table = 'table';
 
-    public function scopeActive($query)
+    public function scopeActive($query): void
     {
         $query->where('active', true);
     }
 
-    public function scopeType($query, $type)
+    public function scopeType($query, $type): void
     {
         $query->where('type', $type);
     }

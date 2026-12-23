@@ -25,9 +25,6 @@ class CachingTokenProvider implements TokenProviderInterface
 
     /**
      * Create a new caching token provider instance.
-     *
-     * @param  \Symfony\Component\Mercure\Jwt\TokenProviderInterface  $provider
-     * @param  int  $clockSkew
      */
     public function __construct(
         protected TokenProviderInterface $provider,

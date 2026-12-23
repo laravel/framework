@@ -42,7 +42,7 @@ class SendingMailNotificationsTest extends TestCase
     {
         parent::setUp();
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->string('name')->nullable();
@@ -125,7 +125,7 @@ class SendingMailNotificationsTest extends TestCase
         // (see Message::addAddresses), so the address handoff is pinned here.
         $this->expectMailerSend(
             fn ($view) => $this->assertIsArray($view),
-            function ($message) {
+            function ($message): void {
                 $message->expects('to')->with(['taylor@laravel.com' => 'Taylor Otwell', 'foo_taylor@laravel.com']);
                 $message->expects('subject')->with('mail custom subject');
             }
@@ -236,7 +236,7 @@ class SendingMailNotificationsTest extends TestCase
         // isset($view[0])), so the view handoff is pinned here.
         $this->expectMailerSend(
             fn ($view) => $this->assertSame([null, 'plain'], $view),
-            function ($message) {
+            function ($message): void {
                 $message->expects('to')->with(['taylor@laravel.com']);
                 $message->expects('subject')->with('Test Mail Notification With Plain Only');
             }
@@ -248,7 +248,7 @@ class SendingMailNotificationsTest extends TestCase
     private function expectMailerSend(callable $viewAssertion, callable $messageExpectations): void
     {
         $mailer = Double::for(Mailer::class);
-        $mailer->expects('send')->with(Argument::all(function ($view, $data, $callback) use ($viewAssertion, $messageExpectations) {
+        $mailer->expects('send')->with(Argument::all(function ($view, $data, $callback) use ($viewAssertion, $messageExpectations): bool {
             $viewAssertion($view);
 
             $message = Double::for(Message::class);
@@ -274,7 +274,7 @@ class SendingMailNotificationsTest extends TestCase
             public $data = [];
         };
 
-        Event::listen(MessageSending::class, function (MessageSending $event) use ($captured) {
+        Event::listen(MessageSending::class, function (MessageSending $event) use ($captured): void {
             $captured->data = $event->data;
         });
 
@@ -295,13 +295,13 @@ class SendingMailNotificationsTest extends TestCase
      */
     private function addresses(array $addresses): array
     {
-        return array_map(fn (Address $address) => [$address->getAddress(), $address->getName()], $addresses);
+        return array_map(fn (Address $address): array => [$address->getAddress(), $address->getName()], $addresses);
     }
 }
 
 class NotifiableUserWithNamedAddress extends NotifiableUser
 {
-    public function routeNotificationForMail($notification)
+    public function routeNotificationForMail($notification): array
     {
         return [
             $this->email => $this->name,
@@ -312,7 +312,7 @@ class NotifiableUserWithNamedAddress extends NotifiableUser
 
 class NotifiableUserWithMultipleAddresses extends NotifiableUser
 {
-    public function routeNotificationForMail($notification)
+    public function routeNotificationForMail($notification): array
     {
         return [
             'foo_'.$this->email,
@@ -323,7 +323,7 @@ class NotifiableUserWithMultipleAddresses extends NotifiableUser
 
 class TestMailNotification extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -343,7 +343,7 @@ class TestMailNotification extends Notification
 
 class TestMailNotificationWithSubject extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -358,12 +358,12 @@ class TestMailNotificationWithSubject extends Notification
 
 class TestMailNotificationWithMailable extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
 
-    public function toMail($notifiable)
+    public function toMail($notifiable): TestNotificationMailable
     {
         return new TestNotificationMailable;
     }
@@ -371,12 +371,12 @@ class TestMailNotificationWithMailable extends Notification
 
 class TestNotificationMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(to: ['taylor@laravel.com'], subject: 'Mailable Subject');
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(htmlString: 'mailable body');
     }
@@ -384,7 +384,7 @@ class TestNotificationMailable extends Mailable
 
 class TestMailNotificationWithHtmlAndPlain extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -398,7 +398,7 @@ class TestMailNotificationWithHtmlAndPlain extends Notification
 
 class TestMailNotificationWithHtmlOnly extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -412,7 +412,7 @@ class TestMailNotificationWithHtmlOnly extends Notification
 
 class TestMailNotificationWithPlainOnly extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -426,7 +426,7 @@ class TestMailNotificationWithPlainOnly extends Notification
 
 class TestMailNotificationWithCustomTheme extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }

@@ -39,7 +39,6 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
     /**
      * Transform the resource into a JSON array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     #[\Override]
@@ -55,7 +54,6 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
     /**
      * Load the requested relationships for all of the resources at once.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return void
      */
     protected function loadMissingRequestedRelationships(Request $request)
@@ -71,10 +69,6 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
 
     /**
      * Customize the outgoing response for the resource.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Http\JsonResponse  $response
-     * @return void
      */
     #[\Override]
     public function withResponse(Request $request, JsonResponse $response): void

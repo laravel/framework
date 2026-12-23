@@ -33,7 +33,7 @@ class JsonFormatterTest extends TestCase
         );
     }
 
-    public function test_adds_cloud_request_id_as_top_level_key()
+    public function test_adds_cloud_request_id_as_top_level_key(): void
     {
         $app = Container::getInstance();
         $request = Request::create('/');
@@ -47,7 +47,7 @@ class JsonFormatterTest extends TestCase
         $this->assertSame('550e8400-e29b-41d4-a716-446655440000', $decoded['cloud_request_id']);
     }
 
-    public function test_does_not_add_field_when_no_request_bound()
+    public function test_does_not_add_field_when_no_request_bound(): void
     {
         $formatter = new JsonFormatter;
         $formatted = $formatter->format($this->createRecord());
@@ -56,7 +56,7 @@ class JsonFormatterTest extends TestCase
         $this->assertArrayNotHasKey('cloud_request_id', $decoded);
     }
 
-    public function test_does_not_add_field_when_no_header_present()
+    public function test_does_not_add_field_when_no_header_present(): void
     {
         $app = Container::getInstance();
         $request = Request::create('/');
@@ -69,7 +69,7 @@ class JsonFormatterTest extends TestCase
         $this->assertArrayNotHasKey('cloud_request_id', $decoded);
     }
 
-    public function test_preserves_existing_log_fields()
+    public function test_preserves_existing_log_fields(): void
     {
         $app = Container::getInstance();
         $request = Request::create('/');

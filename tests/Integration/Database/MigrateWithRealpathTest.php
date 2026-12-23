@@ -22,17 +22,17 @@ class MigrateWithRealpathTest extends TestCase
 
         $this->artisan('migrate', $options);
 
-        $this->beforeApplicationDestroyed(function () use ($options) {
+        $this->beforeApplicationDestroyed(function () use ($options): void {
             $this->artisan('migrate:rollback', $options);
         });
     }
 
-    public function testRealpathMigrationHasProperlyExecuted()
+    public function testRealpathMigrationHasProperlyExecuted(): void
     {
         $this->assertTrue(Schema::hasTable('members'));
     }
 
-    public function testMigrationsHasTheMigratedTable()
+    public function testMigrationsHasTheMigratedTable(): void
     {
         $this->assertDatabaseHas('migrations', [
             'id' => 1,

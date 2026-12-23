@@ -7,6 +7,9 @@ use Illuminate\Contracts\Bus\Dispatcher as BusDispatcherContract;
 use Illuminate\Foundation\Bus\PendingChain;
 use Illuminate\Support\Testing\Fakes\BusFake;
 
+use function func_get_args;
+use function is_array;
+
 /**
  * @method static mixed dispatch(mixed $command)
  * @method static mixed dispatchSync(mixed $command, mixed $handler = null)
@@ -42,6 +45,7 @@ use Illuminate\Support\Testing\Fakes\BusFake;
  * @method static void assertDispatchedWithoutChain(string|\Closure $command, callable|null $callback = null)
  * @method static \Illuminate\Support\Testing\Fakes\ChainedBatchTruthTest chainedBatch(\Closure $callback)
  * @method static void assertBatched(array|callable $callback)
+ * @method static void assertBatchedJob(string|\Closure $command, callable|array|int|null $callback = null)
  * @method static void assertBatchCount(int $count)
  * @method static void assertNothingBatched()
  * @method static void assertNothingPlaced()
@@ -49,6 +53,7 @@ use Illuminate\Support\Testing\Fakes\BusFake;
  * @method static \Illuminate\Support\Collection dispatchedSync(string $command, callable|array|null $callback = null)
  * @method static \Illuminate\Support\Collection dispatchedAfterResponse(string $command, callable|array|null $callback = null)
  * @method static \Illuminate\Support\Collection batched(callable $callback)
+ * @method static \Illuminate\Support\Collection batchedJobs(string $command, callable|array|null $callback = null)
  * @method static bool hasDispatched(string $command)
  * @method static bool hasDispatchedSync(string $command)
  * @method static bool hasDispatchedAfterResponse(string $command)
@@ -66,7 +71,6 @@ class Bus extends Facade
      * Replace the bound instance with a fake.
      *
      * @param  array|string  $jobsToFake
-     * @param  \Illuminate\Bus\BatchRepository|null  $batchRepository
      * @return \Illuminate\Support\Testing\Fakes\BusFake
      */
     public static function fake($jobsToFake = [], ?BatchRepository $batchRepository = null)
@@ -75,7 +79,7 @@ class Bus extends Facade
             ? static::getFacadeRoot()->dispatcher
             : static::getFacadeRoot();
 
-        return tap(new BusFake($actualDispatcher, $jobsToFake, $batchRepository), function ($fake) {
+        return tap(new BusFake($actualDispatcher, $jobsToFake, $batchRepository), function ($fake): void {
             static::swap($fake);
         });
     }

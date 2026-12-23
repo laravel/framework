@@ -33,6 +33,11 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
+
 abstract class Queue
 {
     use InteractsWithTime, ReadsQueueAttributes, ResolvesQueueRoutes;
@@ -202,7 +207,7 @@ abstract class Queue
                 : serialize(clone $job);
         } catch (Throwable $e) {
             throw new RuntimeException(
-                sprintf('Failed to serialize job of type [%s]: %s', get_class($job), $e->getMessage()),
+                sprintf('Failed to serialize job of type [%s]: %s', $job::class, $e->getMessage()),
                 0,
                 $e
             );
@@ -210,7 +215,7 @@ abstract class Queue
 
         return array_merge($payload, [
             'data' => array_merge($payload['data'], [
-                'commandName' => get_class($job),
+                'commandName' => $job::class,
                 'command' => $command,
             ]),
         ]);
@@ -226,7 +231,7 @@ abstract class Queue
     {
         return method_exists($job, 'displayName')
             ? $job->displayName()
-            : get_class($job);
+            : $job::class;
     }
 
     /**
@@ -381,7 +386,7 @@ abstract class Queue
                 function () use ($queue, $job, $payload, $delay, $callback) {
                     $this->raiseJobQueueingEvent($queue, $job, $payload, $delay);
 
-                    return tap($callback($payload, $queue, $delay), function ($jobId) use ($queue, $job, $payload, $delay) {
+                    return tap($callback($payload, $queue, $delay), function ($jobId) use ($queue, $job, $payload, $delay): void {
                         $this->raiseJobQueuedEvent($queue, $jobId, $job, $payload, $delay);
                     });
                 }
@@ -390,7 +395,7 @@ abstract class Queue
 
         $this->raiseJobQueueingEvent($queue, $job, $payload, $delay);
 
-        return tap($callback($payload, $queue, $delay), function ($jobId) use ($queue, $job, $payload, $delay) {
+        return tap($callback($payload, $queue, $delay), function ($jobId) use ($queue, $job, $payload, $delay): void {
             $this->raiseJobQueuedEvent($queue, $jobId, $job, $payload, $delay);
         });
     }
@@ -417,7 +422,6 @@ abstract class Queue
     /**
      * Partition the given jobs by whether they should be deferred until the active database transaction commits.
      *
-     * @param  array  $jobs
      * @return array{0: array, 1: array}
      */
     protected function partitionJobsByAfterCommit(array $jobs)
@@ -447,7 +451,7 @@ abstract class Queue
                 : null;
 
             $this->container->make('db.transactions')->addCallbackForRollback(
-                function () use ($job, $owner) {
+                function () use ($job, $owner): void {
                     if ($owner === '') {
                         return;
                     }
@@ -459,7 +463,7 @@ abstract class Queue
 
         if (! empty($job->debounceOwner ?? '')) {
             $this->container->make('db.transactions')->addCallbackForRollback(
-                function () use ($job) {
+                function () use ($job): void {
                     (new DebounceLock($this->container->make(Cache::class)))->release($job, $job->debounceOwner ?? '');
                 }
             );

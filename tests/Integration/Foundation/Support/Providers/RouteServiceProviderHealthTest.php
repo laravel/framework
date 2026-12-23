@@ -29,28 +29,28 @@ class RouteServiceProviderHealthTest extends TestCase
             )->create();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
     }
 
-    public function test_it_can_load_health_page()
+    public function test_it_can_load_health_page(): void
     {
         $this->get('/up')
             ->assertOk()
             ->assertSee('Application up');
     }
 
-    public function test_it_returns_json_when_request_expects_json()
+    public function test_it_returns_json_when_request_expects_json(): void
     {
         $this->getJson('/up')
             ->assertOk()
             ->assertExactJson(['status' => 'up']);
     }
 
-    public function test_it_returns_json_failure_status_when_diagnosis_reports_a_problem()
+    public function test_it_returns_json_failure_status_when_diagnosis_reports_a_problem(): void
     {
-        Event::listen(DiagnosingHealth::class, function () {
+        Event::listen(DiagnosingHealth::class, function (): never {
             throw new RuntimeException('Database connection refused.');
         });
 
@@ -59,9 +59,9 @@ class RouteServiceProviderHealthTest extends TestCase
             ->assertExactJson(['status' => 'down']);
     }
 
-    public function test_it_renders_html_failure_page_when_diagnosis_reports_a_problem()
+    public function test_it_renders_html_failure_page_when_diagnosis_reports_a_problem(): void
     {
-        Event::listen(DiagnosingHealth::class, function () {
+        Event::listen(DiagnosingHealth::class, function (): never {
             throw new RuntimeException('Database connection refused.');
         });
 
@@ -70,7 +70,7 @@ class RouteServiceProviderHealthTest extends TestCase
             ->assertSee('experiencing problems');
     }
 
-    public function test_health_route_can_be_cached_without_absolute_paths()
+    public function test_health_route_can_be_cached_without_absolute_paths(): void
     {
         $route = $this->app['router']->getRoutes()->match(Request::create('/up'));
 

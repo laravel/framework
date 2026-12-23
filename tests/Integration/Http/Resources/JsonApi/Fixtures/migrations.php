@@ -3,7 +3,7 @@
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-Schema::create('posts', function (Blueprint $table) {
+Schema::create('posts', function (Blueprint $table): void {
     $table->id();
     $table->foreignId('user_id')->index();
     $table->string('title');
@@ -11,21 +11,21 @@ Schema::create('posts', function (Blueprint $table) {
     $table->timestamps();
 });
 
-Schema::create('profiles', function (Blueprint $table) {
+Schema::create('profiles', function (Blueprint $table): void {
     $table->id();
     $table->foreignId('user_id')->unique();
     $table->date('date_of_birth')->nullable();
     $table->string('timezone')->nullable();
 });
 
-Schema::create('teams', function (Blueprint $table) {
+Schema::create('teams', function (Blueprint $table): void {
     $table->id();
     $table->foreignId('user_id')->index();
     $table->string('name');
     $table->boolean('personal_team');
 });
 
-Schema::create('team_user', function (Blueprint $table) {
+Schema::create('team_user', function (Blueprint $table): void {
     $table->id();
     $table->foreignId('team_id');
     $table->foreignId('user_id');
@@ -35,7 +35,7 @@ Schema::create('team_user', function (Blueprint $table) {
     $table->index(['team_id', 'user_id']);
 });
 
-Schema::create('comments', function (Blueprint $table) {
+Schema::create('comments', function (Blueprint $table): void {
     $table->id();
     $table->foreignId('post_id')->unique();
     $table->foreignId('user_id')->index()->nullable();

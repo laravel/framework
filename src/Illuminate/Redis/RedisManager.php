@@ -15,6 +15,7 @@ use ReflectionException;
 use RuntimeException;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
 
 /**
  * @mixin \Illuminate\Redis\Connections\Connection
@@ -70,7 +71,6 @@ class RedisManager implements Factory
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @param  string  $driver
-     * @param  array  $config
      */
     public function __construct($app, $driver, array $config)
     {
@@ -131,9 +131,7 @@ class RedisManager implements Factory
     protected function resolveCluster($name)
     {
         return $this->connector()->connectToCluster(
-            array_map(function ($config) {
-                return $this->parseConnectionConfiguration($config);
-            }, $this->config['clusters'][$name]),
+            array_map($this->parseConnectionConfiguration(...), $this->config['clusters'][$name]),
             $this->config['clusters']['options'] ?? [],
             $this->config['options'] ?? []
         );
@@ -142,7 +140,6 @@ class RedisManager implements Factory
     /**
      * Configure the given connection to prepare it for commands.
      *
-     * @param  \Illuminate\Redis\Connections\Connection  $connection
      * @param  string  $name
      * @return \Illuminate\Redis\Connections\Connection
      */
@@ -193,7 +190,7 @@ class RedisManager implements Factory
             $parsed['scheme'] = $driver;
         }
 
-        return array_filter($parsed, function ($key) {
+        return array_filter($parsed, function ($key): bool {
             return $key !== 'driver';
         }, ARRAY_FILTER_USE_KEY);
     }
@@ -256,7 +253,6 @@ class RedisManager implements Factory
      * Register a custom driver creator Closure.
      *
      * @param  string  $driver
-     * @param  \Closure  $callback
      *
      * @param-closure-this  $this  $callback
      *

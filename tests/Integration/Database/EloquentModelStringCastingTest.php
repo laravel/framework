@@ -9,9 +9,9 @@ use stdClass;
 
 class EloquentModelStringCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('casting_table', function (Blueprint $table) {
+        Schema::create('casting_table', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('array_attributes');
             $table->string('json_attributes');
@@ -23,7 +23,7 @@ class EloquentModelStringCastingTest extends DatabaseTestCase
     /**
      * Tests...
      */
-    public function testSavingCastedAttributesToDatabase()
+    public function testSavingCastedAttributesToDatabase(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\StringCasts $model */
         $model = StringCasts::create([
@@ -43,7 +43,7 @@ class EloquentModelStringCastingTest extends DatabaseTestCase
         $this->assertEquals($stdClass, $model->getAttribute('object_attributes'));
     }
 
-    public function testSavingCastedEmptyAttributesToDatabase()
+    public function testSavingCastedEmptyAttributesToDatabase(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\StringCasts $model */
         $model = StringCasts::create([

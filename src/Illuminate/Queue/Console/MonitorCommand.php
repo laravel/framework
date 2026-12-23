@@ -47,9 +47,6 @@ class MonitorCommand extends Command
 
     /**
      * Create a new queue monitor command.
-     *
-     * @param  \Illuminate\Contracts\Queue\Factory  $manager
-     * @param  \Illuminate\Contracts\Events\Dispatcher  $events
      */
     public function __construct(Factory $manager, Dispatcher $events)
     {
@@ -89,7 +86,7 @@ class MonitorCommand extends Command
      */
     protected function parseQueues($queues)
     {
-        return (new Stringable($queues))->explode(',')->map(function ($queue) {
+        return (new Stringable($queues))->explode(',')->map(function ($queue): array {
             [$connection, $queue] = array_pad(explode(':', $queue, 2), 2, null);
 
             if (! isset($queue)) {
@@ -113,7 +110,6 @@ class MonitorCommand extends Command
     /**
      * Display the queue sizes in the console.
      *
-     * @param  \Illuminate\Support\Collection  $queues
      * @return void
      */
     protected function displaySizes(Collection $queues)
@@ -122,7 +118,7 @@ class MonitorCommand extends Command
 
         $this->components->twoColumnDetail('<fg=gray>Queue name</>', '<fg=gray>Size / Status</>');
 
-        $queues->each(function ($queue) {
+        $queues->each(function ($queue): void {
             $name = '['.$queue['connection'].'] '.$queue['queue'];
             $status = '['.$queue['size'].'] '.$queue['status'];
 
@@ -143,7 +139,6 @@ class MonitorCommand extends Command
     /**
      * Fire the monitoring events.
      *
-     * @param  \Illuminate\Support\Collection  $queues
      * @return void
      */
     protected function dispatchEvents(Collection $queues)

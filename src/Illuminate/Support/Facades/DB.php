@@ -73,6 +73,7 @@ use Illuminate\Database\Console\WipeCommand;
  * @method static mixed withoutAffectingStickiness(\Closure $callback)
  * @method static \Illuminate\Database\Connection useWriteConnectionWhenReading(bool $value = true)
  * @method static mixed usingWritePdo(\Closure $callback)
+ * @method static mixed usingReadPdo(\Closure $callback)
  * @method static \PDO getPdo()
  * @method static \PDO|\Closure|null getRawPdo()
  * @method static \PDO getReadPdo()
@@ -138,7 +139,6 @@ class DB extends Facade
      *
      * Prohibits: db:wipe, migrate:fresh, migrate:refresh, migrate:reset, and migrate:rollback
      *
-     * @param  bool  $prohibit
      * @return void
      */
     public static function prohibitDestructiveCommands(bool $prohibit = true)

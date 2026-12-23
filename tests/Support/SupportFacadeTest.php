@@ -31,12 +31,12 @@ class SupportFacadeTest extends TestCase
         parent::tearDown();
     }
 
-    public function testFacadeCallsUnderlyingApplication()
+    public function testFacadeCallsUnderlyingApplication(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new class
         {
-            public function bar()
+            public function bar(): string
             {
                 return 'baz';
             }
@@ -45,7 +45,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', FacadeStub::bar());
     }
 
-    public function testShouldReceiveReturnsAMockeryMock()
+    public function testShouldReceiveReturnsAMockeryMock(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -55,7 +55,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', $app['foo']->foo('bar'));
     }
 
-    public function testSpyReturnsAMockerySpy()
+    public function testSpyReturnsAMockerySpy(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -67,7 +67,7 @@ class SupportFacadeTest extends TestCase
         $spy->shouldHaveReceived('foo');
     }
 
-    public function testShouldReceiveCanBeCalledTwice()
+    public function testShouldReceiveCanBeCalledTwice(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -79,13 +79,13 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz2', $app['foo']->foo2('bar2'));
     }
 
-    public function testCanBeMockedWithoutUnderlyingInstance()
+    public function testCanBeMockedWithoutUnderlyingInstance(): void
     {
         FacadeStub::expects('foo')->andReturn('bar');
         $this->assertSame('bar', FacadeStub::foo());
     }
 
-    public function testExpectsReturnsAMockeryMockWithExpectationRequired()
+    public function testExpectsReturnsAMockeryMockWithExpectationRequired(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -95,7 +95,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', $app['foo']->foo('bar'));
     }
 
-    public function testUsesMockeryByDefault()
+    public function testUsesMockeryByDefault(): void
     {
         $this->assertFalse(Facade::usesDouble());
 
@@ -106,7 +106,7 @@ class SupportFacadeTest extends TestCase
         $this->assertFalse(Facade::usesDouble());
     }
 
-    public function testShouldHaveReceivedForwardsToMockerySpy()
+    public function testShouldHaveReceivedForwardsToMockerySpy(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new FacadeStubTarget]);
@@ -122,7 +122,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldNotHaveReceived('foo2');
     }
 
-    public function testShouldNotReceiveForwardsToMockeryMock()
+    public function testShouldNotReceiveForwardsToMockeryMock(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new FacadeStubTarget]);
@@ -135,7 +135,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::foo();
     }
 
-    public function testShouldReceiveReturnsADouble()
+    public function testShouldReceiveReturnsADouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -149,7 +149,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', FacadeStub::foo('bar'));
     }
 
-    public function testShouldReceiveCreatesAStrictDouble()
+    public function testShouldReceiveCreatesAStrictDouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -163,7 +163,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::foo2();
     }
 
-    public function testExpectsCreatesAStrictDouble()
+    public function testExpectsCreatesAStrictDouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -177,7 +177,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::foo2();
     }
 
-    public function testSpyReturnsADouble()
+    public function testSpyReturnsADouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -193,7 +193,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldHaveReceived('foo');
     }
 
-    public function testShouldReceiveCanBeCalledTwiceWithDouble()
+    public function testShouldReceiveCanBeCalledTwiceWithDouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -207,7 +207,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz2', $app['foo']->foo2('bar2'));
     }
 
-    public function testDoubleRequiresUnderlyingInstance()
+    public function testDoubleRequiresUnderlyingInstance(): void
     {
         Facade::useDouble();
 
@@ -217,7 +217,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::expects('foo');
     }
 
-    public function testShouldNotReceiveWithDouble()
+    public function testShouldNotReceiveWithDouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -234,7 +234,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::foo2();
     }
 
-    public function testShouldHaveReceivedWithDouble()
+    public function testShouldHaveReceivedWithDouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -255,7 +255,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldHaveReceived('foo', ['baz']);
     }
 
-    public function testShouldHaveReceivedWithSwappedDouble()
+    public function testShouldHaveReceivedWithSwappedDouble(): void
     {
         Facade::useDouble();
 
@@ -266,7 +266,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldHaveReceived('foo')->with('bar');
     }
 
-    public function testShouldReceiveUsesDoubleBoundInContainer()
+    public function testShouldReceiveUsesDoubleBoundInContainer(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -279,7 +279,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', $double->foo());
     }
 
-    public function testShouldNotHaveReceivedUsesDoubleBoundInContainer()
+    public function testShouldNotHaveReceivedUsesDoubleBoundInContainer(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -295,7 +295,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldNotHaveReceived('foo');
     }
 
-    public function testUncachedFacadeWithDouble()
+    public function testUncachedFacadeWithDouble(): void
     {
         Facade::useDouble();
         $app = new Container;
@@ -311,7 +311,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz2', $app['foo']->foo2());
     }
 
-    public function testUncachedFacadeUsesDoubleBoundInContainer()
+    public function testUncachedFacadeUsesDoubleBoundInContainer(): void
     {
         Facade::useDouble();
         $app = new Container;
@@ -324,7 +324,7 @@ class SupportFacadeTest extends TestCase
         UncachedFacadeStub::shouldHaveReceived('foo');
     }
 
-    public function testPartialMockPassesThroughWithDouble()
+    public function testPartialMockPassesThroughWithDouble(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -337,7 +337,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', FacadeStub::foo2());
     }
 
-    public function testRootWithReservedMethodNamesCanBeDoubled()
+    public function testRootWithReservedMethodNamesCanBeDoubled(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -352,7 +352,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldHaveReceived('allows')->with('ability');
     }
 
-    public function testStaticMethodCannotBeDoubled()
+    public function testStaticMethodCannotBeDoubled(): void
     {
         Facade::useDouble();
         $app = new ApplicationStub;
@@ -364,7 +364,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldReceive('staticFoo');
     }
 
-    public function testFacadeResolvesAgainAfterClearingSpecific()
+    public function testFacadeResolvesAgainAfterClearingSpecific(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => $service = new FacadeTestService]);
@@ -384,7 +384,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame(3, $service->calls);
     }
 
-    public function testFacadeResolvesAgainAfterClearingAll()
+    public function testFacadeResolvesAgainAfterClearingAll(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => $service = new FacadeTestService]);
@@ -403,7 +403,7 @@ class SupportFacadeTest extends TestCase
 
 class FacadeStub extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
         return 'foo';
     }
@@ -444,12 +444,12 @@ class ApplicationStub implements ArrayAccess
 {
     protected $attributes = [];
 
-    public function setAttributes($attributes)
+    public function setAttributes($attributes): void
     {
         $this->attributes = $attributes;
     }
 
-    public function instance($key, $instance)
+    public function instance($key, $instance): void
     {
         $this->attributes[$key] = $instance;
     }
@@ -479,7 +479,7 @@ class FacadeTestService
 {
     public int $calls = 0;
 
-    public function bar()
+    public function bar(): string
     {
         $this->calls++;
 

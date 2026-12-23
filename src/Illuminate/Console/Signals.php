@@ -2,6 +2,9 @@
 
 namespace Illuminate\Console;
 
+use function is_callable;
+use function is_null;
+
 /**
  * @internal
  */

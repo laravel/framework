@@ -17,6 +17,10 @@ use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Str;
 use RuntimeException;
 
+use function count;
+use function is_array;
+use function is_null;
+
 class DatabaseStore implements CanFlushLocks, LockProvider, Store
 {
     use InteractsWithTime;
@@ -36,74 +40,25 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     protected $lockConnection;
 
     /**
-     * The name of the cache table.
-     *
-     * @var string
-     */
-    protected $table;
-
-    /**
-     * A string that should be prepended to keys.
-     *
-     * @var string
-     */
-    protected $prefix;
-
-    /**
-     * The name of the cache locks table.
-     *
-     * @var string
-     */
-    protected $lockTable;
-
-    /**
-     * An array representation of the lock lottery odds.
-     *
-     * @var array
-     */
-    protected $lockLottery;
-
-    /**
-     * The default number of seconds that a lock should be held.
-     *
-     * @var int
-     */
-    protected $defaultLockTimeoutInSeconds;
-
-    /**
-     * The classes that should be allowed during unserialization.
-     *
-     * @var array|bool|null
-     */
-    protected $serializableClasses;
-
-    /**
      * Create a new database store.
      *
-     * @param  \Illuminate\Database\ConnectionInterface  $connection
-     * @param  string  $table
-     * @param  string  $prefix
-     * @param  string  $lockTable
-     * @param  array  $lockLottery
-     * @param  int  $defaultLockTimeoutInSeconds
-     * @param  array|bool|null  $serializableClasses
+     * @param  string  $table  The name of the cache table.
+     * @param  string  $prefix  A string that should be prepended to keys.
+     * @param  string  $lockTable  The name of the cache locks table.
+     * @param  array  $lockLottery  An array representation of the lock lottery odds.
+     * @param  int  $defaultLockTimeoutInSeconds  The default number of seconds that a lock should be held.
+     * @param  array|bool|null  $serializableClasses  The classes that should be allowed during unserialization.
      */
     public function __construct(
         ConnectionInterface $connection,
-        $table,
-        $prefix = '',
-        $lockTable = 'cache_locks',
-        $lockLottery = [2, 100],
-        $defaultLockTimeoutInSeconds = 86400,
-        $serializableClasses = null,
+        protected $table,
+        protected $prefix = '',
+        protected $lockTable = 'cache_locks',
+        protected $lockLottery = [2, 100],
+        protected $defaultLockTimeoutInSeconds = 86400,
+        protected $serializableClasses = null,
     ) {
-        $this->table = $table;
-        $this->prefix = $prefix;
         $this->connection = $connection;
-        $this->lockTable = $lockTable;
-        $this->lockLottery = $lockLottery;
-        $this->defaultLockTimeoutInSeconds = $defaultLockTimeoutInSeconds;
-        $this->serializableClasses = $serializableClasses;
     }
 
     /**
@@ -136,7 +91,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
         // the prefix value. Then we will need to iterate through each of the items
         // and convert them to an object when they are currently in array format.
         $values = $this->table()
-            ->whereIn('key', array_map(function ($key) {
+            ->whereIn('key', array_map(function ($key): string {
                 return $this->prefix.$key;
             }, $keys))
             ->get()
@@ -149,7 +104,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
         // If this cache expiration date is past the current time, we will remove this
         // item from the cache. Then we will return a null value since the cache is
         // expired. We will use "Carbon" to make this comparison with the column.
-        [$values, $expired] = $values->partition(function ($cache) use ($currentTime) {
+        [$values, $expired] = $values->partition(function ($cache) use ($currentTime): bool {
             return $cache->expiration > $currentTime;
         });
 
@@ -182,7 +137,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * Store multiple items in the cache for a given number of seconds.
      *
-     * @param  array  $values
      * @param  int  $seconds
      * @return bool
      */
@@ -267,7 +221,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      *
      * @param  string  $key
      * @param  int|float  $value
-     * @param  \Closure  $callback
      * @return int|false
      */
     protected function incrementOrDecrement($key, $value, Closure $callback)
@@ -334,7 +287,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * Store multiple items in the cache indefinitely with one upsert per chunk.
      *
-     * @param  array  $values
      * @return array<array-key, bool>
      *
      * @internal
@@ -413,7 +365,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * Remove multiple items from the cache with one query per chunk.
      *
-     * @param  array  $keys
      * @return list<bool>
      *
      * @internal
@@ -441,12 +392,11 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * Remove all items from the cache.
      *
-     * @param  array  $keys
      * @return bool
      */
     protected function forgetMany(array $keys)
     {
-        $this->table()->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => [
+        $this->table()->whereIn('key', (new Collection($keys))->flatMap(fn ($key): array => [
             $this->prefix.$key,
             $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key,
         ])->all())->delete();
@@ -457,14 +407,12 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * Remove all expired items from the given set from the cache.
      *
-     * @param  array  $keys
-     * @param  bool  $prefixed
      * @return bool
      */
     protected function forgetManyIfExpired(array $keys, bool $prefixed = false)
     {
         $this->table()
-            ->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => $prefixed ? [
+            ->whereIn('key', (new Collection($keys))->flatMap(fn ($key): array => $prefixed ? [
                 $key,
                 $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.Str::chopStart($key, $this->prefix),
             ] : [
@@ -491,8 +439,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
 
     /**
      * Remove all locks from the store.
-     *
-     * @return bool
      *
      * @throws \RuntimeException
      */
@@ -636,8 +582,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
 
     /**
      * Determine if the lock store is separate from the cache store.
-     *
-     * @return bool
      */
     public function hasSeparateLockStore(): bool
     {

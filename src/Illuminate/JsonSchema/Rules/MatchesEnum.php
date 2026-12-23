@@ -5,6 +5,9 @@ namespace Illuminate\JsonSchema\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
+use function in_array;
+use function is_array;
+
 class MatchesEnum implements ValidationRule
 {
     /**
@@ -36,7 +39,7 @@ class MatchesEnum implements ValidationRule
     protected function matches(mixed $value): bool
     {
         if (! is_array($value)) {
-            return in_array($value, array_filter($this->values, fn (mixed $allowed) => ! is_array($allowed)), true);
+            return in_array($value, array_filter($this->values, fn (mixed $allowed): bool => ! is_array($allowed)), true);
         }
 
         $value = DistinctArrayItems::normalize($value);

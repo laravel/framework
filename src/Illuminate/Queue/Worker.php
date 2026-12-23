@@ -30,6 +30,11 @@ use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Support\Carbon;
 use Throwable;
 
+use function call_user_func;
+use function extension_loaded;
+use function ini_get;
+use function is_null;
+
 class Worker
 {
     use DetectsLostConnections;
@@ -106,7 +111,7 @@ class Worker
      *
      * @var \Illuminate\Contracts\Queue\Job|null
      */
-    public $currentJob = null;
+    public $currentJob;
 
     /**
      * Indicates if the worker should exit.
@@ -179,6 +184,13 @@ class Worker
     public static $reportJobExceptions = true;
 
     /**
+     * The callback used to report job exceptions.
+     *
+     * @var (callable(\Throwable, \Illuminate\Contracts\Queue\Job): mixed)|null
+     */
+    protected static $reportCallback;
+
+    /**
      * Indicates if the worker should stop when a lost connection is detected.
      *
      * @var bool
@@ -208,12 +220,6 @@ class Worker
 
     /**
      * Create a new queue worker.
-     *
-     * @param  \Illuminate\Contracts\Queue\Factory  $manager
-     * @param  \Illuminate\Contracts\Events\Dispatcher  $events
-     * @param  \Illuminate\Contracts\Debug\ExceptionHandler  $exceptions
-     * @param  callable  $isDownForMaintenance
-     * @param  callable|null  $resetScope
      */
     public function __construct(
         QueueManager $manager,
@@ -234,7 +240,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  string  $queue
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @return int
      */
     public function daemon($connectionName, $queue, WorkerOptions $options)
@@ -320,7 +325,6 @@ class Worker
      * @param  string|null  $connectionName
      * @param  string|null  $queue
      * @param  \Illuminate\Contracts\Queue\Job|null  $job
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @return void
      */
     protected function registerTimeoutHandler($connectionName, $queue, $job, WorkerOptions $options)
@@ -328,7 +332,7 @@ class Worker
         // We will register a signal handler for the alarm signal so that we can kill this
         // process if it is running too long because it has frozen. This uses the async
         // signals supported in recent versions of PHP to accomplish it conveniently.
-        pcntl_signal(SIGALRM, function () use ($job, $options, $connectionName, $queue) {
+        pcntl_signal(SIGALRM, function () use ($job, $options, $connectionName, $queue): void {
             if ($job) {
                 try {
                     $this->notifyJobOfSignal(SIGALRM);
@@ -386,7 +390,6 @@ class Worker
      * Get the appropriate timeout for the given job.
      *
      * @param  \Illuminate\Contracts\Queue\Job|null  $job
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @return int
      */
     protected function timeoutForJob($job, WorkerOptions $options)
@@ -397,7 +400,6 @@ class Worker
     /**
      * Determine if the daemon should process on this iteration.
      *
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @param  string  $connectionName
      * @param  string  $queue
      * @return bool
@@ -412,7 +414,6 @@ class Worker
     /**
      * Pause the worker for the current loop.
      *
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @param  int|null  $lastRestart
      * @param  int|float  $startTime
      * @return array|null
@@ -427,7 +428,6 @@ class Worker
     /**
      * Determine the exit code to stop the process if necessary.
      *
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @param  int|null  $lastRestart
      * @param  int|float  $startTime
      * @param  mixed  $job
@@ -453,7 +453,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  string  $queue
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @return void
      */
     public function runNextJob($connectionName, $queue, WorkerOptions $options)
@@ -548,7 +547,6 @@ class Worker
      * Raise events for any queues that have been paused or resumed since the last check.
      *
      * @param  string  $connectionName
-     * @param  array  $paused
      * @return void
      */
     protected function raisePausedQueueEvents($connectionName, array $paused)
@@ -569,7 +567,6 @@ class Worker
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  string  $connectionName
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @return void
      */
     protected function runJob($job, $connectionName, WorkerOptions $options)
@@ -579,7 +576,9 @@ class Worker
         try {
             return $this->process($connectionName, $job, $options);
         } catch (Throwable $e) {
-            if (static::$reportJobExceptions) {
+            if (static::$reportCallback) {
+                call_user_func(static::$reportCallback, $e, $job);
+            } elseif (static::$reportJobExceptions) {
                 $this->exceptions->report($e);
             }
 
@@ -607,7 +606,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @return void
      *
      * @throws \Throwable
@@ -668,8 +666,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Illuminate\Queue\WorkerOptions  $options
-     * @param  \Throwable  $e
      * @return void
      *
      * @throws \Throwable
@@ -729,7 +725,7 @@ class Worker
      */
     protected function markJobAsFailedIfAlreadyExceedsMaxAttempts($connectionName, $job, $maxTries)
     {
-        $maxTries = ! is_null($job->maxTries()) ? $job->maxTries() : $maxTries;
+        $maxTries = $job->maxTries() ?? $maxTries;
 
         $retryUntil = $job->retryUntil();
 
@@ -784,12 +780,11 @@ class Worker
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  int  $maxTries
-     * @param  \Throwable  $e
      * @return void
      */
     protected function markJobAsFailedIfWillExceedMaxAttempts($connectionName, $job, $maxTries, Throwable $e)
     {
-        $maxTries = ! is_null($job->maxTries()) ? $job->maxTries() : $maxTries;
+        $maxTries = $job->maxTries() ?? $maxTries;
 
         if ($job->retryUntil() && $job->retryUntil() <= Carbon::now()->getTimestamp()) {
             $this->failJob($job, $e);
@@ -805,7 +800,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Throwable  $e
      * @return void
      */
     protected function markJobAsFailedIfWillExceedMaxExceptions($connectionName, $job, Throwable $e)
@@ -831,7 +825,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Throwable  $e
      * @return void
      */
     protected function markJobAsFailedIfItShouldntBeRetried($connectionName, $job, Throwable $e)
@@ -846,7 +839,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Throwable  $e
      * @return void
      */
     protected function markJobAsFailedIfItShouldFailOnTimeout($connectionName, $job, Throwable $e)
@@ -860,7 +852,6 @@ class Worker
      * Mark the given job as failed and raise the relevant event.
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Throwable  $e
      * @return void
      */
     protected function failJob($job, Throwable $e)
@@ -872,7 +863,6 @@ class Worker
      * Calculate the backoff for the given job.
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Illuminate\Queue\WorkerOptions  $options
      * @return int
      */
     protected function calculateBackoff($job, WorkerOptions $options)
@@ -960,7 +950,6 @@ class Worker
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Throwable  $e
      * @return void
      */
     protected function raiseExceptionOccurredJobEvent($connectionName, $job, Throwable $e)
@@ -1006,7 +995,6 @@ class Worker
      *
      * @param  string|null  $connectionName
      * @param  string|null  $queue
-     * @param  \Illuminate\Queue\WorkerOptions|null  $options
      * @return void
      */
     protected function listenForSignals($connectionName = null, $queue = null, ?WorkerOptions $options = null)
@@ -1014,7 +1002,7 @@ class Worker
         pcntl_async_signals(true);
 
         foreach ([SIGQUIT, SIGTERM, SIGINT] as $signal) {
-            pcntl_signal($signal, function (int $signal) use ($connectionName, $queue, $options) {
+            pcntl_signal($signal, function (int $signal) use ($connectionName, $queue, $options): void {
                 $this->shouldQuit = true;
 
                 $this->events->dispatch(new WorkerInterrupted($signal, $connectionName, $queue, $options));
@@ -1023,13 +1011,13 @@ class Worker
             });
         }
 
-        pcntl_signal(SIGUSR2, function () use ($queue, $connectionName, $options) {
+        pcntl_signal(SIGUSR2, function () use ($queue, $connectionName, $options): void {
             $this->paused = true;
 
             $this->events->dispatch(new WorkerPausing($connectionName, $queue, $options));
         });
 
-        pcntl_signal(SIGCONT, function () use ($connectionName, $queue, $options) {
+        pcntl_signal(SIGCONT, function () use ($connectionName, $queue, $options): void {
             $this->paused = false;
 
             $this->events->dispatch(new WorkerResuming($connectionName, $queue, $options));
@@ -1038,9 +1026,6 @@ class Worker
 
     /**
      * Passes the signal to the running job.
-     *
-     * @param  int  $signal
-     * @return void
      */
     protected function notifyJobOfSignal(int $signal): void
     {
@@ -1178,7 +1163,6 @@ class Worker
     /**
      * Set the cache repository implementation.
      *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      * @return $this
      */
     public function setCache(CacheContract $cache)
@@ -1229,6 +1213,17 @@ class Worker
     }
 
     /**
+     * Register a callback to be used to report job exceptions.
+     *
+     * @param  (callable(\Throwable, \Illuminate\Contracts\Queue\Job): mixed)|null  $callback
+     * @return void
+     */
+    public static function reportUsing($callback)
+    {
+        static::$reportCallback = $callback;
+    }
+
+    /**
      * Get the queue manager instance.
      *
      * @return \Illuminate\Contracts\Queue\Factory
@@ -1241,7 +1236,6 @@ class Worker
     /**
      * Set the queue manager instance.
      *
-     * @param  \Illuminate\Contracts\Queue\Factory  $manager
      * @return void
      */
     public function setManager(QueueManager $manager)

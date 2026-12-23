@@ -12,11 +12,13 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Stringable;
 use Orchestra\Testbench\TestCase;
 
+use function is_null;
+
 class SendingMailableNotificationsTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.driver', 'array');
 
@@ -27,21 +29,21 @@ class SendingMailableNotificationsTest extends TestCase
         $app['view']->addLocation(__DIR__.'/Fixtures');
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->string('name')->nullable();
         });
     }
 
-    protected function beforeRefreshingDatabase()
+    protected function beforeRefreshingDatabase(): void
     {
         Schema::dropIfExists('users');
     }
 
-    public function testMarkdownNotification()
+    public function testMarkdownNotification(): void
     {
         $user = MailableNotificationUser::forceCreate([
             'email' => 'nuno@laravel.com',
@@ -60,7 +62,7 @@ class SendingMailableNotificationsTest extends TestCase
         preg_match('/Embed content: cid:([^<\s]+)/', $message->getHtmlBody(), $matches);
 
         $filename = explode(' file: ', (new Stringable($textBody))->explode("\n")
-            ->filter(fn ($line) => str_contains($line, 'Embed file: '))
+            ->filter(fn ($line): bool => str_contains($line, 'Embed file: '))
             ->first())[1];
 
         // The HTML view is compiled with a different echo format, so its compiled filename has a suffix.
@@ -71,7 +73,7 @@ class SendingMailableNotificationsTest extends TestCase
         $this->assertStringContainsString("Content-ID: <{$matches[1]}>", $email);
     }
 
-    public function testCanSetTheme()
+    public function testCanSetTheme(): void
     {
         $user = MailableNotificationUser::forceCreate([
             'email' => 'nuno@laravel.com',

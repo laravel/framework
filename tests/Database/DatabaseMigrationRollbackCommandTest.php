@@ -98,7 +98,7 @@ class ApplicationDatabaseRollbackStub extends Application
         }
     }
 
-    public function environment(...$environments)
+    public function environment(...$environments): string
     {
         return 'development';
     }

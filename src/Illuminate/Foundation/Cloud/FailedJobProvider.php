@@ -18,6 +18,9 @@ use Iterator;
 use RuntimeException;
 use Throwable;
 
+use function func_get_args;
+use function is_null;
+
 class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJobProvider, PrunableFailedJobProvider
 {
     /**
@@ -25,7 +28,7 @@ class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJo
      *
      * @var ?\Illuminate\Foundation\Cloud\Queue
      */
-    protected $queue = null;
+    protected $queue;
 
     /**
      * The loaded failed jobs keyed by ID.
@@ -188,7 +191,7 @@ class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJo
     {
         return Http::withoutGlobalConfiguration(fn () => Http::connectTimeout(10)
             ->timeout(10)
-            ->retry(10, fn ($attempt) => 500 * (2 ** ($attempt - 1)), when: function (Throwable $e) {
+            ->retry(10, fn ($attempt) => 500 * (2 ** ($attempt - 1)), when: function (Throwable $e): bool {
                 if ($e instanceof RequestException && $e->response->status() === 403) {
                     return false;
                 }
@@ -260,7 +263,6 @@ class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJo
     /**
      * Prune all of the entries older than the given date.
      *
-     * @param  \DateTimeInterface  $before
      * @return int
      */
     public function prune(DateTimeInterface $before)

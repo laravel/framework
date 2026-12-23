@@ -5,12 +5,13 @@ namespace Illuminate\Redis\Connections;
 use Predis\Command\Redis\FLUSHDB;
 use Predis\Command\ServerFlushDatabase;
 
+use function func_get_args;
+
 class PredisClusterConnection extends PredisConnection
 {
     /**
      * Get the keys that match the given pattern.
      *
-     * @param  string  $pattern
      * @return array
      */
     public function keys(string $pattern)

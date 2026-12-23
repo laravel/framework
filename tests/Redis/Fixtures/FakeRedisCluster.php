@@ -4,6 +4,8 @@ namespace Illuminate\Tests\Redis\Fixtures;
 
 use RuntimeException;
 
+use function count;
+
 // Stands in for \RedisCluster, keeping the by-reference cursor of scan() that a double cannot.
 class FakeRedisCluster
 {
@@ -71,14 +73,14 @@ class FakeRedisCluster
         return $keys;
     }
 
-    public function flushdb($node)
+    public function flushdb($node): bool
     {
         $this->commands[] = ['flushdb', $node];
 
         return true;
     }
 
-    public function rawCommand($node, ...$arguments)
+    public function rawCommand($node, ...$arguments): bool
     {
         $this->commands[] = ['rawCommand', $node, ...$arguments];
 

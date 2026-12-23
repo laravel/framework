@@ -19,14 +19,14 @@ class ThrottleRequestsWithRedisTest extends TestCase
 {
     use InteractsWithRedis;
 
-    public function testLockOpensImmediatelyAfterDecay()
+    public function testLockOpensImmediatelyAfterDecay(): void
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             $now = Carbon::now();
 
             Carbon::setTestNow($now);
 
-            Route::get('/', function () {
+            Route::get('/', function (): string {
                 return 'yes';
             })->middleware(ThrottleRequestsWithRedis::class.':2,1');
 
@@ -54,11 +54,11 @@ class ThrottleRequestsWithRedisTest extends TestCase
         });
     }
 
-    public function testItCanThrottleBasedOnResponse()
+    public function testItCanThrottleBasedOnResponse(): void
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
-                return Limit::perMinute(1)->after(fn ($response) => $response->status() === 404);
+                return Limit::perMinute(1)->after(fn ($response): bool => $response->status() === 404);
             });
             Route::get('/', fn () => match (request('status')) {
                 '404' => abort(404),
@@ -79,13 +79,13 @@ class ThrottleRequestsWithRedisTest extends TestCase
         });
     }
 
-    public function testItReturnsRemainingAttemptsHeaderWhenResponseIsNotCounted()
+    public function testItReturnsRemainingAttemptsHeaderWhenResponseIsNotCounted(): void
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
-                return Limit::perMinute(5)->after(fn ($response) => $response->status() === 404);
+                return Limit::perMinute(5)->after(fn ($response): bool => $response->status() === 404);
             });
-            Route::get('/', fn () => 'ok')->middleware(ThrottleRequestsWithRedis::using('throttle-not-found'));
+            Route::get('/', fn (): string => 'ok')->middleware(ThrottleRequestsWithRedis::using('throttle-not-found'));
 
             $this->get('/')
                 ->assertOk()
@@ -96,10 +96,10 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testItReturnsConfiguredResponseWhenUsingAfterLimit(): void
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
                 return Limit::perMinute(1)
-                    ->after(fn ($response) => $response->status() === 404)
+                    ->after(fn ($response): bool => $response->status() === 404)
                     ->response(fn () => response('ah ah ah', status: 429));
             });
             Route::get('/', fn () => abort(404))->middleware(ThrottleRequestsWithRedis::using('throttle-not-found'));
@@ -109,12 +109,12 @@ class ThrottleRequestsWithRedisTest extends TestCase
         });
     }
 
-    public function testConcurrentRequestsCannotExceedTheLimit()
+    public function testConcurrentRequestsCannotExceedTheLimit(): void
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('concurrent', fn () => Limit::perMinute(2)->by('key'));
 
-            Route::get('/', fn () => 'yes')->middleware(ThrottleRequestsWithConcurrentRequests::using('concurrent'));
+            Route::get('/', fn (): string => 'yes')->middleware(ThrottleRequestsWithConcurrentRequests::using('concurrent'));
 
             ThrottleRequestsWithConcurrentRequests::$served = 0;
 

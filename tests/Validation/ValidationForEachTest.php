@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationForEachTest extends TestCase
 {
-    public function testForEachCallbacksCanProperlySegmentRules()
+    public function testForEachCallbacksCanProperlySegmentRules(): void
     {
         $data = [
             'items' => [
@@ -21,7 +21,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['discounts.*.id' => 'distinct'];
             }),
         ];
@@ -38,7 +38,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanBeRecursivelyNested()
+    public function testForEachCallbacksCanBeRecursivelyNested(): void
     {
         $data = [
             'items' => [
@@ -49,9 +49,9 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
-                    'discounts.*.id' => Rule::forEach(function () {
+                    'discounts.*.id' => Rule::forEach(function (): string {
                         return 'distinct';
                     }),
                 ];
@@ -70,7 +70,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanReturnMultipleValidationRules()
+    public function testForEachCallbacksCanReturnMultipleValidationRules(): void
     {
         $data = [
             'items' => [
@@ -91,10 +91,10 @@ class ValidationForEachTest extends TestCase
             ],
         ];
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
                     'discounts.*.id' => 'distinct',
-                    'discounts.*' => Rule::forEach(function () {
+                    'discounts.*' => Rule::forEach(function (): array {
                         return [
                             'id' => 'distinct',
                             'percent' => 'numeric|min:0|max:100',
@@ -123,7 +123,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanReturnArraysOfValidationRules()
+    public function testForEachCallbacksCanReturnArraysOfValidationRules(): void
     {
         $data = [
             'items' => [
@@ -134,7 +134,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['discounts.*.id' => ['distinct', 'numeric']];
             }),
         ];
@@ -152,7 +152,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanReturnDifferentRules()
+    public function testForEachCallbacksCanReturnDifferentRules(): void
     {
         $data = [
             'items' => [
@@ -173,11 +173,11 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
                     'discounts.*.id' => 'distinct',
                     'discounts.*.type' => 'in:percent,absolute',
-                    'discounts.*' => Rule::forEach(function ($value) {
+                    'discounts.*' => Rule::forEach(function ($value): array {
                         return $value['type'] === 'percent'
                             ? ['discount' => 'numeric|min:0|max:100']
                             : ['discount' => 'numeric'];
@@ -200,7 +200,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksDoNotBreakRegexRules()
+    public function testForEachCallbacksDoNotBreakRegexRules(): void
     {
         $data = [
             'items' => [
@@ -209,7 +209,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['users.*.type' => 'regex:/^(super)$/i'];
             }),
         ];
@@ -225,7 +225,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanContainMultipleRegexRules()
+    public function testForEachCallbacksCanContainMultipleRegexRules(): void
     {
         $data = [
             'items' => [
@@ -234,7 +234,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['users.*.type' => [
                     'regex:/^(super)$/i',
                     'notregex:/^(invalid)$/i',
@@ -256,7 +256,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testConditionalRulesCanBeAddedToForEachWithAssociativeArray()
+    public function testConditionalRulesCanBeAddedToForEachWithAssociativeArray(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -267,7 +267,7 @@ class ValidationForEachTest extends TestCase
                 ],
             ],
             [
-                'foo.*' => Rule::forEach(fn (mixed $value, string $attribute) => [
+                'foo.*' => Rule::forEach(fn (mixed $value, string $attribute): array => [
                     'bar' => Rule::when(true, ['accepted'], ['declined']),
                 ]),
             ]
@@ -278,7 +278,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testConditionalRulesCanBeAddedToForEachWithList()
+    public function testConditionalRulesCanBeAddedToForEachWithList(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -289,7 +289,7 @@ class ValidationForEachTest extends TestCase
                 ],
             ],
             [
-                'foo.*.bar' => Rule::forEach(fn (mixed $value, string $attribute) => [
+                'foo.*.bar' => Rule::forEach(fn (mixed $value, string $attribute): array => [
                     Rule::when(true, ['accepted'], ['declined']),
                 ]),
             ]);
@@ -299,7 +299,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testConditionalRulesCanBeAddedToForEachWithObject()
+    public function testConditionalRulesCanBeAddedToForEachWithObject(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -319,7 +319,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachWithEmptyAndNullValues()
+    public function testForEachWithEmptyAndNullValues(): void
     {
         $data = [
             'items' => [
@@ -330,7 +330,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
                     'discounts' => 'required|array',
                     'discounts.*' => 'required|array',
@@ -350,12 +350,12 @@ class ValidationForEachTest extends TestCase
         );
     }
 
-    public function testForEachRulesAreAppliedToEmptyKeys()
+    public function testForEachRulesAreAppliedToEmptyKeys(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
             ['items' => ['' => ['name' => 'Taylor']]],
-            ['items.*' => Rule::forEach(fn () => ['name' => 'in:Abigail'])],
+            ['items.*' => Rule::forEach(fn (): array => ['name' => 'in:Abigail'])],
         );
 
         $this->assertFalse($v->passes());
@@ -364,7 +364,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function getIlluminateArrayTranslator()
+    public function getIlluminateArrayTranslator(): Translator
     {
         return new Translator(
             new ArrayLoader, 'en'

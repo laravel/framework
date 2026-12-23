@@ -7,12 +7,12 @@ use Orchestra\Testbench\TestCase;
 
 class FoundationServiceProvidersTest extends TestCase
 {
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [HeadServiceProvider::class];
     }
 
-    public function testItCanBootServiceProviderRegisteredFromAnotherServiceProvider()
+    public function testItCanBootServiceProviderRegisteredFromAnotherServiceProvider(): void
     {
         $this->assertTrue($this->app['tail.registered']);
         $this->assertTrue($this->app['tail.booted']);
@@ -21,12 +21,12 @@ class FoundationServiceProvidersTest extends TestCase
 
 class HeadServiceProvider extends ServiceProvider
 {
-    public function register()
+    public function register(): void
     {
         //
     }
 
-    public function boot()
+    public function boot(): void
     {
         $this->app->register(TailServiceProvider::class);
     }
@@ -34,12 +34,12 @@ class HeadServiceProvider extends ServiceProvider
 
 class TailServiceProvider extends ServiceProvider
 {
-    public function register()
+    public function register(): void
     {
         $this->app['tail.registered'] = true;
     }
 
-    public function boot()
+    public function boot(): void
     {
         $this->app['tail.booted'] = true;
     }

@@ -13,21 +13,21 @@ use PHPUnit\Framework\TestCase;
 
 class KernelTest extends TestCase
 {
-    public function testGetMiddlewareGroups()
+    public function testGetMiddlewareGroups(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
         $this->assertSame([], $kernel->getMiddlewareGroups());
     }
 
-    public function testGetRouteMiddleware()
+    public function testGetRouteMiddleware(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
         $this->assertSame([], $kernel->getRouteMiddleware());
     }
 
-    public function testGetMiddlewarePriority()
+    public function testGetMiddlewarePriority(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -46,7 +46,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityAfter()
+    public function testAddToMiddlewarePriorityAfter(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -74,7 +74,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityAfterFirstMiddleware()
+    public function testAddToMiddlewarePriorityAfterFirstMiddleware(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -99,7 +99,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityAfterAdjacentMiddleware()
+    public function testAddToMiddlewarePriorityAfterAdjacentMiddleware(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -127,7 +127,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityBefore()
+    public function testAddToMiddlewarePriorityBefore(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -155,7 +155,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testItTriggersTerminatingEvent()
+    public function testItTriggersTerminatingEvent(): void
     {
         $called = [];
         $app = $this->getApplication();
@@ -174,7 +174,7 @@ class KernelTest extends TestCase
                 return $next($request);
             }
 
-            public function terminate($request, $response)
+            public function terminate($request, $response): void
             {
                 $this->called[] = 'terminating middleware';
             }
@@ -182,10 +182,10 @@ class KernelTest extends TestCase
         $kernel->setGlobalMiddleware([
             'terminating-middleware',
         ]);
-        $events->listen(function (Terminating $terminating) use (&$called) {
+        $events->listen(function (Terminating $terminating) use (&$called): void {
             $called[] = 'terminating event';
         });
-        $app->terminating(function () use (&$called) {
+        $app->terminating(function () use (&$called): void {
             $called[] = 'terminating callback';
         });
 
@@ -198,19 +198,76 @@ class KernelTest extends TestCase
         ], $called);
     }
 
+    public function testItDoesNotResolveMiddlewareWithoutTerminateMethodWhenTerminating(): void
+    {
+        $app = $this->getApplication();
+        $kernel = new Kernel($app, $this->getRouter());
+        $resolved = 0;
+        $app->afterResolving(KernelTestMiddlewareWithoutTerminate::class, function () use (&$resolved): void {
+            $resolved++;
+        });
+        $kernel->setGlobalMiddleware([
+            KernelTestMiddlewareWithoutTerminate::class,
+            KernelTestTerminableMiddleware::class,
+        ]);
+
+        KernelTestTerminableMiddleware::$terminated = 0;
+
+        $kernel->terminate(new Request(), new Response());
+
+        $this->assertSame(0, $resolved);
+        $this->assertSame(1, KernelTestTerminableMiddleware::$terminated);
+    }
+
+    public function testItTerminatesMiddlewareBoundToTerminableImplementation(): void
+    {
+        $app = $this->getApplication();
+        $kernel = new Kernel($app, $this->getRouter());
+        $app->bind(KernelTestMiddlewareWithoutTerminate::class, KernelTestTerminableMiddleware::class);
+        $kernel->setGlobalMiddleware([
+            KernelTestMiddlewareWithoutTerminate::class,
+        ]);
+
+        KernelTestTerminableMiddleware::$terminated = 0;
+
+        $kernel->terminate(new Request(), new Response());
+
+        $this->assertSame(1, KernelTestTerminableMiddleware::$terminated);
+    }
+
     /**
      * @return \Illuminate\Contracts\Foundation\Application
      */
-    protected function getApplication()
+    protected function getApplication(): Application
     {
         return new Application;
     }
 
-    /**
-     * @return \Illuminate\Routing\Router
-     */
-    protected function getRouter()
+    protected function getRouter(): Router
     {
         return new Router(new Dispatcher);
+    }
+}
+
+class KernelTestMiddlewareWithoutTerminate
+{
+    public function handle($request, $next)
+    {
+        return $next($request);
+    }
+}
+
+class KernelTestTerminableMiddleware
+{
+    public static $terminated = 0;
+
+    public function handle($request, $next)
+    {
+        return $next($request);
+    }
+
+    public function terminate($request, $response): void
+    {
+        static::$terminated++;
     }
 }

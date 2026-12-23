@@ -6,6 +6,10 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use UnexpectedValueException;
 
+use function array_key_exists;
+use function is_array;
+use function is_string;
+
 /** @implements Arrayable<array-key, mixed> */
 class Cursor implements Arrayable
 {
@@ -17,28 +21,20 @@ class Cursor implements Arrayable
     protected $parameters;
 
     /**
-     * Determine whether the cursor points to the next or previous set of items.
-     *
-     * @var bool
-     */
-    protected $pointsToNextItems;
-
-    /**
      * Create a new cursor instance.
      *
-     * @param  array  $parameters
-     * @param  bool  $pointsToNextItems
+     * @param  bool  $pointsToNextItems  Determine whether the cursor points to the next or previous set of items.
      */
-    public function __construct(array $parameters, $pointsToNextItems = true)
-    {
+    public function __construct(
+        array $parameters,
+        protected $pointsToNextItems = true,
+    ) {
         $this->parameters = $parameters;
-        $this->pointsToNextItems = $pointsToNextItems;
     }
 
     /**
      * Get the given parameter from the cursor.
      *
-     * @param  string  $parameterName
      * @return string|null
      *
      * @throws \UnexpectedValueException
@@ -55,7 +51,6 @@ class Cursor implements Arrayable
     /**
      * Get the given parameters from the cursor.
      *
-     * @param  array  $parameterNames
      * @return array
      */
     public function parameters(array $parameterNames)

@@ -28,7 +28,7 @@ class MaintenanceModeTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             @unlink(storage_path('framework/down'));
             @unlink(storage_path('framework/maintenance.php'));
         });
@@ -43,7 +43,7 @@ class MaintenanceModeTest extends TestCase
             'refresh' => 60,
         ]));
 
-        Route::get('/foo', function () {
+        Route::get('/foo', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -65,7 +65,7 @@ class MaintenanceModeTest extends TestCase
             $cache, 'maintenance', 'framework:down'
         ));
 
-        Route::get('/foo', fn () => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
+        Route::get('/foo', fn (): string => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
 
         $this->get('/foo')
             ->assertOk()
@@ -79,7 +79,7 @@ class MaintenanceModeTest extends TestCase
             'status' => 200,
         ]));
 
-        Route::get('/foo', function () {
+        Route::get('/foo', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -96,7 +96,7 @@ class MaintenanceModeTest extends TestCase
             'template' => 'Rendered Content',
         ]));
 
-        Route::get('/foo', function () {
+        Route::get('/foo', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -114,7 +114,7 @@ class MaintenanceModeTest extends TestCase
             'template' => 'Rendered Content',
         ]));
 
-        Route::get('/foo', function () {
+        Route::get('/foo', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -131,7 +131,7 @@ class MaintenanceModeTest extends TestCase
             'redirect' => '/maintenance',
         ]));
 
-        Route::get('/foo', function () {
+        Route::get('/foo', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -176,7 +176,7 @@ class MaintenanceModeTest extends TestCase
             'template' => 'Rendered Content',
         ]));
 
-        Route::get('/foo', function () {
+        Route::get('/foo', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -195,7 +195,7 @@ class MaintenanceModeTest extends TestCase
 
         $cookie = MaintenanceModeBypassCookie::create('foo');
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -218,7 +218,7 @@ class MaintenanceModeTest extends TestCase
             'retry' => 60,
         ]));
 
-        Route::get('/test', fn () => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
+        Route::get('/test', fn (): string => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
 
         $response = $this->get('/test');
 
@@ -235,7 +235,7 @@ class MaintenanceModeTest extends TestCase
 
         $cookie = MaintenanceModeBypassCookie::create('test-key');
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): string {
             return 'Hello World';
         })->middleware(PreventRequestsDuringMaintenance::class);
 
@@ -346,7 +346,7 @@ class MaintenanceModeTest extends TestCase
             'retry' => $expectedHeader,
         ]));
 
-        Route::get('/foo', fn () => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
+        Route::get('/foo', fn (): string => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
 
         $response = $this->get('/foo');
 

@@ -24,7 +24,7 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
         $this->createSchema();
     }
 
-    public function testWithSumDifferentTables()
+    public function testWithSumDifferentTables(): void
     {
         $this->seedData();
 
@@ -35,7 +35,7 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
         $this->assertEquals(12, $order->total_products);
     }
 
-    public function testWithSumSameTable()
+    public function testWithSumSameTable(): void
     {
         $this->seedData();
 
@@ -46,7 +46,7 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
         $this->assertEquals(1200, $order->total_allocated);
     }
 
-    public function testWithSumExpression()
+    public function testWithSumExpression(): void
     {
         $this->seedData();
 
@@ -59,20 +59,18 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create('orders', function ($table) {
+        $this->schema()->create('orders', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('products', function ($table) {
+        $this->schema()->create('products', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('order_product', function ($table) {
+        $this->schema()->create('order_product', function ($table): void {
             $table->integer('order_id')->unsigned();
             $table->foreign('order_id')->references('id')->on('orders');
             $table->integer('product_id')->unsigned();
@@ -80,12 +78,12 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
             $table->integer('quantity')->unsigned();
         });
 
-        $this->schema()->create('transactions', function ($table) {
+        $this->schema()->create('transactions', function ($table): void {
             $table->increments('id');
             $table->integer('value')->unsigned();
         });
 
-        $this->schema()->create('allocations', function ($table) {
+        $this->schema()->create('allocations', function ($table): void {
             $table->integer('from_id')->unsigned();
             $table->foreign('from_id')->references('id')->on('transactions');
             $table->integer('to_id')->unsigned();
@@ -96,8 +94,6 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
@@ -108,7 +104,7 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         $order = BelongsToManyAggregateTestTestOrder::create(['id' => 1]);
 

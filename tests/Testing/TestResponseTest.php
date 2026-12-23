@@ -20,6 +20,7 @@ use Illuminate\Session\NullSessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Collection;
 use Illuminate\Support\MessageBag;
+use Illuminate\Support\Uri;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Illuminate\Testing\TestResponse;
@@ -90,7 +91,7 @@ class TestResponseTest extends TestCase
             'gatherData' => ['foo' => 'bar'],
         ]);
 
-        $response->assertViewHas('foo', function ($value) {
+        $response->assertViewHas('foo', function ($value): bool {
             return $value === 'bar';
         });
     }
@@ -294,7 +295,7 @@ class TestResponseTest extends TestCase
         ]);
 
         $streamedResponse = TestResponse::fromBaseResponse(
-            new StreamedResponse(function () {
+            new StreamedResponse(function (): void {
                 $stream = fopen('php://memory', 'r+');
                 fwrite($stream, 'expected response data');
                 rewind($stream);
@@ -323,7 +324,7 @@ class TestResponseTest extends TestCase
     public function testAssertStreamedContent(): void
     {
         $response = TestResponse::fromBaseResponse(
-            new StreamedResponse(function () {
+            new StreamedResponse(function (): void {
                 $stream = fopen('php://memory', 'r+');
                 fwrite($stream, 'expected response data');
                 rewind($stream);
@@ -824,7 +825,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -838,7 +839,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -852,7 +853,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -901,7 +902,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -915,7 +916,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -1144,7 +1145,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -1174,7 +1175,7 @@ EOT
     {
         $statusCode = 400;
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -1186,7 +1187,7 @@ EOT
     {
         $statusCode = 500;
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -1234,7 +1235,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -1249,7 +1250,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -1261,7 +1262,7 @@ EOT
     {
         $this->expectExceptionObject(new AssertionFailedError('Response content is not empty'));
 
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->setStatusCode(204);
             $response->setContent('non-empty-response-content');
         });
@@ -1277,7 +1278,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Expected response status code'));
 
-        $baseResponse = tap(new Response, function ($response) use ($statusCode) {
+        $baseResponse = tap(new Response, function ($response) use ($statusCode): void {
             $response->setStatusCode($statusCode);
         });
 
@@ -1289,7 +1290,7 @@ EOT
     {
         $this->expectException(AssertionFailedError::class);
 
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->header('Location', '/foo');
         });
 
@@ -1302,7 +1303,7 @@ EOT
     {
         $this->expectExceptionObject(new ExpectationFailedException('Unexpected header [Location] is present on response.'));
 
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->header('Location', '/foo');
         });
 
@@ -1326,7 +1327,7 @@ EOT
     {
         $this->expectExceptionObject(new AssertionFailedError('The Precognition-Success header was found, but the value is not `true`.'));
 
-        $baseResponse = tap(new Response('', 204), function ($response) {
+        $baseResponse = tap(new Response('', 204), function ($response): void {
             $response->header('Precognition-Success', '');
         });
 
@@ -1359,7 +1360,7 @@ EOT
     {
         $response = TestResponse::fromBaseResponse(new Response(new JsonSerializableSingleResourceStub));
 
-        $response->assertJson(function (AssertableJson $json) {
+        $response->assertJson(function (AssertableJson $json): void {
             $json->where('0.foo', 'foo 0');
             $json->where('0.meta', []);
         });
@@ -1371,7 +1372,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Unexpected properties were found on the root level.'));
 
-        $response->assertJson(function (AssertableJson $json) {
+        $response->assertJson(function (AssertableJson $json): void {
             $json->where('foo', 'bar');
         });
     }
@@ -1383,7 +1384,7 @@ EOT
             ['foo' => 'baz'],
         ]));
 
-        $response->assertJson(function (AssertableJson $json) {
+        $response->assertJson(function (AssertableJson $json): void {
             //
         });
     }
@@ -1394,7 +1395,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('None of properties [data, errors, meta] exist.'));
 
-        $response->assertJson(function (AssertableJson $json) {
+        $response->assertJson(function (AssertableJson $json): void {
             $json->hasAny('data', 'errors', 'meta');
         });
     }
@@ -1405,7 +1406,7 @@ EOT
             'data' => [],
         ]));
 
-        $response->assertJson(function (AssertableJson $json) {
+        $response->assertJson(function (AssertableJson $json): void {
             $json->hasAny('data', 'errors', 'meta');
         });
     }
@@ -1500,7 +1501,7 @@ EOT
             'data' => ['foo' => 'bar'],
         ]));
 
-        $response->assertJsonPath('data.foo', fn ($value) => $value === 'bar');
+        $response->assertJsonPath('data.foo', fn ($value): bool => $value === 'bar');
     }
 
     public function testAssertJsonPathWithClosureCanFail(): void
@@ -1511,7 +1512,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Failed asserting that false is true.'));
 
-        $response->assertJsonPath('data.foo', fn ($value) => $value === null);
+        $response->assertJsonPath('data.foo', fn ($value): bool => $value === null);
     }
 
     public function testAssertJsonPathWithEnum(): void
@@ -1597,7 +1598,7 @@ EOT
 
         $response->assertJsonPaths([
             'data.id' => 1,
-            'data.name' => fn ($value) => $value === 'Taylor',
+            'data.name' => fn ($value): bool => $value === 'Taylor',
             'meta.count' => 3,
         ]);
     }
@@ -2060,6 +2061,30 @@ EOT
         $testResponse->assertInvalid('foo');
     }
 
+    public function testAssertJsonValidationErrorsWithCharsetInContentType(): void
+    {
+        app()->instance('session.store', new Store('test-session', new ArraySessionHandler(1)));
+
+        $data = [
+            'message' => 'The given data was invalid.',
+            'errors' => ['foo' => ['oops']],
+        ];
+
+        $testResponse = TestResponse::fromBaseResponse(
+            (new Response('', 422, ['Content-Type' => 'application/json; charset=utf-8']))->setContent(json_encode($data))
+        );
+
+        try {
+            $testResponse->assertValid('foo');
+            $this->fail();
+        } catch (AssertionFailedError $e) {
+            $this->assertStringContainsString('foo', $e->getMessage());
+        }
+
+        $testResponse->assertInvalid('foo');
+        $testResponse->assertOnlyInvalid('foo');
+    }
+
     public function testAssertSessionValidationErrorsUsingAssertInvalid(): void
     {
         app()->instance('session.store', $store = new Store('test-session', new ArraySessionHandler(1)));
@@ -2390,7 +2415,7 @@ EOT
 
     public function testAssertJsonMissingValidationErrors(): void
     {
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->setContent(json_encode(['errors' => [
                 'foo' => [],
                 'bar' => ['one', 'two'],
@@ -2401,7 +2426,7 @@ EOT
 
         $response->assertJsonMissingValidationErrors('baz');
 
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->setContent(json_encode(['foo' => 'bar']));
         });
 
@@ -2413,7 +2438,7 @@ EOT
     {
         $this->expectException(AssertionFailedError::class);
 
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->setContent(json_encode(['errors' => [
                 'foo' => [],
                 'bar' => ['one', 'two'],
@@ -2429,7 +2454,7 @@ EOT
     {
         $this->expectException(AssertionFailedError::class);
 
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->setContent(json_encode(['errors' => [
                 'foo' => [],
                 'bar' => ['one', 'two'],
@@ -2445,7 +2470,7 @@ EOT
     {
         $this->expectException(AssertionFailedError::class);
 
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->setContent(
                 json_encode([
                     'data' => [
@@ -2653,7 +2678,7 @@ EOT
 
     public function testMacroable(): void
     {
-        TestResponse::macro('foo', function () {
+        TestResponse::macro('foo', function (): string {
             return 'bar';
         });
 
@@ -2732,7 +2757,7 @@ EOT
             (new Response)->setContent('')->setStatusCode(418)
         );
 
-        $response->tap(function ($response) {
+        $response->tap(function ($response): void {
             $this->assertInstanceOf(TestResponse::class, $response);
         })->assertStatus(418);
     }
@@ -2837,7 +2862,7 @@ EOT
 
     public function testAssertHeaderContainsSuccess(): void
     {
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->headers->set('X-Custom-Header', 'prefix-value-suffix');
         });
 
@@ -2848,7 +2873,7 @@ EOT
 
     public function testAssertHeaderContainsFailure(): void
     {
-        $baseResponse = tap(new Response, function ($response) {
+        $baseResponse = tap(new Response, function ($response): void {
             $response->headers->set('X-Custom-Header', 'unrelated');
         });
 
@@ -2866,6 +2891,11 @@ EOT
         );
 
         $response->assertRedirect();
+
+        app()->instance('url', $url = new UrlGenerator(new RouteCollection, new Request));
+        $uri = Uri::of('https://url.com/bar');
+        $response = TestResponse::fromBaseResponse($uri->redirect());
+        $response->assertRedirect($uri);
     }
 
     public function testAssertRedirectBack(): void
@@ -3067,7 +3097,7 @@ EOT
         $response = TestResponse::fromBaseResponse(new Response());
 
         $response->assertSessionHasAll([
-            'foo' => fn ($value) => $value === 'apple',
+            'foo' => fn ($value): bool => $value === 'apple',
             'bar' => 'banana',
         ]);
     }
@@ -3108,7 +3138,7 @@ EOT
 
         $key = 'foo';
 
-        $value = function ($value) {
+        $value = function ($value): bool {
             return $value === 'goodvalue';
         };
 
@@ -3135,7 +3165,7 @@ EOT
 
         $key = 'foo';
 
-        $value = function ($value) {
+        $value = function ($value): bool {
             return $value === 'badvalue';
         };
 
@@ -3159,7 +3189,7 @@ EOT
         $response->assertSessionHasInput('bar');
         $response->assertSessionHasInput('bar', 'value');
         $response->assertSessionHasInput(['foo', 'bar']);
-        $response->assertSessionHasInput('foo', function ($value) {
+        $response->assertSessionHasInput('foo', function ($value): bool {
             return $value === 'value';
         });
     }
@@ -3282,6 +3312,21 @@ EOT
         $response->assertStatus(200);
     }
 
+    public function testJsonErrorsAreIncludedInAssertionFailureWithCharsetInContentType(): void
+    {
+        $response = TestResponse::fromBaseResponse(new JsonResponse([
+            'errors' => [
+                'first_name' => ['The first name field is required.'],
+                'last_name' => ['The last name field is required.'],
+            ],
+        ], 422, ['Content-Type' => 'application/json; charset=utf-8']));
+
+        $this->expectException(ExpectationFailedException::class);
+        $this->expectExceptionMessageMatches('/Expected response status code \[200\] but received 422.*The first name field is required.*The last name field is required/s');
+
+        $response->assertStatus(200);
+    }
+
     public function testItHandlesFalseJson(): void
     {
         $response = TestResponse::fromBaseResponse(
@@ -3304,7 +3349,7 @@ EOT
         $response->assertStatus(200);
     }
 
-    private function makeMockResponse($content)
+    private function makeMockResponse(array $content)
     {
         $view = Double::for(View::class);
 
@@ -3312,7 +3357,7 @@ EOT
             $view->allows($method)->returns($value);
         }
 
-        $baseResponse = tap(new Response, function ($response) use ($view) {
+        $baseResponse = tap(new Response, function ($response) use ($view): void {
             $response->setContent($view);
         });
 

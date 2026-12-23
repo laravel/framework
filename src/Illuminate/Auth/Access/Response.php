@@ -8,27 +8,6 @@ use Stringable;
 class Response implements Arrayable, Stringable
 {
     /**
-     * Indicates whether the response was allowed.
-     *
-     * @var bool
-     */
-    protected $allowed;
-
-    /**
-     * The response message.
-     *
-     * @var string|null
-     */
-    protected $message;
-
-    /**
-     * The response code.
-     *
-     * @var mixed
-     */
-    protected $code;
-
-    /**
      * The HTTP response status code.
      *
      * @var int|null
@@ -38,15 +17,15 @@ class Response implements Arrayable, Stringable
     /**
      * Create a new response.
      *
-     * @param  bool  $allowed
-     * @param  string|null  $message
-     * @param  mixed  $code
+     * @param  bool  $allowed  Indicates whether the response was allowed.
+     * @param  string|null  $message  The response message.
+     * @param  mixed  $code  The response code.
      */
-    public function __construct($allowed, $message = '', $code = null)
-    {
-        $this->code = $code;
-        $this->allowed = $allowed;
-        $this->message = $message;
+    public function __construct(
+        protected $allowed,
+        protected $message = '',
+        protected $code = null,
+    ) {
     }
 
     /**

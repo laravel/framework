@@ -9,6 +9,8 @@ use ReflectionMethod;
 use RuntimeException;
 use Throwable;
 
+use function sprintf;
+
 trait Macroable
 {
     /**

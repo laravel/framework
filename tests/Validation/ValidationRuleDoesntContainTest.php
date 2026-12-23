@@ -15,7 +15,7 @@ include_once 'Fixtures/Enums.php';
 
 class ValidationRuleDoesntContainTest extends TestCase
 {
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = Rule::doesntContain('Taylor');
         $this->assertSame('doesnt_contain:"Taylor"', (string) $rule);
@@ -45,7 +45,7 @@ class ValidationRuleDoesntContainTest extends TestCase
         $this->assertSame('doesnt_contain:"""foo""","""bar""","""baz"""', (string) $rule);
     }
 
-    public function testDoesntContainValidation()
+    public function testDoesntContainValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -92,12 +92,72 @@ class ValidationRuleDoesntContainTest extends TestCase
 
     #[TestWith([['0e123'], true])]
     #[TestWith([['0'], false])]
-    public function testDoesntContainRuleDoesNotUseLooseComparisons(array $value, bool $expectation)
+    public function testDoesntContainRuleDoesNotUseLooseComparisons(array $value, bool $expectation): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
         $v = new Validator($trans, ['x' => $value], ['x' => ['doesnt_contain:0']]);
 
         $this->assertSame($expectation, $v->passes());
+    }
+
+    #[TestWith([[1], 'doesnt_contain:1'])]
+    #[TestWith([[1.0], 'doesnt_contain:1'])]
+    #[TestWith([[true], 'doesnt_contain:1'])]
+    #[TestWith([['2', 1], 'doesnt_contain:1'])]
+    #[TestWith([[1.5], 'doesnt_contain:1.5'])]
+    #[TestWith([[0], 'doesnt_contain:0'])]
+    #[TestWith([[1], 'doesnt_contain:3,1'])]
+    public function testDoesntContainRuleFailsForTypedValues(array $value, string $rule): void
+    {
+        $trans = new Translator(new ArrayLoader, 'en');
+
+        $v = new Validator($trans, ['x' => $value], ['x' => ['array', $rule]]);
+
+        $this->assertTrue($v->fails());
+    }
+
+    public function testDoesntContainRuleFailsForTypedValuesUsingRuleObject(): void
+    {
+        $trans = new Translator(new ArrayLoader, 'en');
+
+        $v = new Validator($trans, ['x' => [1]], ['x' => ['array', Rule::doesntContain([1])]]);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, ['x' => [2, 3]], ['x' => ['array', Rule::doesntContain([1])]]);
+        $this->assertTrue($v->passes());
+    }
+
+    #[TestWith([[2], 'doesnt_contain:1'])]
+    #[TestWith([[11], 'doesnt_contain:1'])]
+    #[TestWith([[false], 'doesnt_contain:0'])]
+    #[TestWith([[null], 'doesnt_contain:0'])]
+    #[TestWith([[['1']], 'doesnt_contain:1'])]
+    public function testDoesntContainRulePassesForTypedValuesThatAreNotListed(array $value, string $rule): void
+    {
+        $trans = new Translator(new ArrayLoader, 'en');
+
+        $v = new Validator($trans, ['x' => $value], ['x' => ['array', $rule]]);
+
+        $this->assertTrue($v->passes());
+    }
+
+    public function testDoesntContainRuleHandlesObjects(): void
+    {
+        $trans = new Translator(new ArrayLoader, 'en');
+
+        $v = new Validator($trans, ['x' => [new \stdClass]], ['x' => ['array', 'doesnt_contain:1']]);
+        $this->assertTrue($v->passes());
+
+        $stringable = new class
+        {
+            public function __toString(): string
+            {
+                return 'admin';
+            }
+        };
+
+        $v = new Validator($trans, ['x' => [$stringable]], ['x' => ['array', 'doesnt_contain:admin']]);
+        $this->assertTrue($v->fails());
     }
 }

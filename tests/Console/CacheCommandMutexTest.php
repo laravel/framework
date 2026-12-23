@@ -110,9 +110,6 @@ class CacheCommandMutexTest extends TestCase
         $this->assertTrue($actual);
     }
 
-    /**
-     * @return void
-     */
     private function mockUsingCacheStore(): void
     {
         $this->cacheFactory->expects('store')->returns($this->cacheRepository);
@@ -136,7 +133,7 @@ class CacheCommandMutexTest extends TestCase
         {
             protected $name = 'command-name';
 
-            public function isolatableId()
+            public function isolatableId(): string
             {
                 return 'isolated';
             }

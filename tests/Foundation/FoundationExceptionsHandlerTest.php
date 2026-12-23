@@ -45,6 +45,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+use function func_get_args;
+use function in_array;
+
 class FoundationExceptionsHandlerTest extends TestCase
 {
     use InteractsWithExceptionHandling;
@@ -215,7 +218,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
         $request = $this->request;
 
-        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception) {
+        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception): bool {
             $this->assertSame($request, $r);
             $this->assertSame($exception, $e);
 
@@ -225,7 +228,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $shouldReturnJson = (fn () => $this->shouldReturnJson($request, $exception))->call($this->handler);
         $this->assertTrue($shouldReturnJson);
 
-        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception) {
+        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception): bool {
             $this->assertSame($request, $r);
             $this->assertSame($exception, $e);
 
@@ -305,7 +308,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testShouldntRetryUsesRegisteredCallback()
     {
-        $this->handler->dontRetryWhen(function (CustomException $e) {
+        $this->handler->dontRetryWhen(function (CustomException $e): bool {
             return true;
         });
 
@@ -314,7 +317,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testShouldntRetryIgnoresFalseCallbackResult()
     {
-        $this->handler->dontRetryWhen(function (CustomException $e) {
+        $this->handler->dontRetryWhen(function (CustomException $e): bool {
             return false;
         });
 
@@ -387,7 +390,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             $responder = Double::for(RedirectResponse::class);
             $redirector->expects('to')->returns($responder);
 
-            $responder->expects('withInput')->with(Argument::satisfies(function ($argument) use (&$argumentActual) {
+            $responder->expects('withInput')->with(Argument::satisfies(function ($argument) use (&$argumentActual): bool {
                 $argumentActual = $argument;
 
                 return true;
@@ -425,7 +428,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             $responder->expects('withInput')->times(2)->returns($responder);
             $responder->expects('withErrors')->times(2)->with(
                 Argument::any(),
-                Argument::satisfies(function ($errorBag) use (&$errorBagActual) {
+                Argument::satisfies(function ($errorBag) use (&$errorBagActual): bool {
                     $errorBagActual = $errorBag;
 
                     return true;
@@ -541,7 +544,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertNull($handler->getErrorView(new HttpException(404)));
     }
 
-    private function executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs($debug)
+    private function executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs(bool $debug): void
     {
         $viewFactory = new FakeErrorViewFactory(
             ['errors::404'], new Exception('Rendering this view throws an exception')
@@ -557,7 +560,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
         $handler = new class($this->container) extends Handler
         {
-            protected function registerErrorViewPaths()
+            protected function registerErrorViewPaths(): void
             {
             }
 
@@ -588,27 +591,27 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testAssertExceptionIsThrown()
     {
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new Exception;
         });
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException;
         });
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException;
         }, CustomException::class);
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new Exception('Some message.');
         }, expectedMessage: 'Some message.');
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException('Some message.');
         }, expectedMessage: 'Some message.');
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException('Some message.');
         }, expectedClass: CustomException::class, expectedMessage: 'Some message.');
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new Exception;
             }, CustomException::class);
             $testFailed = true;
@@ -621,7 +624,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new Exception('Some message.');
             }, expectedClass: Exception::class, expectedMessage: 'Other message.');
             $testFailed = true;
@@ -633,16 +636,16 @@ class FoundationExceptionsHandlerTest extends TestCase
             Assert::fail('assertThrows failed: non matching message are thrown.');
         }
 
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException('Some message.');
-        }, function (CustomException $exception) {
+        }, function (CustomException $exception): bool {
             return $exception->getMessage() === 'Some message.';
         });
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new CustomException('Some message.');
-            }, function (CustomException $exception) {
+            }, function (CustomException $exception): bool {
                 return false;
             });
             $testFailed = true;
@@ -655,9 +658,9 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new Exception('Some message.');
-            }, function (CustomException $exception) {
+            }, function (CustomException $exception): bool {
                 return true;
             });
             $testFailed = true;
@@ -673,7 +676,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     public function testAssertNoExceptionIsThrown()
     {
         try {
-            $this->assertDoesntThrow(function () {
+            $this->assertDoesntThrow(function (): never {
                 throw new Exception;
             });
 
@@ -687,7 +690,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
 
         try {
-            $this->assertDoesntThrow(function () {
+            $this->assertDoesntThrow(function (): void {
             });
 
             $testFailed = false;
@@ -703,7 +706,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     public function testItReportsDuplicateExceptions()
     {
         $reported = [];
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -720,7 +723,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $reported = [];
         $e = new RuntimeException('foo');
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -740,13 +743,13 @@ class FoundationExceptionsHandlerTest extends TestCase
         $e1 = new RuntimeException('foo');
         $e2 = new RuntimeException('bar');
 
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
         });
 
-        $this->handler->dontReportWhen(function (\Throwable $e) {
+        $this->handler->dontReportWhen(function (\Throwable $e): bool {
             return $e->getMessage() === 'foo';
         });
 
@@ -760,7 +763,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     public function testItDoesNotThrottleExceptionsByDefault()
     {
         $reported = [];
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -777,13 +780,13 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $handler = new class($this->container) extends Handler
         {
-            protected function throttle($e)
+            protected function throttle($e): void
             {
                 //
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -806,7 +809,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -836,7 +839,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             true, false, false, false, false,
         ]);
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -847,7 +850,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             $handler->report(new RuntimeException("RuntimeException {$i}"));
         }
 
-        [$runtimeExceptions, $baseExceptions] = collect($reported)->partition(fn ($e) => $e instanceof RuntimeException);
+        [$runtimeExceptions, $baseExceptions] = collect($reported)->partition(fn ($e): bool => $e instanceof RuntimeException);
         $this->assertCount(10, $baseExceptions);
         $this->assertCount(2, $runtimeExceptions);
     }
@@ -856,13 +859,13 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $handler = new class($this->container) extends Handler
         {
-            protected function throttle($e)
+            protected function throttle($e): never
             {
                 throw new RuntimeException('Something went wrong in the throttle method.');
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -884,13 +887,13 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
         });
         $resolved = false;
-        $this->container->bind(RateLimiter::class, function () use (&$resolved) {
+        $this->container->bind(RateLimiter::class, function () use (&$resolved): never {
             $resolved = true;
 
             throw new Exception('Error resolving rate limiter.');
@@ -913,7 +916,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -922,7 +925,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         {
             public $attempted = false;
 
-            public function attempt($key, $maxAttempts, Closure $callback, $decaySeconds = 60)
+            public function attempt($key, $maxAttempts, Closure $callback, $decaySeconds = 60): never
             {
                 $this->attempted = true;
 
@@ -947,7 +950,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -994,7 +997,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -1045,7 +1048,7 @@ class ResponsableException extends Exception implements Responsable
 
 class ReportableException extends Exception
 {
-    public function report(ReportingService $reportingService)
+    public function report(ReportingService $reportingService): void
     {
         $reportingService->send($this->getMessage());
     }
@@ -1053,7 +1056,7 @@ class ReportableException extends Exception
 
 class UnReportableException extends Exception
 {
-    public function report()
+    public function report(): bool
     {
         return false;
     }
@@ -1069,7 +1072,7 @@ class RenderableException extends Exception
 
 class ContextProvidingException extends Exception
 {
-    public function context()
+    public function context(): array
     {
         return [
             'foo' => 'bar',
@@ -1099,12 +1102,12 @@ class FakeErrorViewFactory implements ViewFactory
     {
     }
 
-    public function exists($view)
+    public function exists($view): bool
     {
         return in_array($view, $this->views, true);
     }
 
-    public function make($view, $data = [], $mergeData = [])
+    public function make($view, $data = [], $mergeData = []): void
     {
         if ($this->makeThrows) {
             throw $this->makeThrows;
@@ -1138,14 +1141,11 @@ class FakeErrorViewFactory implements ViewFactory
 
 class CustomReporter
 {
-    private $service;
-
-    public function __construct(ReportingService $service)
+    public function __construct(private readonly ReportingService $service)
     {
-        $this->service = $service;
     }
 
-    public function __invoke(CustomException $e)
+    public function __invoke(CustomException $e): bool
     {
         $this->service->send($e->getMessage());
 

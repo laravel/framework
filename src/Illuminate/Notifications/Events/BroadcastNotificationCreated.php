@@ -10,6 +10,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
+use function is_string;
+
 class BroadcastNotificationCreated implements ShouldBroadcast
 {
     use Queueable, SerializesModels;
@@ -51,7 +53,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
         }
 
         return (new Collection($channels))
-            ->map(fn ($channel) => new PrivateChannel($channel))
+            ->map(fn ($channel): PrivateChannel => new PrivateChannel($channel))
             ->all();
     }
 
@@ -66,7 +68,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
             return $this->notifiable->receivesBroadcastNotificationsOn($this->notification);
         }
 
-        $class = str_replace('\\', '.', get_class($this->notifiable));
+        $class = str_replace('\\', '.', $this->notifiable::class);
 
         return $class.'.'.$this->notifiable->getKey();
     }
@@ -97,7 +99,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
     {
         return method_exists($this->notification, 'broadcastType')
             ? $this->notification->broadcastType()
-            : get_class($this->notification);
+            : $this->notification::class;
     }
 
     /**
@@ -109,6 +111,6 @@ class BroadcastNotificationCreated implements ShouldBroadcast
     {
         return method_exists($this->notification, 'broadcastAs')
             ? $this->notification->broadcastAs()
-            : __CLASS__;
+            : self::class;
     }
 }

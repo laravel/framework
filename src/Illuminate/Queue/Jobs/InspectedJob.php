@@ -13,7 +13,6 @@ class InspectedJob
      * @param  string|null  $queue  The name of the queue the job is on.
      * @param  string|null  $name  The display name of the job.
      * @param  int  $attempts  The number of times the job has been attempted.
-     * @param  array  $payload
      * @param  \Illuminate\Support\Carbon|null  $createdAt  The date and time the job was created.
      */
     public function __construct(
@@ -32,7 +31,6 @@ class InspectedJob
      * @param  string  $payload  The raw JSON job payload.
      * @param  int|null  $attempts  The number of times the job has been attempted.
      * @param  string|null  $queue  The name of the queue the job is on.
-     * @return static
      */
     public static function fromPayload(string $payload, ?int $attempts = null, ?string $queue = null): static
     {

@@ -42,7 +42,7 @@ class QueueBeanstalkdJobTest extends TestCase
         $job->getPheanstalk()->expects('delete')->with($job->getPheanstalkJob())->returns($job->getPheanstalk());
         $events = new EventsDispatcher;
         $failed = [];
-        $events->listen(JobFailed::class, function ($event) use (&$failed) {
+        $events->listen(JobFailed::class, function ($event) use (&$failed): void {
             $failed[] = $event;
         });
         $job->getContainer()->instance(Dispatcher::class, $events);
@@ -100,7 +100,7 @@ class BeanstalkdJobTestHandler
 {
     public array $fired = [];
 
-    public function fire($job, array $data)
+    public function fire($job, array $data): void
     {
         $this->fired[] = [$job, $data];
     }
@@ -110,7 +110,7 @@ class BeanstalkdJobTestFailedTest
 {
     public array $failed = [];
 
-    public function failed(array $data, $exception = null, $uuid = null, $job = null)
+    public function failed(array $data, $exception = null, $uuid = null, $job = null): void
     {
         $this->failed[] = [$data, $exception, $uuid, $job];
     }

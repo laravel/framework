@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function in_array;
+
 class SchemaBuilderSchemaNameTest extends DatabaseTestCase
 {
     protected function setUp(): void
@@ -19,7 +21,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         }
     }
 
-    protected function defineDatabaseMigrations()
+    protected function defineDatabaseMigrations(): void
     {
         if (in_array($this->driver, ['mariadb', 'mysql'])) {
             Schema::createDatabase('my_schema');
@@ -33,7 +35,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         if (in_array($this->driver, ['mariadb', 'mysql'])) {
             Schema::dropDatabaseIfExists('my_schema');
@@ -47,7 +49,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         }
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -61,7 +63,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testSchemas($connection)
+    public function testSchemas($connection): void
     {
         $schema = Schema::connection($connection);
 
@@ -80,11 +82,11 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testCreate($connection)
+    public function testCreate($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
         });
 
@@ -101,14 +103,14 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testRename($connection)
+    public function testRename($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->id();
         });
 
@@ -131,14 +133,14 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testDrop($connection)
+    public function testDrop($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->id();
         });
 
@@ -165,14 +167,14 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testDropIfExists($connection)
+    public function testDropIfExists($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->id();
         });
 
@@ -188,15 +190,15 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testAddColumns($connection)
+    public function testAddColumns($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
             $table->string('title')->default('default schema title');
         });
-        $schema->create('my_table', function (Blueprint $table) {
+        $schema->create('my_table', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->default('default name');
         });
@@ -204,11 +206,11 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $this->assertEquals(['id', 'title'], $schema->getColumnListing('my_schema.table'));
         $this->assertEquals(['id', 'name'], $schema->getColumnListing('my_table'));
 
-        $schema->table('my_schema.table', function (Blueprint $table) {
+        $schema->table('my_schema.table', function (Blueprint $table): void {
             $table->string('name')->default('default schema name');
             $table->integer('count');
         });
-        $schema->table('my_table', function (Blueprint $table) {
+        $schema->table('my_table', function (Blueprint $table): void {
             $table->integer('count');
             $table->string('title')->default('default title');
         });
@@ -226,15 +228,15 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testRenameColumns($connection)
+    public function testRenameColumns($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
             $table->string('title')->default('default schema title');
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->default('default name');
         });
@@ -242,10 +244,10 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $this->assertTrue($schema->hasColumn('my_schema.table', 'title'));
         $this->assertTrue($schema->hasColumn('table', 'name'));
 
-        $schema->table('my_schema.table', function (Blueprint $table) {
+        $schema->table('my_schema.table', function (Blueprint $table): void {
             $table->renameColumn('title', 'new_title');
         });
-        $schema->table('table', function (Blueprint $table) {
+        $schema->table('table', function (Blueprint $table): void {
             $table->renameColumn('name', 'new_name');
         });
 
@@ -258,26 +260,26 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testModifyColumns($connection)
+    public function testModifyColumns($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->integer('count');
         });
-        $schema->create('my_table', function (Blueprint $table) {
+        $schema->create('my_table', function (Blueprint $table): void {
             $table->id();
             $table->string('title');
             $table->integer('count');
         });
 
-        $schema->table('my_schema.table', function (Blueprint $table) {
+        $schema->table('my_schema.table', function (Blueprint $table): void {
             $table->string('name')->default('default schema name')->change();
             $table->bigInteger('count')->change();
         });
-        $schema->table('my_table', function (Blueprint $table) {
+        $schema->table('my_table', function (Blueprint $table): void {
             $table->string('title')->default('default title')->change();
             $table->bigInteger('count')->change();
         });
@@ -299,17 +301,17 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testDropColumns($connection)
+    public function testDropColumns($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->default('default schema name');
             $table->integer('count')->default(20);
             $table->string('title')->default('default schema title');
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->default('default name');
             $table->integer('count')->default(10);
@@ -333,17 +335,17 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testIndexes($connection)
+    public function testIndexes($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->string('code')->primary();
             $table->string('email')->unique();
             $table->integer('name')->index();
             $table->integer('title')->index();
         });
-        $schema->create('my_table', function (Blueprint $table) {
+        $schema->create('my_table', function (Blueprint $table): void {
             $table->string('code')->primary();
             $table->string('email')->unique();
             $table->integer('name')->index();
@@ -360,10 +362,10 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $schemaIndexName = $connection === 'with-prefix' ? 'my_schema_example_table_title_index' : 'my_schema_table_title_index';
         $indexName = $connection === 'with-prefix' ? 'example_my_table_title_index' : 'my_table_title_index';
 
-        $schema->table('my_schema.table', function (Blueprint $table) use ($schemaIndexName) {
+        $schema->table('my_schema.table', function (Blueprint $table) use ($schemaIndexName): void {
             $table->renameIndex($schemaIndexName, 'schema_new_index_name');
         });
-        $schema->table('my_table', function (Blueprint $table) use ($indexName) {
+        $schema->table('my_table', function (Blueprint $table) use ($indexName): void {
             $table->renameIndex($indexName, 'new_index_name');
         });
 
@@ -372,13 +374,13 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $this->assertTrue($schema->hasIndex('my_table', 'new_index_name'));
         $this->assertFalse($schema->hasIndex('my_table', $indexName));
 
-        $schema->table('my_schema.table', function (Blueprint $table) {
+        $schema->table('my_schema.table', function (Blueprint $table): void {
             $table->dropPrimary(['code']);
             $table->dropUnique(['email']);
             $table->dropIndex(['name']);
             $table->dropIndex('schema_new_index_name');
         });
-        $schema->table('my_table', function (Blueprint $table) {
+        $schema->table('my_table', function (Blueprint $table): void {
             $table->dropPrimary(['code']);
             $table->dropUnique(['email']);
             $table->dropIndex(['name']);
@@ -391,19 +393,19 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
 
     #[DataProvider('connectionProvider')]
     #[RequiresDatabase(['mariadb', 'mysql', 'pgsql', 'sqlsrv'])]
-    public function testForeignKeys($connection)
+    public function testForeignKeys($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_tables', function (Blueprint $table) {
+        $schema->create('my_tables', function (Blueprint $table): void {
             $table->id();
         });
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('my_table_id')
                 ->constrained(table: in_array($this->driver, ['mariadb', 'mysql']) ? 'laravel.my_tables' : null);
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->unsignedBigInteger('table_id');
             $table->foreign('table_id')->references('id')->on('my_schema.table');
         });
@@ -417,21 +419,21 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         };
 
         $this->assertTrue(collect($schema->getForeignKeys('my_schema.table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['my_table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['my_table_id']
                 && $foreign['foreign_table'] === $tableName && $foreign['foreign_schema'] === $defaultSchemaName
                 && $foreign['foreign_columns'] === ['id']
         ));
 
         $this->assertTrue(collect($schema->getForeignKeys('table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['table_id']
                 && $foreign['foreign_table'] === $schemaTableName && $foreign['foreign_schema'] === 'my_schema'
                 && $foreign['foreign_columns'] === ['id']
         ));
 
-        $schema->table('my_schema.table', function (Blueprint $table) {
+        $schema->table('my_schema.table', function (Blueprint $table): void {
             $table->dropForeign(['my_table_id']);
         });
-        $schema->table('table', function (Blueprint $table) {
+        $schema->table('table', function (Blueprint $table): void {
             $table->dropForeign(['table_id']);
         });
 
@@ -441,18 +443,18 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
 
     #[DataProvider('connectionProvider')]
     #[RequiresDatabase('sqlite')]
-    public function testForeignKeysOnSameSchema($connection)
+    public function testForeignKeysOnSameSchema($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.my_tables', function (Blueprint $table) {
+        $schema->create('my_schema.my_tables', function (Blueprint $table): void {
             $table->id();
         });
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('my_table_id')->constrained();
         });
-        $schema->create('my_schema.second_table', function (Blueprint $table) {
+        $schema->create('my_schema.second_table', function (Blueprint $table): void {
             $table->unsignedBigInteger('table_id');
             $table->foreign('table_id')->references('id')->on('table');
         });
@@ -461,18 +463,18 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $tableName = $connection === 'with-prefix' ? 'example_table' : 'table';
 
         $this->assertTrue(collect($schema->getForeignKeys('my_schema.table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['my_table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['my_table_id']
                 && $foreign['foreign_table'] === $myTableName && $foreign['foreign_schema'] === 'my_schema'
                 && $foreign['foreign_columns'] === ['id']
         ));
 
         $this->assertTrue(collect($schema->getForeignKeys('my_schema.second_table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['table_id']
                 && $foreign['foreign_table'] === $tableName && $foreign['foreign_schema'] === 'my_schema'
                 && $foreign['foreign_columns'] === ['id']
         ));
 
-        $schema->table('my_schema.table', function (Blueprint $table) {
+        $schema->table('my_schema.table', function (Blueprint $table): void {
             $table->dropForeign(['my_table_id']);
         });
 
@@ -480,7 +482,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
     }
 
     #[DataProvider('connectionProvider')]
-    public function testHasView($connection)
+    public function testHasView($connection): void
     {
         $db = DB::connection($connection);
         $schema = $db->getSchemaBuilder();
@@ -513,15 +515,15 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
 
     #[DataProvider('connectionProvider')]
     #[RequiresDatabase(['mariadb', 'mysql', 'pgsql'])]
-    public function testComment($connection)
+    public function testComment($connection): void
     {
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->comment('comment on schema table');
             $table->string('name')->comment('comment on schema column');
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->comment('comment on table');
             $table->string('name')->comment('comment on column');
         });
@@ -531,10 +533,10 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $defaultSchema = $this->driver === 'pgsql' ? 'public' : 'laravel';
 
         $this->assertSame('comment on schema table',
-            $tables->first(fn ($table) => $table['name'] === $tableName && $table['schema'] === 'my_schema')['comment']
+            $tables->first(fn ($table): bool => $table['name'] === $tableName && $table['schema'] === 'my_schema')['comment']
         );
         $this->assertSame('comment on table',
-            $tables->first(fn ($table) => $table['name'] === $tableName && $table['schema'] === $defaultSchema)['comment']
+            $tables->first(fn ($table): bool => $table['name'] === $tableName && $table['schema'] === $defaultSchema)['comment']
         );
         $this->assertSame('comment on schema column',
             collect($schema->getColumns('my_schema.table'))->firstWhere('name', 'name')['comment']
@@ -546,23 +548,23 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
 
     #[DataProvider('connectionProvider')]
     #[RequiresDatabase(['mariadb', 'mysql', 'pgsql'])]
-    public function testAutoIncrementStartingValue($connection)
+    public function testAutoIncrementStartingValue($connection): void
     {
         $this->expectNotToPerformAssertions();
 
         $schema = Schema::connection($connection);
 
-        $schema->create('my_schema.table', function (Blueprint $table) {
+        $schema->create('my_schema.table', function (Blueprint $table): void {
             $table->increments('code')->from(25);
         });
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->increments('code')->from(15);
         });
     }
 
     #[DataProvider('connectionProvider')]
     #[RequiresDatabase('sqlsrv')]
-    public function testHasTable($connection)
+    public function testHasTable($connection): void
     {
         $db = DB::connection($connection);
         $schema = $db->getSchemaBuilder();
@@ -585,7 +587,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
 
         $this->assertSame('my_schema', $schema->getCurrentSchemaName());
 
-        $schema->create('table', function (Blueprint $table) {
+        $schema->create('table', function (Blueprint $table): void {
             $table->id();
         });
 

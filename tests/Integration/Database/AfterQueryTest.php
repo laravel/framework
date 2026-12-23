@@ -9,23 +9,23 @@ use Illuminate\Support\Facades\Schema;
 
 class AfterQueryTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('team_id')->nullable();
         });
 
-        Schema::create('teams', function (Blueprint $table) {
+        Schema::create('teams', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('owner_id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('users_posts', function (Blueprint $table) {
+        Schema::create('users_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->integer('post_id');
@@ -33,7 +33,7 @@ class AfterQueryTest extends DatabaseTestCase
         });
     }
 
-    public function testAfterQueryOnEloquentBuilder()
+    public function testAfterQueryOnEloquentBuilder(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -41,7 +41,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $users = AfterQueryUser::query()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryUser::class, $users);
@@ -52,7 +52,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnBaseBuilder()
+    public function testAfterQueryOnBaseBuilder(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -61,7 +61,7 @@ class AfterQueryTest extends DatabaseTestCase
 
         $users = AfterQueryUser::query()
             ->toBase()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 foreach ($users as $user) {
@@ -74,7 +74,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnEloquentCursor()
+    public function testAfterQueryOnEloquentCursor(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -82,7 +82,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $users = AfterQueryUser::query()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryUser::class, $users);
@@ -93,7 +93,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnBaseBuilderCursor()
+    public function testAfterQueryOnBaseBuilderCursor(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -102,7 +102,7 @@ class AfterQueryTest extends DatabaseTestCase
 
         $users = AfterQueryUser::query()
             ->toBase()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 foreach ($users as $user) {
@@ -115,7 +115,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnEloquentPluck()
+    public function testAfterQueryOnEloquentPluck(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -123,7 +123,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $userIds = AfterQueryUser::query()
-            ->afterQuery(function (Collection $userIds) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $userIds) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$userIds->all());
 
                 foreach ($userIds as $userId) {
@@ -136,7 +136,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $userIds->toArray());
     }
 
-    public function testAfterQueryOnBaseBuilderPluck()
+    public function testAfterQueryOnBaseBuilderPluck(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -145,7 +145,7 @@ class AfterQueryTest extends DatabaseTestCase
 
         $userIds = AfterQueryUser::query()
             ->toBase()
-            ->afterQuery(function (Collection $userIds) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $userIds) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$userIds->all());
 
                 foreach ($userIds as $userId) {
@@ -158,7 +158,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $userIds->toArray());
     }
 
-    public function testAfterQueryHookOnBelongsToManyRelationship()
+    public function testAfterQueryHookOnBelongsToManyRelationship(): void
     {
         $user = AfterQueryUser::create();
         $firstPost = AfterQueryPost::create();
@@ -170,7 +170,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $posts = $user->posts()
-            ->afterQuery(function (Collection $posts) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $posts) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$posts->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryPost::class, $posts);
@@ -181,7 +181,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $posts->pluck('id')->toArray());
     }
 
-    public function testAfterQueryKeyByOnEagerBelongsToManyRelationship()
+    public function testAfterQueryKeyByOnEagerBelongsToManyRelationship(): void
     {
         $user = AfterQueryUser::create();
         $firstPost = AfterQueryPost::create();
@@ -195,7 +195,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($posts->pluck('id')->toArray(), $posts->keys()->toArray());
     }
 
-    public function testAfterQueryHookOnHasManyThroughRelationship()
+    public function testAfterQueryHookOnHasManyThroughRelationship(): void
     {
         $user = AfterQueryUser::create();
         $team = AfterQueryTeam::create(['owner_id' => $user->id]);
@@ -206,7 +206,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $teamMates = $user->teamMates()
-            ->afterQuery(function (Collection $teamMates) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $teamMates) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$teamMates->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryUser::class, $teamMates);
@@ -217,7 +217,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $teamMates->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnEloquentBuilderCanAlterReturnedResult()
+    public function testAfterQueryOnEloquentBuilderCanAlterReturnedResult(): void
     {
         $firstUser = AfterQueryUser::create();
         $secondUser = AfterQueryUser::create();
@@ -283,7 +283,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEquals(collect(['foo', 'bar']), $teamMates);
     }
 
-    public function testAfterQueryOnBaseBuilderCanAlterReturnedResult()
+    public function testAfterQueryOnBaseBuilderCanAlterReturnedResult(): void
     {
         $firstUser = AfterQueryUser::create();
         $secondUser = AfterQueryUser::create();

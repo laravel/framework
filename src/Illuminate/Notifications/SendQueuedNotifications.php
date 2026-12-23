@@ -22,6 +22,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
+use function is_null;
+
 class SendQueuedNotifications implements ShouldQueue
 {
     use InteractsWithQueue, Queueable, ReadsQueueAttributes, SerializesModels;
@@ -99,7 +101,6 @@ class SendQueuedNotifications implements ShouldQueue
      *
      * @param  \Illuminate\Notifications\Notifiable|\Illuminate\Support\Collection  $notifiables
      * @param  \Illuminate\Notifications\Notification  $notification
-     * @param  array|null  $channels
      */
     public function __construct($notifiables, $notification, ?array $channels = null)
     {
@@ -142,7 +143,6 @@ class SendQueuedNotifications implements ShouldQueue
     /**
      * Send the notifications.
      *
-     * @param  \Illuminate\Notifications\ChannelManager  $manager
      * @return void
      */
     public function handle(ChannelManager $manager)
@@ -157,7 +157,7 @@ class SendQueuedNotifications implements ShouldQueue
      */
     public function displayName()
     {
-        return get_class($this->notification);
+        return $this->notification::class;
     }
 
     /**
@@ -207,8 +207,6 @@ class SendQueuedNotifications implements ShouldQueue
 
     /**
      * Prepare the instance for cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

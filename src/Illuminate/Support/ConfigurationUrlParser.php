@@ -5,6 +5,10 @@ namespace Illuminate\Support;
 use Illuminate\Support\Traits\ParsesSqlServerConfigurationUrls;
 use InvalidArgumentException;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class ConfigurationUrlParser
 {
     use ParsesSqlServerConfigurationUrls;
@@ -76,7 +80,7 @@ class ConfigurationUrlParser
             'port' => $url['port'] ?? null,
             'username' => $url['user'] ?? null,
             'password' => $url['pass'] ?? null,
-        ], fn ($value) => ! is_null($value));
+        ], fn ($value): bool => ! is_null($value));
     }
 
     /**

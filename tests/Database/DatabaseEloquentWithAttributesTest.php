@@ -125,7 +125,7 @@ class DatabaseEloquentWithAttributesTest extends TestCase
 
     protected function bootTable(): void
     {
-        $this->schema()->create((new WithAttributesModel)->getTable(), function ($table) {
+        $this->schema()->create((new WithAttributesModel)->getTable(), function ($table): void {
             $table->id();
             $table->boolean('is_admin');
             $table->string('first_name');
@@ -163,8 +163,8 @@ class WithAttributesModel extends Model
     protected function lastName(): Attribute
     {
         return Attribute::make(
-            get: fn (string $value) => ucfirst($value),
-            set: fn (string $value) => strtolower($value),
+            get: fn (string $value): string => ucfirst($value),
+            set: fn (string $value): string => strtolower($value),
         );
     }
 }

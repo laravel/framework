@@ -146,12 +146,12 @@ class InteractsWithDatabaseTest extends TestCase
 
         $connection->allows('getQueryGrammar')->returns($grammar);
 
-        $connection->allows('raw')->resolves(function ($value) {
+        $connection->allows('raw')->resolves(function ($value): Expression {
             return new Expression($value);
         });
 
         $pdo = Double::for(PDO::class);
-        $pdo->allows('quote')->resolves(function ($value) {
+        $pdo->allows('quote')->resolves(function ($value): string {
             return "'".$value."'";
         });
         $connection->allows('getPdo')->returns($pdo);

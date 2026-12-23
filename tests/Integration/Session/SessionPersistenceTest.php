@@ -13,16 +13,16 @@ use Orchestra\Testbench\TestCase;
 
 class SessionPersistenceTest extends TestCase
 {
-    public function testSessionIsPersistedEvenIfExceptionIsThrownFromRoute()
+    public function testSessionIsPersistedEvenIfExceptionIsThrownFromRoute(): void
     {
         $handler = new FakeNullSessionHandler;
         $this->assertFalse($handler->written);
 
-        Session::extend('fake-null', function () use ($handler) {
+        Session::extend('fake-null', function () use ($handler): FakeNullSessionHandler {
             return $handler;
         });
 
-        Route::get('/', function () {
+        Route::get('/', function (): never {
             throw new TokenMismatchException;
         })->middleware('web');
 
@@ -30,7 +30,7 @@ class SessionPersistenceTest extends TestCase
         $this->assertTrue($handler->written);
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         Exceptions::spy()->expects('render')->andReturn(new Response);
 

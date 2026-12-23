@@ -5,6 +5,8 @@ namespace Illuminate\Auth;
 use Exception;
 use Illuminate\Http\Request;
 
+use function call_user_func;
+
 class AuthenticationException extends Exception
 {
     /**
@@ -13,13 +15,6 @@ class AuthenticationException extends Exception
      * @var array
      */
     protected $guards;
-
-    /**
-     * The path the user should be redirected to.
-     *
-     * @var string|null
-     */
-    protected $redirectTo;
 
     /**
      * The callback that should be used to generate the authentication redirect path.
@@ -32,15 +27,16 @@ class AuthenticationException extends Exception
      * Create a new authentication exception.
      *
      * @param  string  $message
-     * @param  array  $guards
-     * @param  string|null  $redirectTo
+     * @param  string|null  $redirectTo  The path the user should be redirected to.
      */
-    public function __construct($message = 'Unauthenticated.', array $guards = [], $redirectTo = null)
-    {
+    public function __construct(
+        $message = 'Unauthenticated.',
+        array $guards = [],
+        protected $redirectTo = null,
+    ) {
         parent::__construct($message);
 
         $this->guards = $guards;
-        $this->redirectTo = $redirectTo;
     }
 
     /**
@@ -56,7 +52,6 @@ class AuthenticationException extends Exception
     /**
      * Get the path the user should be redirected to.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return string|null
      */
     public function redirectTo(Request $request)
@@ -73,7 +68,6 @@ class AuthenticationException extends Exception
     /**
      * Specify the callback that should be used to generate the redirect path.
      *
-     * @param  callable  $redirectToCallback
      * @return void
      */
     public static function redirectUsing(callable $redirectToCallback)

@@ -8,6 +8,10 @@ use Illuminate\Support\Traits\Dumpable;
 use Illuminate\Support\Traits\InteractsWithData;
 use Traversable;
 
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 class ValidatedInput implements ValidatedData
 {
     use Dumpable, InteractsWithData;
@@ -21,8 +25,6 @@ class ValidatedInput implements ValidatedData
 
     /**
      * Create a new validated input container.
-     *
-     * @param  array  $input
      */
     public function __construct(array $input)
     {
@@ -32,7 +34,6 @@ class ValidatedInput implements ValidatedData
     /**
      * Merge the validated input with the given array of additional data.
      *
-     * @param  array  $items
      * @return static
      */
     public function merge(array $items)
@@ -183,7 +184,6 @@ class ValidatedInput implements ValidatedData
      * Determine if an item exists at an offset.
      *
      * @param  mixed  $key
-     * @return bool
      */
     public function offsetExists($key): bool
     {
@@ -194,7 +194,6 @@ class ValidatedInput implements ValidatedData
      * Get an item at a given offset.
      *
      * @param  mixed  $key
-     * @return mixed
      */
     public function offsetGet($key): mixed
     {
@@ -206,7 +205,6 @@ class ValidatedInput implements ValidatedData
      *
      * @param  mixed  $key
      * @param  mixed  $value
-     * @return void
      */
     public function offsetSet($key, $value): void
     {
@@ -221,7 +219,6 @@ class ValidatedInput implements ValidatedData
      * Unset the item at a given offset.
      *
      * @param  string  $key
-     * @return void
      */
     public function offsetUnset($key): void
     {

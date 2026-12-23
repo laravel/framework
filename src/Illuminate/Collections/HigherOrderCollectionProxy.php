@@ -2,6 +2,9 @@
 
 namespace Illuminate\Support;
 
+use function is_array;
+use function is_string;
+
 /**
  * @template TMethod of string
  * @template TValue
@@ -19,21 +22,15 @@ class HigherOrderCollectionProxy
     protected $collection;
 
     /**
-     * The method being proxied.
-     *
-     * @var TMethod
-     */
-    protected $method;
-
-    /**
      * Create a new proxy instance.
      *
      * @param  TCollection  $collection
-     * @param  TMethod  $method
+     * @param  TMethod  $method  The method being proxied.
      */
-    public function __construct(Enumerable $collection, $method)
-    {
-        $this->method = $method;
+    public function __construct(
+        Enumerable $collection,
+        protected $method,
+    ) {
         $this->collection = $collection;
     }
 

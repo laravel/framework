@@ -6,23 +6,17 @@ use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
+use function array_key_exists;
+
 class ResourceResponse implements Responsable
 {
     /**
-     * The underlying resource.
-     *
-     * @var mixed
-     */
-    public $resource;
-
-    /**
      * Create a new resource response.
      *
-     * @param  mixed  $resource
+     * @param  mixed  $resource  The underlying resource.
      */
-    public function __construct($resource)
+    public function __construct(public $resource)
     {
-        $this->resource = $resource;
     }
 
     /**
@@ -42,7 +36,7 @@ class ResourceResponse implements Responsable
             $this->calculateStatus(),
             [],
             $this->resource->jsonOptions()
-        ), function ($response) use ($request) {
+        ), function ($response) use ($request): void {
             $response->original = $this->resource->resource;
 
             $this->resource->withResponse($request, $response);
@@ -109,7 +103,7 @@ class ResourceResponse implements Responsable
      */
     protected function wrapper()
     {
-        return get_class($this->resource)::$wrap;
+        return $this->resource::class::$wrap;
     }
 
     /**

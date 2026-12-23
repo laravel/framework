@@ -6,6 +6,10 @@ use InvalidArgumentException;
 use UnitEnum;
 
 use function Illuminate\Support\enum_value;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
 
 trait InteractsWithDictionary
 {

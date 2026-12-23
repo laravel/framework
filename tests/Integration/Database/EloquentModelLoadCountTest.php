@@ -11,23 +11,23 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentModelLoadCountTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('base_models', function (Blueprint $table) {
+        Schema::create('base_models', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('related1s', function (Blueprint $table) {
-            $table->increments('id');
-            $table->unsignedInteger('base_model_id');
-        });
-
-        Schema::create('related2s', function (Blueprint $table) {
+        Schema::create('related1s', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('base_model_id');
         });
 
-        Schema::create('deleted_related', function (Blueprint $table) {
+        Schema::create('related2s', function (Blueprint $table): void {
+            $table->increments('id');
+            $table->unsignedInteger('base_model_id');
+        });
+
+        Schema::create('deleted_related', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('base_model_id');
             $table->softDeletes();
@@ -41,7 +41,7 @@ class EloquentModelLoadCountTest extends DatabaseTestCase
         DeletedRelated::create(['base_model_id' => 1]);
     }
 
-    public function testLoadCountSingleRelation()
+    public function testLoadCountSingleRelation(): void
     {
         $model = BaseModel::first();
 
@@ -53,7 +53,7 @@ class EloquentModelLoadCountTest extends DatabaseTestCase
         $this->assertEquals(2, $model->related1_count);
     }
 
-    public function testLoadCountMultipleRelations()
+    public function testLoadCountMultipleRelations(): void
     {
         $model = BaseModel::first();
 
@@ -66,7 +66,7 @@ class EloquentModelLoadCountTest extends DatabaseTestCase
         $this->assertEquals(1, $model->related2_count);
     }
 
-    public function testLoadCountDeletedRelations()
+    public function testLoadCountDeletedRelations(): void
     {
         $model = BaseModel::first();
 

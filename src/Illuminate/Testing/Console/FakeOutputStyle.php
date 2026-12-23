@@ -9,6 +9,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
 
+use function count;
+
 /**
  * @internal
  */
@@ -38,8 +40,6 @@ class FakeOutputStyle extends OutputStyle
     /**
      * Create a new fake output style instance.
      *
-     * @param  \Symfony\Component\Console\Input\InputInterface  $input
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
      * @param  array<int, array{0: string, 1: mixed}>  $questions
      * @param  array<string, array{expected: array, strict: bool}>  $choices
      */
@@ -56,9 +56,6 @@ class FakeOutputStyle extends OutputStyle
 
     /**
      * Answer the next expected question.
-     *
-     * @param  \Symfony\Component\Console\Question\Question  $question
-     * @return mixed
      */
     #[\Override]
     public function askQuestion(Question $question): mixed

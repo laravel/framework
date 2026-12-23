@@ -8,13 +8,13 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 
 class TimestampTypeTest extends DatabaseTestCase
 {
-    public function testChangeDatetimeColumnToTimestampColumn()
+    public function testChangeDatetimeColumnToTimestampColumn(): void
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->addColumn('datetime', 'datetime_to_timestamp');
         });
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->timestamp('datetime_to_timestamp')->nullable()->change();
         });
 
@@ -29,13 +29,13 @@ class TimestampTypeTest extends DatabaseTestCase
         );
     }
 
-    public function testChangeTimestampColumnToDatetimeColumn()
+    public function testChangeTimestampColumnToDatetimeColumn(): void
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->addColumn('timestamp', 'timestamp_to_datetime');
         });
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->dateTime('timestamp_to_datetime')->nullable()->change();
         });
 
@@ -51,13 +51,13 @@ class TimestampTypeTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase(['mysql', 'mariadb'])]
-    public function testChangeStringColumnToTimestampColumn()
+    public function testChangeStringColumnToTimestampColumn(): void
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->string('string_to_timestamp');
         });
 
-        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table) {
+        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table): void {
             $table->timestamp('string_to_timestamp')->nullable()->change();
         });
 

@@ -60,7 +60,6 @@ namespace Illuminate\Support\Facades;
  * @method static array getGroupStack()
  * @method static mixed input(string $key, string|null $default = null)
  * @method static \Illuminate\Http\Request getCurrentRequest()
- * @method static \Illuminate\Routing\Route|null getCurrentRoute()
  * @method static \Illuminate\Routing\Route|null current()
  * @method static bool has(string|array $name)
  * @method static string|null currentRouteName()

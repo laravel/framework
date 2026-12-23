@@ -16,7 +16,7 @@ class RehashOnLogoutOtherDevicesTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         $router->post('logout', function (Request $request) {
             auth()->logoutOtherDevices($request->input('password'));
@@ -25,7 +25,7 @@ class RehashOnLogoutOtherDevicesTest extends TestCase
         })->middleware(['web', 'auth']);
     }
 
-    public function testItRehashThePasswordUsingLogoutOtherDevices()
+    public function testItRehashThePasswordUsingLogoutOtherDevices(): void
     {
         $this->withoutExceptionHandling();
 

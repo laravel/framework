@@ -27,14 +27,14 @@ class CacheManagerTest extends TestCase
         $manager = new CacheManager($this->getApp([
             'cache' => [
                 'stores' => [
-                    __CLASS__ => [
-                        'driver' => __CLASS__,
+                    self::class => [
+                        'driver' => self::class,
                     ],
                 ],
             ],
         ]));
-        $manager->extend(__CLASS__, fn () => $this);
-        $this->assertSame($manager, $manager->store(__CLASS__));
+        $manager->extend(self::class, fn () => $this);
+        $this->assertSame($manager, $manager->store(self::class));
     }
 
     public function testCustomDriverStaticClosure()
@@ -42,8 +42,8 @@ class CacheManagerTest extends TestCase
         $manager = new CacheManager($this->getApp([
             'cache' => [
                 'stores' => [
-                    __CLASS__ => [
-                        'driver' => __CLASS__,
+                    self::class => [
+                        'driver' => self::class,
                     ],
                 ],
             ],
@@ -51,8 +51,8 @@ class CacheManagerTest extends TestCase
 
         $driver = new stdClass;
 
-        $manager->extend(__CLASS__, static fn () => $driver);
-        $this->assertSame($driver, $manager->store(__CLASS__));
+        $manager->extend(self::class, static fn (): stdClass => $driver);
+        $this->assertSame($driver, $manager->store(self::class));
     }
 
     public function testInvokableObjectDriverClosure()
@@ -60,8 +60,8 @@ class CacheManagerTest extends TestCase
         $manager = new CacheManager($this->getApp([
             'cache' => [
                 'stores' => [
-                    __CLASS__ => [
-                        'driver' => __CLASS__,
+                    self::class => [
+                        'driver' => self::class,
                     ],
                 ],
             ],
@@ -70,8 +70,8 @@ class CacheManagerTest extends TestCase
         $driver = new stdClass;
         $creator = new CustomCacheDriver($driver);
 
-        $manager->extend(__CLASS__, $creator(...));
-        $this->assertSame($driver, $manager->store(__CLASS__));
+        $manager->extend(self::class, $creator(...));
+        $this->assertSame($driver, $manager->store(self::class));
     }
 
     public function test_custom_driver_overrides_internal_drivers()
@@ -161,7 +161,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($theStore, $repo->getStore());
 
         // binding dispatcher after the repo's birth will have no effect.
-        $app->bind(Dispatcher::class, fn () => new Event);
+        $app->bind(Dispatcher::class, fn (): Event => new Event);
 
         $this->assertNull($repo->getEventDispatcher());
         $this->assertSame($theStore, $repo->getStore());
@@ -196,7 +196,7 @@ class CacheManagerTest extends TestCase
         $this->assertNull($repo2->getEventDispatcher());
 
         $dispatcher = new Event;
-        $app->bind(Dispatcher::class, fn () => $dispatcher);
+        $app->bind(Dispatcher::class, fn (): Event => $dispatcher);
 
         $cacheManager->refreshEventDispatcher();
 
@@ -296,7 +296,7 @@ class CacheManagerTest extends TestCase
                 ],
             ],
         ]);
-        $cacheManager->extend('forget', function () {
+        $cacheManager->extend('forget', function (): ArrayStore {
             return new ArrayStore;
         });
 
@@ -365,7 +365,7 @@ class CacheManagerTest extends TestCase
         ];
 
         $app = $this->getApp($userConfig);
-        $app->bind(Dispatcher::class, fn () => new Event);
+        $app->bind(Dispatcher::class, fn (): Event => new Event);
 
         $cacheManager = new CacheManager($app);
 
@@ -483,7 +483,7 @@ class CacheManagerTest extends TestCase
     protected function getApp(array $userConfig)
     {
         $app = new Container;
-        $app->singleton('config', fn () => new Repository($userConfig));
+        $app->singleton('config', fn (): Repository => new Repository($userConfig));
 
         return $app;
     }
@@ -495,7 +495,7 @@ class CustomCacheDriver
     {
     }
 
-    public function __invoke()
+    public function __invoke(): object
     {
         return $this->driver;
     }

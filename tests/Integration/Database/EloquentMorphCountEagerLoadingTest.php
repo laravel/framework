@@ -13,27 +13,27 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentMorphCountEagerLoadingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('likes', function (Blueprint $table) {
+        Schema::create('likes', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('views', function (Blueprint $table) {
+        Schema::create('views', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('video_id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -51,10 +51,10 @@ class EloquentMorphCountEagerLoadingTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($video)->save();
     }
 
-    public function testWithMorphCountLoading()
+    public function testWithMorphCountLoading(): void
     {
         $comments = Comment::query()
-            ->with(['commentable' => function (MorphTo $morphTo) {
+            ->with(['commentable' => function (MorphTo $morphTo): void {
                 $morphTo->morphWithCount([Post::class => ['likes']]);
             }])
             ->get();
@@ -65,10 +65,10 @@ class EloquentMorphCountEagerLoadingTest extends DatabaseTestCase
         $this->assertNull($comments[1]->commentable->views_count);
     }
 
-    public function testWithMorphCountLoadingWithSingleRelation()
+    public function testWithMorphCountLoadingWithSingleRelation(): void
     {
         $comments = Comment::query()
-            ->with(['commentable' => function (MorphTo $morphTo) {
+            ->with(['commentable' => function (MorphTo $morphTo): void {
                 $morphTo->morphWithCount([Post::class => 'likes']);
             }])
             ->get();

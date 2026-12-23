@@ -11,6 +11,8 @@ use PHPUnit\Framework\Assert as PHPUnit;
 use RuntimeException;
 
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_object;
 
 trait Queueable
 {
@@ -336,8 +338,8 @@ trait Queueable
      */
     public function dispatchNextJobInChain()
     {
-        if (is_array($this->chained) && ! empty($this->chained)) {
-            dispatch(tap(unserialize(array_shift($this->chained)), function ($next) {
+        if (is_array($this->chained) && $this->chained !== []) {
+            dispatch(tap(unserialize(array_shift($this->chained)), function ($next): void {
                 $next->chained = $this->chained;
 
                 $next->onConnection($next->connection ?: $this->chainConnection);
@@ -358,7 +360,7 @@ trait Queueable
      */
     public function invokeChainCatchCallbacks($e)
     {
-        (new Collection($this->chainCatchCallbacks))->each(function ($callback) use ($e) {
+        (new Collection($this->chainCatchCallbacks))->each(function ($callback) use ($e): void {
             $callback($e);
         });
     }
@@ -379,11 +381,12 @@ trait Queueable
         if ((new Collection($expectedChain))->contains(fn ($job) => is_object($job))) {
             $expectedChain = (new Collection($expectedChain))->map(fn ($job) => serialize($job))->all();
         } else {
-            $chain = (new Collection($this->chained))->map(fn ($job) => get_class(unserialize($job)))->all();
+            $chain = (new Collection($this->chained))->map(fn ($job) => unserialize($job)::class)->all();
         }
 
-        PHPUnit::assertTrue(
-            $expectedChain === ($chain ?? $this->chained),
+        PHPUnit::assertSame(
+            $expectedChain,
+            $chain ?? $this->chained,
             'The job does not have the expected chain.'
         );
     }

@@ -7,6 +7,10 @@ use Illuminate\Contracts\Hashing\Hasher as HasherContract;
 use InvalidArgumentException;
 use RuntimeException;
 
+use function is_int;
+use function is_null;
+use function strlen;
+
 class BcryptHasher extends AbstractHasher implements HasherContract
 {
     /**
@@ -32,8 +36,6 @@ class BcryptHasher extends AbstractHasher implements HasherContract
 
     /**
      * Create a new hasher instance.
-     *
-     * @param  array  $options
      */
     public function __construct(array $options = [])
     {
@@ -46,7 +48,6 @@ class BcryptHasher extends AbstractHasher implements HasherContract
      * Hash the given value.
      *
      * @param  string  $value
-     * @param  array  $options
      * @return string
      *
      * @throws \RuntimeException
@@ -74,7 +75,6 @@ class BcryptHasher extends AbstractHasher implements HasherContract
      *
      * @param  string  $value
      * @param  string|null  $hashedValue
-     * @param  array  $options
      * @return bool
      *
      * @throws \RuntimeException
@@ -96,7 +96,6 @@ class BcryptHasher extends AbstractHasher implements HasherContract
      * Check if the given hash has been hashed using the given options.
      *
      * @param  string  $hashedValue
-     * @param  array  $options
      * @return bool
      */
     public function needsRehash($hashedValue, array $options = [])
@@ -141,11 +140,7 @@ class BcryptHasher extends AbstractHasher implements HasherContract
             return false;
         }
 
-        if ($options['cost'] > $this->rounds) {
-            return false;
-        }
-
-        return true;
+        return $options['cost'] <= $this->rounds;
     }
 
     /**
@@ -164,7 +159,6 @@ class BcryptHasher extends AbstractHasher implements HasherContract
     /**
      * Extract the cost value from the options array.
      *
-     * @param  array  $options
      * @return int
      */
     protected function cost(array $options = [])

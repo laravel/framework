@@ -24,9 +24,6 @@ class ProcessTimedOutException extends RuntimeException
 
     /**
      * Create a new exception instance.
-     *
-     * @param  \Symfony\Component\Process\Exception\ProcessTimedOutException  $original
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      */
     public function __construct(SymfonyTimeoutException $original, ProcessResult $result)
     {
@@ -39,8 +36,6 @@ class ProcessTimedOutException extends RuntimeException
     /**
      * Create a new exception instance for the type of timeout that occurred.
      *
-     * @param  \Symfony\Component\Process\Exception\ProcessTimedOutException  $original
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      * @return \Illuminate\Process\Exceptions\ProcessTimedOutException
      */
     public static function make(SymfonyTimeoutException $original, ProcessResult $result)

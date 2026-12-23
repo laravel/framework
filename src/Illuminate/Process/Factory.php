@@ -8,6 +8,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Macroable;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function count;
+use function is_array;
+use function is_null;
+
 class Factory
 {
     use Macroable {
@@ -45,9 +49,6 @@ class Factory
     /**
      * Create a new fake process response for testing purposes.
      *
-     * @param  array|string  $output
-     * @param  array|string  $errorOutput
-     * @param  int  $exitCode
      * @return \Illuminate\Process\FakeProcessResult
      */
     public function result(array|string $output = '', array|string $errorOutput = '', int $exitCode = 0)
@@ -72,7 +73,6 @@ class Factory
     /**
      * Begin describing a fake process sequence.
      *
-     * @param  array  $processes
      * @return \Illuminate\Process\FakeProcessSequence
      */
     public function sequence(array $processes = [])
@@ -83,7 +83,6 @@ class Factory
     /**
      * Indicate that the process factory should fake processes.
      *
-     * @param  \Closure|array|null  $callback
      * @return $this
      */
     public function fake(Closure|array|null $callback = null)
@@ -91,7 +90,7 @@ class Factory
         $this->recording = true;
 
         if (is_null($callback)) {
-            $this->fakeHandlers = ['*' => fn () => new FakeProcessResult];
+            $this->fakeHandlers = ['*' => fn (): FakeProcessResult => new FakeProcessResult];
 
             return $this;
         }
@@ -124,8 +123,6 @@ class Factory
     /**
      * Record the given process if processes should be recorded.
      *
-     * @param  \Illuminate\Process\PendingProcess  $process
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      * @return $this
      */
     public function recordIfRecording(PendingProcess $process, ProcessResultContract $result)
@@ -140,8 +137,6 @@ class Factory
     /**
      * Record the given process.
      *
-     * @param  \Illuminate\Process\PendingProcess  $process
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      * @return $this
      */
     public function record(PendingProcess $process, ProcessResultContract $result)
@@ -154,7 +149,6 @@ class Factory
     /**
      * Indicate that an exception should be thrown if any process is not faked.
      *
-     * @param  bool  $prevent
      * @return $this
      */
     public function preventStrayProcesses(bool $prevent = true)
@@ -182,7 +176,7 @@ class Factory
      */
     public function assertRan(Closure|array|string $callback)
     {
-        $callback = $callback instanceof Closure ? $callback : fn ($process) => $process->command === $callback;
+        $callback = $callback instanceof Closure ? $callback : fn ($process): bool => $process->command === $callback;
 
         PHPUnit::assertTrue(
             (new Collection($this->recorded))->contains(function ($pair) use ($callback) {
@@ -198,12 +192,11 @@ class Factory
      * Assert that a process was recorded a given number of times matching a given truth test.
      *
      * @param  \Closure|array<array-key, string>|string  $callback
-     * @param  int  $times
      * @return $this
      */
     public function assertRanTimes(Closure|array|string $callback, int $times = 1)
     {
-        $callback = $callback instanceof Closure ? $callback : fn ($process) => $process->command === $callback;
+        $callback = $callback instanceof Closure ? $callback : fn ($process): bool => $process->command === $callback;
 
         $count = (new Collection($this->recorded))
             ->filter(fn ($pair) => $callback($pair[0], $pair[1]))
@@ -230,7 +223,7 @@ class Factory
         foreach ($callbacks as $index => $callback) {
             $callback = $callback instanceof Closure
                 ? $callback
-                : fn ($process) => $process->command === $callback;
+                : fn ($process): bool => $process->command === $callback;
 
             PHPUnit::assertTrue(
                 $callback($this->recorded[$index][0], $this->recorded[$index][1]),
@@ -244,7 +237,6 @@ class Factory
     /**
      * Assert how many processes have been recorded.
      *
-     * @param  int  $count
      * @return $this
      */
     protected function assertRanCount(int $count)
@@ -262,7 +254,7 @@ class Factory
      */
     public function assertNotRan(Closure|array|string $callback)
     {
-        $callback = $callback instanceof Closure ? $callback : fn ($process) => $process->command === $callback;
+        $callback = $callback instanceof Closure ? $callback : fn ($process): bool => $process->command === $callback;
 
         PHPUnit::assertTrue(
             (new Collection($this->recorded))->doesntContain(function ($pair) use ($callback) {
@@ -303,7 +295,6 @@ class Factory
     /**
      * Start defining a pool of processes.
      *
-     * @param  callable  $callback
      * @return \Illuminate\Process\Pool
      */
     public function pool(callable $callback)
@@ -314,7 +305,6 @@ class Factory
     /**
      * Start defining a series of piped processes.
      *
-     * @param  callable|array  $callback
      * @return \Illuminate\Contracts\Process\ProcessResult
      */
     public function pipe(callable|array $callback, ?callable $output = null)
@@ -329,8 +319,6 @@ class Factory
     /**
      * Run a pool of processes and wait for them to finish executing.
      *
-     * @param  callable  $callback
-     * @param  callable|null  $output
      * @return \Illuminate\Process\ProcessPoolResults
      */
     public function concurrently(callable $callback, ?callable $output = null)

@@ -16,7 +16,7 @@ use LogicException;
 
 class EloquentPrunableTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         collect([
             'prunable_test_models',
@@ -24,8 +24,8 @@ class EloquentPrunableTest extends DatabaseTestCase
             'prunable_test_model_missing_prunable_methods',
             'prunable_with_custom_prune_method_test_models',
             'prunable_with_exceptions',
-        ])->each(function ($table) {
-            Schema::create($table, function (Blueprint $table) {
+        ])->each(function ($table): void {
+            Schema::create($table, function (Blueprint $table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->softDeletes();
@@ -35,20 +35,20 @@ class EloquentPrunableTest extends DatabaseTestCase
         });
     }
 
-    public function testPrunableMethodMustBeImplemented()
+    public function testPrunableMethodMustBeImplemented(): void
     {
         $this->expectExceptionObject(new LogicException('Please implement'));
 
         PrunableTestModelMissingPrunableMethod::create()->pruneAll();
     }
 
-    public function testPrunesRecords()
+    public function testPrunesRecords(): void
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableTestModel::insert($chunk->all());
         });
 
@@ -60,13 +60,13 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::assertDispatched(ModelsPruned::class, 2);
     }
 
-    public function testPrunesSoftDeletedRecords()
+    public function testPrunesSoftDeletedRecords(): void
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['deleted_at' => Carbon::now()];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableSoftDeleteTestModel::insert($chunk->all());
         });
 
@@ -79,13 +79,13 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::assertDispatched(ModelsPruned::class, 3);
     }
 
-    public function testPruneWithCustomPruneMethod()
+    public function testPruneWithCustomPruneMethod(): void
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableWithCustomPruneMethodTestModel::insert($chunk->all());
         });
 
@@ -99,14 +99,14 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::assertDispatched(ModelsPruned::class, 1);
     }
 
-    public function testPruneWithExceptionAtOneOfModels()
+    public function testPruneWithExceptionAtOneOfModels(): void
     {
         Event::fake();
         Exceptions::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableWithException::insert($chunk->all());
         });
 
@@ -115,9 +115,9 @@ class EloquentPrunableTest extends DatabaseTestCase
         $this->assertEquals(999, $count);
 
         Event::assertDispatched(ModelsPruned::class, 1);
-        Event::assertDispatched(fn (ModelsPruned $event) => $event->count === 999);
+        Event::assertDispatched(fn (ModelsPruned $event): bool => $event->count === 999);
         Exceptions::assertReportedCount(1);
-        Exceptions::assertReported(fn (Exception $exception) => $exception->getMessage() === 'foo bar');
+        Exceptions::assertReported(fn (Exception $exception): bool => $exception->getMessage() === 'foo bar');
     }
 }
 
@@ -150,7 +150,7 @@ class PrunableWithCustomPruneMethodTestModel extends Model
         return $this->where('id', '<=', 1000);
     }
 
-    public function prune()
+    public function prune(): void
     {
         $this->forceFill([
             'pruned' => true,
@@ -167,7 +167,7 @@ class PrunableWithException extends Model
         return $this->where('id', '<=', 1000);
     }
 
-    public function prune()
+    public function prune(): void
     {
         if ($this->id === 500) {
             throw new Exception('foo bar');

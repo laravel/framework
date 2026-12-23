@@ -13,6 +13,9 @@ use Illuminate\Filesystem\Filesystem;
 use PDO;
 use RuntimeException;
 
+use function is_bool;
+use function is_null;
+
 class PostgresConnection extends Connection
 {
     /**
@@ -26,7 +29,6 @@ class PostgresConnection extends Connection
     /**
      * Prepare the query bindings for execution.
      *
-     * @param  array  $bindings
      * @return array
      */
     public function prepareBindings(array $bindings)
@@ -73,7 +75,6 @@ class PostgresConnection extends Connection
     /**
      * Determine if the given database exception was caused by a unique constraint violation.
      *
-     * @param  \Exception  $exception
      * @return bool
      */
     protected function isUniqueConstraintError(Exception $exception)
@@ -84,7 +85,6 @@ class PostgresConnection extends Connection
     /**
      * Extract the index and columns that caused a unique constraint violation.
      *
-     * @param  Exception  $exception
      * @return array{index: string|null, columns: list<string>}
      */
     protected function parseUniqueConstraintViolation(Exception $exception): array
@@ -134,8 +134,6 @@ class PostgresConnection extends Connection
     /**
      * Determine if the given commit ID has been applied.
      *
-     * @param  string  $value
-     * @param  int  $wait
      * @return bool
      *
      * @throws \RuntimeException
@@ -195,8 +193,6 @@ class PostgresConnection extends Connection
     /**
      * Get the schema state for the connection.
      *
-     * @param  \Illuminate\Filesystem\Filesystem|null  $files
-     * @param  callable|null  $processFactory
      * @return \Illuminate\Database\Schema\PostgresSchemaState
      */
     public function getSchemaState(?Filesystem $files = null, ?callable $processFactory = null)

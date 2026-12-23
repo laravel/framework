@@ -12,13 +12,13 @@ use Illuminate\Support\Str;
 
 class EloquentHasManyTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('eloquent_has_many_test_users', function ($table) {
+        Schema::create('eloquent_has_many_test_users', function ($table): void {
             $table->id();
         });
 
-        Schema::create('eloquent_has_many_test_posts', function ($table) {
+        Schema::create('eloquent_has_many_test_posts', function ($table): void {
             $table->id();
             $table->foreignId('eloquent_has_many_test_user_id');
             $table->string('title')->unique();
@@ -26,14 +26,14 @@ class EloquentHasManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('eloquent_has_many_test_logins', function ($table) {
+        Schema::create('eloquent_has_many_test_logins', function ($table): void {
             $table->id();
             $table->foreignId('eloquent_has_many_test_user_id');
             $table->timestamp('login_time');
         });
     }
 
-    public function testCanGetHasOneFromHasManyRelationship()
+    public function testCanGetHasOneFromHasManyRelationship(): void
     {
         $user = EloquentHasManyTestUser::create();
 
@@ -42,7 +42,7 @@ class EloquentHasManyTest extends DatabaseTestCase
         $this->assertInstanceOf(HasOne::class, $user->logins()->one());
     }
 
-    public function testHasOneRelationshipFromHasMany()
+    public function testHasOneRelationshipFromHasMany(): void
     {
         $user = EloquentHasManyTestUser::create();
 
@@ -63,7 +63,7 @@ class EloquentHasManyTest extends DatabaseTestCase
         $this->assertEquals($latestLogin->id, $user->latestLogin->id);
     }
 
-    public function testFirstOrCreate()
+    public function testFirstOrCreate(): void
     {
         $user = EloquentHasManyTestUser::create();
 
@@ -74,13 +74,13 @@ class EloquentHasManyTest extends DatabaseTestCase
         $this->assertCount(1, $user->posts()->get());
     }
 
-    public function testFirstOrCreateWithinTransaction()
+    public function testFirstOrCreateWithinTransaction(): void
     {
         $user = EloquentHasManyTestUser::create();
 
         $post1 = $user->posts()->create(['title' => Str::random()]);
 
-        DB::transaction(function () use ($user, $post1) {
+        DB::transaction(function () use ($user, $post1): void {
             $post2 = $user->posts()->firstOrCreate(['title' => $post1->title]);
 
             $this->assertTrue($post1->is($post2));
@@ -89,7 +89,7 @@ class EloquentHasManyTest extends DatabaseTestCase
         $this->assertCount(1, $user->posts()->get());
     }
 
-    public function testIncrementOrCreate()
+    public function testIncrementOrCreate(): void
     {
         $user = EloquentHasManyTestUser::create();
 
@@ -104,7 +104,7 @@ class EloquentHasManyTest extends DatabaseTestCase
         $this->assertCount(1, $user->posts()->get());
     }
 
-    public function testCreateOrFirst()
+    public function testCreateOrFirst(): void
     {
         $user = EloquentHasManyTestUser::create();
 
@@ -115,13 +115,13 @@ class EloquentHasManyTest extends DatabaseTestCase
         $this->assertCount(1, $user->posts()->get());
     }
 
-    public function testCreateOrFirstWithinTransaction()
+    public function testCreateOrFirstWithinTransaction(): void
     {
         $user = EloquentHasManyTestUser::create();
 
         $post1 = $user->posts()->create(['title' => Str::random()]);
 
-        DB::transaction(function () use ($user, $post1) {
+        DB::transaction(function () use ($user, $post1): void {
             $post2 = $user->posts()->createOrFirst(['title' => $post1->title]);
 
             $this->assertTrue($post1->is($post2));

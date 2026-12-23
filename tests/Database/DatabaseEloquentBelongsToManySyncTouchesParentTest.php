@@ -27,12 +27,10 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create('articles', function ($table) {
+        $this->schema()->create('articles', function ($table): void {
             $table->string('id');
             $table->string('title');
 
@@ -40,7 +38,7 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('article_user', function ($table) {
+        $this->schema()->create('article_user', function ($table): void {
             $table->string('article_id');
             $table->foreign('article_id')->references('id')->on('articles');
             $table->integer('user_id')->unsigned();
@@ -48,7 +46,7 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->timestamps();
@@ -57,8 +55,6 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
@@ -70,14 +66,14 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         DatabaseEloquentBelongsToManySyncTouchesParentTestTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         DatabaseEloquentBelongsToManySyncTouchesParentTestTestUser::create(['id' => 2, 'email' => 'anonymous@gmail.com']);
         DatabaseEloquentBelongsToManySyncTouchesParentTestTestUser::create(['id' => 3, 'email' => 'anoni-mous@gmail.com']);
     }
 
-    public function testSyncWithDetachedValuesShouldTouch()
+    public function testSyncWithDetachedValuesShouldTouch(): void
     {
         $this->seedData();
 

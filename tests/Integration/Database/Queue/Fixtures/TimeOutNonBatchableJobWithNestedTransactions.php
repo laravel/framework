@@ -16,8 +16,8 @@ class TimeOutNonBatchableJobWithNestedTransactions implements ShouldQueue
 
     public function handle(): void
     {
-        DB::transaction(function () {
-            DB::transaction(fn () => sleep(20));
+        DB::transaction(function (): void {
+            DB::transaction(fn (): int => sleep(20));
         });
     }
 }

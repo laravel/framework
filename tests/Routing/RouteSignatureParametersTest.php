@@ -10,9 +10,9 @@ use ReflectionParameter;
 
 class RouteSignatureParametersTest extends TestCase
 {
-    public function test_it_can_extract_the_route_action_signature_parameters()
+    public function test_it_can_extract_the_route_action_signature_parameters(): void
     {
-        $callable = function (SignatureParametersUser $user) {
+        $callable = function (SignatureParametersUser $user): SignatureParametersUser {
             return $user;
         };
 

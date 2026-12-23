@@ -13,20 +13,16 @@ return new class extends Migration
 
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('skipped_table', function (Blueprint $table) {
+        Schema::create('skipped_table', function (Blueprint $table): void {
             $table->id();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

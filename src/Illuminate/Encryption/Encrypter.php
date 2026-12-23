@@ -8,6 +8,12 @@ use Illuminate\Contracts\Encryption\EncryptException;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use RuntimeException;
 
+use function is_array;
+use function is_string;
+use function openssl_decrypt;
+use function openssl_encrypt;
+use function strlen;
+
 class Encrypter implements EncrypterContract, StringEncrypter
 {
     /**
@@ -33,10 +39,8 @@ class Encrypter implements EncrypterContract, StringEncrypter
 
     /**
      * The supported cipher algorithms and their properties.
-     *
-     * @var array
      */
-    private static $supportedCiphers = [
+    private static array $supportedCiphers = [
         'aes-128-cbc' => ['size' => 16, 'aead' => false],
         'aes-256-cbc' => ['size' => 32, 'aead' => false],
         'aes-128-gcm' => ['size' => 16, 'aead' => true],
@@ -105,7 +109,7 @@ class Encrypter implements EncrypterContract, StringEncrypter
     {
         $iv = random_bytes(openssl_cipher_iv_length(strtolower($this->cipher)));
 
-        $value = \openssl_encrypt(
+        $value = openssl_encrypt(
             $serialize ? serialize($value) : $value,
             strtolower($this->cipher), $this->key, 0, $iv, $tag
         );
@@ -178,7 +182,7 @@ class Encrypter implements EncrypterContract, StringEncrypter
                 continue;
             }
 
-            $decrypted = \openssl_decrypt(
+            $decrypted = openssl_decrypt(
                 $payload['value'], strtolower($this->cipher), $key, 0, $iv, $tag ?? ''
             );
 
@@ -192,7 +196,7 @@ class Encrypter implements EncrypterContract, StringEncrypter
         }
 
         if ($this->shouldValidateMac()) {
-            $decrypted = \openssl_decrypt(
+            $decrypted = openssl_decrypt(
                 $payload['value'], strtolower($this->cipher), $validKey, 0, $iv, $tag ?? ''
             );
         }
@@ -284,7 +288,6 @@ class Encrypter implements EncrypterContract, StringEncrypter
     /**
      * Determine if the MAC for the given payload is valid for the primary key.
      *
-     * @param  array  $payload
      * @return bool
      */
     protected function validMac(array $payload)
@@ -392,7 +395,6 @@ class Encrypter implements EncrypterContract, StringEncrypter
     /**
      * Set the previous / legacy encryption keys that should be utilized if decryption fails.
      *
-     * @param  array  $keys
      * @return $this
      *
      * @throws \RuntimeException

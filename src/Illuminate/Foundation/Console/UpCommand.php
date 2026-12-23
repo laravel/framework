@@ -7,6 +7,8 @@ use Illuminate\Console\Command;
 use Illuminate\Foundation\Events\MaintenanceModeDisabled;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function sprintf;
+
 #[AsCommand(name: 'up')]
 class UpCommand extends Command
 {

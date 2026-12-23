@@ -8,6 +8,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\SqlServerConnection;
 use Throwable;
 
+use function count;
+
 class DatabaseLock extends Lock
 {
     use DetectsConcurrencyErrors;
@@ -20,45 +22,27 @@ class DatabaseLock extends Lock
     protected $connection;
 
     /**
-     * The database table name.
-     *
-     * @var string
-     */
-    protected $table;
-
-    /**
-     * The prune probability odds.
-     *
-     * @var array{int, int}|null
-     */
-    protected $lottery;
-
-    /**
-     * The default number of seconds that a lock should be held.
-     *
-     * @var int
-     */
-    protected $defaultTimeoutInSeconds;
-
-    /**
      * Create a new lock instance.
      *
-     * @param  \Illuminate\Database\Connection  $connection
-     * @param  string  $table
+     * @param  string  $table  The database table name.
      * @param  string  $name
      * @param  int  $seconds
      * @param  string|null  $owner
-     * @param  array{int, int}|null  $lottery
-     * @param  int  $defaultTimeoutInSeconds
+     * @param  array{int, int}|null  $lottery  The prune probability odds.
+     * @param  int  $defaultTimeoutInSeconds  The default number of seconds that a lock should be held.
      */
-    public function __construct(Connection $connection, $table, $name, $seconds, $owner = null, $lottery = [2, 100], $defaultTimeoutInSeconds = 86400)
-    {
+    public function __construct(
+        Connection $connection,
+        protected $table,
+        $name,
+        $seconds,
+        $owner = null,
+        protected $lottery = [2, 100],
+        protected $defaultTimeoutInSeconds = 86400,
+    ) {
         parent::__construct($name, $seconds, $owner);
 
         $this->connection = $connection;
-        $this->table = $table;
-        $this->lottery = $lottery;
-        $this->defaultTimeoutInSeconds = $defaultTimeoutInSeconds;
     }
 
     /**

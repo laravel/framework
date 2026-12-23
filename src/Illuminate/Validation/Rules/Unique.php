@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Traits\Conditionable;
 use Stringable;
 
+use function sprintf;
+
 class Unique implements Stringable
 {
     use Conditionable, DatabaseRule;

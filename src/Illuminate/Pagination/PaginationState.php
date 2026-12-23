@@ -16,7 +16,7 @@ class PaginationState
 
         Paginator::currentPathResolver(fn () => $app['request']->url());
 
-        Paginator::currentPageResolver(function ($pageName = 'page') use ($app) {
+        Paginator::currentPageResolver(function ($pageName = 'page') use ($app): int {
             $page = $app['request']->input($pageName);
 
             if (filter_var($page, FILTER_VALIDATE_INT) !== false && (int) $page >= 1) {

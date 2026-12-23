@@ -10,7 +10,6 @@ class SqliteSchemaState extends SchemaState
     /**
      * Dump the database's schema into a file.
      *
-     * @param  \Illuminate\Database\Connection  $connection
      * @param  string  $path
      * @return void
      */
@@ -36,7 +35,6 @@ class SqliteSchemaState extends SchemaState
     /**
      * Remove the shadow tables of virtual tables from the given schema dump.
      *
-     * @param  string  $schema
      * @return string
      */
     protected function removeShadowTables(string $schema)
@@ -46,7 +44,7 @@ class SqliteSchemaState extends SchemaState
         ))->where('type', 'shadow')->pluck('name');
 
         foreach ($shadowTables as $name) {
-            $schema = preg_replace('/^CREATE TABLE IF NOT EXISTS ([\'"])'.preg_quote($name, '/').'\1[^;]*+;\R/m', '', $schema);
+            $schema = preg_replace('/^CREATE TABLE (?:IF NOT EXISTS )?([\'"])'.preg_quote($name, '/').'\1[^;]*+;\R/m', '', $schema);
         }
 
         return $schema;
@@ -55,7 +53,6 @@ class SqliteSchemaState extends SchemaState
     /**
      * Append the migration data to the schema dump.
      *
-     * @param  string  $path
      * @return void
      */
     protected function appendMigrationData(string $path)
@@ -67,7 +64,7 @@ class SqliteSchemaState extends SchemaState
         ]));
 
         $migrations = (new Collection(preg_split("/\r\n|\n|\r/", $process->getOutput())))
-            ->filter(fn ($line) => preg_match('/^\s*(--|INSERT\s)/iu', $line) === 1 && $line !== '')
+            ->filter(fn ($line): bool => preg_match('/^\s*(--|INSERT\s)/iu', $line) === 1 && $line !== '')
             ->all();
 
         $this->files->append($path, implode(PHP_EOL, $migrations).PHP_EOL);
@@ -112,7 +109,6 @@ class SqliteSchemaState extends SchemaState
     /**
      * Get the base variables for a dump / load command.
      *
-     * @param  array  $config
      * @return array
      */
     protected function baseVariables(array $config)

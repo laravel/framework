@@ -10,6 +10,7 @@ use Illuminate\View\Compilers\BladeCompiler;
 use Illuminate\View\Compilers\ComponentTagCompiler;
 use InvalidArgumentException;
 
+use function array_key_exists;
 use function Illuminate\Support\enum_value;
 
 class DynamicComponent extends Component
@@ -51,8 +52,6 @@ class DynamicComponent extends Component
 
     /**
      * Create a new component instance.
-     *
-     * @param  \BackedEnum|string  $component
      */
     public function __construct(BackedEnum|string $component)
     {
@@ -113,7 +112,6 @@ EOF;
     /**
      * Set the names of the attributes that were bound on the component tag.
      *
-     * @param  array  $attributes
      * @return $this
      */
     public function withBoundAttributes(array $attributes)
@@ -126,7 +124,6 @@ EOF;
     /**
      * Set the extra attributes that the component should make available.
      *
-     * @param  array  $attributes
      * @return $this
      */
     public function withAttributes(array $attributes)
@@ -147,12 +144,11 @@ EOF;
     /**
      * Compile the @props directive for the component.
      *
-     * @param  array  $bindings
      * @return string
      */
     protected function compileProps(array $bindings)
     {
-        if (empty($bindings)) {
+        if ($bindings === []) {
             return '';
         }
 
@@ -164,32 +160,30 @@ EOF;
     /**
      * Compile the bindings for the component.
      *
-     * @param  array  $bindings
      * @return string
      */
     protected function compileBindings(array $bindings)
     {
         return (new Collection($bindings))
-            ->map(fn ($key) => ':'.$key.'="$'.Str::camel(str_replace([':', '.'], ' ', $key)).'"')
+            ->map(fn ($key): string => ':'.$key.'="$'.Str::camel(str_replace([':', '.'], ' ', $key)).'"')
             ->implode(' ');
     }
 
     /**
      * Compile the slots for the component.
      *
-     * @param  array  $slots
      * @return string
      */
     protected function compileSlots(array $slots)
     {
         return (new Collection($slots))
-            ->reject(fn ($slot, $name) => $name === '__default')
-            ->each(function ($slot, $name) {
+            ->reject(fn ($slot, $name): bool => $name === '__default')
+            ->each(function ($slot, $name): void {
                 if (! preg_match('/^[a-zA-Z_]\w*$/', $name)) {
                     throw new InvalidArgumentException("Invalid slot name [{$name}] for component [{$this->component}].");
                 }
             })
-            ->map(fn ($slot, $name) => '<x-slot name="'.$name.'" :attributes="$'.$name.'->attributes">{{ $'.$name.' }}</x-slot>')
+            ->map(fn ($slot, $name): string => '<x-slot name="'.$name.'" :attributes="$'.$name.'->attributes">{{ $'.$name.' }}</x-slot>')
             ->implode(PHP_EOL);
     }
 
@@ -207,7 +201,6 @@ EOF;
     /**
      * Get the names of the variables that should be bound to the component.
      *
-     * @param  string  $class
      * @return array
      */
     protected function bindings(string $class)

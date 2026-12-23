@@ -17,7 +17,7 @@ class PostFactory extends Factory
     }
 
     #[\Override]
-    public function modelName()
+    public function modelName(): string
     {
         return Post::class;
     }

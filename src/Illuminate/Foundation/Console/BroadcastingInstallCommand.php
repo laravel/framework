@@ -17,6 +17,7 @@ use function Laravel\Prompts\note;
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
+use function strlen;
 
 #[AsCommand(name: 'install:broadcasting')]
 class BroadcastingInstallCommand extends Command
@@ -51,7 +52,7 @@ class BroadcastingInstallCommand extends Command
      *
      * @var string|null
      */
-    protected $driver = null;
+    protected $driver;
 
     /**
      * The Composer packages required by each broadcasting driver.
@@ -244,7 +245,7 @@ class BroadcastingInstallCommand extends Command
     {
         $packages = array_filter(
             $this->driverPackages[$this->driver] ?? [],
-            fn ($package) => ! InstalledVersions::isInstalled($package),
+            fn ($package): bool => ! InstalledVersions::isInstalled($package),
             ARRAY_FILTER_USE_KEY,
         );
 
@@ -366,7 +367,7 @@ class BroadcastingInstallCommand extends Command
         $variables['MERCURE_JWT_SECRET'] = password(
             'Mercure JWT Secret',
             'Leave empty to generate a random secret',
-            validate: fn ($value) => $value === '' || strlen($value) >= 32
+            validate: fn ($value): ?string => $value === '' || strlen($value) >= 32
                 ? null
                 : 'The secret must be at least 32 bytes long.',
             hint: 'Signs the tokens that let your app publish and browsers subscribe.',
@@ -402,7 +403,7 @@ class BroadcastingInstallCommand extends Command
             ];
         }
 
-        $filePath = Arr::first($filePaths, function ($path) {
+        $filePath = Arr::first($filePaths, function ($path): bool {
             return file_exists($path);
         });
 
@@ -537,8 +538,6 @@ class BroadcastingInstallCommand extends Command
 
     /**
      * Resolve the provider to use based on the user's choice.
-     *
-     * @return string
      */
     protected function resolveDriver(): string
     {
@@ -558,8 +557,6 @@ class BroadcastingInstallCommand extends Command
 
     /**
      * Detect if the user is using a supported framework (React or Vue).
-     *
-     * @return bool
      */
     protected function isUsingSupportedFramework(): bool
     {
@@ -568,8 +565,6 @@ class BroadcastingInstallCommand extends Command
 
     /**
      * Detect if the user is using React.
-     *
-     * @return bool
      */
     protected function appUsesReact(): bool
     {
@@ -578,8 +573,6 @@ class BroadcastingInstallCommand extends Command
 
     /**
      * Detect if the user is using Vue.
-     *
-     * @return bool
      */
     protected function appUsesVue(): bool
     {
@@ -588,8 +581,6 @@ class BroadcastingInstallCommand extends Command
 
     /**
      * Detect if the package is installed.
-     *
-     * @return bool
      */
     protected function packageDependenciesInclude(string $package): bool
     {

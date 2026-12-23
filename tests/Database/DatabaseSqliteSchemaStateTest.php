@@ -96,4 +96,42 @@ class DatabaseSqliteSchemaStateTest extends TestCase
 
             SQL.PHP_EOL);
     }
+
+    public function testDumpRemovesShadowTablesPrintedWithoutIfNotExists(): void
+    {
+        $connection = new SQLiteConnection(new PDO('sqlite::memory:'), config: ['database' => ':memory:']);
+        $connection->statement('create virtual table posts using fts5(body)');
+        $connection->statement('create table "logs_data" ("id" integer primary key)');
+        $connection->statement('create virtual table temp.logs using fts5(message)');
+
+        $process = Double::for(Process::class);
+        $process->expects('setTimeout')->returns($process);
+        $process->expects('mustRun')->returns($process);
+        $process->expects('getOutput')->returns(<<<'SQL'
+            CREATE VIRTUAL TABLE posts using fts5(body);
+            /* posts(body) */
+            CREATE TABLE 'posts_data'(id INTEGER PRIMARY KEY, block BLOB);
+            CREATE TABLE 'posts_idx'(
+              segid,
+              term,
+              pgno,
+              PRIMARY KEY(segid, term)
+            ) WITHOUT ROWID;
+            CREATE TABLE "logs_data"("id" integer primary key);
+
+            SQL);
+
+        $files = Double::for(Filesystem::class);
+
+        (new SqliteSchemaState($connection, $files, fn () => $process))
+            ->withMigrationTable(null)
+            ->dump($connection, 'schema.sql');
+
+        $files->received('put')->with('schema.sql', <<<'SQL'
+            CREATE VIRTUAL TABLE posts using fts5(body);
+            /* posts(body) */
+            CREATE TABLE "logs_data"("id" integer primary key);
+
+            SQL.PHP_EOL);
+    }
 }

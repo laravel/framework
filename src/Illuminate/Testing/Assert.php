@@ -7,6 +7,8 @@ use Illuminate\Testing\Constraints\ArraySubset;
 use Illuminate\Testing\Exceptions\InvalidArgumentException;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function is_array;
+
 /**
  * @internal This class is not meant to be used or overwritten outside the framework itself.
  */
@@ -17,9 +19,6 @@ abstract class Assert extends PHPUnit
      *
      * @param  \ArrayAccess|array  $subset
      * @param  \ArrayAccess|array  $array
-     * @param  bool  $checkForIdentity
-     * @param  string  $msg
-     * @return void
      */
     public static function assertArraySubset($subset, $array, bool $checkForIdentity = false, string $msg = ''): void
     {

@@ -6,6 +6,8 @@ use BackedEnum;
 use Illuminate\Contracts\Support\DeferringDisplayableValue;
 use Illuminate\Contracts\Support\Htmlable;
 
+use function is_int;
+
 class EncodedHtmlString extends HtmlString
 {
     /**
@@ -26,7 +28,6 @@ class EncodedHtmlString extends HtmlString
      * Create a new encoded HTML string instance.
      *
      * @param  \Illuminate\Contracts\Support\DeferringDisplayableValue|\Illuminate\Contracts\Support\Htmlable|\BackedEnum|string|int|float|null  $html
-     * @param  bool  $doubleEncode
      */
     public function __construct($html = '', protected bool $doubleEncode = true)
     {
@@ -39,8 +40,6 @@ class EncodedHtmlString extends HtmlString
      * @internal
      *
      * @param  string|null  $value
-     * @param  bool  $withQuote
-     * @param  bool  $doubleEncode
      * @return string
      */
     public static function convert($value, bool $withQuote = true, bool $doubleEncode = true)
@@ -58,8 +57,19 @@ class EncodedHtmlString extends HtmlString
     #[\Override]
     public function toHtml()
     {
-        $value = $this->html;
+        return static::encode($this->html, $this->doubleEncode);
+    }
 
+    /**
+     * Encode the given value using the current encoder.
+     *
+     * @internal
+     *
+     * @param  \Illuminate\Contracts\Support\DeferringDisplayableValue|\Illuminate\Contracts\Support\Htmlable|\BackedEnum|string|int|float|null  $value
+     * @return string
+     */
+    public static function encode($value, bool $doubleEncode = true)
+    {
         if ($value instanceof DeferringDisplayableValue) {
             $value = $value->resolveDisplayableValue();
         }
@@ -72,15 +82,20 @@ class EncodedHtmlString extends HtmlString
             $value = $value->value;
         }
 
-        return (static::$encodeUsingFactory ?? function ($value, $doubleEncode) {
-            return static::convert($value, doubleEncode: $doubleEncode);
-        })($value, $this->doubleEncode);
+        if (static::$encodeUsingFactory) {
+            return (static::$encodeUsingFactory)($value, $doubleEncode);
+        }
+
+        if (is_int($value) && static::class === self::class) {
+            return (string) $value;
+        }
+
+        return static::convert($value, doubleEncode: $doubleEncode);
     }
 
     /**
      * Set the callable that will be used to encode the HTML strings.
      *
-     * @param  callable|null  $factory
      * @return void
      */
     public static function encodeUsing(?callable $factory = null)

@@ -2,6 +2,10 @@
 
 namespace Illuminate\Support\Traits;
 
+use function array_key_exists;
+use function is_null;
+use function strlen;
+
 trait ParsesSqlServerConfigurationUrls
 {
     /**
@@ -58,7 +62,7 @@ trait ParsesSqlServerConfigurationUrls
             'database' => $options['database'] ?? null,
             'host' => $host,
             'port' => $port,
-        ], fn ($value) => ! is_null($value)));
+        ], fn ($value): bool => ! is_null($value)));
     }
 
     /**

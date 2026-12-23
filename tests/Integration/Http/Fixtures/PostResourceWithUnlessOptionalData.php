@@ -6,17 +6,17 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PostResourceWithUnlessOptionalData extends JsonResource
 {
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             'id' => $this->id,
             'first' => $this->unless(false, 'value'),
             'second' => $this->unless(true, 'value'),
-            'third' => $this->unless(true, function () {
+            'third' => $this->unless(true, function (): string {
                 return 'value';
             }),
             'fourth' => $this->unless(false, 'value', 'default'),
-            'fifth' => $this->unless(false, 'value', function () {
+            'fifth' => $this->unless(false, 'value', function (): string {
                 return 'default';
             }),
         ];

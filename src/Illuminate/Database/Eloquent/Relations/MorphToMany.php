@@ -32,15 +32,6 @@ class MorphToMany extends BelongsToMany
     protected $morphClass;
 
     /**
-     * Indicates if we are connecting the inverse of the relation.
-     *
-     * This primarily affects the morphClass constraint.
-     *
-     * @var bool
-     */
-    protected $inverse;
-
-    /**
      * Create a new morph to many relationship instance.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<TRelatedModel>  $query
@@ -52,7 +43,7 @@ class MorphToMany extends BelongsToMany
      * @param  string  $parentKey
      * @param  string  $relatedKey
      * @param  string|null  $relationName
-     * @param  bool  $inverse
+     * @param  bool  $inverse  Indicates if we are connecting the inverse of the relation. This primarily affects the morphClass constraint.
      */
     public function __construct(
         Builder $query,
@@ -64,9 +55,8 @@ class MorphToMany extends BelongsToMany
         $parentKey,
         $relatedKey,
         $relationName = null,
-        $inverse = false,
+        protected $inverse = false,
     ) {
-        $this->inverse = $inverse;
         $this->morphType = $name.'_type';
         $this->morphClass = $inverse ? $query->getModel()->getMorphClass() : $parent->getMorphClass();
 
@@ -149,7 +139,6 @@ class MorphToMany extends BelongsToMany
     /**
      * Create a new pivot model instance.
      *
-     * @param  array  $attributes
      * @param  bool  $exists
      * @return TPivotModel
      */
@@ -186,7 +175,7 @@ class MorphToMany extends BelongsToMany
             $this->morphType,
             ...$this->pivotColumns,
         ]))
-            ->map(fn ($column) => $this->qualifyPivotColumn($column).' as pivot_'.$column)
+            ->map(fn ($column): string => $this->qualifyPivotColumn($column).' as pivot_'.$column)
             ->unique()
             ->all();
     }

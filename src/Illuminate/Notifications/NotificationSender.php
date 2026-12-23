@@ -21,6 +21,9 @@ use Symfony\Component\Mailer\Exception\HttpTransportException;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Throwable;
 
+use function is_array;
+use function is_null;
+
 class NotificationSender
 {
     use Localizable, ReadsQueueAttributes;
@@ -99,7 +102,6 @@ class NotificationSender
      *
      * @param  \Illuminate\Support\Collection|mixed  $notifiables
      * @param  mixed  $notification
-     * @param  array|null  $channels
      * @return void
      */
     public function sendNow($notifiables, $notification, ?array $channels = null)
@@ -113,7 +115,7 @@ class NotificationSender
                 continue;
             }
 
-            $this->withLocale($this->preferredLocale($notifiable, $original), function () use ($viaChannels, $notifiable, $original) {
+            $this->withLocale($this->preferredLocale($notifiable, $original), function () use ($viaChannels, $notifiable, $original): void {
                 $notificationId = (string) Str::uuid();
 
                 foreach ((array) $viaChannels as $channel) {

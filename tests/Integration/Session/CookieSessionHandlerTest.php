@@ -8,9 +8,9 @@ use Orchestra\Testbench\TestCase;
 
 class CookieSessionHandlerTest extends TestCase
 {
-    public function testCookieSessionDriverCookiesCanExpireOnClose()
+    public function testCookieSessionDriverCookiesCanExpireOnClose(): void
     {
-        Route::get('/', fn () => '')->middleware('web');
+        Route::get('/', fn (): string => '')->middleware('web');
 
         $response = $this->get('/');
         $sessionIdCookie = $response->getCookie('laravel_session');
@@ -20,9 +20,9 @@ class CookieSessionHandlerTest extends TestCase
         $this->assertEquals(0, $sessionValueCookie->getExpiresTime());
     }
 
-    public function testCookieSessionInheritsRequestSecureState()
+    public function testCookieSessionInheritsRequestSecureState(): void
     {
-        Route::get('/', fn () => '')->middleware('web');
+        Route::get('/', fn (): string => '')->middleware('web');
 
         $unsecureResponse = $this->get('/');
         $unsecureSessionIdCookie = $unsecureResponse->getCookie('laravel_session');
@@ -39,7 +39,7 @@ class CookieSessionHandlerTest extends TestCase
         $this->assertTrue($secureSessionValueCookie->isSecure());
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
         $app['config']->set('session.driver', 'cookie');

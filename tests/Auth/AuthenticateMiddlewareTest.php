@@ -149,16 +149,16 @@ class AuthenticateMiddlewareTest extends TestCase
 
     public function testCustomDriverClosureBoundObjectIsAuthManager()
     {
-        $this->auth->extend(__CLASS__, fn () => $this);
-        $this->assertSame($this->auth, $this->auth->guard(__CLASS__));
+        $this->auth->extend(self::class, fn () => $this);
+        $this->assertSame($this->auth, $this->auth->guard(self::class));
     }
 
     public function testCustomDriverStatic()
     {
         $driver = new stdClass;
 
-        $this->auth->extend(__CLASS__, fn () => $driver);
-        $this->assertSame($driver, $this->auth->guard(__CLASS__));
+        $this->auth->extend(self::class, fn (): stdClass => $driver);
+        $this->assertSame($driver, $this->auth->guard(self::class));
     }
 
     public function testCustomInvokableDriver()
@@ -166,8 +166,8 @@ class AuthenticateMiddlewareTest extends TestCase
         $driver = new stdClass;
         $creator = new CustomAuthDriver($driver);
 
-        $this->auth->extend(__CLASS__, $creator(...));
-        $this->assertSame($driver, $this->auth->guard(__CLASS__));
+        $this->auth->extend(self::class, $creator(...));
+        $this->assertSame($driver, $this->auth->guard(self::class));
     }
 
     public function testAuthManagerCanResolveBackedEnumGuard()
@@ -212,7 +212,7 @@ class AuthenticateMiddlewareTest extends TestCase
                 'guards' => [
                     'default' => ['driver' => 'default'],
                     'secondary' => ['driver' => 'secondary'],
-                    __CLASS__ => ['driver' => __CLASS__],
+                    self::class => ['driver' => self::class],
                 ],
             ],
         ]);
@@ -244,7 +244,7 @@ class AuthenticateMiddlewareTest extends TestCase
      */
     protected function createAuthDriver($authenticated)
     {
-        return new RequestGuard(function () use ($authenticated) {
+        return new RequestGuard(function () use ($authenticated): ?stdClass {
             return $authenticated ? new stdClass : null;
         }, new Request, Double::for(EloquentUserProvider::class));
     }
@@ -263,7 +263,7 @@ class AuthenticateMiddlewareTest extends TestCase
 
         $nextParam = null;
 
-        $next = function ($param) use (&$nextParam) {
+        $next = function ($param) use (&$nextParam): void {
             $nextParam = $param;
         };
 
@@ -285,7 +285,7 @@ class CustomAuthDriver
     {
     }
 
-    public function __invoke()
+    public function __invoke(): object
     {
         return $this->driver;
     }

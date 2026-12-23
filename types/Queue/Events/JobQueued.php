@@ -8,7 +8,7 @@ $instance = new JobQueued(
     connectionName: 'connection',
     queue: null,
     id: 'id',
-    job: fn () => null,
+    job: fn (): null => null,
     payload: '{}',
     delay: null,
 );

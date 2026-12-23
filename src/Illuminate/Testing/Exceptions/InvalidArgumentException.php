@@ -4,14 +4,13 @@ namespace Illuminate\Testing\Exceptions;
 
 use PHPUnit\Framework\Exception;
 
+use function in_array;
+use function sprintf;
+
 class InvalidArgumentException extends Exception
 {
     /**
      * Creates a new exception for an invalid argument.
-     *
-     * @param  int  $argument
-     * @param  string  $type
-     * @return static
      */
     public static function create(int $argument, string $type): static
     {

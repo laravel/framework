@@ -30,6 +30,8 @@ use Laravel\SerializableClosure\SerializableClosure;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function call_user_func;
+
 class NotificationChannelManagerTest extends TestCase
 {
     use VerifiesDoubles;
@@ -67,7 +69,7 @@ class NotificationChannelManagerTest extends TestCase
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
 
         $manager = new ChannelManager($container);
-        $manager->extend('test', fn () => new NotificationChannelManagerTestCustomChannel);
+        $manager->extend('test', fn (): NotificationChannelManagerTestCustomChannel => new NotificationChannelManagerTestCustomChannel);
 
         $this->assertInstanceOf(NotificationChannelManagerTestCustomChannel::class, $manager->channel(NotificationChannelManagerTestChannelEnum::Test));
     }
@@ -91,15 +93,15 @@ class NotificationChannelManagerTest extends TestCase
         $events = new EventsDispatcher;
         $container->instance(Dispatcher::class, $events);
         $calls = 0;
-        $events->listen(NotificationSending::class, function () use (&$calls) {
+        $events->listen(NotificationSending::class, function () use (&$calls): bool {
             return $calls++ > 0;
         });
         $skipped = [];
-        $events->listen(NotificationSkipped::class, function ($event) use (&$skipped) {
+        $events->listen(NotificationSkipped::class, function ($event) use (&$skipped): void {
             $skipped[] = $event;
         });
         $sent = [];
-        $events->listen(NotificationSent::class, function ($event) use (&$sent) {
+        $events->listen(NotificationSent::class, function ($event) use (&$sent): void {
             $sent[] = $event;
         });
         Container::setInstance($container);
@@ -191,7 +193,7 @@ class NotificationChannelManagerTest extends TestCase
             {
             }
 
-            public function send($notifiable, $notification)
+            public function send($notifiable, $notification): never
             {
                 $this->events->dispatch(new NotificationFailed($notifiable, $notification, 'test'));
 
@@ -200,11 +202,11 @@ class NotificationChannelManagerTest extends TestCase
         };
         $manager->expects('driver')->returns($driver);
         $failed = 0;
-        $events->listen(NotificationFailed::class, function () use (&$failed) {
+        $events->listen(NotificationFailed::class, function () use (&$failed): void {
             $failed++;
         });
         $sent = 0;
-        $events->listen(NotificationSent::class, function () use (&$sent) {
+        $events->listen(NotificationSent::class, function () use (&$sent): void {
             $sent++;
         });
 
@@ -232,9 +234,9 @@ class NotificationChannelManagerTest extends TestCase
         $manager->extend('test', function () {
             return new class
             {
-                private $count = 0;
+                private int $count = 0;
 
-                public function send($notifiable, Notification $notification)
+                public function send($notifiable, Notification $notification): void
                 {
                     if ($this->count > 1) {
                         throw new \Exception();
@@ -245,11 +247,11 @@ class NotificationChannelManagerTest extends TestCase
             };
         });
         $failed = 0;
-        $events->listen(NotificationFailed::class, function () use (&$failed) {
+        $events->listen(NotificationFailed::class, function () use (&$failed): void {
             $failed++;
         });
         $sent = 0;
-        $events->listen(NotificationSent::class, function () use (&$sent) {
+        $events->listen(NotificationSent::class, function () use (&$sent): void {
             $sent++;
         });
 
@@ -411,7 +413,7 @@ class NotificationChannelManagerTest extends TestCase
 
     public function testQueuedNotificationForwardsDeduplicatorToQueueJob()
     {
-        $mockedDeduplicator = fn ($payload, $queue) => 'deduplication-id-1';
+        $mockedDeduplicator = fn ($payload, $queue): string => 'deduplication-id-1';
 
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -435,8 +437,8 @@ class NotificationChannelManagerTest extends TestCase
     public function testQueuedNotificationForwardsDeduplicatorSetToQueueJob()
     {
         $mockedDeduplicatorSet = [
-            'test' => fn ($payload, $queue) => 'deduplication-id-1',
-            'test2' => fn ($payload, $queue) => 'deduplication-id-2',
+            'test' => fn ($payload, $queue): string => 'deduplication-id-1',
+            'test2' => fn ($payload, $queue): string => 'deduplication-id-2',
         ];
 
         $container = new Container;
@@ -455,7 +457,7 @@ class NotificationChannelManagerTest extends TestCase
 
         $jobs = $bus->dispatched(SendQueuedNotifications::class);
         $this->assertCount(2, $jobs);
-        $jobs->each(function ($job) use ($mockedDeduplicatorSet) {
+        $jobs->each(function ($job) use ($mockedDeduplicatorSet): void {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
             $this->assertEquals($mockedDeduplicatorSet[$job->channels[0]], $job->deduplicator->getClosure());
         });
@@ -503,7 +505,7 @@ class NotificationChannelManagerTest extends TestCase
 
         $jobs = $bus->dispatched(SendQueuedNotifications::class);
         $this->assertCount(2, $jobs);
-        $jobs->each(function ($job) {
+        $jobs->each(function ($job): void {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
             $this->assertSame(
                 $job->notification->deduplicationId('payload', 'queue'),
@@ -573,7 +575,7 @@ class NotificationChannelManagerTestNotifiable
 
 class NotificationChannelManagerTestNotification extends Notification
 {
-    public function via()
+    public function via(): array
     {
         return ['test'];
     }
@@ -586,7 +588,7 @@ class NotificationChannelManagerTestNotification extends Notification
 
 class NotificationChannelManagerTestNotificationWithTwoChannels extends Notification
 {
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -599,7 +601,7 @@ class NotificationChannelManagerTestNotificationWithTwoChannels extends Notifica
 
 class NotificationChannelManagerTestCancelledNotification extends Notification
 {
-    public function via()
+    public function via(): array
     {
         return ['test'];
     }
@@ -609,7 +611,7 @@ class NotificationChannelManagerTestCancelledNotification extends Notification
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return false;
     }
@@ -617,7 +619,7 @@ class NotificationChannelManagerTestCancelledNotification extends Notification
 
 class NotificationChannelManagerTestNotCancelledNotification extends Notification
 {
-    public function via()
+    public function via(): array
     {
         return ['test'];
     }
@@ -627,7 +629,7 @@ class NotificationChannelManagerTestNotCancelledNotification extends Notificatio
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return true;
     }
@@ -637,7 +639,7 @@ class NotificationChannelManagerTestQueuedNotification extends Notification impl
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test'];
     }
@@ -652,7 +654,7 @@ class NotificationChannelManagerTestQueuedNotificationWithTwoChannels extends No
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -667,7 +669,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroupMethod ext
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -677,7 +679,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroupMethod ext
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function messageGroup()
+    public function messageGroup(): string
     {
         return 'group-1';
     }
@@ -687,7 +689,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroups extends 
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -716,7 +718,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicators extends 
         'test2' => 'deduplication-id-2',
     ];
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -740,7 +742,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicationId extend
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -750,7 +752,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicationId extend
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-1';
     }
@@ -762,12 +764,12 @@ class NotificationChannelManagerWithAfterSendingMethodNotification extends Notif
     public static $afterSendingChannel;
     public static $afterSendingResponse;
 
-    public function via()
+    public function via(): array
     {
         return ['test'];
     }
 
-    public function afterSending($notifiable, $channel, $response)
+    public function afterSending($notifiable, $channel, $response): void
     {
         static::$afterSendingNotifiable = $notifiable;
         static::$afterSendingChannel = $channel;
@@ -783,7 +785,7 @@ enum NotificationChannelManagerTestChannelEnum: string
 
 class NotificationChannelManagerTestCustomChannel
 {
-    public function send($notifiable, $notification)
+    public function send($notifiable, $notification): void
     {
         //
     }

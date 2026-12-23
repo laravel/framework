@@ -6,6 +6,9 @@ use Closure;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Symfony\Component\HttpFoundation\ParameterBag;
 
+use function is_array;
+use function strlen;
+
 class TransformsRequest
 {
     /**
@@ -26,7 +29,6 @@ class TransformsRequest
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      */
     public function handle($request, Closure $next)
@@ -58,7 +60,6 @@ class TransformsRequest
     /**
      * Clean the data in the parameter bag.
      *
-     * @param  \Symfony\Component\HttpFoundation\ParameterBag  $bag
      * @return void
      */
     protected function cleanParameterBag(ParameterBag $bag)
@@ -69,7 +70,6 @@ class TransformsRequest
     /**
      * Clean the data in the given array.
      *
-     * @param  array  $data
      * @param  string  $keyPrefix
      * @return array
      */

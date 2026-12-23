@@ -4,15 +4,14 @@ namespace Illuminate\Cache;
 
 use Memcached;
 
+use function count;
+
 class MemcachedConnector
 {
     /**
      * Create a new Memcached connection.
      *
-     * @param  array  $servers
      * @param  string|null  $connectionId
-     * @param  array  $options
-     * @param  array  $credentials
      * @return \Memcached
      */
     public function connect(array $servers, $connectionId = null, array $options = [], #[\SensitiveParameter] array $credentials = [])
@@ -39,8 +38,6 @@ class MemcachedConnector
      * Get a new Memcached instance.
      *
      * @param  string|null  $connectionId
-     * @param  array  $credentials
-     * @param  array  $options
      * @return \Memcached
      */
     protected function getMemcached($connectionId, #[\SensitiveParameter] array $credentials, array $options)

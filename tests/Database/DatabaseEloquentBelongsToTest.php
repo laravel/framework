@@ -39,7 +39,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
 
     public function testBelongsToWithDynamicDefault()
     {
-        $relation = $this->getRelation()->withDefault(function ($newModel) {
+        $relation = $this->getRelation()->withDefault(function ($newModel): void {
             $newModel->username = 'taylor';
         });
 
@@ -122,7 +122,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         {
             protected $attributes = ['id' => 3];
 
-            public function __toString()
+            public function __toString(): string
             {
                 return '3';
             }
@@ -144,7 +144,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $model3 = new EloquentBelongsToModelStub;
         $model3->foreign_key = new class
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '3';
             }
@@ -243,7 +243,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->related->allows('getKeyType')->returns($keyType);
         $this->related->allows('getKeyName')->returns('id');
         $this->related->allows('getTable')->returns('relation');
-        $this->related->allows('qualifyColumn')->resolves(fn (string $column) => "relation.{$column}");
+        $this->related->allows('qualifyColumn')->resolves(fn (string $column): string => "relation.{$column}");
         $this->builder->expects('getModel')->returns($this->related);
         $parent = $parent ?: new EloquentBelongsToModelStub;
 

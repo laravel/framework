@@ -8,7 +8,7 @@ class RequestMakeCommandTest extends TestCase
         'app/Http/Requests/FooRequest.php',
     ];
 
-    public function testItCanGenerateRequestFile()
+    public function testItCanGenerateRequestFile(): void
     {
         $this->artisan('make:request', ['name' => 'FooRequest'])
             ->assertExitCode(0);

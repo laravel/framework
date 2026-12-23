@@ -7,7 +7,7 @@ use Illuminate\Support\LazyCollection;
 
 trait CountsEnumerations
 {
-    protected function makeGeneratorFunctionWithRecorder($numbers = 10)
+    protected function makeGeneratorFunctionWithRecorder($numbers = 10): array
     {
         $recorder = new Collection();
 
@@ -90,7 +90,7 @@ trait CountsEnumerations
 
     protected function countEnumerations(LazyCollection $collection, &$count)
     {
-        return $collection->tapEach(function () use (&$count) {
+        return $collection->tapEach(function () use (&$count): void {
             $count++;
         });
     }

@@ -22,6 +22,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
+use function array_slice;
+use function is_array;
+
 #[RequiresPhpExtension('redis')]
 class RedisStoreTest extends TestCase
 {
@@ -30,11 +33,11 @@ class RedisStoreTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             $this->setUpRedis();
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             $this->tearDownRedis();
         });
 
@@ -54,7 +57,7 @@ class RedisStoreTest extends TestCase
         $putAt = microtime(true);
 
         Sleep::for(600)->milliseconds();
-        $this->assertTrue((microtime(true) - $putAt) < 1);
+        $this->assertLessThan(1, microtime(true) - $putAt);
         $this->assertSame('world', $store->get('hello'));
 
         // Although this key expires after exactly 1 second, Redis has a
@@ -680,7 +683,7 @@ class RedisStoreTest extends TestCase
         $commands = [];
 
         $connection->setEventDispatcher($this->app['events']);
-        $connection->listen(function (CommandExecuted $event) use (&$commands) {
+        $connection->listen(function (CommandExecuted $event) use (&$commands): void {
             $commands[] = strtolower($event->command);
         });
 
@@ -712,7 +715,7 @@ class RedisStoreTest extends TestCase
         $calls = [];
 
         $connection->setEventDispatcher($this->app['events']);
-        $connection->listen(function (CommandExecuted $event) use (&$calls) {
+        $connection->listen(function (CommandExecuted $event) use (&$calls): void {
             if ($event->command === 'eval') {
                 [$numberOfKeys, $arguments] = is_array($event->parameters[1])
                     ? [$event->parameters[2], $event->parameters[1]]
@@ -764,7 +767,7 @@ class RedisStoreTest extends TestCase
         $rewritten = false;
 
         $connection->setEventDispatcher($this->app['events']);
-        $connection->listen(function (CommandExecuted $event) use ($store, &$rewritten) {
+        $connection->listen(function (CommandExecuted $event) use ($store, &$rewritten): void {
             if ($event->command === 'eval' && ! $rewritten) {
                 $rewritten = true;
 

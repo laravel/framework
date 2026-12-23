@@ -12,6 +12,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Timebox;
 use UnexpectedValueException;
 
+use function is_null;
+
 class PasswordBroker implements PasswordBrokerContract
 {
     /**
@@ -51,12 +53,6 @@ class PasswordBroker implements PasswordBrokerContract
 
     /**
      * Create a new password broker instance.
-     *
-     * @param  \Illuminate\Auth\Passwords\TokenRepositoryInterface  $tokens
-     * @param  \Illuminate\Contracts\Auth\UserProvider  $users
-     * @param  \Illuminate\Contracts\Events\Dispatcher|null  $dispatcher
-     * @param  \Illuminate\Support\Timebox|null  $timebox
-     * @param  int  $timeboxDuration
      */
     public function __construct(
         #[\SensitiveParameter] TokenRepositoryInterface $tokens,
@@ -75,8 +71,6 @@ class PasswordBroker implements PasswordBrokerContract
     /**
      * Send a password reset link to a user.
      *
-     * @param  array  $credentials
-     * @param  \Closure|null  $callback
      * @return string
      */
     public function sendResetLink(#[\SensitiveParameter] array $credentials, ?Closure $callback = null)
@@ -115,8 +109,6 @@ class PasswordBroker implements PasswordBrokerContract
     /**
      * Reset the password for the given token.
      *
-     * @param  array  $credentials
-     * @param  \Closure  $callback
      * @return string
      */
     public function reset(#[\SensitiveParameter] array $credentials, Closure $callback)
@@ -149,7 +141,6 @@ class PasswordBroker implements PasswordBrokerContract
     /**
      * Validate a password reset for the given credentials.
      *
-     * @param  array  $credentials
      * @return \Illuminate\Contracts\Auth\CanResetPassword|string
      */
     protected function validateReset(#[\SensitiveParameter] array $credentials)
@@ -168,7 +159,6 @@ class PasswordBroker implements PasswordBrokerContract
     /**
      * Get the user for the given credentials.
      *
-     * @param  array  $credentials
      * @return \Illuminate\Contracts\Auth\CanResetPassword|null
      *
      * @throws \UnexpectedValueException
@@ -189,7 +179,6 @@ class PasswordBroker implements PasswordBrokerContract
     /**
      * Create a new password reset token for the given user.
      *
-     * @param  \Illuminate\Contracts\Auth\CanResetPassword  $user
      * @return string
      */
     public function createToken(CanResetPasswordContract $user)
@@ -200,7 +189,6 @@ class PasswordBroker implements PasswordBrokerContract
     /**
      * Delete password reset tokens of the given user.
      *
-     * @param  \Illuminate\Contracts\Auth\CanResetPassword  $user
      * @return void
      */
     public function deleteToken(CanResetPasswordContract $user)
@@ -211,7 +199,6 @@ class PasswordBroker implements PasswordBrokerContract
     /**
      * Validate the given password reset token.
      *
-     * @param  \Illuminate\Contracts\Auth\CanResetPassword  $user
      * @param  string  $token
      * @return bool
      */

@@ -10,16 +10,16 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentModelImmutableDateCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('test_model_immutable', function (Blueprint $table) {
+        Schema::create('test_model_immutable', function (Blueprint $table): void {
             $table->increments('id');
             $table->date('date_field')->nullable();
             $table->datetime('datetime_field')->nullable();
         });
     }
 
-    public function testDatesAreImmutableCastable()
+    public function testDatesAreImmutableCastable(): void
     {
         $model = TestModelImmutable::create([
             'date_field' => '2019-10-01',
@@ -32,7 +32,7 @@ class EloquentModelImmutableDateCastingTest extends DatabaseTestCase
         $this->assertInstanceOf(CarbonImmutable::class, $model->datetime_field);
     }
 
-    public function testDatesAreImmutableAndCustomCastable()
+    public function testDatesAreImmutableAndCustomCastable(): void
     {
         $model = TestModelCustomImmutable::create([
             'date_field' => '2019-10-01',

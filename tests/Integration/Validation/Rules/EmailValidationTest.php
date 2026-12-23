@@ -7,6 +7,8 @@ use Illuminate\Validation\Rules\Email;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
+use function sprintf;
+
 class EmailValidationTest extends TestCase
 {
     #[TestWith(['0'])]

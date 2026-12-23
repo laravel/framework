@@ -12,6 +12,11 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\CompiledUrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 
+use function array_slice;
+use function count;
+use function is_null;
+use function is_string;
+
 class CompiledRouteCollection extends AbstractRouteCollection
 {
     /**
@@ -72,9 +77,6 @@ class CompiledRouteCollection extends AbstractRouteCollection
 
     /**
      * Create a new CompiledRouteCollection instance.
-     *
-     * @param  array  $compiled
-     * @param  array  $attributes
      */
     public function __construct(array $compiled, array $attributes)
     {
@@ -86,7 +88,6 @@ class CompiledRouteCollection extends AbstractRouteCollection
     /**
      * Add a Route instance to the collection.
      *
-     * @param  \Illuminate\Routing\Route  $route
      * @return \Illuminate\Routing\Route
      */
     public function add(Route $route)
@@ -121,7 +122,6 @@ class CompiledRouteCollection extends AbstractRouteCollection
     /**
      * Find the first route matching a given request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Routing\Route
      *
      * @throws \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException
@@ -141,11 +141,13 @@ class CompiledRouteCollection extends AbstractRouteCollection
             if ($result = $matcher->matchRequest($trimmedRequest)) {
                 $route = $this->getByName($result['_route']);
             }
-        } catch (ResourceNotFoundException|MethodNotAllowedException) {
+        } catch (ResourceNotFoundException|MethodNotAllowedException $e) {
             try {
                 return $this->routes->match($request);
-            } catch (NotFoundHttpException) {
-                //
+            } catch (NotFoundHttpException $notFound) {
+                if ($e instanceof ResourceNotFoundException) {
+                    throw $notFound;
+                }
             }
         }
 
@@ -167,7 +169,6 @@ class CompiledRouteCollection extends AbstractRouteCollection
     /**
      * Get a cloned instance of the given request without any trailing slash on the URI.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Request
      */
     protected function requestWithoutTrailingSlash(Request $request)
@@ -202,7 +203,7 @@ class CompiledRouteCollection extends AbstractRouteCollection
         }
 
         $routes = (new Collection($this->routeNamesByMethod()[$method] ?? []))
-            ->mapWithKeys(function ($name) {
+            ->mapWithKeys(function ($name): array {
                 $route = $this->getByName($name);
 
                 return [$route->getDomain().$route->uri => $route];
@@ -285,7 +286,7 @@ class CompiledRouteCollection extends AbstractRouteCollection
             ->keys()
             ->merge(array_keys($this->routes->getRoutesByMethod()))
             ->unique()
-            ->mapWithKeys(fn ($method) => [$method => $this->get($method)])
+            ->mapWithKeys(fn ($method): array => [$method => $this->get($method)])
             ->all();
     }
 
@@ -344,7 +345,6 @@ class CompiledRouteCollection extends AbstractRouteCollection
     /**
      * Resolve an array of attributes to a Route instance.
      *
-     * @param  array  $attributes
      * @return \Illuminate\Routing\Route
      */
     protected function newRoute(array $attributes)
@@ -374,7 +374,6 @@ class CompiledRouteCollection extends AbstractRouteCollection
     /**
      * Set the router instance on the route.
      *
-     * @param  \Illuminate\Routing\Router  $router
      * @return $this
      */
     public function setRouter(Router $router)
@@ -387,7 +386,6 @@ class CompiledRouteCollection extends AbstractRouteCollection
     /**
      * Set the container instance on the route.
      *
-     * @param  \Illuminate\Container\Container  $container
      * @return $this
      */
     public function setContainer(Container $container)

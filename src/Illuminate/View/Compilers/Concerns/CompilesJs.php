@@ -4,12 +4,13 @@ namespace Illuminate\View\Compilers\Concerns;
 
 use Illuminate\Support\Js;
 
+use function sprintf;
+
 trait CompilesJs
 {
     /**
      * Compile the "@js" directive into valid PHP.
      *
-     * @param  string  $expression
      * @return string
      */
     protected function compileJs(string $expression)

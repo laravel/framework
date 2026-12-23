@@ -15,7 +15,7 @@ class ConsoleApplicationTest extends TestCase
 {
     protected function setUp(): void
     {
-        Artisan::starting(function ($artisan) {
+        Artisan::starting(function ($artisan): void {
             $artisan->resolveCommands([
                 FooCommandStub::class,
                 ZondaCommandStub::class,
@@ -104,7 +104,7 @@ class ConsoleApplicationTest extends TestCase
             'id' => 1,
         ]);
 
-        Queue::assertPushed(QueuedCommand::class, function ($job) {
+        Queue::assertPushed(QueuedCommand::class, function ($job): bool {
             return $job->displayName() === 'foo:bar';
         });
     }
@@ -116,7 +116,7 @@ class FooCommandStub extends Command
 
     protected $aliases = ['app:foobar'];
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -129,7 +129,7 @@ class ZondaCommandStub extends Command
 
     protected $aliases = ['app:zonda'];
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -139,7 +139,7 @@ class ScheduleCommandStub extends Command
 {
     protected $signature = 'foo:schedule';
 
-    public function handle(Schedule $schedule)
+    public function handle(Schedule $schedule): void
     {
         //
     }

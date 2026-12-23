@@ -13,7 +13,15 @@ use Ramsey\Uuid\Uuid;
 use stdClass;
 use Symfony\Component\Uid\Ulid;
 
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
 
 trait InteractsWithData
 {
@@ -109,7 +117,7 @@ trait InteractsWithData
     {
         $keys = is_array($key) ? $key : func_get_args();
 
-        return array_all($keys, fn ($value) => ! $this->isEmptyString($value));
+        return array_all($keys, fn ($value): bool => ! $this->isEmptyString($value));
     }
 
     /**

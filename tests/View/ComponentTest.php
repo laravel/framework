@@ -82,7 +82,7 @@ class ComponentTest extends TestCase
 
         $component = new class extends Component
         {
-            public function render()
+            public function render(): RawTemplate
             {
                 return new RawTemplate('alert');
             }
@@ -104,7 +104,7 @@ class ComponentTest extends TestCase
         {
             public function render()
             {
-                return function (array $data) {
+                return function (array $data): RawTemplate {
                     return new RawTemplate('<p>Hello {{ $title }}</p>');
                 };
             }
@@ -178,16 +178,13 @@ class ComponentTest extends TestCase
 
         $component = new class() extends Component
         {
-            protected $title;
-
-            public function __construct($title = 'World')
+            public function __construct(protected $title = 'World')
             {
-                $this->title = $title;
             }
 
             public function render()
             {
-                return function (array $data) {
+                return function (array $data): string {
                     return "<p>Hello {$this->title}</p>";
                 };
             }
@@ -482,7 +479,7 @@ class TestComponentWithStaticAndIgnoredProperties extends Component
 
     public $visible = 'bar';
 
-    public function render()
+    public function render(): string
     {
         return 'Hello';
     }
@@ -490,14 +487,11 @@ class TestComponentWithStaticAndIgnoredProperties extends Component
 
 class TestInlineViewComponent extends Component
 {
-    public $title;
-
-    public function __construct($title = 'foo')
+    public function __construct(public $title = 'foo')
     {
-        $this->title = $title;
     }
 
-    public function render()
+    public function render(): string
     {
         return 'Hello {{ $title }}';
     }
@@ -505,14 +499,11 @@ class TestInlineViewComponent extends Component
 
 class TestRawTemplateComponent extends Component
 {
-    public $title;
-
-    public function __construct($title = 'foo')
+    public function __construct(public $title = 'foo')
     {
-        $this->title = $title;
     }
 
-    public function render()
+    public function render(): RawTemplate
     {
         return new RawTemplate('Hello {{ $title }}');
     }
@@ -539,7 +530,7 @@ class TestInlineViewComponentWithContainerDependencies extends Component
         $this->dependency = $dependency;
     }
 
-    public function render()
+    public function render(): string
     {
         return '';
     }
@@ -565,11 +556,8 @@ class TestInlineViewComponentWithContainerDependenciesAndProps extends Component
 
 class TestInlineViewComponentWhereRenderDependsOnProps extends Component
 {
-    public $content;
-
-    public function __construct($content)
+    public function __construct(public $content)
     {
-        $this->content = $content;
     }
 
     public function render()
@@ -580,11 +568,8 @@ class TestInlineViewComponentWhereRenderDependsOnProps extends Component
 
 class TestRegularViewComponentUsingViewHelper extends Component
 {
-    public $title;
-
-    public function __construct($title = 'foo')
+    public function __construct(public $title = 'foo')
     {
-        $this->title = $title;
     }
 
     public function render()
@@ -595,11 +580,8 @@ class TestRegularViewComponentUsingViewHelper extends Component
 
 class TestRegularViewComponentUsingViewMethod extends Component
 {
-    public $title;
-
-    public function __construct($title = 'foo')
+    public function __construct(public $title = 'foo')
     {
-        $this->title = $title;
     }
 
     public function render()
@@ -610,14 +592,11 @@ class TestRegularViewComponentUsingViewMethod extends Component
 
 class TestRegularViewNameViewComponent extends Component
 {
-    public $title;
-
-    public function __construct($title = 'foo')
+    public function __construct(public $title = 'foo')
     {
-        $this->title = $title;
     }
 
-    public function render()
+    public function render(): string
     {
         return 'alert';
     }
@@ -625,14 +604,11 @@ class TestRegularViewNameViewComponent extends Component
 
 class TestHtmlableReturningViewComponent extends Component
 {
-    protected $title;
-
-    public function __construct($title = 'foo')
+    public function __construct(protected $title = 'foo')
     {
-        $this->title = $title;
     }
 
-    public function render()
+    public function render(): HtmlString
     {
         return new HtmlString("<p>Hello {$this->title}</p>");
     }

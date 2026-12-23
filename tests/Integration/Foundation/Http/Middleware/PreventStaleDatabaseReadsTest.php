@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class PreventStaleDatabaseReadsTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('database.connections.testing', [
             'driver' => 'sqlite',
@@ -21,14 +21,14 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $app['config']->set('session.driver', 'array');
     }
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
-        $router->middleware([StartSession::class, PreventStaleDatabaseReads::class])->group(function ($router) {
+        $router->middleware([StartSession::class, PreventStaleDatabaseReads::class])->group(function ($router): void {
             $router->get('read', fn () => DB::select('select 1'));
             $router->post('write', fn () => DB::statement('select 1'));
         });
 
-        $router->middleware([StartSession::class, PreventStaleDatabaseReads::for(10)])->group(function ($router) {
+        $router->middleware([StartSession::class, PreventStaleDatabaseReads::for(10)])->group(function ($router): void {
             $router->get('read-later', fn () => DB::select('select 1'));
         });
     }
@@ -40,7 +40,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->freezeTime();
     }
 
-    public function testReadsUseTheReadConnectionWithoutARecentWrite()
+    public function testReadsUseTheReadConnectionWithoutARecentWrite(): void
     {
         DB::enableQueryLog();
 
@@ -49,7 +49,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('read', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testReadsUseTheWriteConnectionAfterAWrite()
+    public function testReadsUseTheWriteConnectionAfterAWrite(): void
     {
         $this->post('write')->assertOk();
 
@@ -63,7 +63,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('write', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testReadsUseTheReadConnectionOnceTheDelayHasPassed()
+    public function testReadsUseTheReadConnectionOnceTheDelayHasPassed(): void
     {
         $this->post('write')->assertOk();
 
@@ -77,7 +77,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('read', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testTheDelayCanBeCustomized()
+    public function testTheDelayCanBeCustomized(): void
     {
         $this->post('write')->assertOk();
 
@@ -91,7 +91,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('write', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testTheConnectionStopsBeingStickyOnceTheDelayHasPassed()
+    public function testTheConnectionStopsBeingStickyOnceTheDelayHasPassed(): void
     {
         $this->post('write')->assertOk();
 

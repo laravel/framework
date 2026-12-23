@@ -28,7 +28,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         parent::tearDown();
     }
 
-    public function testDatabaseConnectionsAreDisconnectedWhenTheTestEnvironmentIsTornDown()
+    public function testDatabaseConnectionsAreDisconnectedWhenTheTestEnvironmentIsTornDown(): void
     {
         $application = new Application;
 
@@ -46,7 +46,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertNull($connection->getRawPdo());
     }
 
-    public function testTearDownWithoutDatabaseManager()
+    public function testTearDownWithoutDatabaseManager(): void
     {
         $application = new Application;
 
@@ -57,7 +57,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertFalse($application->bound('db'));
     }
 
-    public function testTearDownWithMockedDatabaseManager()
+    public function testTearDownWithMockedDatabaseManager(): void
     {
         $application = new Application;
 
@@ -68,7 +68,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertFalse($application->bound('db'));
     }
 
-    public function testTearDownWithDoubledDatabaseManager()
+    public function testTearDownWithDoubledDatabaseManager(): void
     {
         $application = new Application;
 
@@ -79,7 +79,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertFalse($application->bound('db'));
     }
 
-    public function testUnmetDoubleExpectationFailsTheTest()
+    public function testUnmetDoubleExpectationFailsTheTest(): void
     {
         Facade::useDouble();
 
@@ -88,7 +88,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->runTestCase(fn () => Event::expects('dispatch'), TestStatus::success());
     }
 
-    public function testMetDoubleExpectationPasses()
+    public function testMetDoubleExpectationPasses(): void
     {
         Facade::useDouble();
 
@@ -101,7 +101,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertSame(0, Double::verifyAll());
     }
 
-    public function testFailedTestSkipsDoubleVerification()
+    public function testFailedTestSkipsDoubleVerification(): void
     {
         Facade::useDouble();
 
@@ -110,7 +110,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertSame(0, Double::verifyAll());
     }
 
-    public function testDoublesAreNotVerifiedWhenUsingMockery()
+    public function testDoublesAreNotVerifiedWhenUsingMockery(): void
     {
         Double::enableAutoVerify();
 
@@ -133,12 +133,12 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         try {
             $testCase = new class('foo') extends FoundationTestCase
             {
-                public function createApplication()
+                public function createApplication(): Application
                 {
                     return new Application;
                 }
 
-                public function tearDownEnvironment(Application $application)
+                public function tearDownEnvironment(Application $application): void
                 {
                     $this->app = $application;
 
