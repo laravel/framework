@@ -55,8 +55,6 @@ class DatabaseNotification extends Model
 
     /**
      * The Eloquent query builder class to use for the model.
-     *
-     * @var class-string<\Illuminate\Notifications\DatabaseNotificationBuilder<*>>
      */
     protected static string $builder = DatabaseNotificationBuilder::class;
 
