@@ -353,6 +353,36 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo', $builder->valueOrFail('name'));
     }
 
+    public function testValueOrFailMethodWithExpression()
+    {
+        $query = $this->getMockQueryBuilder();
+        $grammar = new Grammar(Double::for(Connection::class));
+        $query->expects('getGrammar')->returns($grammar);
+
+        $builder = Double::for(Builder::class)->passthru(new Builder($query));
+        $expression = new Expression('UPPER(name)');
+        $mockModel = new stdClass;
+        $mockModel->{'UPPER(name)'} = 'FOO';
+        $builder->expects('firstOrFail')->with([$expression])->returns($mockModel);
+
+        $this->assertSame('FOO', $builder->valueOrFail($expression));
+    }
+
+    public function testSoleValueMethodWithExpression()
+    {
+        $query = $this->getMockQueryBuilder();
+        $grammar = new Grammar(Double::for(Connection::class));
+        $query->expects('getGrammar')->returns($grammar);
+
+        $builder = Double::for(Builder::class)->passthru(new Builder($query));
+        $expression = new Expression('UPPER(name)');
+        $mockModel = new stdClass;
+        $mockModel->{'UPPER(name)'} = 'FOO';
+        $builder->expects('sole')->with([$expression])->returns($mockModel);
+
+        $this->assertSame('FOO', $builder->soleValue($expression));
+    }
+
     public function testValueOrFailMethodWithModelNotFoundThrowsModelNotFoundException()
     {
         $this->expectException(ModelNotFoundException::class);

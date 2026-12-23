@@ -905,9 +905,11 @@ class Builder implements BuilderContract
      */
     public function soleValue($column)
     {
+        $result = $this->sole([$column]);
+
         $column = $column instanceof Expression ? $column->getValue($this->getGrammar()) : $column;
 
-        return $this->sole([$column])->{Str::afterLast($column, '.')};
+        return $result->{Str::afterLast($column, '.')};
     }
 
     /**
@@ -920,9 +922,11 @@ class Builder implements BuilderContract
      */
     public function valueOrFail($column)
     {
+        $result = $this->firstOrFail([$column]);
+
         $column = $column instanceof Expression ? $column->getValue($this->getGrammar()) : $column;
 
-        return $this->firstOrFail([$column])->{Str::afterLast($column, '.')};
+        return $result->{Str::afterLast($column, '.')};
     }
 
     /**

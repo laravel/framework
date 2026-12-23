@@ -300,6 +300,28 @@ class EloquentWhereTest extends DatabaseTestCase
         $this->assertSame('test-name', UserWhereTest::where('name', 'test-name')->soleValue('name'));
     }
 
+    public function testSoleValueWithExpression(): void
+    {
+        UserWhereTest::create([
+            'name' => 'test-name',
+            'email' => 'test-email',
+            'address' => 'test-address',
+        ]);
+
+        $this->assertSame('TEST-NAME', UserWhereTest::where('name', 'test-name')->soleValue(DB::raw('UPPER(name)')));
+    }
+
+    public function testValueOrFailWithExpression(): void
+    {
+        UserWhereTest::create([
+            'name' => 'test-name',
+            'email' => 'test-email',
+            'address' => 'test-address',
+        ]);
+
+        $this->assertSame('TEST-NAME', UserWhereTest::where('name', 'test-name')->valueOrFail(DB::raw('UPPER(name)')));
+    }
+
     public function testChunkMap(): void
     {
         UserWhereTest::create([
