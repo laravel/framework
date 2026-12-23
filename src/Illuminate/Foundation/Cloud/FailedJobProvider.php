@@ -18,6 +18,9 @@ use Iterator;
 use RuntimeException;
 use Throwable;
 
+use function func_get_args;
+use function is_null;
+
 class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJobProvider, PrunableFailedJobProvider
 {
     /**
@@ -25,7 +28,7 @@ class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJo
      *
      * @var ?\Illuminate\Foundation\Cloud\Queue
      */
-    protected $queue = null;
+    protected $queue;
 
     /**
      * The loaded failed jobs keyed by ID.

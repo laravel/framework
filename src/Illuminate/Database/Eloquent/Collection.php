@@ -10,6 +10,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as BaseCollection;
 use LogicException;
 
+use function count;
+use function func_get_args;
+use function func_num_args;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 /**
  * @template TKey of array-key
  * @template TModel of \Illuminate\Database\Eloquent\Model
@@ -270,7 +278,7 @@ class Collection extends BaseCollection implements QueueableCollection
                 ! $model->relationLoaded($relation);
         })->load($relation);
 
-        if (empty($tuples)) {
+        if ($tuples === []) {
             return;
         }
 
@@ -301,7 +309,7 @@ class Collection extends BaseCollection implements QueueableCollection
 
         $models->filter(fn ($model): bool => ! is_null($model) && ! $model->relationLoaded($name))->load($relation);
 
-        if (empty($path)) {
+        if ($path === []) {
             return;
         }
 
@@ -986,5 +994,25 @@ class Collection extends BaseCollection implements QueueableCollection
         }
 
         return $model->newModelQuery()->whereKey($this->modelKeys());
+    }
+
+    /**
+     * Prepare the object after unserialization.
+     *
+     * @return void
+     */
+    public function __wakeup()
+    {
+        if (! Model::isAutomaticallyEagerLoadingRelationships()) {
+            return;
+        }
+
+        $callback = fn ($tuples) => $this->loadMissingRelationshipChain($tuples);
+
+        foreach ($this->items as $model) {
+            if ($model instanceof Model) {
+                $model->autoloadRelationsUsing($callback, $this);
+            }
+        }
     }
 }

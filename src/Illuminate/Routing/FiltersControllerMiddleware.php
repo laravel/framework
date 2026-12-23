@@ -2,6 +2,8 @@
 
 namespace Illuminate\Routing;
 
+use function in_array;
+
 trait FiltersControllerMiddleware
 {
     /**

@@ -30,7 +30,14 @@ use ReflectionClass;
 use ReflectionException;
 use Symfony\Component\Routing\Route as SymfonyRoute;
 
+use function array_key_exists;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_string;
 
 class Route
 {
@@ -1254,9 +1261,13 @@ class Route
             $current = $current->getParentClass();
         }
 
-        return $attributes->merge(
-            $reflectionMethod->getAttributes(WithoutMiddleware::class, ReflectionAttribute::IS_INSTANCEOF)
-        )->map(function (ReflectionAttribute $attribute) use ($method) {
+        $methodAttributes = $reflectionMethod->getAttributes(WithoutMiddleware::class, ReflectionAttribute::IS_INSTANCEOF);
+
+        if (! $methodAttributes && $attributes->isEmpty()) {
+            return [];
+        }
+
+        return $attributes->merge($methodAttributes)->map(function (ReflectionAttribute $attribute) use ($method) {
             $instance = $attribute->newInstance();
 
             return static::methodExcludedByOptions(

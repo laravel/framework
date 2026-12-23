@@ -31,14 +31,14 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
-        $this->schema()->create('test_users', function ($table) {
+        $this->schema()->create('test_users', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('test_posts', function ($table) {
+        $this->schema()->create('test_posts', function ($table): void {
             $table->increments('id');
             $table->foreignId('user_id');
             $table->timestamps();
@@ -54,7 +54,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         $this->schema()->drop('test_posts');
     }
 
-    public function testHasManyInverseRelationIsProperlySetToParentWhenLazyLoaded()
+    public function testHasManyInverseRelationIsProperlySetToParentWhenLazyLoaded(): void
     {
         HasManyInverseUserModel::factory()->count(3)->withPosts()->create();
         $users = HasManyInverseUserModel::all();
@@ -68,7 +68,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasManyInverseRelationIsProperlySetToParentWhenEagerLoaded()
+    public function testHasManyInverseRelationIsProperlySetToParentWhenEagerLoaded(): void
     {
         HasManyInverseUserModel::factory()->count(3)->withPosts()->create();
         $users = HasManyInverseUserModel::with('posts')->get();
@@ -83,7 +83,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasLatestOfManyInverseRelationIsProperlySetToParentWhenLazyLoaded()
+    public function testHasLatestOfManyInverseRelationIsProperlySetToParentWhenLazyLoaded(): void
     {
         HasManyInverseUserModel::factory()->count(3)->withPosts()->create();
         $users = HasManyInverseUserModel::all();
@@ -97,7 +97,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasLatestOfManyInverseRelationIsProperlySetToParentWhenEagerLoaded()
+    public function testHasLatestOfManyInverseRelationIsProperlySetToParentWhenEagerLoaded(): void
     {
         HasManyInverseUserModel::factory()->count(3)->withPosts()->create();
         $users = HasManyInverseUserModel::with('lastPost')->get();
@@ -110,7 +110,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testOneOfManyInverseRelationIsProperlySetToParentWhenLazyLoaded()
+    public function testOneOfManyInverseRelationIsProperlySetToParentWhenLazyLoaded(): void
     {
         HasManyInverseUserModel::factory()->count(3)->withPosts()->create();
         $users = HasManyInverseUserModel::all();
@@ -124,7 +124,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testOneOfManyInverseRelationIsProperlySetToParentWhenEagerLoaded()
+    public function testOneOfManyInverseRelationIsProperlySetToParentWhenEagerLoaded(): void
     {
         HasManyInverseUserModel::factory()->count(3)->withPosts()->create();
         $users = HasManyInverseUserModel::with('firstPost')->get();
@@ -137,7 +137,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasManyInverseRelationIsProperlySetToParentWhenMakingMany()
+    public function testHasManyInverseRelationIsProperlySetToParentWhenMakingMany(): void
     {
         $user = HasManyInverseUserModel::create();
 
@@ -149,7 +149,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasManyInverseRelationIsProperlySetToParentWhenCreatingMany()
+    public function testHasManyInverseRelationIsProperlySetToParentWhenCreatingMany(): void
     {
         $user = HasManyInverseUserModel::create();
 
@@ -161,7 +161,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasManyInverseRelationIsProperlySetToParentWhenCreatingManyQuietly()
+    public function testHasManyInverseRelationIsProperlySetToParentWhenCreatingManyQuietly(): void
     {
         $user = HasManyInverseUserModel::create();
 
@@ -173,7 +173,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasManyInverseRelationIsProperlySetToParentWhenSavingMany()
+    public function testHasManyInverseRelationIsProperlySetToParentWhenSavingMany(): void
     {
         $user = HasManyInverseUserModel::create();
 
@@ -187,7 +187,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         }
     }
 
-    public function testHasManyInverseRelationIsProperlySetToParentWhenUpdatingMany()
+    public function testHasManyInverseRelationIsProperlySetToParentWhenUpdatingMany(): void
     {
         $user = HasManyInverseUserModel::create();
 
@@ -236,7 +236,7 @@ class HasManyInverseUserModel extends Model
     protected $table = 'test_users';
     protected $fillable = ['id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): HasManyInverseUserModelFactory
     {
         return new HasManyInverseUserModelFactory();
     }
@@ -261,14 +261,14 @@ class HasManyInverseUserModelFactory extends Factory
 {
     protected $model = HasManyInverseUserModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }
 
     public function withPosts(int $count = 3)
     {
-        return $this->afterCreating(function (HasManyInverseUserModel $model) use ($count) {
+        return $this->afterCreating(function (HasManyInverseUserModel $model) use ($count): void {
             HasManyInversePostModel::factory()->recycle($model)->count($count)->create();
         });
     }
@@ -281,7 +281,7 @@ class HasManyInversePostModel extends Model
     protected $table = 'test_posts';
     protected $fillable = ['id', 'user_id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): HasManyInversePostModelFactory
     {
         return new HasManyInversePostModelFactory();
     }
@@ -296,7 +296,7 @@ class HasManyInversePostModelFactory extends Factory
 {
     protected $model = HasManyInversePostModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'user_id' => HasManyInverseUserModel::factory(),

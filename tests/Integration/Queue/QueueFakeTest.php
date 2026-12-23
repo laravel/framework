@@ -9,22 +9,22 @@ use Orchestra\Testbench\TestCase;
 
 class QueueFakeTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('queue.default', 'sync');
     }
 
-    public function testFakeFor()
+    public function testFakeFor(): void
     {
-        Queue::fakeFor(function () {
+        Queue::fakeFor(function (): void {
             Queue::push(new QueueFakeTestJob);
             Queue::assertPushed(QueueFakeTestJob::class);
         });
     }
 
-    public function testFakeExceptFor()
+    public function testFakeExceptFor(): void
     {
-        Queue::fakeExceptFor(function () {
+        Queue::fakeExceptFor(function (): void {
             Queue::push(new QueueFakeTestJob);
             Queue::push(new QueueFakeOtherTestJob);
 
@@ -33,25 +33,25 @@ class QueueFakeTest extends TestCase
         }, [QueueFakeTestJob::class]);
     }
 
-    public function testFakeExcept()
+    public function testFakeExcept(): void
     {
         $fake = Queue::fakeExcept([QueueFakeTestJob::class]);
 
         $this->assertInstanceOf(QueueFake::class, $fake);
     }
 
-    public function testFakeForReturnValue()
+    public function testFakeForReturnValue(): void
     {
-        $result = Queue::fakeFor(function () {
+        $result = Queue::fakeFor(function (): string {
             return 'test-value';
         });
 
         $this->assertSame('test-value', $result);
     }
 
-    public function testFakeExceptForReturnValue()
+    public function testFakeExceptForReturnValue(): void
     {
-        $result = Queue::fakeExceptFor(function () {
+        $result = Queue::fakeExceptFor(function (): string {
             return 'test-value';
         }, []);
 
@@ -63,7 +63,7 @@ class QueueFakeTestJob
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -73,7 +73,7 @@ class QueueFakeOtherTestJob
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

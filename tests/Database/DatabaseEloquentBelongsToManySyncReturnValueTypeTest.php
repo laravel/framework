@@ -6,6 +6,8 @@ use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Model as Eloquent;
 use PHPUnit\Framework\TestCase;
 
+use function gettype;
+
 class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
 {
     protected function setUp(): void
@@ -25,24 +27,22 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
         });
 
-        $this->schema()->create('articles', function ($table) {
+        $this->schema()->create('articles', function ($table): void {
             $table->string('id');
             $table->string('title');
 
             $table->primary('id');
         });
 
-        $this->schema()->create('article_user', function ($table) {
+        $this->schema()->create('article_user', function ($table): void {
             $table->string('article_id');
             $table->foreign('article_id')->references('id')->on('articles');
             $table->integer('user_id')->unsigned();
@@ -64,7 +64,7 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         BelongsToManySyncTestTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         BelongsToManySyncTestTestArticle::insert([
@@ -74,7 +74,7 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
         ]);
     }
 
-    public function testSyncReturnValueType()
+    public function testSyncReturnValueType(): void
     {
         $this->seedData();
 
@@ -83,16 +83,16 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
 
         $changes = $user->articles()->sync($articleIDs);
 
-        collect($changes['attached'])->map(function ($id) {
+        collect($changes['attached'])->map(function ($id): void {
             $this->assertSame(gettype($id), (new BelongsToManySyncTestTestArticle)->getKeyType());
         });
 
-        $user->articles->each(function (BelongsToManySyncTestTestArticle $article) {
+        $user->articles->each(function (BelongsToManySyncTestTestArticle $article): void {
             $this->assertSame('0', (string) $article->pivot->visible);
         });
     }
 
-    public function testSyncWithPivotDefaultsReturnValueType()
+    public function testSyncWithPivotDefaultsReturnValueType(): void
     {
         $this->seedData();
 
@@ -101,11 +101,11 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
 
         $changes = $user->articles()->syncWithPivotValues($articleIDs, ['visible' => true]);
 
-        collect($changes['attached'])->each(function ($id) {
+        collect($changes['attached'])->each(function ($id): void {
             $this->assertSame(gettype($id), (new BelongsToManySyncTestTestArticle)->getKeyType());
         });
 
-        $user->articles->each(function (BelongsToManySyncTestTestArticle $article) {
+        $user->articles->each(function (BelongsToManySyncTestTestArticle $article): void {
             $this->assertSame('1', (string) $article->pivot->visible);
         });
     }

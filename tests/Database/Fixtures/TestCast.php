@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Database\Fixtures;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 
+use function is_array;
+
 class TestCast implements CastsAttributes
 {
     /**
@@ -23,10 +25,7 @@ class TestCast implements CastsAttributes
         return TestValueObject::make($value);
     }
 
-    /**
-     * @return array
-     */
-    public function set(Model $model, string $key, mixed $value, array $attributes)
+    public function set(Model $model, string $key, mixed $value, array $attributes): array
     {
         if (! $value instanceof TestValueObject) {
             return [

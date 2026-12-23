@@ -29,6 +29,12 @@ use Symfony\Component\Console\Command\Command as SymfonyCommand;
 use Throwable;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_string;
+use function sprintf;
 
 /**
  * @mixin \Illuminate\Console\Scheduling\PendingEventAttributes
@@ -378,7 +384,7 @@ class Schedule
             return;
         }
 
-        if (! empty($this->groupStack)) {
+        if ($this->groupStack !== []) {
             $group = array_last($this->groupStack);
 
             $group->mergeAttributes($event);
@@ -590,6 +596,10 @@ class Schedule
         Container::getInstance()->make(EventDispatcher::class)->listen(
             [ScheduledTaskFinished::class, ScheduledTaskFailed::class],
             function ($event) use ($threshold, $handler): void {
+                if ($event instanceof ScheduledTaskFinished && $event->task->exitCode != 0 && ! $event->task->runInBackground) {
+                    return;
+                }
+
                 if (! is_null($event->runtime) && $event->runtime > $threshold) {
                     $handler($event->task, $event->runtime);
                 }

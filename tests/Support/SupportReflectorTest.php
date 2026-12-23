@@ -13,58 +13,58 @@ use ReflectionClass;
 
 class SupportReflectorTest extends TestCase
 {
-    public function testGetClassName()
+    public function testGetClassName(): void
     {
         $method = (new ReflectionClass(PendingMailFake::class))->getMethod('send');
 
         $this->assertSame(Mailable::class, Reflector::getParameterClassName($method->getParameters()[0]));
     }
 
-    public function testEmptyClassName()
+    public function testEmptyClassName(): void
     {
         $method = (new ReflectionClass(MailFake::class))->getMethod('assertSent');
 
         $this->assertNull(Reflector::getParameterClassName($method->getParameters()[0]));
     }
 
-    public function testStringTypeName()
+    public function testStringTypeName(): void
     {
         $method = (new ReflectionClass(BusFake::class))->getMethod('dispatchedAfterResponse');
 
         $this->assertNull(Reflector::getParameterClassName($method->getParameters()[0]));
     }
 
-    public function testSelfClassName()
+    public function testSelfClassName(): void
     {
         $method = (new ReflectionClass(Model::class))->getMethod('newPivot');
 
         $this->assertSame(Model::class, Reflector::getParameterClassName($method->getParameters()[0]));
     }
 
-    public function testParentClassName()
+    public function testParentClassName(): void
     {
         $method = (new ReflectionClass(B::class))->getMethod('f');
 
         $this->assertSame(A::class, Reflector::getParameterClassName($method->getParameters()[0]));
     }
 
-    public function testParameterSubclassOfInterface()
+    public function testParameterSubclassOfInterface(): void
     {
         $method = (new ReflectionClass(TestClassWithInterfaceSubclassParameter::class))->getMethod('f');
 
         $this->assertTrue(Reflector::isParameterSubclassOf($method->getParameters()[0], IA::class));
     }
 
-    public function testUnionTypeName()
+    public function testUnionTypeName(): void
     {
         $method = (new ReflectionClass(C::class))->getMethod('f');
 
         $this->assertNull(Reflector::getParameterClassName($method->getParameters()[0]));
     }
 
-    public function testIsCallable()
+    public function testIsCallable(): void
     {
-        $this->assertTrue(Reflector::isCallable(function () {
+        $this->assertTrue(Reflector::isCallable(function (): void {
         }));
         $this->assertTrue(Reflector::isCallable([B::class, 'f']));
         $this->assertFalse(Reflector::isCallable([TestClassWithCall::class, 'f']));
@@ -76,7 +76,7 @@ class SupportReflectorTest extends TestCase
         $this->assertTrue(Reflector::isCallable(['TotallyMissingClass', 'foo'], true));
     }
 
-    public function testGetClassAttributes()
+    public function testGetClassAttributes(): void
     {
         require_once __DIR__.'/Fixtures/ClassesWithAttributes.php';
 
@@ -118,7 +118,7 @@ class SupportReflectorTest extends TestCase
         );
     }
 
-    public function testGetClassAttribute()
+    public function testGetClassAttribute(): void
     {
         require_once __DIR__.'/Fixtures/ClassesWithAttributes.php';
 
@@ -140,7 +140,7 @@ class A
 
 class B extends A
 {
-    public function f(parent $x)
+    public function f(parent $x): void
     {
         //
     }
@@ -148,7 +148,7 @@ class B extends A
 
 class C
 {
-    public function f(A|Model $x)
+    public function f(A|Model $x): void
     {
         //
     }
@@ -156,7 +156,7 @@ class C
 
 class TestClassWithCall
 {
-    public function __call($method, $parameters)
+    public function __call($method, $parameters): void
     {
         //
     }
@@ -164,7 +164,7 @@ class TestClassWithCall
 
 class TestClassWithCallStatic
 {
-    public static function __callStatic($method, $parameters)
+    public static function __callStatic($method, $parameters): void
     {
         //
     }
@@ -180,7 +180,7 @@ interface IB extends IA
 
 class TestClassWithInterfaceSubclassParameter
 {
-    public function f(IB $x)
+    public function f(IB $x): void
     {
         //
     }

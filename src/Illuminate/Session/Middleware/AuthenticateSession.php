@@ -9,6 +9,9 @@ use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
 use Illuminate\Http\Request;
 
+use function call_user_func;
+use function is_null;
+
 class AuthenticateSession implements AuthenticatesSessions
 {
     /**
@@ -27,8 +30,6 @@ class AuthenticateSession implements AuthenticatesSessions
 
     /**
      * Create a new middleware instance.
-     *
-     * @param  \Illuminate\Contracts\Auth\Factory  $auth
      */
     public function __construct(AuthFactory $auth)
     {

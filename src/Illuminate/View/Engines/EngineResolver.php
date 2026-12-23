@@ -5,6 +5,8 @@ namespace Illuminate\View\Engines;
 use Closure;
 use InvalidArgumentException;
 
+use function call_user_func;
+
 class EngineResolver
 {
     /**

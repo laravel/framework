@@ -12,6 +12,11 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\CompiledUrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 
+use function array_slice;
+use function count;
+use function is_null;
+use function is_string;
+
 class CompiledRouteCollection extends AbstractRouteCollection
 {
     /**
@@ -136,11 +141,13 @@ class CompiledRouteCollection extends AbstractRouteCollection
             if ($result = $matcher->matchRequest($trimmedRequest)) {
                 $route = $this->getByName($result['_route']);
             }
-        } catch (ResourceNotFoundException|MethodNotAllowedException) {
+        } catch (ResourceNotFoundException|MethodNotAllowedException $e) {
             try {
                 return $this->routes->match($request);
-            } catch (NotFoundHttpException) {
-                //
+            } catch (NotFoundHttpException $notFound) {
+                if ($e instanceof ResourceNotFoundException) {
+                    throw $notFound;
+                }
             }
         }
 

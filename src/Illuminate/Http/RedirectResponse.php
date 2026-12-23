@@ -15,6 +15,9 @@ use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse as BaseRedirectResponse;
 
+use function func_get_args;
+use function is_array;
+
 class RedirectResponse extends BaseRedirectResponse implements Responsable
 {
     use ForwardsCalls, ResponseTrait, Macroable {
@@ -201,8 +204,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
 
     /**
      * Get the original response content.
-     *
-     * @return null
      */
     public function getOriginalContent()
     {
@@ -244,7 +245,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Set the session store instance.
      *
-     * @param  \Illuminate\Session\Store  $session
      * @return $this
      */
     public function setSession(SessionStore $session)

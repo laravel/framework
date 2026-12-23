@@ -11,6 +11,10 @@ use Illuminate\Support\Traits\InteractsWithData;
 use SplFileInfo;
 use Symfony\Component\HttpFoundation\InputBag;
 
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 trait InteractsWithInput
 {
     use Dumpable, InteractsWithData;
@@ -123,6 +127,9 @@ trait InteractsWithInput
                 } elseif (is_array($inputValue) && is_array($value)) {
                     // Recursively merge nested arrays
                     $input[$key] = $this->mergeFilesWithInput($inputValue, $value);
+                } elseif (is_array($value)) {
+                    // Nested files must still be validated
+                    $input[$key] = $value;
                 }
             } else {
                 $input[$key] = $value;
@@ -130,6 +137,44 @@ trait InteractsWithInput
         }
 
         return $input;
+    }
+
+    /**
+     * Get the keys of non-empty input values that collide with uploaded files.
+     *
+     * Because only one of the colliding values is validated, the values that
+     * are returned by "input()" or "file()" may not have been validated.
+     *
+     * @return list<string>
+     */
+    public function inputFileCollisions()
+    {
+        return $this->findInputFileCollisions($this->input(), $this->allFiles());
+    }
+
+    /**
+     * Recursively find non-empty input values that collide with uploaded files.
+     *
+     * @param  array  $input
+     * @param  array  $files
+     * @param  string  $prefix
+     * @return list<string>
+     */
+    protected function findInputFileCollisions($input, $files, $prefix = '')
+    {
+        $collisions = [];
+
+        foreach ($files as $key => $value) {
+            if (! isset($input[$key]) || blank($input[$key]) || blank(array_filter(Arr::flatten(Arr::wrap($value))))) {
+                continue;
+            }
+
+            $collisions = is_array($input[$key]) && is_array($value)
+                ? [...$collisions, ...$this->findInputFileCollisions($input[$key], $value, $prefix.$key.'.')]
+                : [...$collisions, $prefix.$key];
+        }
+
+        return $collisions;
     }
 
     /**

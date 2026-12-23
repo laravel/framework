@@ -10,6 +10,8 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function strlen;
+
 class ViewBladeCompilerTest extends TestCase
 {
     use VerifiesDoubles;
@@ -194,12 +196,8 @@ class ViewBladeCompilerTest extends TestCase
         }}'));
     }
 
-    /**
-     * @param  string  $content
-     * @param  string  $compiled
-     */
     #[DataProvider('appendViewPathDataProvider')]
-    public function testIncludePathToTemplate($content, $compiled)
+    public function testIncludePathToTemplate(string $content, string $compiled)
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with('foo')->returns($content);

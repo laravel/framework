@@ -11,6 +11,8 @@ use Illuminate\Support\Arr;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use TypeError;
 
+use function is_string;
+
 class PreventRequestsDuringMaintenance
 {
     use ExcludesPaths;

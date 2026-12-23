@@ -11,43 +11,43 @@ use Illuminate\Support\Str;
 
 class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('foo');
             $table->uuid('bar');
             $table->timestamps();
         });
 
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('email')->unique();
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->ulid('foo');
             $table->ulid('bar');
             $table->timestamps();
         });
 
-        Schema::create('songs', function (Blueprint $table) {
+        Schema::create('songs', function (Blueprint $table): void {
             $table->id();
             $table->uuid('foo');
             $table->uuid('bar');
             $table->timestamps();
         });
 
-        Schema::create('pictures', function (Blueprint $table) {
+        Schema::create('pictures', function (Blueprint $table): void {
             $table->uuid('uuid')->primary();
             $table->timestamps();
         });
     }
 
-    public function testModelWithUuidPrimaryKeyCanBeCreated()
+    public function testModelWithUuidPrimaryKeyCanBeCreated(): void
     {
         $user = ModelWithUuidPrimaryKey::create();
 
@@ -56,7 +56,7 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
         $this->assertTrue(Str::isUuid($user->bar));
     }
 
-    public function testModelWithUlidPrimaryKeyCanBeCreated()
+    public function testModelWithUlidPrimaryKeyCanBeCreated(): void
     {
         $user = ModelWithUlidPrimaryKey::create();
 
@@ -65,7 +65,7 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
         $this->assertTrue(Str::isUlid($user->bar));
     }
 
-    public function testModelWithoutUuidPrimaryKeyCanBeCreated()
+    public function testModelWithoutUuidPrimaryKeyCanBeCreated(): void
     {
         $user = ModelWithoutUuidPrimaryKey::create();
 
@@ -74,14 +74,14 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
         $this->assertTrue(Str::isUuid($user->bar));
     }
 
-    public function testModelWithCustomUuidPrimaryKeyNameCanBeCreated()
+    public function testModelWithCustomUuidPrimaryKeyNameCanBeCreated(): void
     {
         $user = ModelWithCustomUuidPrimaryKeyName::create();
 
         $this->assertTrue(Str::isUuid($user->uuid));
     }
 
-    public function testModelWithUuidPrimaryKeyCanBeCreatedQuietly()
+    public function testModelWithUuidPrimaryKeyCanBeCreatedQuietly(): void
     {
         $user = new ModelWithUuidPrimaryKey();
 
@@ -92,7 +92,7 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
         $this->assertTrue(Str::isUuid($user->bar));
     }
 
-    public function testModelWithUlidPrimaryKeyCanBeCreatedQuietly()
+    public function testModelWithUlidPrimaryKeyCanBeCreatedQuietly(): void
     {
         $user = new ModelWithUlidPrimaryKey();
 
@@ -103,7 +103,7 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
         $this->assertTrue(Str::isUlid($user->bar));
     }
 
-    public function testModelWithoutUuidPrimaryKeyCanBeCreatedQuietly()
+    public function testModelWithoutUuidPrimaryKeyCanBeCreatedQuietly(): void
     {
         $user = new ModelWithoutUuidPrimaryKey();
 
@@ -114,7 +114,7 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
         $this->assertTrue(Str::isUuid($user->bar));
     }
 
-    public function testModelWithCustomUuidPrimaryKeyNameCanBeCreatedQuietly()
+    public function testModelWithCustomUuidPrimaryKeyNameCanBeCreatedQuietly(): void
     {
         $user = new ModelWithCustomUuidPrimaryKeyName();
 
@@ -123,7 +123,7 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
         $this->assertTrue(Str::isUuid($user->uuid));
     }
 
-    public function testUpsertWithUuidPrimaryKey()
+    public function testUpsertWithUuidPrimaryKey(): void
     {
         ModelUpsertWithUuidPrimaryKey::create(['email' => 'foo', 'name' => 'bar']);
         ModelUpsertWithUuidPrimaryKey::create(['name' => 'bar1', 'email' => 'foo2']);
@@ -142,7 +142,7 @@ class ModelWithUuidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return [$this->getKeyName(), 'foo', 'bar'];
     }
@@ -156,7 +156,7 @@ class ModelUpsertWithUuidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return [$this->getKeyName()];
     }
@@ -170,7 +170,7 @@ class ModelWithUlidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return [$this->getKeyName(), 'foo', 'bar'];
     }
@@ -184,7 +184,7 @@ class ModelWithoutUuidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return ['foo', 'bar'];
     }

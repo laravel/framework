@@ -96,6 +96,7 @@ class MariaDbGrammar extends MySqlGrammar
     {
         [$field, $path] = $this->wrapJsonFieldAndPath($value);
 
-        return 'json_value('.$field.$path.')';
+        // json_value() returns null for objects and arrays, so fall back to json_query()...
+        return 'coalesce(json_value('.$field.$path.'), json_query('.$field.$path.'))';
     }
 }

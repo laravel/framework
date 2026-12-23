@@ -11,6 +11,8 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function sprintf;
+
 class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
 {
     protected function setUp(): void
@@ -266,7 +268,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         $this->seed(['attr' => 'foo', 'val' => 'bar']);
 
-        $result = $this->query()->updateOrCreate(['attr' => 'foo'], fn () => ['val' => 'baz']);
+        $result = $this->query()->updateOrCreate(['attr' => 'foo'], fn (): array => ['val' => 'baz']);
 
         $this->assertFalse($result->wasRecentlyCreated);
         $this->assertSame('baz', $result->val);
@@ -277,7 +279,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         $callCount = 0;
 
-        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'bar'];
@@ -293,7 +295,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
 
         $callCount = 0;
 
-        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'baz'];
@@ -319,7 +321,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
         $this->seed(['attr' => 'foo', 'val' => 'bar']);
 
         $callCount = 0;
-        $result = $this->query()->firstOrNew(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->query()->firstOrNew(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'should-not-be-called'];
@@ -334,7 +336,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         return [
             'array' => [['val' => 'bar']],
-            'closure' => [fn () => ['val' => 'bar']],
+            'closure' => [fn (): array => ['val' => 'bar']],
         ];
     }
 
@@ -360,7 +362,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         DB::connection('replicated')->getReadPdo()->exec(sprintf(
             'insert into "records" ("attr", "val", "created_at", "updated_at") values (%s)',
-            implode(', ', array_map(fn ($value) => "'{$value}'", [$attributes['attr'], $attributes['val'], '2023-01-01 00:00:00', '2023-01-01 00:00:00']))
+            implode(', ', array_map(fn ($value): string => "'{$value}'", [$attributes['attr'], $attributes['val'], '2023-01-01 00:00:00', '2023-01-01 00:00:00']))
         ));
     }
 
@@ -371,7 +373,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         $queries = new \ArrayObject;
 
-        DB::connection($connection)->listen(function (QueryExecuted $query) use ($queries) {
+        DB::connection($connection)->listen(function (QueryExecuted $query) use ($queries): void {
             $queries[] = [strtok($query->sql, ' '), $query->readWriteType];
         });
 

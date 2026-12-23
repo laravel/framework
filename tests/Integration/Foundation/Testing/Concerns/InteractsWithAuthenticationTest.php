@@ -17,7 +17,7 @@ class InteractsWithAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('auth.guards.api', [
             'driver' => 'token',
@@ -26,13 +26,13 @@ class InteractsWithAuthenticationTest extends TestCase
         ]);
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->renameColumn('name', 'username');
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->tinyInteger('is_active')->default(0);
         });
 
@@ -44,9 +44,9 @@ class InteractsWithAuthenticationTest extends TestCase
         ]);
     }
 
-    public function testActingAsIsProperlyHandledForSessionAuth()
+    public function testActingAsIsProperlyHandledForSessionAuth(): void
     {
-        Route::get('me', function (Request $request) {
+        Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
         })->middleware(['auth']);
 
@@ -58,9 +58,9 @@ class InteractsWithAuthenticationTest extends TestCase
             ->assertSeeText('Hello taylorotwell');
     }
 
-    public function testActingAsIsProperlyHandledForAuthViaRequest()
+    public function testActingAsIsProperlyHandledForAuthViaRequest(): void
     {
-        Route::get('me', function (Request $request) {
+        Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
         })->middleware(['auth:api']);
 
@@ -76,12 +76,12 @@ class InteractsWithAuthenticationTest extends TestCase
             ->assertSeeText('Hello taylorotwell');
     }
 
-    public function testActingAsGuestClearsTheUser()
+    public function testActingAsGuestClearsTheUser(): void
     {
-        Route::get('me', function (Request $request) {
+        Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
         })->middleware(['auth']);
-        Route::get('login', function () {
+        Route::get('login', function (): string {
             return 'Login';
         })->name('login');
 

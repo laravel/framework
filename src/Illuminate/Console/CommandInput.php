@@ -6,6 +6,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Traits\Dumpable;
 use Illuminate\Support\Traits\InteractsWithData;
 
+use function func_get_args;
+use function is_array;
+
 class CommandInput
 {
     use Dumpable, InteractsWithData;

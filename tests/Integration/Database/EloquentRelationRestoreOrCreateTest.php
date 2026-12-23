@@ -10,45 +10,45 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentRelationRestoreOrCreateTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('countries', function (Blueprint $table) {
+        Schema::create('countries', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('country_id')->nullable();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id')->nullable();
             $table->string('title');
             $table->softDeletes();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id')->nullable();
             $table->string('body')->unique();
             $table->softDeletes();
         });
 
-        Schema::create('roles', function (Blueprint $table) {
+        Schema::create('roles', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->softDeletes();
         });
 
-        Schema::create('role_user', function (Blueprint $table) {
+        Schema::create('role_user', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id');
             $table->unsignedInteger('role_id');
         });
     }
 
-    public function testRestoreOrCreateOnHasMany()
+    public function testRestoreOrCreateOnHasMany(): void
     {
         $user = User::create();
         $other = User::create();
@@ -68,7 +68,7 @@ class EloquentRelationRestoreOrCreateTest extends DatabaseTestCase
         $this->assertEquals($user->id, Post::where('title', 'Published')->value('user_id'));
     }
 
-    public function testCreateOrRestoreOnHasMany()
+    public function testCreateOrRestoreOnHasMany(): void
     {
         $user = User::create();
 
@@ -78,7 +78,7 @@ class EloquentRelationRestoreOrCreateTest extends DatabaseTestCase
         $this->assertEquals($user->id, Post::where('title', 'Draft')->value('user_id'));
     }
 
-    public function testRestoreOrCreateOnHasManyThrough()
+    public function testRestoreOrCreateOnHasManyThrough(): void
     {
         $country = Country::create();
         $otherUser = User::create(['country_id' => Country::create()->id]);
@@ -96,7 +96,7 @@ class EloquentRelationRestoreOrCreateTest extends DatabaseTestCase
         $this->assertSame(2, Post::onlyTrashed()->where('title', 'Other')->count());
     }
 
-    public function testCreateOrRestoreOnHasManyThrough()
+    public function testCreateOrRestoreOnHasManyThrough(): void
     {
         $country = Country::create();
         $otherUser = User::create(['country_id' => Country::create()->id]);
@@ -114,7 +114,7 @@ class EloquentRelationRestoreOrCreateTest extends DatabaseTestCase
         $this->assertSame(2, Comment::onlyTrashed()->count());
     }
 
-    public function testRestoreOrCreateOnBelongsToMany()
+    public function testRestoreOrCreateOnBelongsToMany(): void
     {
         $user = User::create();
 
@@ -136,7 +136,7 @@ class EloquentRelationRestoreOrCreateTest extends DatabaseTestCase
         $this->assertTrue($user->roles()->whereKey($created->getKey())->exists());
     }
 
-    public function testRestoreOrCreateOnBelongsToManyRestoresUnattachedModel()
+    public function testRestoreOrCreateOnBelongsToManyRestoresUnattachedModel(): void
     {
         $user = User::create();
 
@@ -151,7 +151,7 @@ class EloquentRelationRestoreOrCreateTest extends DatabaseTestCase
         $this->assertTrue($user->roles()->whereKey($role->getKey())->exists());
     }
 
-    public function testCreateOrRestoreOnBelongsToMany()
+    public function testCreateOrRestoreOnBelongsToMany(): void
     {
         $user = User::create();
 

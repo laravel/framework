@@ -11,6 +11,9 @@ use PHPUnit\Framework\Assert as PHPUnit;
 use RuntimeException;
 use Throwable;
 
+use function is_null;
+use function is_string;
+
 trait InteractsWithQueue
 {
     use InteractsWithTime;
@@ -282,11 +285,9 @@ trait InteractsWithQueue
     /**
      * Ensure that queue interactions have been faked.
      *
-     * @return void
-     *
      * @throws \RuntimeException
      */
-    private function ensureQueueInteractionsHaveBeenFaked()
+    private function ensureQueueInteractionsHaveBeenFaked(): void
     {
         if (! $this->job instanceof FakeJob) {
             throw new RuntimeException('Queue interactions have not been faked.');
@@ -296,7 +297,6 @@ trait InteractsWithQueue
     /**
      * Set the base queue job instance.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $job
      * @return $this
      */
     public function setJob(JobContract $job)

@@ -8,6 +8,8 @@ use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Http\Request;
 
+use function call_user_func;
+
 class Authenticate implements AuthenticatesRequests
 {
     /**
@@ -70,7 +72,7 @@ class Authenticate implements AuthenticatesRequests
      */
     protected function authenticate($request, array $guards)
     {
-        if (empty($guards)) {
+        if ($guards === []) {
             $guards = [null];
         }
 

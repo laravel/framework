@@ -32,20 +32,20 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
-        $this->schema('default')->create('users', function ($table) {
+        $this->schema('default')->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email');
             $table->timestamps();
         });
 
-        $this->schema('default')->create('friends', function ($table) {
+        $this->schema('default')->create('friends', function ($table): void {
             $table->integer('user_id');
             $table->integer('friend_id');
         });
 
-        $this->schema('default')->create('posts', function ($table) {
+        $this->schema('default')->create('posts', function ($table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->integer('parent_id')->nullable();
@@ -53,7 +53,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema('default')->create('photos', function ($table) {
+        $this->schema('default')->create('photos', function ($table): void {
             $table->increments('id');
             $table->morphs('imageable');
             $table->string('name');
@@ -76,7 +76,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testBasicModelHydration()
+    public function testBasicModelHydration(): void
     {
         EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         EloquentTestUser::create(['email' => 'abigailotwell@gmail.com']);
@@ -89,7 +89,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         $this->assertCount(1, $models);
     }
 
-    public function testTablePrefixWithClonedConnection()
+    public function testTablePrefixWithClonedConnection(): void
     {
         $originalConnection = $this->connection();
         $originalPrefix = $originalConnection->getTablePrefix();
@@ -100,7 +100,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         $this->assertSame($originalPrefix, $originalConnection->getTablePrefix());
         $this->assertSame('cloned_', $clonedConnection->getTablePrefix());
 
-        $clonedConnection->getSchemaBuilder()->create('test_table', function ($table) {
+        $clonedConnection->getSchemaBuilder()->create('test_table', function ($table): void {
             $table->increments('id');
             $table->string('name');
         });
@@ -112,7 +112,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         $clonedConnection->getSchemaBuilder()->drop('test_table');
     }
 
-    public function testQueryGrammarUsesCorrectPrefixAfterCloning()
+    public function testQueryGrammarUsesCorrectPrefixAfterCloning(): void
     {
         $originalConnection = $this->connection();
 

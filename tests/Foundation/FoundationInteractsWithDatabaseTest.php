@@ -498,7 +498,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(0);
             }
@@ -512,7 +512,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(3);
             }
@@ -532,11 +532,11 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(3);
 
-                DB::pretend(function ($db) {
+                DB::pretend(function ($db): void {
                     $db->table('foo')->count();
                     $db->table('foo')->count();
                     $db->table('foo')->count();
@@ -559,18 +559,18 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(4);
                 $this->expectsDatabaseQueryCount(1, 'mysql');
 
-                DB::pretend(function ($db) {
+                DB::pretend(function ($db): void {
                     $db->table('foo')->count();
                     $db->table('foo')->count();
                     $db->table('foo')->count();
                 });
 
-                DB::connection('mysql')->pretend(function ($db) {
+                DB::connection('mysql')->pretend(function ($db): void {
                     $db->table('foo')->count();
                 });
             }
@@ -624,7 +624,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
 
         $this->connection = $capsule->getConnection();
 
-        $this->connection->getSchemaBuilder()->create('products', function (Blueprint $table) {
+        $this->connection->getSchemaBuilder()->create('products', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title')->nullable();
             $table->string('name')->nullable();
@@ -632,7 +632,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
             $table->timestamp('trashed_at')->nullable();
         });
 
-        $this->connection->getSchemaBuilder()->create('orders', function (Blueprint $table) {
+        $this->connection->getSchemaBuilder()->create('orders', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title')->nullable();
             $table->string('name')->nullable();

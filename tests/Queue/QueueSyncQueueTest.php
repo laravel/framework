@@ -21,6 +21,8 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
+use function func_get_args;
+
 class QueueSyncQueueTest extends TestCase
 {
     use VerifiesDoubles;
@@ -53,7 +55,7 @@ class QueueSyncQueueTest extends TestCase
         Container::setInstance($container);
         $events = new EventsDispatcher;
         $dispatched = [];
-        $events->listen('*', function ($event) use (&$dispatched) {
+        $events->listen('*', function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
         $container->instance('events', $events);
@@ -77,7 +79,7 @@ class QueueSyncQueueTest extends TestCase
         $container = new Container;
         $events = new EventsDispatcher;
         $dispatched = [];
-        $events->listen([JobProcessed::class, JobAttempted::class], function ($event) use (&$dispatched) {
+        $events->listen([JobProcessed::class, JobAttempted::class], function ($event) use (&$dispatched): void {
             $dispatched[$event::class] = $event;
         });
         $container->instance('events', $events);
@@ -101,7 +103,7 @@ class QueueSyncQueueTest extends TestCase
         $container->bind(\Illuminate\Contracts\Container\Container::class, \Illuminate\Container\Container::class);
         $sync->setContainer($container);
 
-        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload) {
+        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['data' => ['extra' => 'extraValue']];
         });
 
@@ -121,7 +123,7 @@ class QueueSyncQueueTest extends TestCase
         $container->bind(\Illuminate\Contracts\Container\Container::class, \Illuminate\Container\Container::class);
         $sync->setContainer($container);
 
-        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload) {
+        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['data' => ['extra' => 'extraValue']];
         });
 
@@ -191,17 +193,17 @@ class QueueSyncQueueTest extends TestCase
 
 class SyncQueueTestEntity implements QueueableEntity
 {
-    public function getQueueableId()
+    public function getQueueableId(): int
     {
         return 1;
     }
 
-    public function getQueueableConnection()
+    public function getQueueableConnection(): void
     {
         //
     }
 
-    public function getQueueableRelations()
+    public function getQueueableRelations(): void
     {
         //
     }
@@ -209,7 +211,7 @@ class SyncQueueTestEntity implements QueueableEntity
 
 class SyncQueueTestHandler
 {
-    public function fire($job, $data)
+    public function fire($job, $data): void
     {
         $_SERVER['__sync.test'] = func_get_args();
     }
@@ -217,12 +219,12 @@ class SyncQueueTestHandler
 
 class FailingSyncQueueTestHandler
 {
-    public function fire($job, $data)
+    public function fire($job, $data): never
     {
         throw new Exception;
     }
 
-    public function failed()
+    public function failed(): void
     {
         $_SERVER['__sync.failed'] = true;
     }
@@ -232,12 +234,12 @@ class FailingSyncQueueJob implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public function handle()
+    public function handle(): never
     {
         throw new LogicException();
     }
 
-    public function failed()
+    public function failed(): void
     {
         $payload = $this->job->payload();
 
@@ -249,7 +251,7 @@ class SyncQueueJob implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public function handle()
+    public function handle(): never
     {
         throw new LogicException($this->getValueFromJob('extra'));
     }

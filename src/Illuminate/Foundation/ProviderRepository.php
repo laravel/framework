@@ -6,6 +6,10 @@ use Exception;
 use Illuminate\Contracts\Foundation\Application as ApplicationContract;
 use Illuminate\Filesystem\Filesystem;
 
+use function count;
+use function dirname;
+use function is_null;
+
 class ProviderRepository
 {
     /**
@@ -23,23 +27,17 @@ class ProviderRepository
     protected $files;
 
     /**
-     * The path to the manifest file.
-     *
-     * @var string
-     */
-    protected $manifestPath;
-
-    /**
      * Create a new service repository instance.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
-     * @param  string  $manifestPath
+     * @param  string  $manifestPath  The path to the manifest file.
      */
-    public function __construct(ApplicationContract $app, Filesystem $files, $manifestPath)
-    {
+    public function __construct(
+        ApplicationContract $app,
+        Filesystem $files,
+        protected $manifestPath,
+    ) {
         $this->app = $app;
         $this->files = $files;
-        $this->manifestPath = $manifestPath;
     }
 
     /**

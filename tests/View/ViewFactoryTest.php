@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\View;
 
+use ArrayIterator;
 use Closure;
 use ErrorException;
 use Illuminate\Container\Container;
@@ -41,7 +42,7 @@ class ViewFactoryTest extends TestCase
         $factory->getEngineResolver()->expects('resolve')->with('php')->returns($engine);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->setDispatcher(new Dispatcher);
-        $factory->creator('view', function ($view) {
+        $factory->creator('view', function ($view): void {
             $_SERVER['__test.view'] = $view;
         });
         $factory->addExtension('php', 'php');
@@ -84,7 +85,7 @@ class ViewFactoryTest extends TestCase
         $factory->getEngineResolver()->expects('resolve')->with('php')->returns($engine);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->setDispatcher(new Dispatcher);
-        $factory->creator('view', function ($view) {
+        $factory->creator('view', function ($view): void {
             $_SERVER['__test.view'] = $view;
         });
         $factory->addExtension('php', 'php');
@@ -104,7 +105,6 @@ class ViewFactoryTest extends TestCase
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->with('view')->throws(new InvalidArgumentException());
         $factory->getFinder()->expects('find')->with('bar')->throws(new InvalidArgumentException());
-        $engine = Double::for(Engine::class);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->addExtension('php', 'php');
         $factory->first(['bar', 'view'], ['foo' => 'bar'], ['baz' => 'boom']);
@@ -146,7 +146,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
 
-        $resolver = function () {
+        $resolver = function (): void {
             //
         };
 
@@ -206,7 +206,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->creator('name', fn () => true);
+        $factory->creator('name', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -228,7 +228,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->creator('namespaced::*', fn () => true);
+        $factory->creator('namespaced::*', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -254,7 +254,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->creator(['namespaced::*', 'welcome'], fn () => true);
+        $factory->creator(['namespaced::*', 'welcome'], fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -276,7 +276,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->creator('*', fn () => true);
+        $factory->creator('*', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -298,7 +298,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('components/button');
 
-        $factory->creator('components.button', fn () => true);
+        $factory->creator('components.button', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -320,7 +320,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->composer('name', fn () => true);
+        $factory->composer('name', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -342,7 +342,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->composer(['name'], fn () => true);
+        $factory->composer(['name'], fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -364,7 +364,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->composer('namespaced::*', fn () => true);
+        $factory->composer('namespaced::*', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -389,7 +389,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->composer(['namespaced::*', 'welcome'], fn () => true);
+        $factory->composer(['namespaced::*', 'welcome'], fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -411,7 +411,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->composer('*', fn () => true);
+        $factory->composer('*', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -433,7 +433,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('components/button');
 
-        $factory->composer('components.button', fn () => true);
+        $factory->composer('components.button', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -442,7 +442,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: foo', Argument::type(Closure::class));
-        $callback = $factory->composer('foo', function () {
+        $callback = $factory->composer('foo', function (): string {
             return 'bar';
         });
         $callback = $callback[0];
@@ -503,7 +503,7 @@ class ViewFactoryTest extends TestCase
 
         $view->expects('name')->returns('name');
 
-        $factory->composer('name', fn () => true);
+        $factory->composer('name', fn (): bool => true);
 
         $factory->getDispatcher()->expects('hasListeners')->returns(true);
         $factory->getDispatcher()->expects('dispatch')->with('composing: name', [$view]);
@@ -947,7 +947,7 @@ class ViewFactoryTest extends TestCase
 
         $data = (new class
         {
-            public function generate()
+            public function generate(): \Generator
             {
                 for ($count = 0; $count < 3; $count++) {
                     yield ['a', 'b'];
@@ -988,7 +988,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
 
-        $factory->addLoop(new LazyCollection(function () {
+        $factory->addLoop(new LazyCollection(function (): void {
             $this->fail('LazyCollection\'s generator should not have been called');
         }));
 
@@ -1031,6 +1031,60 @@ class ViewFactoryTest extends TestCase
         $this->assertTrue($factory->getLoopStack()[0]['even']);
     }
 
+    public function testNestedLoopPreservesParentAndPreviousIterations()
+    {
+        $factory = $this->getFactory();
+        $factory->addLoop(['a', 'b']);
+        $factory->incrementLoopIndices();
+        $first = $factory->getLastLoop();
+        $stack = $factory->getLoopStack();
+
+        $factory->addLoop(['only']);
+        $factory->incrementLoopIndices();
+        $child = $factory->getLastLoop();
+
+        $this->assertSame(2, $child->depth);
+        $this->assertTrue($child->first);
+        $this->assertTrue($child->last);
+        $this->assertSame(0, $child->remaining);
+        $this->assertEquals($first, $child->parent);
+
+        $factory->popLoop();
+        $this->assertEquals($first, $factory->getLastLoop());
+
+        $factory->incrementLoopIndices();
+        $second = $factory->getLastLoop();
+
+        $this->assertSame(2, $second->iteration);
+        $this->assertFalse($second->first);
+        $this->assertTrue($second->last);
+        $this->assertSame(1, $first->iteration);
+        $this->assertSame(1, $child->parent->iteration);
+        $this->assertSame(1, $stack[0]['iteration']);
+
+        $factory->popLoop();
+        $this->assertNull($factory->getLastLoop());
+    }
+
+    public function testLoopCanAdvancePastItsInitialCount()
+    {
+        $factory = $this->getFactory();
+        $items = new ArrayIterator(['a']);
+        $factory->addLoop($items);
+
+        $items->append('b');
+        $loops = [];
+
+        foreach ($items as $item) {
+            $factory->incrementLoopIndices();
+            $loops[] = $factory->getLastLoop();
+        }
+
+        $this->assertTrue($loops[0]->last);
+        $this->assertSame(-1, $loops[1]->remaining);
+        $this->assertFalse($loops[1]->last);
+    }
+
     public function testReachingEndOfLoop()
     {
         $factory = $this->getFactory();
@@ -1064,7 +1118,7 @@ class ViewFactoryTest extends TestCase
     public function testMacro()
     {
         $factory = $this->getFactory();
-        $factory->macro('getFoo', function () {
+        $factory->macro('getFoo', function (): string {
             return 'Hello World';
         });
         $this->assertSame('Hello World', $factory->getFoo());
@@ -1091,12 +1145,12 @@ class ViewFactoryTest extends TestCase
 
 class ViewComposerStub
 {
-    public function compose($view)
+    public function compose($view): string
     {
         return $view.' composed';
     }
 
-    public function doComposer($view)
+    public function doComposer($view): string
     {
         return $view.' do-composed';
     }

@@ -10,6 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 
+use function count;
+use function gettype;
+
 class Exception
 {
     /**
@@ -177,7 +180,7 @@ class Exception
         foreach ($this->frames() as $frame) {
             $isVendor = $frame->isFromVendor();
 
-            if (empty($groups) || $groups[array_key_last($groups)]['is_vendor'] !== $isVendor) {
+            if ($groups === [] || $groups[array_key_last($groups)]['is_vendor'] !== $isVendor) {
                 $groups[] = [
                     'is_vendor' => $isVendor,
                     'frames' => [],

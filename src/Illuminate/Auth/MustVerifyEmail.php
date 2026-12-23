@@ -4,6 +4,8 @@ namespace Illuminate\Auth;
 
 use Illuminate\Auth\Notifications\VerifyEmail;
 
+use function is_null;
+
 trait MustVerifyEmail
 {
     /**

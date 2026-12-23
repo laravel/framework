@@ -53,6 +53,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 use WeakMap;
 
+use function call_user_func;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class Handler implements ExceptionHandlerContract
 {
     use ReflectsClosures;
@@ -122,8 +127,6 @@ class Handler implements ExceptionHandlerContract
 
     /**
      * The exception currently being reported.
-     *
-     * @var \Throwable|null
      */
     protected ?Throwable $currentlyReporting = null;
 
@@ -425,7 +428,6 @@ class Handler implements ExceptionHandlerContract
 
     /**
      * Reports error based on report method on exception or to logger.
-     *
      *
      * @throws \Throwable
      */

@@ -21,6 +21,8 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Terminal;
 use Throwable;
 
+use function is_null;
+use function sprintf;
 use function Termwind\terminal;
 
 #[AsCommand(name: 'queue:work')]
@@ -83,15 +85,11 @@ class WorkCommand extends Command
 
     /**
      * Indicates if the worker's event listeners have been registered.
-     *
-     * @var bool
      */
-    private static $hasRegisteredListeners = false;
+    private static bool $hasRegisteredListeners = false;
 
     /**
      * Create a new queue work command.
-     *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      */
     public function __construct(Worker $worker, Cache $cache)
     {

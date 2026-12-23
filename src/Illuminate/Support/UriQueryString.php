@@ -7,6 +7,9 @@ use Illuminate\Support\Traits\InteractsWithData;
 use League\Uri\QueryString;
 use Stringable;
 
+use function func_get_args;
+use function is_array;
+
 class UriQueryString implements Arrayable, Stringable
 {
     use InteractsWithData;

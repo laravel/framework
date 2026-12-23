@@ -18,6 +18,10 @@ use Symfony\Component\HttpFoundation\StreamedJsonResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class ResponseFactory implements FactoryContract
 {
     use Macroable;
@@ -38,8 +42,6 @@ class ResponseFactory implements FactoryContract
 
     /**
      * Create a new response factory instance.
-     *
-     * @param  \Illuminate\Contracts\View\Factory  $view
      */
     public function __construct(ViewFactory $view, Redirector $redirector)
     {

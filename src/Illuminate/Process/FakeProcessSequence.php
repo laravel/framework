@@ -5,6 +5,10 @@ namespace Illuminate\Process;
 use Illuminate\Contracts\Process\ProcessResult as ProcessResultContract;
 use OutOfBoundsException;
 
+use function count;
+use function is_array;
+use function is_string;
+
 class FakeProcessSequence
 {
     /**
@@ -39,7 +43,6 @@ class FakeProcessSequence
     /**
      * Push a new process result or description onto the sequence.
      *
-     * @param  \Illuminate\Contracts\Process\ProcessResult|\Illuminate\Process\FakeProcessDescription|array|string  $process
      * @return $this
      */
     public function push(ProcessResultContract|FakeProcessDescription|array|string $process)
@@ -52,7 +55,6 @@ class FakeProcessSequence
     /**
      * Make the sequence return a default result when it is empty.
      *
-     * @param  \Illuminate\Contracts\Process\ProcessResult|\Illuminate\Process\FakeProcessDescription|array|string  $process
      * @return $this
      */
     public function whenEmpty(ProcessResultContract|FakeProcessDescription|array|string $process)
@@ -66,7 +68,6 @@ class FakeProcessSequence
     /**
      * Convert the given result into an actual process result or description.
      *
-     * @param  \Illuminate\Contracts\Process\ProcessResult|\Illuminate\Process\FakeProcessDescription|array|string  $process
      * @return \Illuminate\Contracts\Process\ProcessResult|\Illuminate\Process\FakeProcessDescription
      */
     protected function toProcessResult(ProcessResultContract|FakeProcessDescription|array|string $process)

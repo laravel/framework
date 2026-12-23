@@ -7,25 +7,20 @@ use Illuminate\Support\Carbon;
 class ArrayLock extends Lock
 {
     /**
-     * The parent array cache store.
-     *
-     * @var \Illuminate\Cache\ArrayStore
-     */
-    protected $store;
-
-    /**
      * Create a new lock instance.
      *
-     * @param  \Illuminate\Cache\ArrayStore  $store
+     * @param  \Illuminate\Cache\ArrayStore  $store  The parent array cache store.
      * @param  string  $name
      * @param  int  $seconds
      * @param  string|null  $owner
      */
-    public function __construct($store, $name, $seconds, $owner = null)
-    {
+    public function __construct(
+        protected $store,
+        $name,
+        $seconds,
+        $owner = null,
+    ) {
         parent::__construct($name, $seconds, $owner);
-
-        $this->store = $store;
     }
 
     /**

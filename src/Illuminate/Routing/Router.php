@@ -32,6 +32,15 @@ use stdClass;
 use Symfony\Bridge\PsrHttpMessage\Factory\HttpFoundationFactory;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
+use function array_key_exists;
+use function call_user_func;
+use function func_get_args;
+use function in_array;
+use function is_array;
+use function is_object;
+use function is_string;
+use function spl_object_id;
+
 /**
  * @mixin \Illuminate\Routing\RouteRegistrar
  */
@@ -653,6 +662,10 @@ class Router implements BindingRegistrar, RegistrarContract
             return $class;
         }
 
+        if (method_exists($group['controller'], $class)) {
+            return $group['controller'].'@'.$class;
+        }
+
         if (class_exists($class)) {
             return $class;
         }
@@ -827,42 +840,48 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function resolveMiddleware(array $middleware, array $excluded = [])
     {
-        $excluded = $excluded === []
-            ? $excluded
-            : (new Collection($excluded))
-                ->map(fn ($name): array => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
-                ->flatten()
-                ->values()
-                ->all();
+        $excluded = $this->resolveMiddlewareNames($excluded);
+        $middleware = new Collection($this->resolveMiddlewareNames($middleware));
 
-        $middleware = (new Collection($middleware))
-            ->map(fn ($name): array => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
-            ->flatten()
-            ->when(
-                ! empty($excluded),
-                fn ($collection) => $collection->reject(function ($name) use ($excluded) {
-                    if ($name instanceof Closure) {
-                        return false;
-                    }
+        if ($excluded !== []) {
+            $middleware = $middleware->reject(function ($name) use ($excluded) {
+                if ($name instanceof Closure) {
+                    return false;
+                }
 
-                    if (in_array($name, $excluded, true)) {
-                        return true;
-                    }
+                if (in_array($name, $excluded, true)) {
+                    return true;
+                }
 
-                    if (! class_exists($name)) {
-                        return false;
-                    }
+                if (! class_exists($name)) {
+                    return false;
+                }
 
-                    $reflection = new ReflectionClass($name);
+                $reflection = new ReflectionClass($name);
 
-                    return (new Collection($excluded))->contains(
-                        fn ($exclude): bool => class_exists($exclude) && $reflection->isSubclassOf($exclude)
-                    );
-                })
-            )
-            ->values();
+                return array_any($excluded,
+                    fn ($exclude): bool => class_exists($exclude) && $reflection->isSubclassOf($exclude)
+                );
+            })->values();
+        }
 
         return $this->sortMiddleware($middleware);
+    }
+
+    /**
+     * Expand middleware names and groups into a flat list.
+     */
+    private function resolveMiddlewareNames(array $middleware): array
+    {
+        $resolved = [];
+
+        foreach ($middleware as $name) {
+            $names = MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups);
+
+            array_push($resolved, ...(array) $names);
+        }
+
+        return $resolved;
     }
 
     /**
@@ -1262,6 +1281,8 @@ class Router implements BindingRegistrar, RegistrarContract
      * Get the currently dispatched route instance.
      *
      * @return \Illuminate\Routing\Route|null
+     *
+     * @deprecated Use the `current()` method instead.
      */
     public function getCurrentRoute()
     {
@@ -1439,7 +1460,7 @@ class Router implements BindingRegistrar, RegistrarContract
         $result = [];
 
         foreach ($middleware as $value) {
-            $key = \is_object($value) ? \spl_object_id($value) : $value;
+            $key = is_object($value) ? spl_object_id($value) : $value;
 
             if (! isset($seen[$key])) {
                 $seen[$key] = true;

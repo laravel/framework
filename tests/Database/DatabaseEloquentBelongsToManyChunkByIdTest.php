@@ -26,22 +26,20 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
         });
 
-        $this->schema()->create('articles', function ($table) {
+        $this->schema()->create('articles', function ($table): void {
             $table->increments('id');
             $table->string('title');
         });
 
-        $this->schema()->create('article_user', function ($table) {
+        $this->schema()->create('article_user', function ($table): void {
             $table->increments('id');
             $table->integer('article_id')->unsigned();
             $table->foreign('article_id')->references('id')->on('articles');
@@ -50,14 +48,14 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
         });
     }
 
-    public function testBelongsToChunkById()
+    public function testBelongsToChunkById(): void
     {
         $this->seedData();
 
         $user = BelongsToManyChunkByIdTestTestUser::query()->first();
         $i = 0;
 
-        $user->articles()->chunkById(1, function (Collection $collection) use (&$i) {
+        $user->articles()->chunkById(1, function (Collection $collection) use (&$i): void {
             $i++;
             $this->assertEquals($i, $collection->first()->id);
         });
@@ -65,14 +63,14 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
         $this->assertSame(3, $i);
     }
 
-    public function testBelongsToChunkByIdDesc()
+    public function testBelongsToChunkByIdDesc(): void
     {
         $this->seedData();
 
         $user = BelongsToManyChunkByIdTestTestUser::query()->first();
         $i = 0;
 
-        $user->articles()->chunkByIdDesc(1, function (Collection $collection) use (&$i) {
+        $user->articles()->chunkByIdDesc(1, function (Collection $collection) use (&$i): void {
             $this->assertEquals(3 - $i, $collection->first()->id);
             $i++;
         });
@@ -93,7 +91,7 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         $user = BelongsToManyChunkByIdTestTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         BelongsToManyChunkByIdTestTestArticle::query()->insert([

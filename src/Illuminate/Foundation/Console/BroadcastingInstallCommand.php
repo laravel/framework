@@ -17,6 +17,7 @@ use function Laravel\Prompts\note;
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
+use function strlen;
 
 #[AsCommand(name: 'install:broadcasting')]
 class BroadcastingInstallCommand extends Command
@@ -51,7 +52,7 @@ class BroadcastingInstallCommand extends Command
      *
      * @var string|null
      */
-    protected $driver = null;
+    protected $driver;
 
     /**
      * The Composer packages required by each broadcasting driver.

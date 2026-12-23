@@ -4,6 +4,10 @@ namespace Illuminate\Redis\Connections;
 
 use InvalidArgumentException;
 
+use function func_get_args;
+use function in_array;
+use function is_string;
+
 class PhpRedisClusterConnection extends PhpRedisConnection
 {
     /**
@@ -89,7 +93,7 @@ class PhpRedisClusterConnection extends PhpRedisConnection
                 $remainingMasters = array_filter($masters, fn ($master): bool => ! in_array($master, $scanned, true));
 
                 // Preserve the caller's null or zero sentinel so existing scan loops terminate...
-                if ($node === null && empty($remainingMasters)) {
+                if ($node === null && $remainingMasters === []) {
                     return [$initialCursor, $result];
                 }
 

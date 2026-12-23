@@ -5,6 +5,8 @@ namespace Illuminate\Foundation\Exceptions;
 use Illuminate\Support\Traits\ReflectsClosures;
 use Throwable;
 
+use function call_user_func;
+
 class ReportableHandler
 {
     use ReflectsClosures;

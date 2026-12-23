@@ -25,7 +25,17 @@ use PDO;
 use PDOStatement;
 use RuntimeException;
 
+use function call_user_func;
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_bool;
+use function is_callable;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_resource;
+use function is_string;
 
 class Connection implements ConnectionInterface
 {
@@ -236,7 +246,7 @@ class Connection implements ConnectionInterface
      *
      * @var null|'read'|'write'|'direct'
      */
-    protected $latestPdoTypeRetrieved = null;
+    protected $latestPdoTypeRetrieved;
 
     /**
      * Create a new database connection instance.
@@ -755,11 +765,7 @@ class Connection implements ConnectionInterface
             $statement->bindValue(
                 is_string($key) ? $key : $key + 1,
                 $value,
-                match (true) {
-                    is_int($value) => PDO::PARAM_INT,
-                    is_resource($value) => PDO::PARAM_LOB,
-                    default => PDO::PARAM_STR
-                },
+                is_int($value) ? PDO::PARAM_INT : (is_resource($value) ? PDO::PARAM_LOB : PDO::PARAM_STR),
             );
         }
     }
@@ -2017,8 +2023,6 @@ class Connection implements ConnectionInterface
 
     /**
      * Prepare the instance for cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

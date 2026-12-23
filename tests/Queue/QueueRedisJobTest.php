@@ -59,7 +59,7 @@ class RedisJobTestHandler
 {
     public array $fired = [];
 
-    public function fire($job, array $data)
+    public function fire($job, array $data): void
     {
         $this->fired[] = [$job, $data];
     }

@@ -16,6 +16,8 @@ use ReflectionClass;
 use SessionHandlerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
+use function count;
+
 class SessionStoreTest extends TestCase
 {
     use VerifiesDoubles;
@@ -674,11 +676,11 @@ class SessionStoreTest extends TestCase
     {
         $session = $this->getSession();
 
-        $result = $session->remember(SessionTestKey::User, fn () => 'Taylor');
+        $result = $session->remember(SessionTestKey::User, fn (): string => 'Taylor');
 
         $this->assertSame('Taylor', $result);
         $this->assertSame('Taylor', $session->get('user'));
-        $this->assertSame('Taylor', $session->remember(SessionTestKey::User, fn () => 'Otwell'));
+        $this->assertSame('Taylor', $session->remember(SessionTestKey::User, fn (): string => 'Otwell'));
     }
 
     public function testBackedEnumKeyPush()
@@ -737,7 +739,7 @@ class SessionStoreTest extends TestCase
     public function testRememberMethodCallsPutAndReturnsDefault()
     {
         $session = $this->getSession();
-        $result = $session->remember('foo', function () {
+        $result = $session->remember('foo', function (): string {
             return 'bar';
         });
         $this->assertSame('bar', $session->get('foo'));
@@ -748,7 +750,7 @@ class SessionStoreTest extends TestCase
     {
         $session = $this->getSession();
         $session->put('key', 'foo');
-        $result = $session->remember('key', function () {
+        $result = $session->remember('key', function (): string {
             return 'bar';
         });
         $this->assertSame('foo', $session->get('key'));
@@ -844,7 +846,7 @@ class SessionStoreTest extends TestCase
 
     public function testItIsMacroable()
     {
-        $this->getSession()->macro('foo', function () {
+        $this->getSession()->macro('foo', function (): string {
             return 'macroable';
         });
 

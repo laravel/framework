@@ -30,7 +30,10 @@ use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransportFactory;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
 
+use function call_user_func;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 /**
  * @mixin \Illuminate\Mail\Mailer

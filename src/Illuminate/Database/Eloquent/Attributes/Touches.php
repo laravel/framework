@@ -4,6 +4,8 @@ namespace Illuminate\Database\Eloquent\Attributes;
 
 use Attribute;
 
+use function is_array;
+
 #[Attribute(Attribute::TARGET_CLASS)]
 class Touches
 {

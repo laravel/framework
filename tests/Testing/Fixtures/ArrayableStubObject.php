@@ -10,7 +10,7 @@ class ArrayableStubObject implements Arrayable
     {
     }
 
-    public static function make($data = [])
+    public static function make($data = []): self
     {
         return new self($data);
     }

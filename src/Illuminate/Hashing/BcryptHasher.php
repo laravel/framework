@@ -7,6 +7,10 @@ use Illuminate\Contracts\Hashing\Hasher as HasherContract;
 use InvalidArgumentException;
 use RuntimeException;
 
+use function is_int;
+use function is_null;
+use function strlen;
+
 class BcryptHasher extends AbstractHasher implements HasherContract
 {
     /**
@@ -136,11 +140,7 @@ class BcryptHasher extends AbstractHasher implements HasherContract
             return false;
         }
 
-        if ($options['cost'] > $this->rounds) {
-            return false;
-        }
-
-        return true;
+        return $options['cost'] <= $this->rounds;
     }
 
     /**

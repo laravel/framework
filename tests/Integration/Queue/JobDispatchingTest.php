@@ -21,7 +21,7 @@ class JobDispatchingTest extends QueueTestCase
 {
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             Job::$ran = false;
             Job::$value = null;
         });
@@ -29,7 +29,7 @@ class JobDispatchingTest extends QueueTestCase
         parent::setUp();
     }
 
-    public function testJobCanUseCustomMethodsAfterDispatch()
+    public function testJobCanUseCustomMethodsAfterDispatch(): void
     {
         Job::dispatch('test')->replaceValue('new-test');
 
@@ -39,7 +39,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('new-test', Job::$value);
     }
 
-    public function testDispatchesConditionallyWithBoolean()
+    public function testDispatchesConditionallyWithBoolean(): void
     {
         Job::dispatchIf(false, 'test')->replaceValue('new-test');
 
@@ -56,22 +56,22 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('new-test', Job::$value);
     }
 
-    public function testDispatchesConditionallyWithClosure()
+    public function testDispatchesConditionallyWithClosure(): void
     {
-        Job::dispatchIf(fn ($job) => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
+        Job::dispatchIf(fn ($job): int => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
         $this->assertFalse(Job::$ran);
 
-        Job::dispatchIf(fn ($job) => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
+        Job::dispatchIf(fn ($job): int => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
         $this->assertTrue(Job::$ran);
     }
 
-    public function testDoesNotDispatchConditionallyWithBoolean()
+    public function testDoesNotDispatchConditionallyWithBoolean(): void
     {
         Job::dispatchUnless(true, 'test')->replaceValue('new-test');
 
@@ -88,22 +88,22 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('new-test', Job::$value);
     }
 
-    public function testDoesNotDispatchConditionallyWithClosure()
+    public function testDoesNotDispatchConditionallyWithClosure(): void
     {
-        Job::dispatchUnless(fn ($job) => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
+        Job::dispatchUnless(fn ($job): int => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
         $this->assertFalse(Job::$ran);
 
-        Job::dispatchUnless(fn ($job) => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
+        Job::dispatchUnless(fn ($job): int => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
         $this->assertTrue(Job::$ran);
     }
 
-    public function testUniqueJobLockIsReleasedForJobDispatchedAfterResponse()
+    public function testUniqueJobLockIsReleasedForJobDispatchedAfterResponse(): void
     {
         // get initial terminatingCallbacks
         $terminatingCallbacksReflectionProperty = (new \ReflectionObject($this->app))->getProperty('terminatingCallbacks');
@@ -140,19 +140,19 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertFalse(UniqueJob::$ran);
     }
 
-    public function testQueueMayBeNullForJobQueueingAndJobQueuedEvent()
+    public function testQueueMayBeNullForJobQueueingAndJobQueuedEvent(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueueing $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueueing $e) use (&$events): void {
             $events[] = $e;
         });
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
         MyTestDispatchableJob::dispatch();
-        dispatch(function () {
+        dispatch(function (): void {
             //
         });
 
@@ -167,15 +167,15 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertNull($events[3]->queue);
     }
 
-    public function testQueuedClosureCanBeNamed()
+    public function testQueuedClosureCanBeNamed(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
-        dispatch(function () {
+        dispatch(function (): void {
             //
         })->name('custom name');
 
@@ -185,7 +185,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertStringContainsString('custom name', $events[0]->job->displayName());
     }
 
-    public function testCanDisableDispatchingAfterResponse()
+    public function testCanDisableDispatchingAfterResponse(): void
     {
         Job::dispatchAfterResponse('test');
 
@@ -216,14 +216,14 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertTrue(Job::$ran);
     }
 
-    public function testQueueAttributeWithEnumNormalizesToStringInJobQueuedEvent()
+    public function testQueueAttributeWithEnumNormalizesToStringInJobQueuedEvent(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueueing $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueueing $e) use (&$events): void {
             $events[] = $e;
         });
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
@@ -236,11 +236,11 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('default', $events[1]->queue);
     }
 
-    public function testQueueAttributeOnTraitIsResolved()
+    public function testQueueAttributeOnTraitIsResolved(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
@@ -250,11 +250,11 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('notifications', $events[0]->queue);
     }
 
-    public function testClassQueueAttributeTakesPrecedenceOverTrait()
+    public function testClassQueueAttributeTakesPrecedenceOverTrait(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
@@ -278,21 +278,21 @@ class Job implements ShouldQueue
     use Dispatchable, Queueable;
 
     public static $ran = false;
-    public static $usedQueue = null;
-    public static $usedConnection = null;
-    public static $value = null;
+    public static $usedQueue;
+    public static $usedConnection;
+    public static $value;
 
     public function __construct($value)
     {
         static::$value = $value;
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
     }
 
-    public function replaceValue($value)
+    public function replaceValue($value): void
     {
         static::$value = $value;
     }

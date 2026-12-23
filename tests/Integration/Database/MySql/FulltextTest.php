@@ -12,9 +12,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('pdo_mysql')]
 class FulltextTest extends MySqlTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('articles', function (Blueprint $table) {
+        Schema::create('articles', function (Blueprint $table): void {
             $table->id('id');
             $table->string('title', 200);
             $table->text('body');
@@ -22,7 +22,7 @@ class FulltextTest extends MySqlTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('articles');
     }
@@ -42,7 +42,7 @@ class FulltextTest extends MySqlTestCase
     }
 
     /** @link https://dev.mysql.com/doc/refman/8.0/en/fulltext-natural-language.html */
-    public function testWhereFulltext()
+    public function testWhereFulltext(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], 'database')->get();
 
@@ -52,7 +52,7 @@ class FulltextTest extends MySqlTestCase
     }
 
     /** @link https://dev.mysql.com/doc/refman/8.0/en/fulltext-boolean.html */
-    public function testWhereFulltextWithBooleanMode()
+    public function testWhereFulltextWithBooleanMode(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], '+MySQL -YourSQL', ['mode' => 'boolean'])->get();
 
@@ -60,7 +60,7 @@ class FulltextTest extends MySqlTestCase
     }
 
     /** @link https://dev.mysql.com/doc/refman/8.0/en/fulltext-query-expansion.html */
-    public function testWhereFulltextWithExpandedQuery()
+    public function testWhereFulltextWithExpandedQuery(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], 'database', ['expanded' => true])->get();
 

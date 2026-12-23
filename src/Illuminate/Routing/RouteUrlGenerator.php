@@ -8,7 +8,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Stringable;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_null;
+use function is_string;
 
 class RouteUrlGenerator
 {
@@ -207,7 +210,7 @@ class RouteUrlGenerator
         }
 
         // Match positional parameters to the route parameters that didn't have a value in order...
-        if (count($parameters) == count($requiredRouteParametersWithoutDefaultsOrNamedParameters)) {
+        if (count($parameters) === count($requiredRouteParametersWithoutDefaultsOrNamedParameters)) {
             foreach (array_reverse($requiredRouteParametersWithoutDefaultsOrNamedParameters) as $name) {
                 if (count($parameters) === 0) {
                     break;
@@ -436,7 +439,7 @@ class RouteUrlGenerator
      */
     protected function getStringParameters(array $parameters)
     {
-        return array_filter($parameters, 'is_string', ARRAY_FILTER_USE_KEY);
+        return array_filter($parameters, is_string(...), ARRAY_FILTER_USE_KEY);
     }
 
     /**
@@ -446,7 +449,7 @@ class RouteUrlGenerator
      */
     protected function getNumericParameters(array $parameters)
     {
-        return array_filter($parameters, 'is_numeric', ARRAY_FILTER_USE_KEY);
+        return array_filter($parameters, is_numeric(...), ARRAY_FILTER_USE_KEY);
     }
 
     /**

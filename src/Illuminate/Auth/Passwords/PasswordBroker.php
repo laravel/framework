@@ -12,6 +12,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Timebox;
 use UnexpectedValueException;
 
+use function is_null;
+
 class PasswordBroker implements PasswordBrokerContract
 {
     /**

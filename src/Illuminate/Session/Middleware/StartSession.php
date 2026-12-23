@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Date;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
+use function call_user_func;
+use function is_null;
+
 class StartSession
 {
     /**

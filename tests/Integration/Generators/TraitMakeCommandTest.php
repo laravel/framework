@@ -6,7 +6,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 class TraitMakeCommandTest extends TestCase
 {
-    public function testItCanGenerateTraitFile()
+    public function testItCanGenerateTraitFile(): void
     {
         $this->artisan('make:trait', ['name' => 'FooTrait'])
             ->assertExitCode(0);
@@ -17,7 +17,7 @@ class TraitMakeCommandTest extends TestCase
         ], 'app/FooTrait.php');
     }
 
-    public function testItCanGenerateTraitFileWhenTraitsFolderExists()
+    public function testItCanGenerateTraitFileWhenTraitsFolderExists(): void
     {
         $traitsFolderPath = app_path('Traits');
 
@@ -37,7 +37,7 @@ class TraitMakeCommandTest extends TestCase
         $files->deleteDirectory($traitsFolderPath);
     }
 
-    public function testItCanGenerateTraitFileWhenConcernsFolderExists()
+    public function testItCanGenerateTraitFileWhenConcernsFolderExists(): void
     {
         $traitsFolderPath = app_path('Concerns');
 

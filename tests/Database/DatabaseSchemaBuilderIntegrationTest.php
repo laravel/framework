@@ -38,11 +38,11 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function testHasColumnWithTablePrefix()
+    public function testHasColumnWithTablePrefix(): void
     {
         $this->db::connection()->setTablePrefix('test_');
 
-        $this->db::connection()->getSchemaBuilder()->create('table1', function (Blueprint $table) {
+        $this->db::connection()->getSchemaBuilder()->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name');
         });
@@ -50,7 +50,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertTrue($this->db::connection()->getSchemaBuilder()->hasColumn('table1', 'name'));
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexDisabled()
+    public function testHasColumnAndIndexWithPrefixIndexDisabled(): void
     {
         $this->db->addConnection([
             'driver' => 'sqlite',
@@ -59,7 +59,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
             'prefix_indexes' => false,
         ]);
 
-        $this->schemaBuilder()->create('table1', function (Blueprint $table) {
+        $this->schemaBuilder()->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name')->index();
         });
@@ -67,7 +67,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertTrue($this->schemaBuilder()->hasIndex('table1', 'table1_name_index'));
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexEnabled()
+    public function testHasColumnAndIndexWithPrefixIndexEnabled(): void
     {
         $this->db->addConnection([
             'driver' => 'sqlite',
@@ -76,7 +76,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
             'prefix_indexes' => true,
         ]);
 
-        $this->schemaBuilder()->create('table1', function (Blueprint $table) {
+        $this->schemaBuilder()->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name')->index();
         });
@@ -84,13 +84,13 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertTrue($this->schemaBuilder()->hasIndex('table1', 'example_table1_name_index'));
     }
 
-    public function testHasForeignKeyWithSQLiteForeignKeys()
+    public function testHasForeignKeyWithSQLiteForeignKeys(): void
     {
-        $this->schemaBuilder()->create('users', function (Blueprint $table) {
+        $this->schemaBuilder()->create('users', function (Blueprint $table): void {
             $table->id();
         });
 
-        $this->schemaBuilder()->create('posts', function (Blueprint $table) {
+        $this->schemaBuilder()->create('posts', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('user_id');
             $table->foreign('user_id', 'posts_user_id_foreign')->references('id')->on('users');
@@ -100,7 +100,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertFalse($this->schemaBuilder()->hasForeignKey('posts', ['missing_id']));
     }
 
-    public function testHasForeignKeyCanMatchForeignKeyNamesAndColumns()
+    public function testHasForeignKeyCanMatchForeignKeyNamesAndColumns(): void
     {
         $builder = new ForeignKeySchemaBuilderStub([
             [
@@ -115,11 +115,11 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertFalse($builder->hasForeignKey('posts', ['missing_id']));
     }
 
-    public function testDropColumnWithTablePrefix()
+    public function testDropColumnWithTablePrefix(): void
     {
         $this->db::connection()->setTablePrefix('test_');
 
-        $this->schemaBuilder()->create('pandemic_table', function (Blueprint $table) {
+        $this->schemaBuilder()->create('pandemic_table', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('stay_home');
             $table->string('covid19');
@@ -151,7 +151,7 @@ class ForeignKeySchemaBuilderStub extends Builder
         //
     }
 
-    public function getForeignKeys($table)
+    public function getForeignKeys($table): array
     {
         return $this->foreignKeys;
     }

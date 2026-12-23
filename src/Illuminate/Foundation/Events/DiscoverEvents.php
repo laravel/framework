@@ -13,6 +13,8 @@ use ReflectionMethod;
 use SplFileInfo;
 use Symfony\Component\Finder\Finder;
 
+use function call_user_func;
+
 class DiscoverEvents
 {
     /**

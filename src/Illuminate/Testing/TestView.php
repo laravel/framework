@@ -13,6 +13,10 @@ use Illuminate\Testing\Constraints\SeeInOrder;
 use Illuminate\View\View;
 use Stringable;
 
+use function is_array;
+use function is_int;
+use function is_null;
+
 class TestView implements Stringable
 {
     use Macroable;

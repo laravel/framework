@@ -6,7 +6,9 @@ use Illuminate\Console\Application;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
 use function Laravel\Prompts\select;
+use function sprintf;
 
 #[AsCommand(name: 'schedule:test')]
 class ScheduleTestCommand extends Command
@@ -42,7 +44,7 @@ class ScheduleTestCommand extends Command
             $commandNames[] = $command->command ?? $command->getSummaryForDisplay();
         }
 
-        if (empty($commandNames)) {
+        if ($commandNames === []) {
             return $this->components->info('No scheduled commands have been defined.');
         }
 

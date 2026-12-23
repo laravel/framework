@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
 {
-    public function testMailIsSent()
+    public function testMailIsSent(): void
     {
         $notifiable = (new AnonymousNotifiable)
             ->route('testchannel', 'enzo')
@@ -26,7 +26,7 @@ class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
         ], $_SERVER['__notifiable.route']);
     }
 
-    public function testAnonymousNotifiableWithMultipleRoutes()
+    public function testAnonymousNotifiableWithMultipleRoutes(): void
     {
         $_SERVER['__notifiable.route'] = [];
 
@@ -40,7 +40,7 @@ class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
         ], $_SERVER['__notifiable.route']);
     }
 
-    public function testFaking()
+    public function testFaking(): void
     {
         $fake = NotificationFacade::fake();
 
@@ -56,7 +56,7 @@ class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
         );
 
         NotificationFacade::assertSentTo(new AnonymousNotifiable, TestMailNotificationForAnonymousNotifiable::class,
-            function ($notification, $channels, $notifiable, $locale) {
+            function ($notification, $channels, $notifiable, $locale): bool {
                 return $notifiable->routes['testchannel'] === 'enzo' &&
                     $notifiable->routes['anothertestchannel'] === 'enzo@deepblue.com' &&
                     $locale === 'it';
@@ -67,7 +67,7 @@ class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
 
 class TestMailNotificationForAnonymousNotifiable extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [TestCustomChannel::class, AnotherTestCustomChannel::class];
     }
@@ -75,7 +75,7 @@ class TestMailNotificationForAnonymousNotifiable extends Notification
 
 class TestCustomChannel
 {
-    public function send($notifiable, $notification)
+    public function send($notifiable, $notification): void
     {
         $_SERVER['__notifiable.route'][] = $notifiable->routeNotificationFor('testchannel');
     }
@@ -83,7 +83,7 @@ class TestCustomChannel
 
 class AnotherTestCustomChannel
 {
-    public function send($notifiable, $notification)
+    public function send($notifiable, $notification): void
     {
         $_SERVER['__notifiable.route'][] = $notifiable->routeNotificationFor('anothertestchannel');
     }

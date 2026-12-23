@@ -52,7 +52,7 @@ class RouteCacheCommandTest extends TestCase
 
         $this->artisan('route:cache')->assertSuccessful();
 
-        $route = collect(Route::getRoutes())->first(fn ($route) => $route->uri() === 'posts');
+        $route = collect(Route::getRoutes())->first(fn ($route): bool => $route->uri() === 'posts');
 
         $this->assertNotNull($route, 'The registered route is no longer reachable through the route facade.');
         $this->assertInstanceOf(RouteCacheCommandTestController::class, $route->getController());
@@ -66,7 +66,7 @@ class RouteCacheCommandTest extends TestCase
         {
             protected function getFreshApplicationRoutes()
             {
-                return tap(new RouteCollection, function ($routes) {
+                return tap(new RouteCollection, function ($routes): void {
                     $routes->add(new RoutingRoute('GET', 'posts', [RouteCacheCommandTestController::class, 'index']));
                 });
             }
@@ -81,11 +81,41 @@ class RouteCacheCommandTest extends TestCase
         $files->received('replace')->times(1)->with($this->app->getCachedRoutesPath(), Argument::type('string'));
         $files->received('put')->never();
     }
+
+    public function testCommandsExtendingRouteCacheCommandCanStillBuildTheCacheFile(): void
+    {
+        $this->app->instance(RouteCacheCommand::class, new class(new Filesystem) extends RouteCacheCommand
+        {
+            protected function buildRouteCacheFile(RouteCollection $routes)
+            {
+                return parent::buildRouteCacheFile($routes);
+            }
+        });
+
+        $this->artisan('route:cache')->assertSuccessful();
+    }
+
+    public function testCompiledRoutesCanBeCached(): void
+    {
+        $this->app->instance(RouteCacheCommand::class, new class(new Filesystem) extends RouteCacheCommand
+        {
+            protected function getFreshApplicationRoutes()
+            {
+                return tap(new RouteCollection, function ($routes): void {
+                    $routes->add(new RoutingRoute('GET', 'posts', [RouteCacheCommandTestController::class, 'index']));
+                })->toCompiledRouteCollection($this->laravel['router'], $this->laravel);
+            }
+        });
+
+        $this->artisan('route:cache')->assertSuccessful();
+
+        $this->assertStringContainsString('posts', file_get_contents($this->app->getCachedRoutesPath()));
+    }
 }
 
 class RouteCacheCommandTestController extends Controller
 {
-    public function index()
+    public function index(): string
     {
         return 'ok';
     }

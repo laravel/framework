@@ -8,6 +8,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Macroable;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function count;
+use function is_array;
+use function is_null;
+
 class Factory
 {
     use Macroable {
@@ -119,7 +123,6 @@ class Factory
     /**
      * Record the given process if processes should be recorded.
      *
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      * @return $this
      */
     public function recordIfRecording(PendingProcess $process, ProcessResultContract $result)
@@ -134,7 +137,6 @@ class Factory
     /**
      * Record the given process.
      *
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      * @return $this
      */
     public function record(PendingProcess $process, ProcessResultContract $result)

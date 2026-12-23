@@ -11,7 +11,7 @@ use Traversable;
 
 class TestArrayableObject implements Arrayable
 {
-    public function toArray()
+    public function toArray(): array
     {
         return ['foo' => 'bar'];
     }
@@ -19,7 +19,7 @@ class TestArrayableObject implements Arrayable
 
 class TestJsonableObject implements Jsonable
 {
-    public function toJson($options = 0)
+    public function toJson($options = 0): string
     {
         return '{"foo":"bar"}';
     }

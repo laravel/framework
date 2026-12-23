@@ -593,7 +593,7 @@ if (! function_exists('method_field')) {
      */
     function method_field($method): HtmlString
     {
-        return new HtmlString('<input type="hidden" name="_method" value="'.$method.'">');
+        return new HtmlString('<input type="hidden" name="_method" value="'.e($method, false).'">');
     }
 }
 

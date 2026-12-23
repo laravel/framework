@@ -9,6 +9,8 @@ use Illuminate\Console\Scheduling\ScheduleTestCommand;
 use Illuminate\Support\Carbon;
 use Orchestra\Testbench\TestCase;
 
+use function sprintf;
+
 class ScheduleTestCommandTest extends TestCase
 {
     public $schedule;
@@ -22,14 +24,14 @@ class ScheduleTestCommandTest extends TestCase
         $this->schedule = $this->app->make(Schedule::class);
     }
 
-    public function testRunNoDefinedCommands()
+    public function testRunNoDefinedCommands(): void
     {
         $this->artisan(ScheduleTestCommand::class)
             ->assertSuccessful()
             ->expectsOutputToContain('No scheduled commands have been defined.');
     }
 
-    public function testRunNoMatchingCommand()
+    public function testRunNoMatchingCommand(): void
     {
         $this->schedule->command(BarCommandStub::class);
 
@@ -38,11 +40,11 @@ class ScheduleTestCommandTest extends TestCase
             ->expectsOutputToContain('No matching scheduled command found.');
     }
 
-    public function testRunUsingNameOption()
+    public function testRunUsingNameOption(): void
     {
         $this->schedule->command(BarCommandStub::class)->name('bar-command');
         $this->schedule->job(BarJobStub::class);
-        $this->schedule->call(fn () => true)->name('callback');
+        $this->schedule->call(fn (): bool => true)->name('callback');
 
         $expectedOutput = windows_os()
             ? 'Running ["artisan" bar:command]'
@@ -61,11 +63,11 @@ class ScheduleTestCommandTest extends TestCase
             ->expectsOutputToContain('Running [callback]');
     }
 
-    public function testRunUsingChoices()
+    public function testRunUsingChoices(): void
     {
         $this->schedule->command(BarCommandStub::class)->name('bar-command');
         $this->schedule->job(BarJobStub::class);
-        $this->schedule->call(fn () => true)->name('callback');
+        $this->schedule->call(fn (): bool => true)->name('callback');
 
         $this->artisan(ScheduleTestCommand::class)
             ->assertSuccessful()
@@ -88,7 +90,7 @@ class BarCommandStub extends Command
 
 class BarJobStub
 {
-    public function __invoke()
+    public function __invoke(): void
     {
         // ..
     }

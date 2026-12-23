@@ -12,6 +12,12 @@ use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
 
+use function call_user_func;
+use function count;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class File implements Rule, DataAwareRule, ValidatorAwareRule
 {
     use Conditionable, Macroable;
@@ -35,21 +41,21 @@ class File implements Rule, DataAwareRule, ValidatorAwareRule
      *
      * @var null|int|float
      */
-    protected $minimumFileSize = null;
+    protected $minimumFileSize;
 
     /**
      * The maximum size in kilobytes that the file can be.
      *
      * @var null|int|float
      */
-    protected $maximumFileSize = null;
+    protected $maximumFileSize;
 
     /**
      * The required file encoding.
      *
      * @var string|null
      */
-    protected $encoding = null;
+    protected $encoding;
 
     /**
      * An array of custom rules that will be merged into the validation rules.
@@ -245,7 +251,7 @@ class File implements Rule, DataAwareRule, ValidatorAwareRule
         $value = (float) $size;
 
         return round(match (true) {
-            Str::endsWith($size, 'kb') => $value * 1,
+            Str::endsWith($size, 'kb') => $value,
             Str::endsWith($size, 'mb') => $value * 1_000,
             Str::endsWith($size, 'gb') => $value * 1_000_000,
             Str::endsWith($size, 'tb') => $value * 1_000_000_000,

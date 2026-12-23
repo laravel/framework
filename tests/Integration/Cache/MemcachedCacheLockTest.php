@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('memcached')]
 class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
 {
-    public function testMemcachedLocksCanBeAcquiredAndReleased()
+    public function testMemcachedLocksCanBeAcquiredAndReleased(): void
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
         $this->assertTrue(Cache::store('memcached')->lock('foo', 10)->get());
@@ -20,10 +20,10 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
         Cache::store('memcached')->lock('foo')->forceRelease();
     }
 
-    public function testMemcachedLocksCanBlockForSeconds()
+    public function testMemcachedLocksCanBlockForSeconds(): void
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
-        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function () {
+        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function (): string {
             return 'taylor';
         }));
 
@@ -31,26 +31,26 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
         $this->assertTrue(Cache::store('memcached')->lock('foo', 10)->block(1));
     }
 
-    public function testLocksCanRunCallbacks()
+    public function testLocksCanRunCallbacks(): void
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
-        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->get(function () {
+        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->get(function (): string {
             return 'taylor';
         }));
     }
 
-    public function testLocksThrowTimeoutIfBlockExpires()
+    public function testLocksThrowTimeoutIfBlockExpires(): void
     {
         $this->expectException(LockTimeoutException::class);
 
         Cache::store('memcached')->lock('foo')->release();
         Cache::store('memcached')->lock('foo', 5)->get();
-        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function () {
+        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function (): string {
             return 'taylor';
         }));
     }
 
-    public function testConcurrentMemcachedLocksAreReleasedSafely()
+    public function testConcurrentMemcachedLocksAreReleasedSafely(): void
     {
         Cache::store('memcached')->lock('bar')->forceRelease();
 
@@ -66,7 +66,7 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
         $this->assertTrue(Cache::store('memcached')->has('bar'));
     }
 
-    public function testMemcachedLocksCanBeReleasedUsingOwnerToken()
+    public function testMemcachedLocksCanBeReleasedUsingOwnerToken(): void
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
 
@@ -80,7 +80,7 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
         $this->assertTrue(Cache::store('memcached')->lock('foo')->get());
     }
 
-    public function testOwnerStatusCanBeCheckedAfterRestoringLock()
+    public function testOwnerStatusCanBeCheckedAfterRestoringLock(): void
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
 
@@ -92,7 +92,7 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
         $this->assertTrue($secondLock->isOwnedByCurrentProcess());
     }
 
-    public function testIsLocked()
+    public function testIsLocked(): void
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
 
@@ -106,7 +106,7 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
         $this->assertFalse($lock->isLocked());
     }
 
-    public function testOtherOwnerDoesNotOwnLockAfterRestore()
+    public function testOtherOwnerDoesNotOwnLockAfterRestore(): void
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
 

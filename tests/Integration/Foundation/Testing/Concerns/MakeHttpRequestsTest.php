@@ -11,15 +11,15 @@ use Orchestra\Testbench\TestCase;
 class MakeHttpRequestsTest extends TestCase
 {
     /** {@inheritDoc} */
-    protected function defineWebRoutes($router)
+    protected function defineWebRoutes($router): void
     {
-        $router->get('decode', fn (Request $request) => [
+        $router->get('decode', fn (Request $request): array => [
             'url' => $request->fullUrl(),
             'query' => $request->query(),
         ]);
     }
 
-    public function test_it_can_use_uri_to_make_request()
+    public function test_it_can_use_uri_to_make_request(): void
     {
         $this->getJson(Uri::of('decode')->withQuery(['editing' => true, 'editMode' => 'create', 'search' => 'Laravel']))
             ->assertSuccessful()

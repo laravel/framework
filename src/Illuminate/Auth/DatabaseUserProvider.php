@@ -9,6 +9,9 @@ use Illuminate\Contracts\Hashing\Hasher as HasherContract;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\ConnectionInterface;
 
+use function is_array;
+use function is_null;
+
 class DatabaseUserProvider implements UserProvider
 {
     /**
@@ -96,7 +99,7 @@ class DatabaseUserProvider implements UserProvider
             ARRAY_FILTER_USE_KEY
         );
 
-        if (empty($credentials)) {
+        if ($credentials === []) {
             return;
         }
 

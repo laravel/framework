@@ -11,7 +11,7 @@ class PostResource extends JsonResource
         return ['id' => $this->id, 'title' => $this->title, 'custom' => true];
     }
 
-    public function withResponse($request, $response)
+    public function withResponse($request, $response): void
     {
         $response->header('X-Resource', 'True');
     }

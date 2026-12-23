@@ -13,6 +13,10 @@ use PHPUnit\Framework\Assert as PHPUnit;
 use PHPUnit\Framework\ExpectationFailedException;
 use Throwable;
 
+use function in_array;
+use function is_string;
+use function sprintf;
+
 /**
  * @mixin \Illuminate\Foundation\Exceptions\Handler
  */

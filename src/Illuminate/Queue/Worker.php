@@ -30,6 +30,11 @@ use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Support\Carbon;
 use Throwable;
 
+use function call_user_func;
+use function extension_loaded;
+use function ini_get;
+use function is_null;
+
 class Worker
 {
     use DetectsLostConnections;
@@ -106,7 +111,7 @@ class Worker
      *
      * @var \Illuminate\Contracts\Queue\Job|null
      */
-    public $currentJob = null;
+    public $currentJob;
 
     /**
      * Indicates if the worker should exit.
@@ -215,8 +220,6 @@ class Worker
 
     /**
      * Create a new queue worker.
-     *
-     * @param  \Illuminate\Contracts\Queue\Factory  $manager
      */
     public function __construct(
         QueueManager $manager,
@@ -1160,7 +1163,6 @@ class Worker
     /**
      * Set the cache repository implementation.
      *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      * @return $this
      */
     public function setCache(CacheContract $cache)
@@ -1234,7 +1236,6 @@ class Worker
     /**
      * Set the queue manager instance.
      *
-     * @param  \Illuminate\Contracts\Queue\Factory  $manager
      * @return void
      */
     public function setManager(QueueManager $manager)

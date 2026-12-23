@@ -13,22 +13,22 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('pdo_sqlsrv')]
 class DatabaseSqlServerConnectionTest extends SqlServerTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable('json_table')) {
-            Schema::create('json_table', function (Blueprint $table) {
+            Schema::create('json_table', function (Blueprint $table): void {
                 $table->json('json_col')->nullable();
             });
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('json_table');
     }
 
     #[DataProvider('jsonContainsKeyDataProvider')]
-    public function testWhereJsonContainsKey($count, $column)
+    public function testWhereJsonContainsKey($count, $column): void
     {
         DB::table('json_table')->insert([
             ['json_col' => '{"foo":{"bar":["baz"]}}'],
@@ -41,7 +41,7 @@ class DatabaseSqlServerConnectionTest extends SqlServerTestCase
         $this->assertSame($count, DB::table('json_table')->whereJsonContainsKey($column)->count());
     }
 
-    public static function jsonContainsKeyDataProvider()
+    public static function jsonContainsKeyDataProvider(): array
     {
         return [
             'string key' => [4, 'json_col->foo'],

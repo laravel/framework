@@ -11,6 +11,8 @@ use Illuminate\Support\Collection;
 use IteratorAggregate;
 use JsonSerializable;
 
+use function is_null;
+
 /**
  * @template TKey of array-key
  *

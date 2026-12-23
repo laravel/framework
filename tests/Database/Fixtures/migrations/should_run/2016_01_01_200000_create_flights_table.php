@@ -18,7 +18,7 @@ class CreateFlightsTable extends Migration
      */
     public function up()
     {
-        Schema::create('flights', function (Blueprint $table) {
+        Schema::create('flights', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
         });

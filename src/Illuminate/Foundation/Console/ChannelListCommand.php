@@ -9,6 +9,10 @@ use Illuminate\Support\Collection;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Terminal;
 
+use function call_user_func;
+use function is_null;
+use function sprintf;
+
 #[AsCommand(name: 'channel:list')]
 class ChannelListCommand extends Command
 {

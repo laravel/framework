@@ -46,8 +46,21 @@ use ReflectionNamedType;
 use RuntimeException;
 use Stringable;
 use ValueError;
+use WeakMap;
 
+use function array_key_exists;
+use function call_user_func;
+use function constant;
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
 
 trait HasAttributes
 {
@@ -183,6 +196,13 @@ trait HasAttributes
      * @var array
      */
     protected static $setAttributeMutatorCache = [];
+
+    /**
+     * Each model's casts merged with its primary key cast, and what they were built from.
+     *
+     * @var WeakMap<self, array{0: array, 1: string, 2: string, 3: array}>|null
+     */
+    protected static $mergedCastsCache;
 
     /**
      * The cache of the converted cast types.
@@ -332,6 +352,14 @@ trait HasAttributes
             if (isset($attributes[$key]) && ($this->isCustomDateTimeCast($value) ||
                 $this->isImmutableCustomDateTimeCast($value))) {
                 $attributes[$key] = $attributes[$key]->format(explode(':', $value, 2)[1]);
+            }
+
+            if (in_array($this->getCastType($key), static::$primitiveCastTypes, true)) {
+                if ($attributes[$key] instanceof Arrayable) {
+                    $attributes[$key] = $attributes[$key]->toArray();
+                }
+
+                continue;
             }
 
             if ($attributes[$key] instanceof DateTimeInterface &&
@@ -509,7 +537,6 @@ trait HasAttributes
      * Either throw a missing attribute exception or return null depending on Eloquent's configuration.
      *
      * @param  string  $key
-     * @return null
      *
      * @throws \Illuminate\Database\Eloquent\MissingAttributeException
      */
@@ -1729,11 +1756,24 @@ trait HasAttributes
      */
     public function getCasts()
     {
-        if ($this->getIncrementing()) {
-            return array_merge([$this->getKeyName() => $this->getKeyType()], $this->casts);
+        if (! $this->getIncrementing()) {
+            return $this->casts;
         }
 
-        return $this->casts;
+        $keyName = $this->getKeyName();
+        $keyType = $this->getKeyType();
+
+        $cached = (static::$mergedCastsCache ??= new WeakMap)[$this] ?? null;
+
+        if ($cached !== null && $cached[0] === $this->casts && $cached[1] === $keyName && $cached[2] === $keyType) {
+            return $cached[3];
+        }
+
+        $casts = array_merge([$keyName => $keyType], $this->casts);
+
+        static::$mergedCastsCache[$this] = [$this->casts, $keyName, $keyType, $casts];
+
+        return $casts;
     }
 
     /**
@@ -2472,7 +2512,7 @@ trait HasAttributes
         // instance on retrieval, which makes it quite convenient to work with
         // date fields without having to create a mutator for each property.
         if ($value !== null
-            && \in_array($key, $this->getDates(), false)) {
+            && in_array($key, $this->getDates(), false)) {
             return $this->asDateTime($value);
         }
 

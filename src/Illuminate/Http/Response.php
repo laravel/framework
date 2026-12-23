@@ -12,6 +12,8 @@ use JsonSerializable;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
+use function is_array;
+
 class Response extends SymfonyResponse
 {
     use ResponseTrait, Macroable {
@@ -51,7 +53,6 @@ class Response extends SymfonyResponse
     /**
      * Set the content on the response.
      *
-     * @param  mixed  $content
      * @return $this
      *
      * @throws \InvalidArgumentException

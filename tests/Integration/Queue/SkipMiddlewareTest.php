@@ -13,73 +13,73 @@ use Orchestra\Testbench\TestCase;
 
 class SkipMiddlewareTest extends TestCase
 {
-    public function testJobIsSkippedWhenConditionIsTrue()
+    public function testJobIsSkippedWhenConditionIsTrue(): void
     {
         $job = new SkipTestJob(skip: true);
 
         $this->assertJobWasSkipped($job);
     }
 
-    public function testJobIsSkippedWhenConditionIsTrueUsingClosure()
+    public function testJobIsSkippedWhenConditionIsTrueUsingClosure(): void
     {
-        $job = new SkipTestJob(skip: new SerializableClosure(fn () => true));
+        $job = new SkipTestJob(skip: new SerializableClosure(fn (): bool => true));
 
         $this->assertJobWasSkipped($job);
     }
 
-    public function testJobIsNotSkippedWhenConditionIsFalse()
+    public function testJobIsNotSkippedWhenConditionIsFalse(): void
     {
         $job = new SkipTestJob(skip: false);
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobIsNotSkippedWhenConditionIsFalseUsingClosure()
+    public function testJobIsNotSkippedWhenConditionIsFalseUsingClosure(): void
     {
-        $job = new SkipTestJob(skip: new SerializableClosure(fn () => false));
+        $job = new SkipTestJob(skip: new SerializableClosure(fn (): bool => false));
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobIsNotSkippedWhenConditionIsTrueWithUnless()
+    public function testJobIsNotSkippedWhenConditionIsTrueWithUnless(): void
     {
         $job = new SkipTestJob(skip: true, useUnless: true);
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobIsNotSkippedWhenConditionIsTrueWithUnlessUsingClosure()
+    public function testJobIsNotSkippedWhenConditionIsTrueWithUnlessUsingClosure(): void
     {
-        $job = new SkipTestJob(skip: new SerializableClosure(fn () => true), useUnless: true);
+        $job = new SkipTestJob(skip: new SerializableClosure(fn (): bool => true), useUnless: true);
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobIsSkippedWhenConditionIsFalseWithUnless()
+    public function testJobIsSkippedWhenConditionIsFalseWithUnless(): void
     {
         $job = new SkipTestJob(skip: false, useUnless: true);
 
         $this->assertJobWasSkipped($job);
     }
 
-    public function testJobIsSkippedWhenConditionIsFalseWithUnlessUsingClosure()
+    public function testJobIsSkippedWhenConditionIsFalseWithUnlessUsingClosure(): void
     {
-        $job = new SkipTestJob(skip: new SerializableClosure(fn () => false), useUnless: true);
+        $job = new SkipTestJob(skip: new SerializableClosure(fn (): bool => false), useUnless: true);
 
         $this->assertJobWasSkipped($job);
     }
 
-    protected function assertJobRanSuccessfully(SkipTestJob $class)
+    protected function assertJobRanSuccessfully(SkipTestJob $class): void
     {
         $this->assertJobHandled(class: $class, expectedHandledValue: true);
     }
 
-    protected function assertJobWasSkipped(SkipTestJob $class)
+    protected function assertJobWasSkipped(SkipTestJob $class): void
     {
         $this->assertJobHandled(class: $class, expectedHandledValue: false);
     }
 
-    protected function assertJobHandled(SkipTestJob $class, bool $expectedHandledValue)
+    protected function assertJobHandled(SkipTestJob $class, bool $expectedHandledValue): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);

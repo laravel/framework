@@ -6,6 +6,8 @@ use Illuminate\Support\Once;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function count;
+
 class OnceTest extends TestCase
 {
     protected function tearDown(): void
@@ -13,13 +15,13 @@ class OnceTest extends TestCase
         Once::enable();
     }
 
-    public function testResultMemoization()
+    public function testResultMemoization(): void
     {
         $instance = new class
         {
             public function rand()
             {
-                return once(fn () => mt_rand(1, PHP_INT_MAX));
+                return once(fn (): int => mt_rand(1, PHP_INT_MAX));
             }
         };
 
@@ -29,7 +31,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testCallableIsCalledOnce()
+    public function testCallableIsCalledOnce(): void
     {
         $instance = new class
         {
@@ -49,7 +51,7 @@ class OnceTest extends TestCase
         $this->assertSame(1, $instance->count);
     }
 
-    public function testFlush()
+    public function testFlush(): void
     {
         $instance = new MyClass();
 
@@ -70,7 +72,7 @@ class OnceTest extends TestCase
         $this->assertNotSame($first, $second);
     }
 
-    public function testNotMemoizedWhenObjectIsGarbageCollected()
+    public function testNotMemoizedWhenObjectIsGarbageCollected(): void
     {
         $instance = new MyClass();
 
@@ -83,13 +85,13 @@ class OnceTest extends TestCase
         $this->assertNotSame($first, $second);
     }
 
-    public function testIsNotMemoizedWhenCallableUsesChanges()
+    public function testIsNotMemoizedWhenCallableUsesChanges(): void
     {
         $instance = new class()
         {
             public function rand(string $letter)
             {
-                return once(function () use ($letter) {
+                return once(function () use ($letter): string {
                     return $letter.mt_rand(1, 10000000);
                 });
             }
@@ -109,7 +111,7 @@ class OnceTest extends TestCase
         $letter = 'a';
 
         a:
-        $results[] = once(fn () => $letter.mt_rand(1, 10000000));
+        $results[] = once(fn (): string => $letter.mt_rand(1, 10000000));
 
         if (count($results) < 2) {
             goto a;
@@ -118,7 +120,7 @@ class OnceTest extends TestCase
         $this->assertSame($results[0], $results[1]);
     }
 
-    public function testIsNotMemoizedWhenObjectIdIsReused()
+    public function testIsNotMemoizedWhenObjectIdIsReused(): void
     {
         $instance = new class()
         {
@@ -128,7 +130,7 @@ class OnceTest extends TestCase
             }
         };
 
-        $names = array_map(fn ($i) => "user {$i}", range(1, 10));
+        $names = array_map(fn ($i): string => "user {$i}", range(1, 10));
 
         $results = [];
 
@@ -142,7 +144,7 @@ class OnceTest extends TestCase
         $this->assertSame($names, $results);
     }
 
-    public function testUsageOfThis()
+    public function testUsageOfThis(): void
     {
         $instance = new MyClass();
 
@@ -152,7 +154,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testInvokables()
+    public function testInvokables(): void
     {
         $invokable = new class
         {
@@ -160,7 +162,7 @@ class OnceTest extends TestCase
 
             public function __invoke()
             {
-                return static::$count = static::$count + 1;
+                return static::$count += 1;
             }
         };
 
@@ -185,7 +187,7 @@ class OnceTest extends TestCase
         $this->assertSame(1, $invokable::$count);
     }
 
-    public function testFirstClassCallableSyntax()
+    public function testFirstClassCallableSyntax(): void
     {
         $instance = new class
         {
@@ -201,7 +203,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testFirstClassCallableSyntaxWithArraySyntax()
+    public function testFirstClassCallableSyntaxWithArraySyntax(): void
     {
         $instance = new class
         {
@@ -217,7 +219,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testStaticMemoization()
+    public function testStaticMemoization(): void
     {
         $first = MyClass::staticRand();
         $second = MyClass::staticRand();
@@ -225,9 +227,9 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testMemoizationWhenOnceIsWithinClosure()
+    public function testMemoizationWhenOnceIsWithinClosure(): void
     {
-        $resolver = fn () => once(fn () => mt_rand(1, PHP_INT_MAX));
+        $resolver = fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX));
 
         $first = $resolver();
         $second = $resolver();
@@ -235,7 +237,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testMemoizationOnGlobalFunctions()
+    public function testMemoizationOnGlobalFunctions(): void
     {
         $first = my_rand();
         $second = my_rand();
@@ -243,7 +245,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testDisable()
+    public function testDisable(): void
     {
         Once::disable();
 
@@ -253,7 +255,7 @@ class OnceTest extends TestCase
         $this->assertNotSame($first, $second);
     }
 
-    public function testTemporaryDisable()
+    public function testTemporaryDisable(): void
     {
         $first = my_rand();
         $second = my_rand();
@@ -271,7 +273,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $fourth);
     }
 
-    public function testMemoizationWithinEvals()
+    public function testMemoizationWithinEvals(): void
     {
         $firstResolver = eval('return fn () => once( function () { return random_int(1, PHP_INT_MAX); } ) ;');
 
@@ -291,19 +293,19 @@ class OnceTest extends TestCase
         $this->assertNotSame($third, $fourth);
     }
 
-    public function testMemoizationOnSameLine()
+    public function testMemoizationOnSameLine(): void
     {
         $this->markTestSkipped('This test shows a limitation of the current implementation.');
 
-        $result = [once(fn () => mt_rand(1, PHP_INT_MAX)), once(fn () => mt_rand(1, PHP_INT_MAX))];
+        $result = [once(fn (): int => mt_rand(1, PHP_INT_MAX)), once(fn (): int => mt_rand(1, PHP_INT_MAX))];
 
         $this->assertNotSame($result[0], $result[1]);
     }
 
-    public function testResultIsDifferentWhenCalledFromDifferentClosures()
+    public function testResultIsDifferentWhenCalledFromDifferentClosures(): void
     {
-        $resolver = fn () => once(fn () => mt_rand(1, PHP_INT_MAX));
-        $resolver2 = fn () => once(fn () => mt_rand(1, PHP_INT_MAX));
+        $resolver = fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX));
+        $resolver2 = fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX));
 
         $first = $resolver();
         $second = $resolver2();
@@ -311,13 +313,13 @@ class OnceTest extends TestCase
         $this->assertNotSame($first, $second);
     }
 
-    public function testResultIsMemoizedWhenCalledFromMethodsWithSameName()
+    public function testResultIsMemoizedWhenCalledFromMethodsWithSameName(): void
     {
         $instanceA = new class
         {
             public function rand()
             {
-                return once(fn () => mt_rand(1, PHP_INT_MAX));
+                return once(fn (): int => mt_rand(1, PHP_INT_MAX));
             }
         };
 
@@ -325,7 +327,7 @@ class OnceTest extends TestCase
         {
             public function rand()
             {
-                return once(fn () => mt_rand(1, PHP_INT_MAX));
+                return once(fn (): int => mt_rand(1, PHP_INT_MAX));
             }
         };
 
@@ -335,13 +337,13 @@ class OnceTest extends TestCase
         $this->assertNotSame($first, $second);
     }
 
-    public function testRecursiveOnceCalls()
+    public function testRecursiveOnceCalls(): void
     {
         $instance = new class
         {
             public function rand()
             {
-                return once(fn () => once(fn () => mt_rand(1, PHP_INT_MAX)));
+                return once(fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX)));
             }
         };
 
@@ -351,7 +353,7 @@ class OnceTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testGlobalClosures()
+    public function testGlobalClosures(): void
     {
         $first = $GLOBALS['onceable1']();
         $second = $GLOBALS['onceable1']();
@@ -366,7 +368,7 @@ class OnceTest extends TestCase
         $this->assertNotSame($first, $third);
     }
 
-    public function testMemoizationNullValues()
+    public function testMemoizationNullValues(): void
     {
         $instance = new class
         {
@@ -374,7 +376,7 @@ class OnceTest extends TestCase
 
             public function null()
             {
-                return once(function () {
+                return once(function (): null {
                     $this->i++;
 
                     return null;
@@ -386,7 +388,7 @@ class OnceTest extends TestCase
         $this->assertSame(1, $instance->i);
     }
 
-    public function testExtendedStaticClassOnceCalls()
+    public function testExtendedStaticClassOnceCalls(): void
     {
         $first = MyClass::staticRand();
         $second = MyExtendedClass::staticRand();
@@ -397,24 +399,24 @@ class OnceTest extends TestCase
 
 $letter = 'a';
 
-$GLOBALS['onceable1'] = fn () => once(fn () => $letter.mt_rand(1, PHP_INT_MAX));
-$GLOBALS['onceable2'] = fn () => once(fn () => $letter.mt_rand(1, PHP_INT_MAX));
+$GLOBALS['onceable1'] = fn () => once(fn (): string => $letter.mt_rand(1, PHP_INT_MAX));
+$GLOBALS['onceable2'] = fn () => once(fn (): string => $letter.mt_rand(1, PHP_INT_MAX));
 
 function my_rand()
 {
-    return once(fn () => mt_rand(1, PHP_INT_MAX));
+    return once(fn (): int => mt_rand(1, PHP_INT_MAX));
 }
 
 class MyClass
 {
     public function rand()
     {
-        return once(fn () => mt_rand(1, PHP_INT_MAX));
+        return once(fn (): int => mt_rand(1, PHP_INT_MAX));
     }
 
     public static function staticRand()
     {
-        return once(fn () => mt_rand(1, PHP_INT_MAX));
+        return once(fn (): int => mt_rand(1, PHP_INT_MAX));
     }
 
     public function callRand()

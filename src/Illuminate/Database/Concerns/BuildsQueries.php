@@ -21,6 +21,9 @@ use InvalidArgumentException;
 use RuntimeException;
 use SortDirection;
 
+use function is_null;
+use function is_string;
+
 /**
  * @template TValue
  *

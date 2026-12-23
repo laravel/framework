@@ -15,7 +15,7 @@ class InteractsWithDeprecationHandlingTest extends TestCase
 
     protected function setUp(): void
     {
-        set_error_handler(function () {
+        set_error_handler(function (): void {
             $this->deprecationsFound = true;
         });
     }
@@ -27,7 +27,7 @@ class InteractsWithDeprecationHandlingTest extends TestCase
         HandleExceptions::flushHandlersState($this);
     }
 
-    public function testWithDeprecationHandling()
+    public function testWithDeprecationHandling(): void
     {
         $this->withDeprecationHandling();
 
@@ -36,7 +36,7 @@ class InteractsWithDeprecationHandlingTest extends TestCase
         $this->assertTrue($this->deprecationsFound);
     }
 
-    public function testWithoutDeprecationHandling()
+    public function testWithoutDeprecationHandling(): void
     {
         $this->withoutDeprecationHandling();
 

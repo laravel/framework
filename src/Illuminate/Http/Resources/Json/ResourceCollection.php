@@ -9,6 +9,8 @@ use Illuminate\Pagination\AbstractCursorPaginator;
 use Illuminate\Pagination\AbstractPaginator;
 use IteratorAggregate;
 
+use function is_null;
+
 class ResourceCollection extends JsonResource implements Countable, IteratorAggregate
 {
     use CollectsResources;
@@ -90,7 +92,6 @@ class ResourceCollection extends JsonResource implements Countable, IteratorAggr
     /**
      * Transform the resource into a JSON array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
      */
     #[\Override]

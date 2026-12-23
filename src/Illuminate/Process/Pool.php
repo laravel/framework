@@ -5,6 +5,8 @@ namespace Illuminate\Process;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
+use function call_user_func;
+
 /**
  * @mixin \Illuminate\Process\Factory
  * @mixin \Illuminate\Process\PendingProcess

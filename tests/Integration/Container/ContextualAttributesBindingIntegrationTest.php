@@ -11,7 +11,7 @@ use Psr\Log\LoggerInterface;
 
 class ContextualAttributesBindingIntegrationTest extends TestCase
 {
-    public function testLogAttributeCanSetName()
+    public function testLogAttributeCanSetName(): void
     {
         config(['logging.default' => 'testing']);
         config(['logging.channels' => [
@@ -31,10 +31,10 @@ class ContextualAttributesBindingIntegrationTest extends TestCase
         $records = new Collection($testHandler->getRecords());
 
         $this->assertCount(2, $records);
-        $this->assertSame('hello', $records->firstWhere(function (LogRecord $record) {
+        $this->assertSame('hello', $records->firstWhere(function (LogRecord $record): bool {
             return $record->channel === 'testing';
         })->message);
-        $this->assertSame('bye', $records->firstWhere(function (LogRecord $record) {
+        $this->assertSame('bye', $records->firstWhere(function (LogRecord $record): bool {
             return $record->channel === 'look-ma-a-channel-name';
         })->message);
     }
@@ -50,12 +50,12 @@ class LogAttributeTester
     ) {
     }
 
-    public function log(string $line)
+    public function log(string $line): void
     {
         $this->logger->info($line);
     }
 
-    public function logWithName(string $line)
+    public function logWithName(string $line): void
     {
         $this->loggerWithName->info($line);
     }

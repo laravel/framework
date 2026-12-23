@@ -5,6 +5,9 @@ namespace Illuminate\JsonSchema\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
+use function in_array;
+use function is_array;
+
 class MatchesEnum implements ValidationRule
 {
     /**

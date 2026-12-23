@@ -11,6 +11,9 @@ use Illuminate\Support\Traits\Tappable;
 use LogicException;
 use Stringable;
 
+use function is_callable;
+use function is_null;
+
 /**
  * @mixin \Psr\Http\Message\ResponseInterface
  */
@@ -65,7 +68,7 @@ class Response implements ArrayAccess, Stringable
      *
      * @var int<1, max>|false|null
      */
-    protected $truncateExceptionsAt = null;
+    protected $truncateExceptionsAt;
 
     /**
      * The flags passed to `json_decode` by default.

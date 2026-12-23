@@ -9,6 +9,9 @@ use Symfony\Component\VarDumper\Cloner\VarCloner;
 use Symfony\Component\VarDumper\Dumper\HtmlDumper as BaseHtmlDumper;
 use Symfony\Component\VarDumper\VarDumper;
 
+use function is_null;
+use function sprintf;
+
 class HtmlDumper extends BaseHtmlDumper
 {
     use ResolvesDumpSource;

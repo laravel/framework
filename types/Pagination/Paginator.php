@@ -18,7 +18,7 @@ assertType('string|null', $paginator->fragment());
 assertType('Illuminate\Pagination\Paginator<int, Post>', $paginator->fragment('foo'));
 assertType('Illuminate\Contracts\Support\Htmlable', $paginator->links());
 
-$paginator->each(function ($post) {
+$paginator->each(function ($post): void {
     assertType('Post', $post);
 });
 
@@ -32,7 +32,7 @@ $lengthAwarePaginator = new LengthAwarePaginator($items, 1, 1);
 assertType('array<int, Post>', $lengthAwarePaginator->items());
 assertType('ArrayIterator<int, Post>', $lengthAwarePaginator->getIterator());
 
-$lengthAwarePaginator->each(function ($post) {
+$lengthAwarePaginator->each(function ($post): void {
     assertType('Post', $post);
 });
 
@@ -49,7 +49,7 @@ assertType('ArrayIterator<int, Post>', $cursorPaginator->getIterator());
 assertType('string|null', $cursorPaginator->fragment());
 assertType('Illuminate\Pagination\CursorPaginator<int, Post>', $cursorPaginator->fragment('foo'));
 
-$cursorPaginator->each(function ($post) {
+$cursorPaginator->each(function ($post): void {
     assertType('Post', $post);
 });
 

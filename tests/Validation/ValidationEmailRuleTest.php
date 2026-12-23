@@ -15,12 +15,14 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
+use function is_object;
+
 class ValidationEmailRuleTest extends TestCase
 {
-    private const ATTRIBUTE = 'my_email';
-    private const ATTRIBUTE_REPLACED = 'my email';
+    private const string ATTRIBUTE = 'my_email';
+    private const string ATTRIBUTE_REPLACED = 'my email';
 
-    public function testBasic()
+    public function testBasic(): void
     {
         $this->fails(
             Email::default(),
@@ -71,7 +73,7 @@ class ValidationEmailRuleTest extends TestCase
         $this->passes(Rule::email(), null);
     }
 
-    public function testEmailLengthLimit()
+    public function testEmailLengthLimit(): void
     {
         $localPart = str_repeat('a', 64);
         $domainAtMaximumLength = implode('.', [
@@ -101,9 +103,8 @@ class ValidationEmailRuleTest extends TestCase
      * @param  string|array  $values
      * @param  array  $expectedMessages
      * @param  string|null  $customValidationMessage
-     * @return void
      */
-    protected function fails($rule, $values, $expectedMessages, $customValidationMessage = null)
+    protected function fails($rule, $values, $expectedMessages, $customValidationMessage = null): void
     {
         $this->assertValidationRules($rule, $values, false, $expectedMessages, $customValidationMessage);
     }
@@ -114,9 +115,8 @@ class ValidationEmailRuleTest extends TestCase
      * @param  bool  $expectToPass
      * @param  array  $expectedMessages
      * @param  string|null  $customValidationMessage
-     * @return void
      */
-    protected function assertValidationRules($rule, $values, $expectToPass, $expectedMessages = [], $customValidationMessage = null)
+    protected function assertValidationRules($rule, $values, $expectToPass, $expectedMessages = [], $customValidationMessage = null): void
     {
         $values = Arr::wrap($values);
 
@@ -143,14 +143,13 @@ class ValidationEmailRuleTest extends TestCase
     /**
      * @param  mixed  $rule
      * @param  string|array  $values
-     * @return void
      */
-    protected function passes($rule, $values)
+    protected function passes($rule, $values): void
     {
         $this->assertValidationRules($rule, $values, true);
     }
 
-    public function testRfcCompliantStrict()
+    public function testRfcCompliantStrict(): void
     {
         $emailThatFailsBothNonStrictButFailsInStrict = 'username@sub..example.com';
         $emailThatPassesNonStrictButFailsInStrict = '"has space"@example.com';
@@ -191,7 +190,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testStrict()
+    public function testStrict(): void
     {
         $emailThatFailsInStrict = 'username@sub..example.com';
         $emailThatPassesNonStrictButFailsInStrict = '"has space"@example.com';
@@ -221,7 +220,7 @@ class ValidationEmailRuleTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testValidateMxRecord()
+    public function testValidateMxRecord(): void
     {
         $this->fails(
             (new Email())->validateMxRecord(),
@@ -246,7 +245,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testPreventSpoofing()
+    public function testPreventSpoofing(): void
     {
         $this->fails(
             (new Email())->preventSpoofing(),
@@ -294,7 +293,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testWithNativeValidation()
+    public function testWithNativeValidation(): void
     {
         $this->fails(
             (new Email())->withNativeValidation(),
@@ -319,7 +318,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testWithNativeValidationAllowUnicode()
+    public function testWithNativeValidationAllowUnicode(): void
     {
         $this->fails(
             (new Email())->withNativeValidation(allowUnicode: true),
@@ -354,7 +353,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testRfcCompliantNonStrict()
+    public function testRfcCompliantNonStrict(): void
     {
         $this->fails(
             (new Email())->rfcCompliant(),
@@ -412,7 +411,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['a@[IPv6:2001:db8::1]'])]                 // Domain-literal with normal IPv6
     #[TestWith(['user@[IPv6:::]'])]                       // invalid shorthand IPv6
     #[TestWith(['"ab\\(c"@example.com'])]
-    public function testEmailsThatPassOnRfcCompliantButFailOnStrict($email)
+    public function testEmailsThatPassOnRfcCompliantButFailOnStrict($email): void
     {
         $this->passes(
             Rule::email()->rfcCompliant(),
@@ -441,7 +440,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['a@b.c'])]
     #[TestWith(['user@xn--bcher-kva.example'])]
     #[TestWith(['user@bücher.example'])]
-    public function testEmailsThatPassOnBothRfcCompliantAndStrict($email)
+    public function testEmailsThatPassOnBothRfcCompliantAndStrict($email): void
     {
         $this->passes(
             Rule::email()->rfcCompliant(),
@@ -471,7 +470,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['"unescaped"quote@example.com'])]
     #[TestWith(['https://example.com'])]
     #[TestWith(['with\\escape@example.com'])]
-    public function testEmailsThatFailOnBothRfcCompliantAndStrict($email)
+    public function testEmailsThatFailOnBothRfcCompliantAndStrict($email): void
     {
         $this->fails(
             Rule::email()->rfcCompliant(),
@@ -501,7 +500,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['a@b.c'])]                          // Minimal email
     #[TestWith(['user@xn--bcher-kva.example'])]     // Punycode domain (bücher)
     #[TestWith(['user@bücher.example'])]            // Unicode domain
-    public function testEmailsThatPassOnBothRfcCompliantAndRfcCompliantStrict($email)
+    public function testEmailsThatPassOnBothRfcCompliantAndRfcCompliantStrict($email): void
     {
         $this->passes(
             Rule::email()->rfcCompliant(),
@@ -516,7 +515,7 @@ class ValidationEmailRuleTest extends TestCase
 
     #[TestWith(['déjà@example.com'])]
     #[TestWith(['测试@example.com'])]
-    public function testEmailsThatFailWithNativeValidationAsciiPassUnicode($email)
+    public function testEmailsThatFailWithNativeValidationAsciiPassUnicode($email): void
     {
         $this->fails(
             Rule::email()->withNativeValidation(),
@@ -537,7 +536,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['пример@пример.рф'])]                   // Cyrillic domain
     #[TestWith(['例子@例子.公司'])]                       // Chinese domain
     #[TestWith(['name@123.123.123.123'])]               // Numeric domain
-    public function testEmailsThatFailOnBothWithNativeValidationAsciiAndUnicode($email)
+    public function testEmailsThatFailOnBothWithNativeValidationAsciiAndUnicode($email): void
     {
         $this->fails(
             Rule::email()->withNativeValidation(),
@@ -557,7 +556,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['joe_smith@example.org'])]
     #[TestWith(['user@[IPv6:2001:db8:1ff::a0b:dbd0]'])]
     #[TestWith(['test@xn--bcher-kva.com'])] // Punycode for bücher.com
-    public function testEmailsThatPassBothWithNativeValidationAsciiAndUnicode($email)
+    public function testEmailsThatPassBothWithNativeValidationAsciiAndUnicode($email): void
     {
         $this->passes(
             Rule::email()->withNativeValidation(),
@@ -581,7 +580,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['пример@пример.рф'])]               // Cyrillic local and domain
     #[TestWith(['例子@例子.公司'])]                   // Chinese local and domain
     #[TestWith(['name@123.123.123.123'])]           // Numeric domain
-    public function testEmailsThatFailWithNativeValidationAsciiPassRfcCompliant($email)
+    public function testEmailsThatFailWithNativeValidationAsciiPassRfcCompliant($email): void
     {
         $this->fails(
             Rule::email()->withNativeValidation(),
@@ -616,7 +615,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['user@[IPv6:::1]'])]                    // IPv6 domain with unusual short form
     #[TestWith(['a@[IPv6:2001:db8::1]'])]               // IPv6 domain normal form
     #[TestWith(['user@[IPv6:2001:db8:1ff::a0b:dbd0]'])] // Fully expanded IPv6
-    public function testEmailsThatPassWithNativeValidationAndRfcCompliant($email)
+    public function testEmailsThatPassWithNativeValidationAndRfcCompliant($email): void
     {
         $this->passes(
             Rule::email()->withNativeValidation(),
@@ -638,7 +637,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith([' space@domain.com'])]                  // Leading space in local part
     #[TestWith(['user@domain:port.com'])]               // Colon in domain (mimics a port)
     #[TestWith(['username@domain-with-hyphen-.com'])]   // Trailing hyphen in domain
-    public function testEmailsThatFailWithNativeValidationAndRfcCompliant($email)
+    public function testEmailsThatFailWithNativeValidationAndRfcCompliant($email): void
     {
         $this->fails(
             Rule::email()->withNativeValidation(),
@@ -653,7 +652,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testNativeValidationVsRfcCompliant()
+    public function testNativeValidationVsRfcCompliant(): void
     {
         $emailsThatPassNativeFailRfc = [
             // none I could find
@@ -678,7 +677,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['user@[IPv6:2001:db8::1]'])]            // Domain-literal with normal IPv6
     #[TestWith(['user@[IPv6:2001:db8:1ff::a0b:dbd0]'])] // Domain-literal with full IPv6 address
     #[TestWith(['"ab\\(c"@example.com'])]               // Quoted local part with escaped character
-    public function testEmailsThatPassNativeValidationFailRfcCompliantStrict($email)
+    public function testEmailsThatPassNativeValidationFailRfcCompliantStrict($email): void
     {
         $this->passes(
             Rule::email()->withNativeValidation(),
@@ -695,7 +694,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['пример@пример.рф'])]       // Unicode domain in Cyrillic script
     #[TestWith(['例子@例子.公司'])]           // Unicode domain in Chinese script
     #[TestWith(['name@123.123.123.123'])]   // IP address in domain part
-    public function testEmailsThatFailNativeValidationPassRfcCompliantStrict($email)
+    public function testEmailsThatFailNativeValidationPassRfcCompliantStrict($email): void
     {
         $this->fails(
             Rule::email()->withNativeValidation(),
@@ -712,7 +711,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['user@example.com'])]                       // Simple, valid email
     #[TestWith(['joe.smith+dev@example.co.uk'])]            // Plus-tagged email with subdomain TLD
     #[TestWith(['user!#$%&\'*+/=?^_`{|}~@example.com'])]    // Unusual valid characters in local part
-    public function testEmailsThatPassBothNativeValidationAndRfcCompliantStrict($email)
+    public function testEmailsThatPassBothNativeValidationAndRfcCompliantStrict($email): void
     {
         $this->passes(
             Rule::email()->withNativeValidation(),
@@ -737,7 +736,7 @@ class ValidationEmailRuleTest extends TestCase
     #[TestWith(['some((double))comment@example.com'])]  // Nested comment in local part
     #[TestWith(['"test\\\"quote"@example.com'])]        // Escaped quote in quoted local part
     #[TestWith(['" leading.space"@example.com'])]       // Leading space in quoted local part
-    public function testEmailsThatFailBothNativeValidationAndRfcCompliantStrict($email)
+    public function testEmailsThatFailBothNativeValidationAndRfcCompliantStrict($email): void
     {
         $this->fails(
             Rule::email()->withNativeValidation(),
@@ -753,7 +752,7 @@ class ValidationEmailRuleTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testCombiningRules()
+    public function testCombiningRules(): void
     {
         $this->passes(
             (new Email())->rfcCompliant(strict: true)->preventSpoofing(),
@@ -824,7 +823,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testMacro()
+    public function testMacro(): void
     {
         Email::macro('laravelEmployee', function () {
             return static::default()->rules('ends_with:@laravel.com');
@@ -853,7 +852,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testItCanSetDefaultUsing()
+    public function testItCanSetDefaultUsing(): void
     {
         $this->assertInstanceOf(Email::class, Email::default());
 
@@ -894,7 +893,7 @@ class ValidationEmailRuleTest extends TestCase
         );
     }
 
-    public function testValidationMessages()
+    public function testValidationMessages(): void
     {
         Email::defaults(function () {
             return Rule::email()->preventSpoofing();
@@ -934,7 +933,7 @@ class ValidationEmailRuleTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $container->bind('translator', function () {
+        $container->bind('translator', function (): Translator {
             $translator = new Translator(
                 new ArrayLoader, 'en'
             );

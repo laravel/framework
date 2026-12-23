@@ -10,7 +10,7 @@ class UserWithUpdatedAtViaMutator extends Model
 
     protected $fillable = ['email', 'updated_at'];
 
-    public function setUpdatedAtAttribute($value)
+    public function setUpdatedAtAttribute($value): void
     {
         if (! $this->id) {
             return;

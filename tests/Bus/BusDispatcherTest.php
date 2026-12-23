@@ -20,6 +20,8 @@ use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function count;
+
 class BusDispatcherTest extends TestCase
 {
     use VerifiesDoubles;
@@ -30,7 +32,7 @@ class BusDispatcherTest extends TestCase
         $container->instance('queue.routes', new QueueRoutes);
         Container::setInstance($container);
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherQueueable);
 
@@ -45,7 +47,7 @@ class BusDispatcherTest extends TestCase
         $container->instance('queue.routes', new QueueRoutes);
         Container::setInstance($container);
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherTestCustomQueueCommand);
 
@@ -101,7 +103,7 @@ class BusDispatcherTest extends TestCase
         $container->instance('queue.routes', $queueRoutes);
 
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherQueueable);
 
@@ -120,7 +122,7 @@ class BusDispatcherTest extends TestCase
         $queue = new QueueFake($container);
         $usedConnection = false;
 
-        $dispatcher = new Dispatcher($container, function ($connection) use ($queue, &$usedConnection) {
+        $dispatcher = new Dispatcher($container, function ($connection) use ($queue, &$usedConnection): QueueFake {
             $usedConnection = $connection;
 
             return $queue;
@@ -163,7 +165,7 @@ class BusDispatcherTest extends TestCase
     {
         $container = new Container;
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherBasicCommand);
 
@@ -174,7 +176,7 @@ class BusDispatcherTest extends TestCase
     {
         $container = new Container;
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->map([StandAloneCommand::class => StandAloneHandler::class]);
 
@@ -187,7 +189,7 @@ class BusDispatcherTest extends TestCase
     public function testOnConnectionOnJobWhenDispatching()
     {
         Container::setInstance($container = new Container);
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Config {
             return new Config([
                 'queue' => [
                     'default' => 'null',
@@ -201,7 +203,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance($container);
 
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $job = (new ShouldNotBeDispatched)->onConnection('null');
 
@@ -219,8 +221,8 @@ class BusDispatcherTest extends TestCase
         Container::setInstance($container);
 
         $mock = Double::for(Queue::class);
-        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs) => count($jobs) === 2), '', null);
-        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs) => count($jobs) === 1), '', 'high');
+        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs): bool => count($jobs) === 2), '', null);
+        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs): bool => count($jobs) === 1), '', 'high');
 
         $dispatcher = new Dispatcher($container, fn () => $mock);
 
@@ -245,7 +247,7 @@ class BusDispatcherBasicCommand
     {
     }
 
-    public function handle(BusInjectionStub $stub)
+    public function handle(BusInjectionStub $stub): void
     {
         //
     }
@@ -253,7 +255,7 @@ class BusDispatcherBasicCommand
 
 class BusDispatcherTestCustomQueueCommand implements ShouldQueue
 {
-    public function queue($queue, $command)
+    public function queue($queue, $command): void
     {
         $queue->push($command);
     }
@@ -295,7 +297,7 @@ class StandAloneCommand
 
 class StandAloneHandler
 {
-    public function handle(StandAloneCommand $command)
+    public function handle(StandAloneCommand $command): \Illuminate\Tests\Bus\StandAloneCommand
     {
         return $command;
     }
@@ -305,7 +307,7 @@ class ShouldNotBeDispatched implements ShouldQueue
 {
     use InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): never
     {
         throw new RuntimeException('This should not be run');
     }

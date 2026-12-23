@@ -7,7 +7,10 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function gettype;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function sprintf;
 
 trait Matching
 {
@@ -257,7 +260,6 @@ trait Matching
     /**
      * Ensure that the given prop exists.
      *
-     * @param  null  $value
      * @return $this
      */
     abstract public function has(string $key, $value = null, ?Closure $scope = null);

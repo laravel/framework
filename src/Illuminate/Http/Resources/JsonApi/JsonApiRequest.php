@@ -6,6 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
+use function array_key_exists;
+use function is_null;
+use function is_string;
+
 class JsonApiRequest extends Request
 {
     /**

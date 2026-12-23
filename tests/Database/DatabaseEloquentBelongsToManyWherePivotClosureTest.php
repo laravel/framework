@@ -28,17 +28,17 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
 
     protected function createSchema(): void
     {
-        $this->schema()->create('users', function (Blueprint $t) {
+        $this->schema()->create('users', function (Blueprint $t): void {
             $t->id();
             $t->string('name');
         });
 
-        $this->schema()->create('projects', function (Blueprint $t) {
+        $this->schema()->create('projects', function (Blueprint $t): void {
             $t->id();
             $t->string('title');
         });
 
-        $this->schema()->create('project_user', function (Blueprint $t) {
+        $this->schema()->create('project_user', function (Blueprint $t): void {
             $t->unsignedBigInteger('project_id');
             $t->unsignedBigInteger('user_id');
             $t->string('role')->default('member');
@@ -62,7 +62,7 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
         $project->subscribers()->attach($active->id, ['muted' => false, 'role' => 'admin']);
         $project->subscribers()->attach($muted->id, ['muted' => true, 'role' => 'member']);
 
-        $results = $project->subscribers()->wherePivot(function ($query) {
+        $results = $project->subscribers()->wherePivot(function ($query): void {
             $query->active();
         })->get();
 
@@ -83,7 +83,7 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
 
         $results = $project->subscribers()
             ->wherePivot('role', 'admin')
-            ->orWherePivot(function ($query) {
+            ->orWherePivot(function ($query): void {
                 $query->active();
             })
             ->get();
@@ -104,7 +104,7 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
         $project->subscribers()->attach($activeMember->id, ['muted' => false, 'role' => 'member']);
         $project->subscribers()->attach($mutedAdmin->id, ['muted' => true, 'role' => 'admin']);
 
-        $results = $project->subscribers()->wherePivot(function ($query) {
+        $results = $project->subscribers()->wherePivot(function ($query): void {
             $query->active()->admins();
         })->get();
 
@@ -121,7 +121,7 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
         $project->subscribers()->attach($user1->id, ['muted' => false, 'role' => 'admin']);
         $project->subscribers()->attach($user2->id, ['muted' => false, 'role' => 'member']);
 
-        $results = $project->subscribers()->wherePivot(function ($query) {
+        $results = $project->subscribers()->wherePivot(function ($query): void {
             $query->where('role', 'admin');
         })->get();
 
@@ -138,7 +138,7 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
         $project->subscribers()->attach($active->id, ['muted' => false]);
         $project->subscribers()->attach($muted->id, ['muted' => true]);
 
-        $project->subscribers()->wherePivot(function ($query) {
+        $project->subscribers()->wherePivot(function ($query): void {
             $query->active();
         })->detach();
 
@@ -155,7 +155,7 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
         $project->subscribers()->attach($active->id, ['muted' => false]);
         $project->subscribers()->attach($muted->id, ['muted' => true]);
 
-        $project->subscribers()->wherePivot(function ($query) {
+        $project->subscribers()->wherePivot(function ($query): void {
             $query->active();
         })->sync([]);
 
@@ -172,7 +172,7 @@ class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
         $project->subscribers()->attach($active->id, ['muted' => false, 'role' => 'member']);
         $project->subscribers()->attach($muted->id, ['muted' => true, 'role' => 'member']);
 
-        $affected = $project->subscribers()->wherePivot(function ($query) {
+        $affected = $project->subscribers()->wherePivot(function ($query): void {
             $query->active();
         })->updateExistingPivot($muted->id, ['role' => 'admin']);
 

@@ -26,7 +26,19 @@ use ReflectionClass;
 use ReflectionMethod;
 use SortDirection;
 
+use function array_key_exists;
+use function array_slice;
+use function call_user_func;
+use function count;
+use function func_get_args;
+use function func_num_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_object;
+use function is_string;
+use function strlen;
 
 /**
  * @template TModel of \Illuminate\Database\Eloquent\Model
@@ -131,6 +143,7 @@ class Builder implements BuilderContract
         'insertgetid',
         'insertorignore',
         'insertorignorereturning',
+        'insertreturning',
         'insertusing',
         'insertorignoreusing',
         'max',
@@ -173,8 +186,6 @@ class Builder implements BuilderContract
 
     /**
      * Create a new Eloquent query builder instance.
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query
      */
     public function __construct(QueryBuilder $query)
     {
@@ -1327,7 +1338,7 @@ class Builder implements BuilderContract
      */
     public function upsert(array $values, $uniqueBy, $update = null)
     {
-        if (empty($values)) {
+        if ($values === []) {
             return 0;
         }
 
@@ -1534,7 +1545,7 @@ class Builder implements BuilderContract
 
         if (! is_null($column) &&
             ! array_key_exists($column, $update) &&
-            ! in_array($column, $update)) {
+            ! in_array($column, array_filter($update, is_int(...), ARRAY_FILTER_USE_KEY), true)) {
             $update[] = $column;
         }
 
@@ -1602,7 +1613,7 @@ class Builder implements BuilderContract
             // If the scope key is an integer, then the scope was passed as the value and
             // the parameter list is empty, so we will format the scope name and these
             // parameters here. Then, we'll be ready to call the scope on the model.
-            if (is_int($scope)) {
+            if (\is_int($scope)) {
                 [$scope, $parameters] = [$parameters, []];
             }
 
@@ -1698,7 +1709,6 @@ class Builder implements BuilderContract
     /**
      * Nest where conditions by slicing them at the given where count.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  int  $originalWhereCount
      * @return void
      */
@@ -1723,7 +1733,6 @@ class Builder implements BuilderContract
     /**
      * Slice where conditions at the given offset and add them to the query as a nested condition.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $whereSlice
      * @return void
      */
@@ -2422,8 +2431,6 @@ class Builder implements BuilderContract
 
     /**
      * Force a clone of the underlying query builder when cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

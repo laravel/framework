@@ -5,6 +5,8 @@ namespace Illuminate\Routing\Matching;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 
+use function is_null;
+
 class HostValidator implements ValidatorInterface
 {
     /**

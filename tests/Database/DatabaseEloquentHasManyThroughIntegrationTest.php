@@ -30,12 +30,10 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->unsignedInteger('country_id');
@@ -44,7 +42,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
             $table->softDeletes();
         });
 
-        $this->schema()->create('posts', function ($table) {
+        $this->schema()->create('posts', function ($table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->string('title');
@@ -53,7 +51,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('countries', function ($table) {
+        $this->schema()->create('countries', function ($table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('shortname');
@@ -71,7 +69,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->schema()->drop('countries');
     }
 
-    public function testItLoadsAHasManyThroughRelationWithCustomKeys()
+    public function testItLoadsAHasManyThroughRelationWithCustomKeys(): void
     {
         $this->seedData();
         $posts = HasManyThroughTestCountry::first()->posts;
@@ -80,7 +78,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertCount(2, $posts);
     }
 
-    public function testItLoadsADefaultHasManyThroughRelation()
+    public function testItLoadsADefaultHasManyThroughRelation(): void
     {
         $this->migrateDefault();
         $this->seedDefaultData();
@@ -92,7 +90,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->resetDefault();
     }
 
-    public function testItLoadsARelationWithCustomIntermediateAndLocalKey()
+    public function testItLoadsARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
         $posts = HasManyThroughIntermediateTestCountry::first()->posts;
@@ -101,7 +99,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertCount(2, $posts);
     }
 
-    public function testEagerLoadingARelationWithCustomIntermediateAndLocalKey()
+    public function testEagerLoadingARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
         $posts = HasManyThroughIntermediateTestCountry::with('posts')->first()->posts;
@@ -110,20 +108,20 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertCount(2, $posts);
     }
 
-    public function testWhereHasOnARelationWithCustomIntermediateAndLocalKey()
+    public function testWhereHasOnARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
-        $country = HasManyThroughIntermediateTestCountry::whereHas('posts', function ($query) {
+        $country = HasManyThroughIntermediateTestCountry::whereHas('posts', function ($query): void {
             $query->where('title', 'A title');
         })->get();
 
         $this->assertCount(1, $country);
     }
 
-    public function testWithWhereHasOnARelationWithCustomIntermediateAndLocalKey()
+    public function testWithWhereHasOnARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
-        $country = HasManyThroughIntermediateTestCountry::withWhereHas('posts', function ($query) {
+        $country = HasManyThroughIntermediateTestCountry::withWhereHas('posts', function ($query): void {
             $query->where('title', 'A title');
         })->get();
 
@@ -132,7 +130,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertEquals(['A title'], $country->first()->posts->pluck('title')->unique()->toArray());
     }
 
-    public function testFindMethod()
+    public function testFindMethod(): void
     {
         HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
@@ -151,7 +149,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertCount(2, $country->posts()->find(new Collection([1, 2])));
     }
 
-    public function testFindManyMethod()
+    public function testFindManyMethod(): void
     {
         HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
@@ -166,7 +164,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertCount(2, $country->posts()->findMany(new Collection([1, 2])));
     }
 
-    public function testFirstOrFailThrowsAnException()
+    public function testFirstOrFailThrowsAnException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\HasManyThroughTestPost].'));
 
@@ -176,7 +174,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         HasManyThroughTestCountry::first()->posts()->firstOrFail();
     }
 
-    public function testFindOrFailThrowsAnException()
+    public function testFindOrFailThrowsAnException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\HasManyThroughTestPost] 1'));
 
@@ -186,7 +184,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         HasManyThroughTestCountry::first()->posts()->findOrFail(1);
     }
 
-    public function testFindOrNewReturnsTheRelatedModel()
+    public function testFindOrNewReturnsTheRelatedModel(): void
     {
         $this->seedData();
         $this->seedDataExtended();
@@ -204,7 +202,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertInstanceOf(HasManyThroughTestPost::class, $post);
     }
 
-    public function testFindOrFailWithManyThrowsAnException()
+    public function testFindOrFailWithManyThrowsAnException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\HasManyThroughTestPost] 1, 2'));
 
@@ -215,7 +213,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         HasManyThroughTestCountry::first()->posts()->findOrFail([1, 2]);
     }
 
-    public function testFindOrFailWithManyUsingCollectionThrowsAnException()
+    public function testFindOrFailWithManyUsingCollectionThrowsAnException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\HasManyThroughTestPost] 1, 2'));
 
@@ -226,7 +224,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         HasManyThroughTestCountry::first()->posts()->findOrFail(new Collection([1, 2]));
     }
 
-    public function testFindOrFailAndFindOrWithEnumIds()
+    public function testFindOrFailAndFindOrWithEnumIds(): void
     {
         $country = HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us']);
         $country->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
@@ -239,13 +237,13 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
 
         foreach ([$ids, new Collection($ids)] as $ids) {
             $this->assertEqualsCanonicalizing([5, 6], $country->posts()->findOrFail($ids)->modelKeys());
-            $this->assertEqualsCanonicalizing([5, 6], $country->posts()->findOr($ids, fn () => $this->fail('Unexpected callback.'))->modelKeys());
+            $this->assertEqualsCanonicalizing([5, 6], $country->posts()->findOr($ids, fn (): never => $this->fail('Unexpected callback.'))->modelKeys());
         }
 
         $country->posts()->whereKey(5)->delete();
 
         foreach ([[Bar::FOO, 6], new Collection([Bar::FOO, 6])] as $ids) {
-            $this->assertSame('missing', $country->posts()->findOr($ids, fn () => 'missing'));
+            $this->assertSame('missing', $country->posts()->findOr($ids, fn (): string => 'missing'));
 
             try {
                 $country->posts()->findOrFail($ids);
@@ -257,27 +255,27 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         }
     }
 
-    public function testFindOrMethod()
+    public function testFindOrMethod(): void
     {
         HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
             ->posts()->create(['id' => 1, 'title' => 'A title', 'body' => 'A body', 'email' => 'taylorotwell@gmail.com']);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr(1, fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr(1, fn (): string => 'callback result');
         $this->assertInstanceOf(HasManyThroughTestPost::class, $result);
         $this->assertSame(1, $result->id);
         $this->assertSame('A title', $result->title);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr(1, ['posts.id'], fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr(1, ['posts.id'], fn (): string => 'callback result');
         $this->assertInstanceOf(HasManyThroughTestPost::class, $result);
         $this->assertSame(1, $result->id);
         $this->assertNull($result->title);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr(2, fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr(2, fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
-    public function testFindOrMethodWithMany()
+    public function testFindOrMethodWithMany(): void
     {
         HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
@@ -286,25 +284,25 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
                 ['id' => 2, 'title' => 'Another title', 'body' => 'Another body', 'email' => 'taylorotwell@gmail.com'],
             ]);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr([1, 2], fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr([1, 2], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertSame('A title', $result[0]->title);
         $this->assertSame('Another title', $result[1]->title);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr([1, 2], ['posts.id'], fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr([1, 2], ['posts.id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNull($result[0]->title);
         $this->assertNull($result[1]->title);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr([1, 2, 3], fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr([1, 2, 3], fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
-    public function testFindOrMethodWithManyUsingCollection()
+    public function testFindOrMethodWithManyUsingCollection(): void
     {
         HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
@@ -313,25 +311,25 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
                 ['id' => 2, 'title' => 'Another title', 'body' => 'Another body', 'email' => 'taylorotwell@gmail.com'],
             ]);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr(new Collection([1, 2]), fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr(new Collection([1, 2]), fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertSame('A title', $result[0]->title);
         $this->assertSame('Another title', $result[1]->title);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr(new Collection([1, 2]), ['posts.id'], fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr(new Collection([1, 2]), ['posts.id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNull($result[0]->title);
         $this->assertNull($result[1]->title);
 
-        $result = HasManyThroughTestCountry::first()->posts()->findOr(new Collection([1, 2, 3]), fn () => 'callback result');
+        $result = HasManyThroughTestCountry::first()->posts()->findOr(new Collection([1, 2, 3]), fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
-    public function testFirstRetrievesFirstRecord()
+    public function testFirstRetrievesFirstRecord(): void
     {
         $this->seedData();
         $post = HasManyThroughTestCountry::first()->posts()->first();
@@ -340,7 +338,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertSame('A title', $post->title);
     }
 
-    public function testAllColumnsAreRetrievedByDefault()
+    public function testAllColumnsAreRetrievedByDefault(): void
     {
         $this->seedData();
         $post = HasManyThroughTestCountry::first()->posts()->first();
@@ -356,7 +354,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         ], array_keys($post->getAttributes()));
     }
 
-    public function testOnlyProperColumnsAreSelectedIfProvided()
+    public function testOnlyProperColumnsAreSelectedIfProvided(): void
     {
         $this->seedData();
         $post = HasManyThroughTestCountry::first()->posts()->first(['title', 'body']);
@@ -368,13 +366,13 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         ], array_keys($post->getAttributes()));
     }
 
-    public function testChunkReturnsCorrectModels()
+    public function testChunkReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $country = HasManyThroughTestCountry::find(2);
 
-        $country->posts()->chunk(10, function ($postsChunk) {
+        $country->posts()->chunk(10, function ($postsChunk): void {
             $post = $postsChunk->first();
             $this->assertEquals([
                 'id',
@@ -389,13 +387,13 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         });
     }
 
-    public function testChunkMapReturnsCorrectModels()
+    public function testChunkMapReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $country = HasManyThroughTestCountry::find(2);
 
-        $posts = $country->posts()->chunkMap(fn ($post) => [$post->id, $post->title], 2);
+        $posts = $country->posts()->chunkMap(fn ($post): array => [$post->id, $post->title], 2);
 
         $this->assertEquals([
             [3, 'Example1 title1'],
@@ -407,7 +405,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         ], $posts->all());
     }
 
-    public function testChunkById()
+    public function testChunkById(): void
     {
         $this->seedData();
         $this->seedDataExtended();
@@ -416,7 +414,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $i = 0;
         $count = 0;
 
-        $country->posts()->chunkById(2, function ($collection) use (&$i, &$count) {
+        $country->posts()->chunkById(2, function ($collection) use (&$i, &$count): void {
             $i++;
             $count += $collection->count();
         });
@@ -425,7 +423,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertEquals(6, $count);
     }
 
-    public function testCursorReturnsCorrectModels()
+    public function testCursorReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
@@ -449,13 +447,13 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         }
     }
 
-    public function testEachReturnsCorrectModels()
+    public function testEachReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $country = HasManyThroughTestCountry::find(2);
 
-        $country->posts()->each(function ($post) {
+        $country->posts()->each(function ($post): void {
             $this->assertEquals([
                 'id',
                 'user_id',
@@ -469,13 +467,13 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         });
     }
 
-    public function testEachByIdReturnsCorrectModels()
+    public function testEachByIdReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $country = HasManyThroughTestCountry::find(2);
 
-        $country->posts()->eachById(function ($post) {
+        $country->posts()->eachById(function ($post): void {
             $this->assertEquals([
                 'id',
                 'user_id',
@@ -489,13 +487,13 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         });
     }
 
-    public function testLazyReturnsCorrectModels()
+    public function testLazyReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $country = HasManyThroughTestCountry::find(2);
 
-        $country->posts()->lazy(10)->each(function ($post) {
+        $country->posts()->lazy(10)->each(function ($post): void {
             $this->assertEquals([
                 'id',
                 'user_id',
@@ -509,7 +507,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         });
     }
 
-    public function testLazyById()
+    public function testLazyById(): void
     {
         $this->seedData();
         $this->seedDataExtended();
@@ -517,7 +515,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
 
         $i = 0;
 
-        $country->posts()->lazyById(2)->each(function ($post) use (&$i, &$count) {
+        $country->posts()->lazyById(2)->each(function ($post) use (&$i, &$count): void {
             $i++;
 
             $this->assertEquals([
@@ -535,7 +533,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertEquals(6, $i);
     }
 
-    public function testIntermediateSoftDeletesAreIgnored()
+    public function testIntermediateSoftDeletesAreIgnored(): void
     {
         $this->seedData();
         HasManyThroughSoftDeletesTestUser::first()->delete();
@@ -546,7 +544,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertCount(2, $posts);
     }
 
-    public function testEagerLoadingLoadsRelatedModelsCorrectly()
+    public function testEagerLoadingLoadsRelatedModelsCorrectly(): void
     {
         $this->seedData();
         $country = HasManyThroughSoftDeletesTestCountry::with('posts')->first();
@@ -556,7 +554,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertCount(2, $country->posts);
     }
 
-    public function testTouch()
+    public function testTouch(): void
     {
         $this->seedData();
         $country = HasManyThroughTestCountry::first();
@@ -569,7 +567,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertNotSame('2000-01-01 00:00:00', HasManyThroughTestPost::first()->fresh()->updated_at->format('Y-m-d H:i:s'));
     }
 
-    public function testTouchRespectsIntermediateSoftDeletes()
+    public function testTouchRespectsIntermediateSoftDeletes(): void
     {
         $this->seedData();
         $user = HasManyThroughSoftDeletesTestUser::first();
@@ -583,21 +581,21 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
         $this->assertSame('2000-01-01 00:00:00', HasManyThroughTestPost::first()->fresh()->updated_at->format('Y-m-d H:i:s'));
     }
 
-    public function testTouchRespectsWithoutTouching()
+    public function testTouchRespectsWithoutTouching(): void
     {
         $this->seedData();
         $country = HasManyThroughTestCountry::first();
 
         HasManyThroughTestPost::query()->update(['updated_at' => '2000-01-01 00:00:00']);
 
-        Eloquent::withoutTouching(function () use ($country) {
+        Eloquent::withoutTouching(function () use ($country): void {
             $country->posts()->touch();
         });
 
         $this->assertSame('2000-01-01 00:00:00', HasManyThroughTestPost::first()->fresh()->updated_at->format('Y-m-d H:i:s'));
     }
 
-    public function testAllRelatedIds()
+    public function testAllRelatedIds(): void
     {
         $this->seedData();
         $country = HasManyThroughTestCountry::first();
@@ -608,7 +606,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
@@ -618,7 +616,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
             ]);
     }
 
-    protected function seedDataExtended()
+    protected function seedDataExtended(): void
     {
         $country = HasManyThroughTestCountry::create(['id' => 2, 'name' => 'United Kingdom', 'shortname' => 'uk']);
         $country->users()->create(['id' => 2, 'email' => 'example1@gmail.com', 'country_short' => 'uk'])
@@ -641,7 +639,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Seed data for a default HasManyThrough setup.
      */
-    protected function seedDefaultData()
+    protected function seedDefaultData(): void
     {
         HasManyThroughDefaultTestCountry::create(['id' => 1, 'name' => 'United States of America'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com'])
@@ -654,7 +652,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Drop the default tables.
      */
-    protected function resetDefault()
+    protected function resetDefault(): void
     {
         $this->schema()->drop('users_default');
         $this->schema()->drop('posts_default');
@@ -664,16 +662,16 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Migrate tables for classes with a Laravel "default" HasManyThrough setup.
      */
-    protected function migrateDefault()
+    protected function migrateDefault(): void
     {
-        $this->schema()->create('users_default', function ($table) {
+        $this->schema()->create('users_default', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->unsignedInteger('has_many_through_default_test_country_id');
             $table->timestamps();
         });
 
-        $this->schema()->create('posts_default', function ($table) {
+        $this->schema()->create('posts_default', function ($table): void {
             $table->increments('id');
             $table->integer('has_many_through_default_test_user_id');
             $table->string('title');
@@ -681,7 +679,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('countries_default', function ($table) {
+        $this->schema()->create('countries_default', function ($table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();

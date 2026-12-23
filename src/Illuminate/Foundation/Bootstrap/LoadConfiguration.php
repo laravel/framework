@@ -69,7 +69,6 @@ class LoadConfiguration
     /**
      * Load the configuration items from all of the files.
      *
-     * @param  \Illuminate\Contracts\Config\Repository  $repository
      * @return void
      *
      * @throws \Exception
@@ -102,7 +101,6 @@ class LoadConfiguration
     /**
      * Load the given configuration file.
      *
-     * @param  \Illuminate\Contracts\Config\Repository  $repository
      * @param  string  $name
      * @param  string  $path
      * @return array

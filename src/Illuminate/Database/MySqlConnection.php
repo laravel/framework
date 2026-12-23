@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
 use PDO;
 use RuntimeException;
 
+use function call_user_func;
+use function is_null;
+
 class MySqlConnection extends Connection
 {
     /**

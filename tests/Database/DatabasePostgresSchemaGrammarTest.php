@@ -16,6 +16,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
+use function is_null;
+
 class DatabasePostgresSchemaGrammarTest extends TestCase
 {
     use VerifiesDoubles;
@@ -1477,7 +1479,7 @@ class DatabasePostgresSchemaGrammarTest extends TestCase
     public function testGrammarsAreMacroable()
     {
         // compileReplace macro.
-        $this->getGrammar()::macro('compileReplace', function () {
+        $this->getGrammar()::macro('compileReplace', function (): bool {
             return true;
         });
 

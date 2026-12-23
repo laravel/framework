@@ -18,6 +18,12 @@ use Illuminate\Validation\Rules\Numeric;
 use Illuminate\Validation\Rules\StringRule;
 use Illuminate\Validation\Rules\Unique;
 
+use function array_slice;
+use function in_array;
+use function is_array;
+use function is_object;
+use function is_string;
+
 class ValidationRuleParser
 {
     /**
@@ -171,11 +177,13 @@ class ValidationRuleParser
 
                         $compiled = $rule->compile($key, $value, $data, $context);
 
-                        $this->implicitAttributes = array_merge_recursive(
-                            $compiled->implicitAttributes,
-                            $this->implicitAttributes,
-                            [$attribute => [$key]]
-                        );
+                        foreach ($compiled->implicitAttributes as $implicitAttribute => $implicitKeys) {
+                            foreach ($implicitKeys as $implicitKey) {
+                                $this->implicitAttributes[$implicitAttribute][] = $implicitKey;
+                            }
+                        }
+
+                        $this->implicitAttributes[$attribute][] = $key;
 
                         foreach ($compiled->rules as $compiledAttribute => $compiledRules) {
                             $this->mergeRulesForAttributeInto($results, $compiledAttribute, $compiledRules);
@@ -236,9 +244,8 @@ class ValidationRuleParser
      * @param  array  $results
      * @param  string  $attribute
      * @param  string|array  $rules
-     * @return void
      */
-    private function mergeRulesForAttributeInto(&$results, $attribute, $rules)
+    private function mergeRulesForAttributeInto(&$results, $attribute, $rules): void
     {
         $merge = head($this->explodeRules([$rules]));
 

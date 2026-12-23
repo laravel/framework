@@ -9,6 +9,8 @@ use Illuminate\Testing\TestComponent;
 use Illuminate\Testing\TestView;
 use Illuminate\View\View;
 
+use function in_array;
+
 trait InteractsWithViews
 {
     /**
@@ -42,7 +44,12 @@ trait InteractsWithViews
 
         file_put_contents($tempFile, $template);
 
-        return new TestView(view($tempFileInfo['filename'], $data));
+        try {
+            return new TestView(view($tempFileInfo['filename'], $data));
+        } finally {
+            @unlink($tempFile);
+            @unlink($tempFileInfo['dirname'].'/'.$tempFileInfo['basename']);
+        }
     }
 
     /**

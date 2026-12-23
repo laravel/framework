@@ -85,10 +85,10 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyQueuedNotificationWithArrayVia);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 2);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'dummy' && $job->channels === ['database'] && $job->connection === 'redis';
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'dummy' && $job->channels === ['mail'] && $job->connection === 'redis';
         });
     }
@@ -132,7 +132,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, new DummyNotificationWithMiddleware);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return ($job->middleware[0] ?? null) instanceof TestNotificationMiddleware;
         });
     }
@@ -149,13 +149,13 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyMultiChannelNotificationWithConditionalMiddleware);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 3);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return ($job->middleware[0] ?? null) instanceof TestMailNotificationMiddleware;
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return ($job->middleware[0] ?? null) instanceof TestDatabaseNotificationMiddleware;
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return empty($job->middleware);
         });
     }
@@ -173,10 +173,10 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyNotificationWithViaConnections);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 2);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->connection === 'sync' && $job->channels === ['database'] && $job->queue === 'dummy';
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->connection === 'redis' && $job->channels === ['mail'] && $job->queue === 'dummy';
         });
     }
@@ -194,10 +194,10 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyNotificationWithViaQueues);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 2);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'dummy' && $job->channels === ['database'] && $job->connection === 'redis';
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'admin_notifications' && $job->channels === ['mail'] && $job->connection === 'redis';
         });
     }
@@ -217,7 +217,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, new DummyQueuedNotificationWithStringVia);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'notification-queue' && $job->channels === ['mail'] && $job->connection === 'notification-connection';
         });
     }
@@ -236,7 +236,7 @@ class NotificationSenderTest extends TestCase
 
         $events = new EventDispatcher;
         $failed = null;
-        $events->listen(NotificationFailed::class, function ($event) use (&$failed) {
+        $events->listen(NotificationFailed::class, function ($event) use (&$failed): void {
             $failed = $event;
         });
 
@@ -260,7 +260,7 @@ class NotificationSenderTest extends TestCase
         $events = new EventDispatcher;
 
         $failed = [];
-        $events->listen(NotificationFailed::class, function ($event) use (&$failed) {
+        $events->listen(NotificationFailed::class, function ($event) use (&$failed): void {
             $failed[] = $event->channel;
         });
 
@@ -270,7 +270,7 @@ class NotificationSenderTest extends TestCase
             {
             }
 
-            public function send($notifiable, $notification)
+            public function send($notifiable, $notification): void
             {
                 $this->events->dispatch(new NotificationFailed($notifiable, $notification, 'push'));
             }
@@ -340,7 +340,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, $notification);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'manual-queue';
         });
     }
@@ -368,7 +368,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, $notification);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'attribute-queue';
         });
     }
@@ -401,7 +401,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, $notification);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'constructor-override-queue';
         });
     }
@@ -417,7 +417,7 @@ class DummyQueuedNotificationWithStringVia extends Notification implements Shoul
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
@@ -439,7 +439,7 @@ class DummyQueuedNotificationWithArrayVia extends Notification implements Should
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail', 'database'];
     }
@@ -455,7 +455,7 @@ class DummyNotificationWithEmptyStringVia extends Notification
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return '';
     }
@@ -471,7 +471,7 @@ class DummyNotificationWithDatabaseVia extends Notification
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'database';
     }
@@ -487,12 +487,12 @@ class DummyNotificationWithViaConnections extends Notification implements Should
         $this->queue = 'dummy';
     }
 
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail', 'database'];
     }
 
-    public function viaConnections()
+    public function viaConnections(): array
     {
         return [
             'database' => 'sync',
@@ -510,12 +510,12 @@ class DummyNotificationWithViaQueues extends Notification implements ShouldQueue
         $this->queue = 'dummy';
     }
 
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail', 'database'];
     }
 
-    public function viaQueues()
+    public function viaQueues(): array
     {
         return [
             'mail' => 'admin_notifications',
@@ -527,12 +527,12 @@ class DummyNotificationWithMiddleware extends Notification implements ShouldQueu
 {
     use Queueable;
 
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [
             new TestNotificationMiddleware,
@@ -544,7 +544,7 @@ class DummyMultiChannelNotificationWithConditionalMiddleware extends Notificatio
 {
     use Queueable;
 
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [
             'mail',
@@ -589,9 +589,9 @@ class TestDatabaseNotificationMiddleware
 
 class DummyNotificationWithViaMutation extends Notification
 {
-    public $channelData = null;
+    public $channelData;
 
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         $this->channelData = $notifiable->routeConfig ?? 'default';
 

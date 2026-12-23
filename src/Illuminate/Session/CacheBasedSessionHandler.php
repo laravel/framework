@@ -16,22 +16,15 @@ class CacheBasedSessionHandler implements SessionHandlerInterface
     protected $cache;
 
     /**
-     * The number of minutes to store the data in the cache.
-     *
-     * @var int
-     */
-    protected $minutes;
-
-    /**
      * Create a new cache driven handler instance.
      *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
-     * @param  int  $minutes
+     * @param  int  $minutes  The number of minutes to store the data in the cache.
      */
-    public function __construct(CacheContract $cache, $minutes)
-    {
+    public function __construct(
+        CacheContract $cache,
+        protected $minutes,
+    ) {
         $this->cache = $cache;
-        $this->minutes = $minutes;
     }
 
     /**

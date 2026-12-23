@@ -16,7 +16,19 @@ use JsonSerializable;
 use UnexpectedValueException;
 use UnitEnum;
 
+use function call_user_func_array;
+use function count;
+use function func_get_args;
+use function func_num_args;
+use function gettype;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_scalar;
+use function is_string;
+use function sprintf;
 
 /**
  * @template TKey of array-key
@@ -289,7 +301,7 @@ trait EnumeratesValues
     public function eachSpread(callable $callback)
     {
         return $this->each(function ($chunk, $key) use ($callback) {
-            $chunk[] = $key;
+            $chunk = [...$chunk, $key];
 
             return $callback(...$chunk);
         });
@@ -427,7 +439,7 @@ trait EnumeratesValues
     public function mapSpread(callable $callback)
     {
         return $this->map(function ($chunk, $key) use ($callback) {
-            $chunk[] = $key;
+            $chunk = [...$chunk, $key];
 
             return $callback(...$chunk);
         });
@@ -1120,6 +1132,10 @@ trait EnumeratesValues
      */
     protected function getArrayableItems($items)
     {
+        if (is_array($items)) {
+            return $items;
+        }
+
         return is_null($items) || is_scalar($items) || $items instanceof UnitEnum
             ? Arr::wrap($items)
             : Arr::from($items);
@@ -1163,7 +1179,7 @@ trait EnumeratesValues
                 };
             });
 
-            if (count($strings) < 2 && count(array_filter([$retrieved, $value], 'is_object')) == 1) {
+            if (count($strings) < 2 && count(array_filter([$retrieved, $value], is_object(...))) === 1) {
                 return in_array($operator, ['!=', '<>', '!==']);
             }
 

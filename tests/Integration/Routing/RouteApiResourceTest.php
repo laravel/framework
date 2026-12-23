@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class RouteApiResourceTest extends TestCase
 {
-    public function testApiResource()
+    public function testApiResource(): void
     {
         Route::apiResource('tests', ApiResourceTestController::class);
 
@@ -37,7 +37,7 @@ class RouteApiResourceTest extends TestCase
         $this->assertSame('I`m destroy', $response->getContent());
     }
 
-    public function testApiResourceWithOnly()
+    public function testApiResourceWithOnly(): void
     {
         Route::apiResource('tests', ApiResourceTestController::class)->only(['index', 'store']);
 
@@ -55,7 +55,7 @@ class RouteApiResourceTest extends TestCase
         $this->assertEquals(404, $this->delete('/tests/1')->getStatusCode());
     }
 
-    public function testApiResources()
+    public function testApiResources(): void
     {
         Route::apiResources([
             'tests' => ApiResourceTestController::class,

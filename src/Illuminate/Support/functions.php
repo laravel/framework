@@ -9,6 +9,9 @@ use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Date;
 use Symfony\Component\Process\PhpExecutableFinder;
 
+use function defined;
+use function function_exists;
+
 if (! function_exists('Illuminate\Support\defer')) {
     /**
      * Defer execution of the given callback.

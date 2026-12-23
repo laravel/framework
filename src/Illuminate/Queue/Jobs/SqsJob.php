@@ -7,6 +7,9 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\Job as JobContract;
 use Illuminate\Support\Arr;
 
+use function is_array;
+use function is_string;
+
 class SqsJob extends Job implements JobContract
 {
     /**
@@ -35,7 +38,7 @@ class SqsJob extends Job implements JobContract
      *
      * @var string|null
      */
-    protected $cachedRawBody = null;
+    protected $cachedRawBody;
 
     /**
      * Create a new job instance.

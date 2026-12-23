@@ -9,7 +9,7 @@ use Illuminate\Tests\Integration\Foundation\Fixtures\Logs\ThrowExceptionLogHandl
 
 class ThrowUncaughtExceptionServiceProvider extends ServiceProvider
 {
-    public function register()
+    public function register(): void
     {
         $config = $this->app['config'];
 
@@ -21,9 +21,9 @@ class ThrowUncaughtExceptionServiceProvider extends ServiceProvider
         ]);
     }
 
-    public function boot()
+    public function boot(): void
     {
-        Application::starting(function ($artisan) {
+        Application::starting(function ($artisan): void {
             $artisan->add(new ThrowExceptionCommand);
         });
     }

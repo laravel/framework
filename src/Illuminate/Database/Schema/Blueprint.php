@@ -14,7 +14,13 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Traits\Macroable;
 
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
 
 class Blueprint
 {
@@ -82,7 +88,7 @@ class Blueprint
     /**
      * The column to add new columns after.
      *
-     * @var string
+     * @var string|null
      */
     public $after;
 
@@ -1326,10 +1332,10 @@ class Blueprint
     /**
      * Add nullable creation and update timestamps to the table.
      *
-     * Alias for self::timestamps().
-     *
      * @param  int|null  $precision
      * @return \Illuminate\Support\Collection<int, \Illuminate\Database\Schema\ColumnDefinition>
+     *
+     * @deprecated Use the `timestamps()` method instead.
      */
     public function nullableTimestamps($precision = null)
     {
@@ -1353,10 +1359,10 @@ class Blueprint
     /**
      * Add nullable creation and update timestampTz columns to the table.
      *
-     * Alias for self::timestampsTz().
-     *
      * @param  int|null  $precision
      * @return \Illuminate\Support\Collection<int, \Illuminate\Database\Schema\ColumnDefinition>
+     *
+     * @deprecated Use the `timestampsTz()` method instead.
      */
     public function nullableTimestampsTz($precision = null)
     {

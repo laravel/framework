@@ -5,6 +5,12 @@ namespace Illuminate\Foundation\Concerns;
 use Illuminate\Support\Str;
 use Throwable;
 
+use function call_user_func;
+use function is_array;
+use function is_null;
+use function sprintf;
+use function strlen;
+
 trait ResolvesDumpSource
 {
     /**

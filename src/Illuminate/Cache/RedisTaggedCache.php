@@ -11,7 +11,10 @@ use Illuminate\Redis\Connections\PredisClusterConnection;
 use Illuminate\Redis\Connections\PredisConnection;
 use Illuminate\Support\Collection;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_null;
+use function is_string;
 
 class RedisTaggedCache extends TaggedCache
 {

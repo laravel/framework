@@ -4,6 +4,10 @@ namespace Illuminate\Database\Eloquent\Relations\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 
+use function call_user_func;
+use function is_array;
+use function is_callable;
+
 trait SupportsDefaultModels
 {
     /**

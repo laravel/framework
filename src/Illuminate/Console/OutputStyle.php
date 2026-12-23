@@ -8,6 +8,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+use function strlen;
+
 class OutputStyle extends SymfonyStyle implements NewLineAware
 {
     /**
@@ -35,7 +37,7 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
      */
     public function __construct(
         InputInterface $input,
-        private OutputInterface $output,
+        private readonly OutputInterface $output,
     ) {
         parent::__construct($input, $output);
     }

@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class PipelineTransactionTest extends TestCase
 {
-    public function testPipelineTransaction()
+    public function testPipelineTransaction(): void
     {
         Event::fake();
 
@@ -40,7 +40,7 @@ class PipelineTransactionTest extends TestCase
     }
 
     #[DataProvider('transactionConnectionDataProvider')]
-    public function testConnection($connection, $connectionName)
+    public function testConnection($connection, $connectionName): void
     {
         Event::fake();
         config(['database.connections.testing2' => config('database.connections.testing')]);
@@ -56,12 +56,12 @@ class PipelineTransactionTest extends TestCase
             ->thenReturn();
 
         $this->assertSame('some string', $result);
-        Event::dispatched(TransactionBeginning::class, function (TransactionBeginning $event) use ($connectionName) {
+        Event::dispatched(TransactionBeginning::class, function (TransactionBeginning $event) use ($connectionName): bool {
             return $event->connection === $connectionName;
         });
     }
 
-    public function testExceptionThrownRollsBackTransaction()
+    public function testExceptionThrownRollsBackTransaction(): void
     {
         Event::fake();
 
@@ -70,11 +70,11 @@ class PipelineTransactionTest extends TestCase
             Pipeline::withinTransaction()
                 ->send('some string')
                 ->through([
-                    function ($value, $next) {
+                    function ($value, $next): never {
                         throw new Exception('I was thrown');
                     },
                 ])
-                ->finally(function () use (&$finallyRan) {
+                ->finally(function () use (&$finallyRan): void {
                     $finallyRan = true;
                 })
                 ->thenReturn();

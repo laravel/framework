@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class MarkdownResponseTest extends TestCase
 {
-    public function testMarkdownResponse()
+    public function testMarkdownResponse(): void
     {
         Route::get('/markdown', function () {
             return response()->markdown("# Hello\n\nWorld");
@@ -21,7 +21,7 @@ class MarkdownResponseTest extends TestCase
         $response->assertContent("# Hello\n\nWorld");
     }
 
-    public function testMarkdownResponseWithStatusAndHeaders()
+    public function testMarkdownResponseWithStatusAndHeaders(): void
     {
         Route::get('/markdown', function () {
             return response()->markdown('# Not Found', 404, [
@@ -38,7 +38,7 @@ class MarkdownResponseTest extends TestCase
         $response->assertContent('# Not Found');
     }
 
-    public function testMarkdownResponseCanBeNegotiated()
+    public function testMarkdownResponseCanBeNegotiated(): void
     {
         Route::get('/markdown', function (Request $request) {
             return $request->wantsMarkdown()

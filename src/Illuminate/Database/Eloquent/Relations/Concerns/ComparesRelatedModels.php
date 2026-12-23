@@ -5,6 +5,9 @@ namespace Illuminate\Database\Eloquent\Relations\Concerns;
 use Illuminate\Contracts\Database\Eloquent\SupportsPartialRelations;
 use Illuminate\Database\Eloquent\Model;
 
+use function is_int;
+use function is_null;
+
 trait ComparesRelatedModels
 {
     /**

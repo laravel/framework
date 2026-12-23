@@ -5,6 +5,9 @@ namespace Illuminate\Routing;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Traits\Macroable;
 
+use function func_get_args;
+use function is_array;
+
 class PendingSingletonResourceRegistration
 {
     use CreatesRegularExpressionRouteConstraints, Macroable;
@@ -281,7 +284,7 @@ class PendingSingletonResourceRegistration
     /**
      * Register the singleton resource route.
      *
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function register()
     {
@@ -294,8 +297,6 @@ class PendingSingletonResourceRegistration
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

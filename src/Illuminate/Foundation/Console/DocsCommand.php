@@ -16,6 +16,8 @@ use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
 
+use function in_array;
+use function is_callable;
 use function Laravel\Prompts\suggest;
 
 #[AsCommand(name: 'docs')]
@@ -92,8 +94,6 @@ class DocsCommand extends Command
     /**
      * Execute the console command.
      *
-     * @param  \Illuminate\Http\Client\Factory  $http
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      * @return int
      *
      * @throws \Symfony\Component\Process\Exception\ProcessFailedException

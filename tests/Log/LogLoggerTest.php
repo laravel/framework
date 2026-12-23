@@ -14,7 +14,7 @@ use RuntimeException;
 
 class LogLoggerTest extends TestCase
 {
-    public function testMethodsPassErrorAdditionsToMonolog()
+    public function testMethodsPassErrorAdditionsToMonolog(): void
     {
         $monolog = new Monolog('test');
         $monolog->pushHandler($handler = new TestHandler);
@@ -26,7 +26,7 @@ class LogLoggerTest extends TestCase
         $this->assertSame([], $handler->getRecords()[0]->context);
     }
 
-    public function testContextIsAddedToAllSubsequentLogs()
+    public function testContextIsAddedToAllSubsequentLogs(): void
     {
         $monolog = new Monolog('test');
         $monolog->pushHandler($handler = new TestHandler);
@@ -38,7 +38,7 @@ class LogLoggerTest extends TestCase
         $this->assertSame(['bar' => 'baz'], $handler->getRecords()[0]->context);
     }
 
-    public function testContextIsFlushed()
+    public function testContextIsFlushed(): void
     {
         $monolog = new Monolog('test');
         $monolog->pushHandler($handler = new TestHandler);
@@ -51,7 +51,7 @@ class LogLoggerTest extends TestCase
         $this->assertSame([], $handler->getRecords()[0]->context);
     }
 
-    public function testContextKeysCanBeRemovedForSubsequentLogs()
+    public function testContextKeysCanBeRemovedForSubsequentLogs(): void
     {
         $monolog = new Monolog('test');
         $monolog->pushHandler($handler = new TestHandler);
@@ -64,13 +64,13 @@ class LogLoggerTest extends TestCase
         $this->assertSame(['bar' => 'baz'], $handler->getRecords()[0]->context);
     }
 
-    public function testLoggerFiresEventsDispatcher()
+    public function testLoggerFiresEventsDispatcher(): void
     {
         $monolog = new Monolog('test');
         $monolog->pushHandler(new TestHandler);
         $writer = new Logger($monolog, $events = new Dispatcher);
 
-        $events->listen(MessageLogged::class, function ($event) {
+        $events->listen(MessageLogged::class, function ($event): void {
             $_SERVER['__log.level'] = $event->level;
             $_SERVER['__log.message'] = $event->message;
             $_SERVER['__log.context'] = $event->context;
@@ -88,23 +88,23 @@ class LogLoggerTest extends TestCase
         unset($_SERVER['__log.context']);
     }
 
-    public function testListenShortcutFailsWithNoDispatcher()
+    public function testListenShortcutFailsWithNoDispatcher(): void
     {
         $this->expectExceptionObject(new RuntimeException('Events dispatcher has not been set.'));
 
         $writer = new Logger(new Monolog('test'));
-        $writer->listen(function () {
+        $writer->listen(function (): void {
             //
         });
     }
 
-    public function testListenShortcut()
+    public function testListenShortcut(): void
     {
         $events = new Dispatcher;
         $writer = new Logger(new Monolog('test'), $events);
 
         $called = false;
-        $writer->listen(function () use (&$called) {
+        $writer->listen(function () use (&$called): void {
             $called = true;
         });
 
@@ -115,7 +115,7 @@ class LogLoggerTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function testComplexContextManipulation()
+    public function testComplexContextManipulation(): void
     {
         $monolog = new Monolog('test');
         $monolog->pushHandler($handler = new TestHandler);
@@ -134,7 +134,7 @@ class LogLoggerTest extends TestCase
         ], $handler->getRecords()[0]->context);
     }
 
-    public function testSkipsSerializationWhenLogLevelNotHandled()
+    public function testSkipsSerializationWhenLogLevelNotHandled(): void
     {
         $monolog = new Monolog('test');
         $monolog->pushHandler(new TestHandler(Level::Error));
@@ -158,7 +158,7 @@ class LogLoggerTest extends TestCase
         $this->assertFalse($arrayable->wasCalled);
     }
 
-    public function testSerializesWhenLogLevelIsHandled()
+    public function testSerializesWhenLogLevelIsHandled(): void
     {
         $monolog = new Monolog('test');
         $handler = new TestHandler(Level::Debug);

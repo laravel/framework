@@ -5,9 +5,11 @@ namespace Illuminate\Tests\Container;
 use Illuminate\Container\RewindableGenerator;
 use PHPUnit\Framework\TestCase;
 
+use function count;
+
 class RewindableGeneratorTest extends TestCase
 {
-    public function testCountUsesProvidedValue()
+    public function testCountUsesProvidedValue(): void
     {
         $generator = new RewindableGenerator(function () {
             yield 'foo';
@@ -16,13 +18,13 @@ class RewindableGeneratorTest extends TestCase
         $this->assertCount(999, $generator);
     }
 
-    public function testCountUsesProvidedValueAsCallback()
+    public function testCountUsesProvidedValueAsCallback(): void
     {
         $called = 0;
 
         $generator = new RewindableGenerator(function () {
             yield 'foo';
-        }, function () use (&$called) {
+        }, function () use (&$called): int {
             $called++;
 
             return 500;

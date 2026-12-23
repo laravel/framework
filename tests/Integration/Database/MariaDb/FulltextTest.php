@@ -12,9 +12,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('pdo_mysql')]
 class FulltextTest extends MariaDbTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('articles', function (Blueprint $table) {
+        Schema::create('articles', function (Blueprint $table): void {
             $table->id('id');
             $table->string('title', 200);
             $table->text('body');
@@ -22,7 +22,7 @@ class FulltextTest extends MariaDbTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('articles');
     }
@@ -42,7 +42,7 @@ class FulltextTest extends MariaDbTestCase
     }
 
     /** @link https://mariadb.com/kb/en/full-text-index-overview/#in-natural-language-mode */
-    public function testWhereFulltext()
+    public function testWhereFulltext(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], 'database')->get();
 
@@ -52,7 +52,7 @@ class FulltextTest extends MariaDbTestCase
     }
 
     /** @link https://mariadb.com/kb/en/full-text-index-overview/#in-boolean-mode */
-    public function testWhereFulltextWithBooleanMode()
+    public function testWhereFulltextWithBooleanMode(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], '+MariaDB -YourSQL', ['mode' => 'boolean'])->get();
 
@@ -60,7 +60,7 @@ class FulltextTest extends MariaDbTestCase
     }
 
     /** @link https://mariadb.com/kb/en/full-text-index-overview/#with-query-expansion */
-    public function testWhereFulltextWithExpandedQuery()
+    public function testWhereFulltextWithExpandedQuery(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], 'database', ['expanded' => true])->get();
 

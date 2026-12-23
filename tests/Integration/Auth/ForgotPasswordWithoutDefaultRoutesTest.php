@@ -15,6 +15,8 @@ use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
+use function is_null;
+
 #[WithMigration]
 class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 {
@@ -35,20 +37,20 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
         parent::tearDown();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
         $app['config']->set('auth.providers.users.model', AuthenticationTestUser::class);
     }
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
-        $router->get('custom/password/reset/{token}', function ($token) {
+        $router->get('custom/password/reset/{token}', function ($token): string {
             return 'Custom reset password!';
         })->name('custom.password.reset');
     }
 
-    public function testItCannotSendForgotPasswordEmail()
+    public function testItCannotSendForgotPasswordEmail(): void
     {
         $this->expectExceptionObject(new RouteNotFoundException('Route [password.reset] not defined.'));
 
@@ -64,7 +66,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)
@@ -73,7 +75,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
         );
     }
 
-    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing()
+    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing(): void
     {
         Notification::fake();
 
@@ -91,7 +93,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)
@@ -100,7 +102,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
         );
     }
 
-    public function testItCanSendForgotPasswordEmailViaToMailUsing()
+    public function testItCanSendForgotPasswordEmailViaToMailUsing(): void
     {
         Notification::fake();
 
@@ -122,7 +124,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)

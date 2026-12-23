@@ -2,6 +2,8 @@
 
 namespace Illuminate\Hashing;
 
+use function is_null;
+
 abstract class AbstractHasher
 {
     /**

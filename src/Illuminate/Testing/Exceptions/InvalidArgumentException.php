@@ -4,6 +4,9 @@ namespace Illuminate\Testing\Exceptions;
 
 use PHPUnit\Framework\Exception;
 
+use function in_array;
+use function sprintf;
+
 class InvalidArgumentException extends Exception
 {
     /**

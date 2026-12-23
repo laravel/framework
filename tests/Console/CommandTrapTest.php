@@ -17,17 +17,17 @@ class CommandTrapTest extends TestCase
 
     protected function setUp(): void
     {
-        Signals::resolveAvailabilityUsing(fn () => true);
+        Signals::resolveAvailabilityUsing(fn (): bool => true);
 
         $this->registry = new FakeSignalsRegistry();
         $this->state = null;
     }
 
-    public function testTrapWhenAvailable()
+    public function testTrapWhenAvailable(): void
     {
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 
@@ -36,13 +36,13 @@ class CommandTrapTest extends TestCase
         $this->assertSame('taylorotwell', $this->state);
     }
 
-    public function testTrapWhenNotAvailable()
+    public function testTrapWhenNotAvailable(): void
     {
-        Signals::resolveAvailabilityUsing(fn () => false);
+        Signals::resolveAvailabilityUsing(fn (): bool => false);
 
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 
@@ -51,11 +51,11 @@ class CommandTrapTest extends TestCase
         $this->assertNull($this->state);
     }
 
-    public function testUntrap()
+    public function testUntrap(): void
     {
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 
@@ -66,7 +66,7 @@ class CommandTrapTest extends TestCase
         $this->assertNull($this->state);
     }
 
-    public function testNestedTraps()
+    public function testNestedTraps(): void
     {
         $a = $this->createCommand();
         $a->trap('my-signal', fn () => $this->state .= '1');
@@ -109,12 +109,12 @@ class CommandTrapTest extends TestCase
         $this->assertSame('', $this->state);
     }
 
-    protected function createCommand()
+    protected function createCommand(): Command
     {
         $command = new Command;
         $registry = $this->registry;
 
-        (fn () => $this->signals = new Signals($registry))->call($command);
+        (fn (): Signals => $this->signals = new Signals($registry))->call($command);
 
         return $command;
     }

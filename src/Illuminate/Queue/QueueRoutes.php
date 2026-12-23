@@ -7,6 +7,9 @@ use Illuminate\Support\Traits\ReadsClassAttributes;
 use UnitEnum;
 
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
+use function is_string;
 
 class QueueRoutes
 {

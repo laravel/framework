@@ -29,13 +29,13 @@ class TestViewsTest extends TestCase
         Facade::setFacadeApplication($container);
         ParallelTestingFacade::clearResolvedInstance();
 
-        $container->singleton('config', fn () => new Config([
+        $container->singleton('config', fn (): Config => new Config([
             'view' => [
                 'compiled' => '/path/to/compiled/views',
             ],
         ]));
 
-        $container->singleton(ParallelTesting::class, fn ($app) => new ParallelTesting($app));
+        $container->singleton(ParallelTesting::class, fn ($app): ParallelTesting => new ParallelTesting($app));
 
         $_SERVER['LARAVEL_PARALLEL_TESTING'] = 1;
     }
@@ -51,14 +51,14 @@ class TestViewsTest extends TestCase
 
     public function testCompiledViewPathAppendsToken()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '5');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '5');
 
         $this->assertSame('/path/to/compiled/views/test_5', $this->testCompiledViewPath());
     }
 
     public function testCompiledViewPathTrimsTrailingSlash()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '3');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '3');
 
         Container::getInstance()['config']->set('view.compiled', '/path/to/compiled/views/');
 
@@ -67,7 +67,7 @@ class TestViewsTest extends TestCase
 
     public function testCompiledViewPathWithDifferentToken()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '42');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '42');
 
         Container::getInstance()['config']->set('view.compiled', '/var/www/storage/views');
 
@@ -124,7 +124,7 @@ class TestViewsTest extends TestCase
 
     public function testTearDownProcessDeletesCompiledViewDirectory()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '7');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
         $instance = new class
         {
@@ -159,7 +159,7 @@ class TestViewsTest extends TestCase
 
         $this->bootTestViewsUsingFilesystem($compiled, '9', new class extends Filesystem
         {
-            public function isDirectory($directory)
+            public function isDirectory($directory): bool
             {
                 return false;
             }
@@ -184,7 +184,7 @@ class TestViewsTest extends TestCase
         // Another parallel run with the same worker token removed the directory after this run checked for it...
         $this->bootTestViewsUsingFilesystem($compiled, '9', new class extends Filesystem
         {
-            public function isDirectory($directory)
+            public function isDirectory($directory): bool
             {
                 return true;
             }
@@ -228,7 +228,7 @@ class TestViewsTest extends TestCase
     {
         $reporting = error_reporting();
 
-        set_error_handler(function ($severity, $message, $file, $line) use ($reporting) {
+        set_error_handler(function ($severity, $message, $file, $line) use ($reporting): bool {
             // A changed level means the warning was silenced with the @ operator...
             if (error_reporting() !== $reporting) {
                 return false;

@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class ClearCommandTest extends TestCase
 {
-    public function test_clear_view_command_should_remove_parallel_test_directories()
+    public function test_clear_view_command_should_remove_parallel_test_directories(): void
     {
         $globResult = [
             '/views/cache/path/filehash123.php',

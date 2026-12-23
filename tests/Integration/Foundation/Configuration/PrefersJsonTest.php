@@ -24,9 +24,9 @@ class PrefersJsonTest extends TestCase
             ->create();
     }
 
-    public function testArrayRouteReturnsJsonUnderWildcardAccept()
+    public function testArrayRouteReturnsJsonUnderWildcardAccept(): void
     {
-        Route::get('payload', fn () => ['message' => 'hello']);
+        Route::get('payload', fn (): array => ['message' => 'hello']);
 
         $this->get('payload', ['Accept' => '*/*'])
             ->assertOk()
@@ -34,9 +34,9 @@ class PrefersJsonTest extends TestCase
             ->assertExactJson(['message' => 'hello']);
     }
 
-    public function testThrownExceptionRendersAsJsonUnderWildcardAccept()
+    public function testThrownExceptionRendersAsJsonUnderWildcardAccept(): void
     {
-        Route::get('boom', fn () => throw new Exception('boom'));
+        Route::get('boom', fn (): never => throw new Exception('boom'));
 
         $this->get('boom', ['Accept' => '*/*'])
             ->assertInternalServerError()
@@ -44,9 +44,9 @@ class PrefersJsonTest extends TestCase
             ->assertJsonStructure(['message']);
     }
 
-    public function testUnauthenticatedRouteReturnsJsonUnderWildcardAccept()
+    public function testUnauthenticatedRouteReturnsJsonUnderWildcardAccept(): void
     {
-        Route::get('protected', fn () => 'secret')->middleware(Authenticate::class);
+        Route::get('protected', fn (): string => 'secret')->middleware(Authenticate::class);
 
         $this->get('protected', ['Accept' => '*/*'])
             ->assertUnauthorized()
@@ -54,11 +54,11 @@ class PrefersJsonTest extends TestCase
             ->assertJson(['message' => 'Unauthenticated.']);
     }
 
-    public function testRequirePasswordMiddlewareReturnsJsonUnderWildcardAccept()
+    public function testRequirePasswordMiddlewareReturnsJsonUnderWildcardAccept(): void
     {
-        Route::get('password-confirm', fn () => 'page')->name('password.confirm');
+        Route::get('password-confirm', fn (): string => 'page')->name('password.confirm');
 
-        Route::get('protected', fn () => 'secret')
+        Route::get('protected', fn (): string => 'secret')
             ->middleware([StartSession::class, RequirePassword::class]);
 
         $this->withSession(['auth.password_confirmed_at' => time() - 10801])
@@ -67,14 +67,14 @@ class PrefersJsonTest extends TestCase
             ->assertJson(['message' => 'Password confirmation required.']);
     }
 
-    public function testEnsureEmailIsVerifiedMiddlewareReturnsJsonUnderWildcardAccept()
+    public function testEnsureEmailIsVerifiedMiddlewareReturnsJsonUnderWildcardAccept(): void
     {
-        Route::get('verification-notice', fn () => 'page')->name('verification.notice');
+        Route::get('verification-notice', fn (): string => 'page')->name('verification.notice');
 
         $user = new UnverifiedUser;
         Auth::setUser($user);
 
-        Route::get('verified-only', fn () => 'secret')
+        Route::get('verified-only', fn (): string => 'secret')
             ->middleware(EnsureEmailIsVerified::class);
 
         $this->actingAs($user)
@@ -83,9 +83,9 @@ class PrefersJsonTest extends TestCase
             ->assertHeader('Content-Type', 'application/json');
     }
 
-    public function testValidationExceptionRendersAsJsonUnderWildcardAccept()
+    public function testValidationExceptionRendersAsJsonUnderWildcardAccept(): void
     {
-        Route::get('validate', function () {
+        Route::get('validate', function (): never {
             throw ValidationException::withMessages(['email' => 'The email field is required.']);
         });
 
@@ -95,9 +95,9 @@ class PrefersJsonTest extends TestCase
             ->assertJsonValidationErrors(['email' => 'The email field is required.']);
     }
 
-    public function testExplicitHtmlAcceptHeaderStillReceivesHtml()
+    public function testExplicitHtmlAcceptHeaderStillReceivesHtml(): void
     {
-        Route::get('plain', fn () => 'hello');
+        Route::get('plain', fn (): string => 'hello');
 
         $this->get('plain', ['Accept' => 'text/html'])
             ->assertOk()
@@ -130,17 +130,17 @@ class UnverifiedUser extends Authenticatable implements MustVerifyEmail
         return 'test@example.com';
     }
 
-    public function getAuthIdentifier()
+    public function getAuthIdentifier(): int
     {
         return 1;
     }
 
-    public function getAuthIdentifierName()
+    public function getAuthIdentifierName(): string
     {
         return 'id';
     }
 
-    public function getAuthPassword()
+    public function getAuthPassword(): string
     {
         return 'secret';
     }

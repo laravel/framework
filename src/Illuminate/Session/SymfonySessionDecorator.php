@@ -11,18 +11,13 @@ use Symfony\Component\HttpFoundation\Session\Storage\MetadataBag;
 class SymfonySessionDecorator implements SessionInterface
 {
     /**
-     * The underlying Laravel session store.
-     *
-     * @var \Illuminate\Contracts\Session\Session
-     */
-    public readonly Session $store;
-
-    /**
      * Create a new session decorator.
+     *
+     * @param  \Illuminate\Contracts\Session\Session  $store  The underlying Laravel session store.
      */
-    public function __construct(Session $store)
-    {
-        $this->store = $store;
+    public function __construct(
+        public readonly Session $store,
+    ) {
     }
 
     /**

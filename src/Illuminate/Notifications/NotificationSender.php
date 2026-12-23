@@ -21,6 +21,9 @@ use Symfony\Component\Mailer\Exception\HttpTransportException;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Throwable;
 
+use function is_array;
+use function is_null;
+
 class NotificationSender
 {
     use Localizable, ReadsQueueAttributes;

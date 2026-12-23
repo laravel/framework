@@ -4,6 +4,8 @@ namespace Illuminate\Log;
 
 use Psr\Log\LoggerInterface;
 
+use function function_exists;
+
 if (! function_exists('Illuminate\Log\log')) {
     /**
      * Log a debug message to the logs.

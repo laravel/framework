@@ -6,6 +6,9 @@ use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Str;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_string;
 
 trait AuthorizesRequests
 {

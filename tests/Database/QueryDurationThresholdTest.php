@@ -17,12 +17,12 @@ class QueryDurationThresholdTest extends TestCase
      */
     protected $now;
 
-    public function testItCanHandleReachingADurationThresholdInTheDb()
+    public function testItCanHandleReachingADurationThresholdInTheDb(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = 0;
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1.1), function () use (&$called) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1.1), function () use (&$called): void {
             $called++;
         });
 
@@ -34,12 +34,12 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertSame(1, $called);
     }
 
-    public function testItIsOnlyCalledOnce()
+    public function testItIsOnlyCalledOnce(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = 0;
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called): void {
             $called++;
         });
 
@@ -50,14 +50,14 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertSame(1, $called);
     }
 
-    public function testItIsOnlyCalledOnceWhenGivenDateTime()
+    public function testItIsOnlyCalledOnceWhenGivenDateTime(): void
     {
         Carbon::setTestNow($this->now = Carbon::create(2017, 6, 27, 13, 14, 15, 'UTC'));
 
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = 0;
-        $connection->whenQueryingForLongerThan($this->now->addMilliseconds(1), function () use (&$called) {
+        $connection->whenQueryingForLongerThan($this->now->addMilliseconds(1), function () use (&$called): void {
             $called++;
         });
 
@@ -68,15 +68,15 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertSame(1, $called);
     }
 
-    public function testItCanSpecifyMultipleHandlersWithTheSameIntervals()
+    public function testItCanSpecifyMultipleHandlersWithTheSameIntervals(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = [];
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called): void {
             $called['a'] = true;
         });
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called): void {
             $called['b'] = true;
         });
 
@@ -89,15 +89,15 @@ class QueryDurationThresholdTest extends TestCase
         ], $called);
     }
 
-    public function testItCanSpecifyMultipleHandlersWithDifferentIntervals()
+    public function testItCanSpecifyMultipleHandlersWithDifferentIntervals(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = [];
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called): void {
             $called['a'] = true;
         });
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(2), function () use (&$called) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(2), function () use (&$called): void {
             $called['b'] = true;
         });
 
@@ -114,12 +114,12 @@ class QueryDurationThresholdTest extends TestCase
         ], $called);
     }
 
-    public function testItHasAccessToConnectionInHandler()
+    public function testItHasAccessToConnectionInHandler(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'), '', '', ['name' => 'expected-name']);
         $connection->setEventDispatcher(new Dispatcher());
         $name = null;
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function ($connection) use (&$name) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function ($connection) use (&$name): void {
             $name = $connection->getName();
         });
 
@@ -129,12 +129,12 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertSame('expected-name', $name);
     }
 
-    public function testItHasSpecifyThresholdWithFloat()
+    public function testItHasSpecifyThresholdWithFloat(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = false;
-        $connection->whenQueryingForLongerThan(1.1, function () use (&$called) {
+        $connection->whenQueryingForLongerThan(1.1, function () use (&$called): void {
             $called = true;
         });
 
@@ -145,12 +145,12 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function testItHasSpecifyThresholdWithInt()
+    public function testItHasSpecifyThresholdWithInt(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = false;
-        $connection->whenQueryingForLongerThan(2, function () use (&$called) {
+        $connection->whenQueryingForLongerThan(2, function () use (&$called): void {
             $called = true;
         });
 
@@ -161,7 +161,7 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function testItCanResetTotalQueryDuration()
+    public function testItCanResetTotalQueryDuration(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
@@ -175,12 +175,12 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertSame(0.0, $connection->totalQueryDuration());
     }
 
-    public function testItCanRestoreAlreadyRunHandlers()
+    public function testItCanRestoreAlreadyRunHandlers(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $called = 0;
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(1), function () use (&$called): void {
             $called++;
         });
 
@@ -202,13 +202,13 @@ class QueryDurationThresholdTest extends TestCase
         $this->assertSame(3, $called);
     }
 
-    public function testItCanAccessAllQueriesWhenQueryLoggingIsActive()
+    public function testItCanAccessAllQueriesWhenQueryLoggingIsActive(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $connection->setEventDispatcher(new Dispatcher());
         $connection->enableQueryLog();
         $queries = [];
-        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(2), function ($connection, $event) use (&$queries) {
+        $connection->whenQueryingForLongerThan(CarbonInterval::milliseconds(2), function ($connection, $event) use (&$queries): void {
             $queries = Arr::pluck($connection->getQueryLog(), 'query');
             $queries[] = $event->sql;
         });

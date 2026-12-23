@@ -7,6 +7,9 @@ use Illuminate\Support\Str;
 use Illuminate\View\AnonymousComponent;
 use Illuminate\View\ComponentAttributeBag;
 
+use function is_object;
+use function is_string;
+
 trait CompilesComponents
 {
     /**

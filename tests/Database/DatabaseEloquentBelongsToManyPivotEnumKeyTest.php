@@ -26,16 +26,16 @@ class DatabaseEloquentBelongsToManyPivotEnumKeyTest extends TestCase
 
     protected function createSchema(): void
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('roles', function ($table) {
+        $this->schema()->create('roles', function ($table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        $this->schema()->create('role_user', function ($table) {
+        $this->schema()->create('role_user', function ($table): void {
             $table->unsignedInteger('user_id');
             $table->unsignedInteger('role_id');
         });
@@ -48,7 +48,7 @@ class DatabaseEloquentBelongsToManyPivotEnumKeyTest extends TestCase
         $this->schema()->drop('role_user');
     }
 
-    public function testSyncAcceptsBackedEnumIds()
+    public function testSyncAcceptsBackedEnumIds(): void
     {
         $user = PivotEnumKeyTestUser::create();
         PivotEnumKeyTestRole::insert([
@@ -65,7 +65,7 @@ class DatabaseEloquentBelongsToManyPivotEnumKeyTest extends TestCase
         );
     }
 
-    public function testToggleAcceptsBackedEnumIds()
+    public function testToggleAcceptsBackedEnumIds(): void
     {
         $user = PivotEnumKeyTestUser::create();
         PivotEnumKeyTestRole::insert([

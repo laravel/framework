@@ -18,6 +18,12 @@ use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+
 /**
  * @method array validate(array $rules, ...$params)
  * @method array validateWithBag(string $errorBag, array $rules, ...$params)
@@ -233,8 +239,13 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      */
     public function is(...$patterns)
     {
-        return (new Collection($patterns))
-            ->contains(fn ($pattern) => Str::is($pattern, $this->decodedPath()));
+        foreach ($patterns as $pattern) {
+            if (Str::is($pattern, $this->decodedPath())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -256,8 +267,13 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      */
     public function fullUrlIs(...$patterns)
     {
-        return (new Collection($patterns))
-            ->contains(fn ($pattern) => Str::is($pattern, $this->fullUrl()));
+        foreach ($patterns as $pattern) {
+            if (Str::is($pattern, $this->fullUrl())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -487,7 +503,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     /**
      * Create a new request instance from the given Laravel request.
      *
-     * @param  \Illuminate\Http\Request  $from
      * @param  \Illuminate\Http\Request|null  $to
      * @return static
      */
@@ -529,7 +544,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     /**
      * Create an Illuminate request from a Symfony instance.
      *
-     * @param  \Symfony\Component\HttpFoundation\Request  $request
      * @return static
      */
     public static function createFromBase(SymfonyRequest $request)
@@ -553,8 +567,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * {@inheritdoc}
-     *
-     * @return static
      */
     #[\Override]
     public function duplicate(?array $query = null, ?array $request = null, ?array $attributes = null, ?array $cookies = null, ?array $files = null, ?array $server = null): static

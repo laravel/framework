@@ -9,6 +9,16 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+use function array_slice;
+use function extension_loaded;
+use function func_get_args;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_null;
+use function is_scalar;
+use function is_string;
+
 trait FormatsMessages
 {
     use ReplacesAttributes;
@@ -488,7 +498,7 @@ trait FormatsMessages
             8 => 'eighth',
             9 => 'ninth',
             10 => 'tenth',
-        ][(int) $value] ?? 'other';
+        ][$value] ?? 'other';
     }
 
     /**

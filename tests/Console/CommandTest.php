@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\NullOutput;
 
 class CommandTest extends TestCase
@@ -38,7 +39,7 @@ class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function handle()
+            public function handle(): void
             {
             }
         };
@@ -53,7 +54,7 @@ class CommandTest extends TestCase
         $application->expects('make')->with(OutputStyle::class, ['input' => $input, 'output' => $output])->returns($outputStyle);
         $application->expects('make')->with(Factory::class, ['output' => $outputStyle])->returns(new Factory($outputStyle));
 
-        $application->expects('call')->with([$command, 'handle'])->resolves(function () use ($command, $application, $laravel) {
+        $application->expects('call')->with([$command, 'handle'])->resolves(function () use ($command, $application, $laravel): void {
             $commandCalled = Double::for(Command::class);
 
             $application->expects('make')->with(Command::class)->returns($commandCalled);
@@ -73,11 +74,11 @@ class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function handle()
+            public function handle(): void
             {
             }
 
-            protected function getArguments()
+            protected function getArguments(): array
             {
                 return [
                     new InputArgument('argument-one', InputArgument::REQUIRED, 'first test argument'),
@@ -91,7 +92,7 @@ class CommandTest extends TestCase
                 ];
             }
 
-            protected function getOptions()
+            protected function getOptions(): array
             {
                 return [
                     new InputOption('option-one', 'o', InputOption::VALUE_OPTIONAL, 'first test option'),
@@ -131,11 +132,11 @@ class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function handle()
+            public function handle(): void
             {
             }
 
-            protected function getArguments()
+            protected function getArguments(): array
             {
                 return [
                     ['type', InputArgument::OPTIONAL, 'a backed enum argument'],
@@ -144,7 +145,7 @@ class CommandTest extends TestCase
                 ];
             }
 
-            protected function getOptions()
+            protected function getOptions(): array
             {
                 return [
                     ['limit', null, InputOption::VALUE_OPTIONAL, 'an integer option'],
@@ -272,6 +273,20 @@ class CommandTest extends TestCase
         $answer = $command->choice('Select all that apply.', ['option-1', 'option-2', 'option-3'], null, null, true);
 
         $this->assertSame(['option-1', 'option-2'], $answer);
+    }
+
+    public function testAlertBoxFitsWideCharacters()
+    {
+        $output = new BufferedOutput;
+
+        $command = new Command;
+        $command->setOutput(new OutputStyle(new ArrayInput([]), $output));
+
+        $command->alert('ユーザーを同期');
+
+        [$border, $message] = explode(PHP_EOL, $output->fetch());
+
+        $this->assertSame(mb_strwidth($border), mb_strwidth($message));
     }
 
     public function testSignatureAttributeCanSetAliases()

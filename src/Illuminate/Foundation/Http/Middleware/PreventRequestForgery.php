@@ -16,6 +16,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\InteractsWithTime;
 use Symfony\Component\HttpFoundation\Cookie;
 
+use function in_array;
+use function is_string;
+
 class PreventRequestForgery
 {
     use ExcludesPaths,

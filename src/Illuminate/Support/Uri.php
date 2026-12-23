@@ -18,6 +18,10 @@ use League\Uri\Uri as LeagueUri;
 use SensitiveParameter;
 use Stringable;
 
+use function call_user_func;
+use function is_array;
+use function is_null;
+
 class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
 {
     use Conditionable, Dumpable, Macroable, Tappable;
@@ -203,7 +207,7 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function path(): string
     {
-        $path = trim((string) $this->uri->getPath(), '/');
+        $path = trim($this->uri->getPath(), '/');
 
         return $path === '' ? '/' : $path;
     }

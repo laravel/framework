@@ -15,25 +15,13 @@ use PHPUnit\Framework\TestCase;
 
 class SupportTestingMailFakeTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Mail\MailManager
-     */
-    private $mailManager;
+    private ?MailManager $mailManager = null;
 
-    /**
-     * @var \Illuminate\Foundation\Application
-     */
-    private $app;
+    private Application $app;
 
-    /**
-     * @var \Illuminate\Support\Testing\Fakes\MailFake
-     */
-    private $fake;
+    private ?MailFake $fake = null;
 
-    /**
-     * @var \Illuminate\Tests\Support\MailableStub
-     */
-    private $mailable;
+    private ?MailableStub $mailable = null;
 
     protected function setUp(): void
     {
@@ -44,7 +32,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->mailable = new MailableStub;
     }
 
-    public function testAssertSent()
+    public function testAssertSent(): void
     {
         try {
             $this->fake->assertSent(MailableStub::class);
@@ -58,7 +46,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertSent(MailableStub::class);
     }
 
-    public function testAssertSentTo()
+    public function testAssertSentTo(): void
     {
         try {
             $this->fake->assertSent(MailableStub::class, 'taylor@laravel.com');
@@ -72,7 +60,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertSent(MailableStub::class, 'taylor@laravel.com');
     }
 
-    public function testAssertSentToMultiple()
+    public function testAssertSentToMultiple(): void
     {
         $this->fake->to('dries@laravel.com')->send($this->mailable);
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
@@ -86,18 +74,18 @@ class SupportTestingMailFakeTest extends TestCase
         );
     }
 
-    public function testAssertSentWhenRecipientHasPreferredLocale()
+    public function testAssertSentWhenRecipientHasPreferredLocale(): void
     {
         $user = new LocalizedRecipientStub;
 
         $this->fake->to($user)->send($this->mailable);
 
-        $this->fake->assertSent(MailableStub::class, function ($mail) use ($user) {
+        $this->fake->assertSent(MailableStub::class, function ($mail) use ($user): bool {
             return $mail->hasTo($user) && $mail->locale === 'au';
         });
     }
 
-    public function testAssertTo()
+    public function testAssertTo(): void
     {
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
 
@@ -106,7 +94,7 @@ class SupportTestingMailFakeTest extends TestCase
         });
     }
 
-    public function testAssertCc()
+    public function testAssertCc(): void
     {
         $this->fake->cc('taylor@laravel.com')->send($this->mailable);
 
@@ -115,7 +103,7 @@ class SupportTestingMailFakeTest extends TestCase
         });
     }
 
-    public function testAssertBcc()
+    public function testAssertBcc(): void
     {
         $this->fake->bcc('taylor@laravel.com')->send($this->mailable);
 
@@ -124,7 +112,7 @@ class SupportTestingMailFakeTest extends TestCase
         });
     }
 
-    public function testAssertNotSent()
+    public function testAssertNotSent(): void
     {
         $this->fake->assertNotSent(MailableStub::class);
 
@@ -138,7 +126,7 @@ class SupportTestingMailFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotSentWithClosure()
+    public function testAssertNotSentWithClosure(): void
     {
         $callback = function (MailableStub $mail) {
             return $mail->hasTo('taylor@laravel.com');
@@ -154,7 +142,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertNotSent($callback);
     }
 
-    public function testAssertNotSentWithString()
+    public function testAssertNotSentWithString(): void
     {
         $this->fake->assertNotSent(MailableStub::class, 'taylor@laravel.com');
 
@@ -165,7 +153,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertNotSent(MailableStub::class, 'taylor@laravel.com');
     }
 
-    public function testAssertNotSentWithArray()
+    public function testAssertNotSentWithArray(): void
     {
         $this->fake->assertNotSent(MailableStub::class, ['taylor@laravel.com', 'dries@laravel.com']);
 
@@ -176,7 +164,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertNotSent(MailableStub::class, ['taylor@laravel.com', 'dries@laravel.com']);
     }
 
-    public function testAssertSentTimes()
+    public function testAssertSentTimes(): void
     {
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
@@ -191,7 +179,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertSent(MailableStub::class, 2);
     }
 
-    public function testAssertSentCount()
+    public function testAssertSentCount(): void
     {
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
@@ -206,7 +194,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertSentCount(2);
     }
 
-    public function testAssertQueued()
+    public function testAssertQueued(): void
     {
         try {
             $this->fake->assertQueued(MailableStub::class);
@@ -220,7 +208,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertQueued(MailableStub::class);
     }
 
-    public function testAssertQueuedTo()
+    public function testAssertQueuedTo(): void
     {
         try {
             $this->fake->assertQueued(MailableStub::class, 'taylor@laravel.com');
@@ -234,7 +222,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertQueued(MailableStub::class, 'taylor@laravel.com');
     }
 
-    public function testAssertQueuedToMultiple()
+    public function testAssertQueuedToMultiple(): void
     {
         $this->fake->to('dries@laravel.com')->queue($this->mailable);
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
@@ -248,7 +236,7 @@ class SupportTestingMailFakeTest extends TestCase
         );
     }
 
-    public function testAssertQueuedTimes()
+    public function testAssertQueuedTimes(): void
     {
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
@@ -263,7 +251,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertQueued(MailableStub::class, 2);
     }
 
-    public function testAssertSentOnce()
+    public function testAssertSentOnce(): void
     {
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
 
@@ -279,7 +267,7 @@ class SupportTestingMailFakeTest extends TestCase
         }
     }
 
-    public function testAssertQueuedOnce()
+    public function testAssertQueuedOnce(): void
     {
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
 
@@ -295,7 +283,7 @@ class SupportTestingMailFakeTest extends TestCase
         }
     }
 
-    public function testAssertQueuedTimesCalledDirectly()
+    public function testAssertQueuedTimesCalledDirectly(): void
     {
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
@@ -310,7 +298,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertQueuedTimes(MailableStub::class, 2);
     }
 
-    public function testAssertNotQueuedWithString()
+    public function testAssertNotQueuedWithString(): void
     {
         $this->fake->assertNotQueued(MailableStub::class, 'taylor@laravel.com');
 
@@ -321,7 +309,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertNotQueued(MailableStub::class, 'taylor@laravel.com');
     }
 
-    public function testAssertNotQueuedWithArray()
+    public function testAssertNotQueuedWithArray(): void
     {
         $this->fake->assertNotQueued(MailableStub::class, ['taylor@laravel.com', 'dries@laravel.com']);
 
@@ -332,7 +320,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertNotQueued(MailableStub::class, ['taylor@laravel.com', 'dries@laravel.com']);
     }
 
-    public function testAssertQueuedCount()
+    public function testAssertQueuedCount(): void
     {
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
@@ -347,7 +335,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertQueuedCount(2);
     }
 
-    public function testSendQueuesAMailableThatShouldBeQueued()
+    public function testSendQueuesAMailableThatShouldBeQueued(): void
     {
         $this->fake->to('taylor@laravel.com')->send(new QueueableMailableStub);
 
@@ -361,7 +349,7 @@ class SupportTestingMailFakeTest extends TestCase
         }
     }
 
-    public function testAssertNothingSent()
+    public function testAssertNothingSent(): void
     {
         $this->fake->assertNothingSent();
 
@@ -375,7 +363,7 @@ class SupportTestingMailFakeTest extends TestCase
         }
     }
 
-    public function testAssertNothingQueued()
+    public function testAssertNothingQueued(): void
     {
         $this->fake->assertNothingQueued();
 
@@ -389,7 +377,7 @@ class SupportTestingMailFakeTest extends TestCase
         }
     }
 
-    public function testRawHtmlAndPlainMessagesAreNotSent()
+    public function testRawHtmlAndPlainMessagesAreNotSent(): void
     {
         $this->fake->raw('Hello', fn ($message) => $message->to('taylor@laravel.com'));
         $this->fake->html('<p>Hello</p>', fn ($message) => $message->to('taylor@laravel.com'));
@@ -398,7 +386,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertNothingOutgoing();
     }
 
-    public function testAssertOutgoingCount()
+    public function testAssertOutgoingCount(): void
     {
         $this->fake->assertNothingOutgoing();
 
@@ -416,7 +404,7 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertOutgoingCount(2);
     }
 
-    public function testAssertQueuedWithClosure()
+    public function testAssertQueuedWithClosure(): void
     {
         $this->fake->to($user = new LocalizedRecipientStub)->queue($this->mailable);
 
@@ -425,7 +413,7 @@ class SupportTestingMailFakeTest extends TestCase
         });
     }
 
-    public function testAssertSentWithClosure()
+    public function testAssertSentWithClosure(): void
     {
         $this->fake->to($user = new LocalizedRecipientStub)->send($this->mailable);
 
@@ -434,12 +422,12 @@ class SupportTestingMailFakeTest extends TestCase
         });
     }
 
-    public function testMissingMethodsAreForwarded()
+    public function testMissingMethodsAreForwarded(): void
     {
         $this->assertSame($this->app, $this->fake->getApplication());
     }
 
-    public function testAssertMailer()
+    public function testAssertMailer(): void
     {
         $this->fake->to('taylor@laravel.com')->send($this->mailable);
 
@@ -466,79 +454,79 @@ class SupportTestingMailFakeTest extends TestCase
         });
     }
 
-    public function testDriverMethod()
+    public function testDriverMethod(): void
     {
         $this->fake->driver('ses')->to('taylor@laravel.com')->send($this->mailable);
 
-        $this->fake->assertSent(MailableStub::class, function ($mail) {
+        $this->fake->assertSent(MailableStub::class, function ($mail): bool {
             return $mail->hasTo('taylor@laravel.com') &&
                 $mail->usesMailer('ses');
         });
 
         $this->fake->driver('sendgrid')->to('taylor@laravel.com')->queue($this->mailable);
 
-        $this->fake->assertQueued(MailableStub::class, function ($mail) {
+        $this->fake->assertQueued(MailableStub::class, function ($mail): bool {
             return $mail->hasTo('taylor@laravel.com') &&
                 $mail->usesMailer('sendgrid');
         });
 
         $this->fake->driver('mailjet')->to('taylor@laravel.com')->queue($this->mailable);
 
-        $this->fake->assertQueued(MailableStub::class, function ($mail) {
+        $this->fake->assertQueued(MailableStub::class, function ($mail): bool {
             return $mail->hasTo('taylor@laravel.com') &&
                 $mail->usesMailer('mailjet');
         });
     }
 
-    public function testQueueSetsQueueOnMailable()
+    public function testQueueSetsQueueOnMailable(): void
     {
         $mailable1 = new QueueableMailableStub;
         $this->fake->queue($mailable1, 'podcasts');
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'podcasts';
         });
 
         $mailable2 = new QueueableMailableStub;
         $this->fake->queue($mailable2, MailTestQueueEnum::Emails);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'emails';
         });
 
         $mailable3 = new QueueableMailableStub;
         $this->fake->onQueue('podcasts', $mailable3);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'podcasts';
         });
 
         $mailable4 = new QueueableMailableStub;
         $this->fake->queueOn('videos', $mailable4);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'videos';
         });
     }
 
-    public function testLaterSetsQueueOnMailable()
+    public function testLaterSetsQueueOnMailable(): void
     {
         $mailable1 = new QueueableMailableStub;
         $this->fake->later(15, $mailable1, 'podcasts');
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'podcasts';
         });
 
         $mailable2 = new QueueableMailableStub;
         $this->fake->laterOn('videos', 45, $mailable2);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'videos';
         });
     }
 
-    public function testConditionableTraitMethods()
+    public function testConditionableTraitMethods(): void
     {
         $this->fake->when(true, fn (MailFake $mail) => $mail->mailer('ses'));
 
@@ -569,10 +557,8 @@ class MailableStub extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');
@@ -589,10 +575,8 @@ class QueueableMailableStub extends Mailable implements ShouldQueue
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');
@@ -603,7 +587,7 @@ class LocalizedRecipientStub implements HasLocalePreference
 {
     public $email = 'taylor@laravel.com';
 
-    public function preferredLocale()
+    public function preferredLocale(): string
     {
         return 'au';
     }

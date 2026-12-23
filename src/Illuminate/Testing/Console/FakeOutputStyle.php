@@ -9,6 +9,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
 
+use function count;
+
 /**
  * @internal
  */
@@ -54,9 +56,6 @@ class FakeOutputStyle extends OutputStyle
 
     /**
      * Answer the next expected question.
-     *
-     * @param  \Symfony\Component\Console\Question\Question  $question
-     * @return mixed
      */
     #[\Override]
     public function askQuestion(Question $question): mixed

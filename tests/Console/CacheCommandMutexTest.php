@@ -133,7 +133,7 @@ class CacheCommandMutexTest extends TestCase
         {
             protected $name = 'command-name';
 
-            public function isolatableId()
+            public function isolatableId(): string
             {
                 return 'isolated';
             }

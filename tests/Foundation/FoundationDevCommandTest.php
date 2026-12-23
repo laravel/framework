@@ -8,21 +8,21 @@ use PHPUnit\Framework\TestCase;
 
 class FoundationDevCommandTest extends TestCase
 {
-    public function testNameDefaultsToFirstWordOfCommand()
+    public function testNameDefaultsToFirstWordOfCommand(): void
     {
         $command = new DevCommand('php artisan serve', []);
 
         $this->assertSame('php', $command->name());
     }
 
-    public function testNameCanBeExplicitlySet()
+    public function testNameCanBeExplicitlySet(): void
     {
         $command = new DevCommand('php artisan serve', [], 'server');
 
         $this->assertSame('server', $command->name());
     }
 
-    public function testToArrayReturnsCommandDetails()
+    public function testToArrayReturnsCommandDetails(): void
     {
         $command = new DevCommand('php artisan serve', [], 'server');
 
@@ -35,7 +35,7 @@ class FoundationDevCommandTest extends TestCase
         ], $command->toArray());
     }
 
-    public function testColorCanBeSet()
+    public function testColorCanBeSet(): void
     {
         $command = new DevCommand('php artisan serve', [], 'server');
         $result = $command->color('#ff0000');
@@ -44,7 +44,7 @@ class FoundationDevCommandTest extends TestCase
         $this->assertSame('#ff0000', $command->toArray()['color']);
     }
 
-    public function testBlueColor()
+    public function testBlueColor(): void
     {
         $command = new DevCommand('cmd', [], 'test');
         $result = $command->blue();
@@ -53,7 +53,7 @@ class FoundationDevCommandTest extends TestCase
         $this->assertSame(DevCommandColor::BLUE->value, $command->toArray()['color']);
     }
 
-    public function testPurpleColor()
+    public function testPurpleColor(): void
     {
         $command = new DevCommand('cmd', [], 'test');
         $command->purple();
@@ -61,7 +61,7 @@ class FoundationDevCommandTest extends TestCase
         $this->assertSame(DevCommandColor::PURPLE->value, $command->toArray()['color']);
     }
 
-    public function testPinkColor()
+    public function testPinkColor(): void
     {
         $command = new DevCommand('cmd', [], 'test');
         $command->pink();
@@ -69,7 +69,7 @@ class FoundationDevCommandTest extends TestCase
         $this->assertSame(DevCommandColor::PINK->value, $command->toArray()['color']);
     }
 
-    public function testOrangeColor()
+    public function testOrangeColor(): void
     {
         $command = new DevCommand('cmd', [], 'test');
         $command->orange();
@@ -77,7 +77,7 @@ class FoundationDevCommandTest extends TestCase
         $this->assertSame(DevCommandColor::ORANGE->value, $command->toArray()['color']);
     }
 
-    public function testGreenColor()
+    public function testGreenColor(): void
     {
         $command = new DevCommand('cmd', [], 'test');
         $command->green();
@@ -85,7 +85,7 @@ class FoundationDevCommandTest extends TestCase
         $this->assertSame(DevCommandColor::GREEN->value, $command->toArray()['color']);
     }
 
-    public function testYellowColor()
+    public function testYellowColor(): void
     {
         $command = new DevCommand('cmd', [], 'test');
         $command->yellow();
@@ -93,7 +93,7 @@ class FoundationDevCommandTest extends TestCase
         $this->assertSame(DevCommandColor::YELLOW->value, $command->toArray()['color']);
     }
 
-    public function testColorMethodsAreFluent()
+    public function testColorMethodsAreFluent(): void
     {
         $command = new DevCommand('cmd', [], 'test');
 

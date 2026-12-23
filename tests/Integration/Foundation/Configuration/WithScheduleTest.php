@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 use ReflectionProperty;
 
+use function count;
+
 class WithScheduleTest extends TestCase
 {
     protected function setUp(): void
@@ -21,20 +23,20 @@ class WithScheduleTest extends TestCase
         parent::setUp();
 
         Carbon::setTestNow('2023-01-01');
-        ScheduleListCommand::resolveTerminalWidthUsing(fn () => 80);
+        ScheduleListCommand::resolveTerminalWidthUsing(fn (): int => 80);
     }
 
     protected function resolveApplication()
     {
         return Application::configure(static::applicationBasePath())
-            ->withSchedule(function ($schedule) {
+            ->withSchedule(function ($schedule): void {
                 $schedule->command('schedule:clear-cache')->everyMinute();
             })
             ->withCommands([__DIR__.'/Fixtures/console.php'])
             ->create();
     }
 
-    public function testDisplaySchedule()
+    public function testDisplaySchedule(): void
     {
         $this->artisan(ScheduleListCommand::class)
             ->assertSuccessful()
@@ -42,7 +44,7 @@ class WithScheduleTest extends TestCase
             ->expectsOutputToContain('  * * * * *  php artisan schedule:clear-cache .... Next Due: 1 minute from now');
     }
 
-    public function testScheduleCallbackRunsAfterConsoleRoutesAreLoaded()
+    public function testScheduleCallbackRunsAfterConsoleRoutesAreLoaded(): void
     {
         $this->app->make(ConsoleKernel::class)->all();
 
@@ -54,7 +56,7 @@ class WithScheduleTest extends TestCase
         $this->assertSame(['test:inspire', 'schedule:clear-cache'], $commands);
     }
 
-    public function testScheduleIsRegisteredOnceInEachClonedApplication()
+    public function testScheduleIsRegisteredOnceInEachClonedApplication(): void
     {
         $this->app->make(ConsoleKernel::class)->all();
         $expected = count($this->app->make(Schedule::class)->events());
@@ -64,7 +66,7 @@ class WithScheduleTest extends TestCase
         $this->app->forgetInstance(Schedule::class);
 
         foreach (range(1, 3) as $request) {
-            $events = $this->inClonedApplication(function ($app) {
+            $events = $this->inClonedApplication(function ($app): int {
                 $app->make(ConsoleKernel::class)->all();
 
                 return count($app->make(Schedule::class)->events());
@@ -74,7 +76,7 @@ class WithScheduleTest extends TestCase
         }
     }
 
-    public function testResolvingTheConsoleKernelInAClonedApplicationDoesNotRetainItOnTheBaseApplication()
+    public function testResolvingTheConsoleKernelInAClonedApplicationDoesNotRetainItOnTheBaseApplication(): void
     {
         $this->app->forgetInstance(ConsoleKernel::class);
 
@@ -106,7 +108,7 @@ class WithScheduleTest extends TestCase
         }
     }
 
-    protected function setCurrentApplication(Application $app)
+    protected function setCurrentApplication(Application $app): void
     {
         $app->instance('app', $app);
         $app->instance(Container::class, $app);

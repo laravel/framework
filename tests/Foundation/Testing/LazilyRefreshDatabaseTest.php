@@ -125,7 +125,7 @@ class LazilyRefreshDatabaseTest extends TestCase
 
         $queries = [];
 
-        $database->listen(function ($query) use (&$queries) {
+        $database->listen(function ($query) use (&$queries): void {
             $queries[] = $query->sql;
         });
 

@@ -15,22 +15,16 @@ class TypedPropertyTestClass
     public function __construct(
         public ModelSerializationTestUser $user,
         protected int $id,
-        private array $names,
+        private readonly array $names,
     ) {
     }
 
-    /**
-     * @return int
-     */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
 
-    /**
-     * @return array
-     */
-    public function getNames()
+    public function getNames(): array
     {
         return $this->names;
     }

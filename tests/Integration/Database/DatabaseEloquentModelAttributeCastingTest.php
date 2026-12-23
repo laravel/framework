@@ -10,17 +10,19 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
+use function is_null;
+
 class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table) {
+        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
         });
     }
 
-    public function testBasicCustomCasting()
+    public function testBasicCustomCasting(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
         $model->uppercase = 'taylor';
@@ -72,7 +74,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
 
         $model->address->lineOne = '117 Spencer St.';
 
-        $this->assertFalse(isset($model->toArray()['address']));
+        $this->assertArrayNotHasKey('address', $model->toArray());
         $this->assertSame('117 Spencer St.', $model->toArray()['address_line_one']);
         $this->assertSame('My Childhood House', $model->toArray()['address_line_two']);
 
@@ -87,7 +89,6 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $model->options = ['foo' => 'bar'];
         $this->assertEquals(['foo' => 'bar'], $model->options);
         $this->assertEquals(['foo' => 'bar'], $model->options);
-        $model->options = ['foo' => 'bar'];
         $model->options = ['foo' => 'bar'];
         $this->assertEquals(['foo' => 'bar'], $model->options);
         $this->assertEquals(['foo' => 'bar'], $model->options);
@@ -104,7 +105,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->assertIsString($model->toArray()['birthday_at']);
     }
 
-    public function testGetOriginalWithCastValueObjects()
+    public function testGetOriginalWithCastValueObjects(): void
     {
         $model = new TestEloquentModelWithAttributeCast([
             'address' => new AttributeCastAddress('110 Kingsbrook St.', 'My Childhood House'),
@@ -144,7 +145,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->assertNull($model->address);
     }
 
-    public function testOneWayCasting()
+    public function testOneWayCasting(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -165,7 +166,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->assertEquals(hash('sha256', 'secret2'), $model->password);
     }
 
-    public function testSettingRawAttributesClearsTheCastCache()
+    public function testSettingRawAttributesClearsTheCastCache(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -184,7 +185,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->assertSame('117 Spencer St.', $model->address->lineOne);
     }
 
-    public function testCastsThatOnlyHaveGetterDoNotPersistAnythingToModelOnSave()
+    public function testCastsThatOnlyHaveGetterDoNotPersistAnythingToModelOnSave(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -195,7 +196,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->assertEmpty($model->getDirty());
     }
 
-    public function testCastsThatOnlyHaveGetterThatReturnsPrimitivesAreNotCached()
+    public function testCastsThatOnlyHaveGetterThatReturnsPrimitivesAreNotCached(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -206,7 +207,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         }
     }
 
-    public function testAttributesCanCacheStrings()
+    public function testAttributesCanCacheStrings(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -217,7 +218,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->assertSame($previous, $model->virtual_string_cached);
     }
 
-    public function testAttributesCanCacheBooleans()
+    public function testAttributesCanCacheBooleans(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -230,7 +231,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         }
     }
 
-    public function testAttributesCanCacheNull()
+    public function testAttributesCanCacheNull(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -249,7 +250,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->assertSame(1, $model->virtualNullCalls);
     }
 
-    public function testAttributesByDefaultDontCacheBooleans()
+    public function testAttributesByDefaultDontCacheBooleans(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -270,7 +271,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         $this->fail('"virtual_boolean" seems to be cached.');
     }
 
-    public function testCastsThatOnlyHaveGetterThatReturnsObjectAreCached()
+    public function testCastsThatOnlyHaveGetterThatReturnsObjectAreCached(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -281,7 +282,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         }
     }
 
-    public function testCastsThatOnlyHaveGetterThatReturnsDateTimeAreCached()
+    public function testCastsThatOnlyHaveGetterThatReturnsDateTimeAreCached(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -292,7 +293,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         }
     }
 
-    public function testCastsThatOnlyHaveGetterThatReturnsObjectAreNotCached()
+    public function testCastsThatOnlyHaveGetterThatReturnsObjectAreNotCached(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -303,7 +304,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         }
     }
 
-    public function testCastsThatOnlyHaveGetterThatReturnsDateTimeAreNotCached()
+    public function testCastsThatOnlyHaveGetterThatReturnsDateTimeAreNotCached(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -314,7 +315,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         }
     }
 
-    public function testCastsThatOnlyHaveGetterThatReturnsObjectAreNotCachedFluent()
+    public function testCastsThatOnlyHaveGetterThatReturnsObjectAreNotCachedFluent(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -325,7 +326,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
         }
     }
 
-    public function testCastsThatOnlyHaveGetterThatReturnsDateTimeAreNotCachedFluent()
+    public function testCastsThatOnlyHaveGetterThatReturnsDateTimeAreNotCachedFluent(): void
     {
         $model = new TestEloquentModelWithAttributeCast;
 
@@ -349,10 +350,10 @@ class TestEloquentModelWithAttributeCast extends Model
     public function uppercase(): Attribute
     {
         return Attribute::make(
-            function ($value) {
+            function ($value): string {
                 return strtoupper($value);
             },
-            function ($value) {
+            function ($value): string {
                 return strtoupper($value);
             }
         );
@@ -368,7 +369,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
                 return new AttributeCastAddress($attributes['address_line_one'], $attributes['address_line_two']);
             },
-            function ($value) {
+            function ($value): array {
                 if (is_null($value)) {
                     return [
                         'address_line_one' => null,
@@ -387,7 +388,7 @@ class TestEloquentModelWithAttributeCast extends Model
             function ($value) {
                 return json_decode($value, true);
             },
-            function ($value) {
+            function ($value): string|false {
                 return json_encode($value);
             }
         );
@@ -407,7 +408,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function password(): Attribute
     {
-        return new Attribute(null, function ($value) {
+        return new Attribute(null, function ($value): string {
             return hash('sha256', $value);
         });
     }
@@ -439,14 +440,14 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function virtualBooleanCached(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): bool {
             return (bool) mt_rand(0, 1);
         })->shouldCache();
     }
 
     public function virtualBoolean(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): bool {
             return (bool) mt_rand(0, 1);
         });
     }
@@ -455,7 +456,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function virtualNullCached(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): null {
             $this->virtualNullCalls++;
 
             return null;
@@ -465,7 +466,7 @@ class TestEloquentModelWithAttributeCast extends Model
     public function virtualObject(): Attribute
     {
         return new Attribute(
-            function () {
+            function (): AttributeCastAddress {
                 return new AttributeCastAddress(Str::random(10), Str::random(10));
             }
         );
@@ -483,7 +484,7 @@ class TestEloquentModelWithAttributeCast extends Model
     public function virtualObjectWithoutCachingFluent(): Attribute
     {
         return (new Attribute(
-            function () {
+            function (): AttributeCastAddress {
                 return new AttributeCastAddress(Str::random(10), Str::random(10));
             }
         ))->withoutObjectCaching();
@@ -500,7 +501,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function virtualObjectWithoutCaching(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): AttributeCastAddress {
             return new AttributeCastAddress(Str::random(10), Str::random(10));
         })->withoutObjectCaching();
     }

@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function dirname;
+use function is_null;
+
 class MigrationCreator
 {
     /**
@@ -36,7 +39,7 @@ class MigrationCreator
      *
      * @var string|null
      */
-    protected $currentMigrationPath = null;
+    protected $currentMigrationPath;
 
     /**
      * Create a new migration creator instance.

@@ -13,12 +13,12 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
     {
         parent::setUp();
 
-        $this->compiler->stringable(function (Fluent $object) {
+        $this->compiler->stringable(function (Fluent $object): string {
             return 'Hello World';
         });
     }
 
-    public function testBladeHandlerCanInterceptRegularEchos()
+    public function testBladeHandlerCanInterceptRegularEchos(): void
     {
         $this->assertSame(
             "<?php \$__bladeCompiler = app('blade.compiler'); ?><?php echo e(\$__bladeCompiler->applyEchoHandler(\$exampleObject)); ?>",
@@ -26,7 +26,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         );
     }
 
-    public function testBladeHandlerCanInterceptRawEchos()
+    public function testBladeHandlerCanInterceptRawEchos(): void
     {
         $this->assertSame(
             "<?php \$__bladeCompiler = app('blade.compiler'); ?><?php echo \$__bladeCompiler->applyEchoHandler(\$exampleObject); ?>",
@@ -34,7 +34,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         );
     }
 
-    public function testBladeHandlerCanInterceptEscapedEchos()
+    public function testBladeHandlerCanInterceptEscapedEchos(): void
     {
         $this->assertSame(
             "<?php \$__bladeCompiler = app('blade.compiler'); ?><?php echo e(\$__bladeCompiler->applyEchoHandler(\$exampleObject)); ?>",
@@ -42,7 +42,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         );
     }
 
-    public function testWhitespaceIsPreservedCorrectly()
+    public function testWhitespaceIsPreservedCorrectly(): void
     {
         $this->assertSame(
             "<?php \$__bladeCompiler = app('blade.compiler'); ?><?php echo e(\$__bladeCompiler->applyEchoHandler(\$exampleObject)); ?>\n\n",
@@ -51,11 +51,11 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
     }
 
     #[DataProvider('handlerLogicDataProvider')]
-    public function testHandlerLogicWorksCorrectly($blade)
+    public function testHandlerLogicWorksCorrectly($blade): void
     {
         $this->expectExceptionObject(new Exception('The fluent object has been successfully handled!'));
 
-        $this->compiler->stringable(Fluent::class, function ($object) {
+        $this->compiler->stringable(Fluent::class, function ($object): never {
             throw new Exception('The fluent object has been successfully handled!');
         });
 
@@ -66,7 +66,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         eval((new Stringable($this->compiler->compileString($blade)))->remove(['<?php', '?>']));
     }
 
-    public static function handlerLogicDataProvider()
+    public static function handlerLogicDataProvider(): array
     {
         return [
             ['{{$exampleObject}}'],
@@ -77,7 +77,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
     }
 
     #[DataProvider('handlerWorksWithIterableDataProvider')]
-    public function testHandlerWorksWithIterables($blade, $closure, $expectedOutput)
+    public function testHandlerWorksWithIterables($blade, $closure, $expectedOutput): void
     {
         $this->compiler->stringable('iterable', $closure);
 
@@ -91,17 +91,17 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         $this->assertSame($expectedOutput, $output);
     }
 
-    public static function handlerWorksWithIterableDataProvider()
+    public static function handlerWorksWithIterableDataProvider(): array
     {
         return [
-            ['{{[1,"two",3]}}', function (iterable $arr) {
+            ['{{[1,"two",3]}}', function (iterable $arr): string {
                 return implode(', ', $arr);
             }, '1, two, 3'],
         ];
     }
 
     #[DataProvider('nonStringableDataProvider')]
-    public function testHandlerWorksWithNonStringables($blade, $expectedOutput)
+    public function testHandlerWorksWithNonStringables($blade, $expectedOutput): void
     {
         app()->instance('blade.compiler', $this->compiler);
 
@@ -113,7 +113,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         $this->assertSame($expectedOutput, $output);
     }
 
-    public static function nonStringableDataProvider()
+    public static function nonStringableDataProvider(): array
     {
         return [
             ['{{"foo" . "bar"}}', 'foobar'],

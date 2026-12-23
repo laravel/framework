@@ -12,7 +12,7 @@ use Orchestra\Testbench\TestCase;
 
 class SendingMarkdownMailTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.driver', 'array');
 
@@ -20,7 +20,7 @@ class SendingMarkdownMailTest extends TestCase
             ->addLocation(__DIR__.'/Fixtures');
     }
 
-    public function testMailIsSent()
+    public function testMailIsSent(): void
     {
         $mailable = new BasicMailable();
 
@@ -30,7 +30,7 @@ class SendingMarkdownMailTest extends TestCase
             ->assertSeeInHtml('My basic content');
     }
 
-    public function testMailMayHaveSpecificTextView()
+    public function testMailMayHaveSpecificTextView(): void
     {
         $mailable = new BasicMailableWithTextView();
 
@@ -41,7 +41,7 @@ class SendingMarkdownMailTest extends TestCase
             ->assertDontSeeInText('My basic content');
     }
 
-    public function testEmbed()
+    public function testEmbed(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedMailable());
 
@@ -52,11 +52,11 @@ class SendingMarkdownMailTest extends TestCase
         $email = app('mailer')->getSymfonyTransport()->messages()[0]->getOriginalMessage()->toString();
 
         $cid = rtrim(explode(' cid:', (new Stringable($email))->explode("\r\n")
-            ->filter(fn ($line) => str_contains($line, ' content: cid:'))
+            ->filter(fn ($line): bool => str_contains($line, ' content: cid:'))
             ->first())[1], '=');
 
         $filename = explode('Embed file: ', (new Stringable($email))->explode("\r\n")
-            ->filter(fn ($line) => str_contains($line, ' file:'))
+            ->filter(fn ($line): bool => str_contains($line, ' file:'))
             ->first())[1];
 
         // The HTML view is compiled with a different echo format, so its compiled filename has a suffix.
@@ -67,7 +67,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringContainsString('Content-ID: <', $email);
     }
 
-    public function testEmbedData()
+    public function testEmbedData(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedDataMailable());
 
@@ -83,7 +83,7 @@ class SendingMarkdownMailTest extends TestCase
         EOT, $email);
     }
 
-    public function testEmbedMultilineImage()
+    public function testEmbedMultilineImage(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedMultilineMailable());
 
@@ -95,7 +95,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringNotContainsString('src="cid:', $html);
     }
 
-    public function testEmbeddedImagesAreInlinedWhenRenderingMailable()
+    public function testEmbeddedImagesAreInlinedWhenRenderingMailable(): void
     {
         $html = app('mailer')->render('embed-image', [
             'image' => __DIR__.'/Fixtures/empty_image.jpg',
@@ -105,7 +105,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringNotContainsString('src="cid:', $html);
     }
 
-    public function testMessageAsPublicPropertyMayBeDefinedAsViewData()
+    public function testMessageAsPublicPropertyMayBeDefinedAsViewData(): void
     {
         Mail::to('test@mail.com')->send($mailable = new MessageAsPublicPropertyMailable());
 
@@ -118,7 +118,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringContainsString('My message is: My message.', $email);
     }
 
-    public function testMessageAsWithNamedParameterMayBeDefinedAsViewData()
+    public function testMessageAsWithNamedParameterMayBeDefinedAsViewData(): void
     {
         Mail::to('test@mail.com')->send($mailable = new MessageAsWithNamedParameterMailable());
 
@@ -131,7 +131,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringContainsString('My message is: My message.', $email);
     }
 
-    public function testTheme()
+    public function testTheme(): void
     {
         Mail::to('test@mail.com')->send(new BasicMailable());
         $this->assertSame('default', app(Markdown::class)->getTheme());
@@ -143,7 +143,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertSame('default', app(Markdown::class)->getTheme());
     }
 
-    public function testEmbeddedImageContentIdConsistencyAcrossMailerFailoverClones()
+    public function testEmbeddedImageContentIdConsistencyAcrossMailerFailoverClones(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedImageMailable);
 
@@ -188,14 +188,14 @@ class SendingMarkdownMailTest extends TestCase
 
 class BasicMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'basic',
@@ -207,14 +207,14 @@ class BasicMailableWithTheme extends Mailable
 {
     public $theme = 'taylor';
 
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'basic',
@@ -226,14 +226,14 @@ class BasicMailableWithTextView extends Mailable
 {
     public $textView = 'text';
 
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'basic',
@@ -243,14 +243,14 @@ class BasicMailableWithTextView extends Mailable
 
 class EmbedMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed',
@@ -260,14 +260,14 @@ class EmbedMailable extends Mailable
 
 class EmbedMultilineMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed-multiline',
@@ -277,14 +277,14 @@ class EmbedMultilineMailable extends Mailable
 
 class EmbedDataMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed-data',
@@ -294,14 +294,14 @@ class EmbedDataMailable extends Mailable
 
 class EmbedImageMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed-image',
@@ -316,14 +316,14 @@ class MessageAsPublicPropertyMailable extends Mailable
 {
     public $message = 'My message';
 
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'message',
@@ -333,14 +333,14 @@ class MessageAsPublicPropertyMailable extends Mailable
 
 class MessageAsWithNamedParameterMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'message',

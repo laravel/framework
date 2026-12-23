@@ -10,15 +10,9 @@ use Orchestra\Testbench\TestCase;
 
 class AssertRedirectToRouteTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Contracts\Routing\Registrar
-     */
-    private $router;
+    private Registrar $router;
 
-    /**
-     * @var \Illuminate\Routing\UrlGenerator
-     */
-    private $urlGenerator;
+    private UrlGenerator $urlGenerator;
 
     protected function setUp(): void
     {
@@ -43,7 +37,7 @@ class AssertRedirectToRouteTest extends TestCase
 
     public function testAssertRedirectToRouteWithRouteName(): void
     {
-        $this->router->get('test-route', function () {
+        $this->router->get('test-route', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->route('named-route'));
         });
 
@@ -53,11 +47,11 @@ class AssertRedirectToRouteTest extends TestCase
 
     public function testAssertRedirectToRouteWithRouteNameAndParams(): void
     {
-        $this->router->get('test-route', function () {
+        $this->router->get('test-route', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->route('named-route-with-param', 'hello'));
         });
 
-        $this->router->get('test-route-with-extra-param', function () {
+        $this->router->get('test-route-with-extra-param', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->route('named-route-with-param', [
                 'param' => 'foo',
                 'extra' => 'another',
@@ -76,7 +70,7 @@ class AssertRedirectToRouteTest extends TestCase
 
     public function testAssertRedirectToRouteWithRouteNameAndParamsWhenRouteUriIsEmpty(): void
     {
-        $this->router->get('test-route', function () {
+        $this->router->get('test-route', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->route('route-with-empty-uri', ['foo' => 'bar']));
         });
 

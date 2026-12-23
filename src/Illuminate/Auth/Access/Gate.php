@@ -16,7 +16,17 @@ use InvalidArgumentException;
 use ReflectionClass;
 use ReflectionFunction;
 
+use function array_slice;
+use function call_user_func;
+use function count;
+use function dirname;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+use function is_string;
 
 class Gate implements GateContract
 {

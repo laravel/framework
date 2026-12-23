@@ -2,28 +2,25 @@
 
 namespace Illuminate\Cache;
 
+use function is_null;
+
 class CacheLock extends Lock
 {
     /**
-     * The cache store implementation.
-     *
-     * @var \Illuminate\Contracts\Cache\Store
-     */
-    protected $store;
-
-    /**
      * Create a new lock instance.
      *
-     * @param  \Illuminate\Contracts\Cache\Store  $store
+     * @param  \Illuminate\Contracts\Cache\Store  $store  The cache store implementation.
      * @param  string  $name
      * @param  int  $seconds
      * @param  string|null  $owner
      */
-    public function __construct($store, $name, $seconds, $owner = null)
-    {
+    public function __construct(
+        protected $store,
+        $name,
+        $seconds,
+        $owner = null,
+    ) {
         parent::__construct($name, $seconds, $owner);
-
-        $this->store = $store;
     }
 
     /**

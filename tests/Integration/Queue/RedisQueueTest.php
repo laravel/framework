@@ -31,10 +31,7 @@ class RedisQueueTest extends TestCase
     use InteractsWithRedis, InteractsWithTime;
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Queue\RedisQueue
-     */
-    private $queue;
+    private ?RedisQueue $queue = null;
 
     /**
      * @var DoubleInterface
@@ -43,11 +40,11 @@ class RedisQueueTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             $this->setUpRedis();
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             $this->tearDownRedis();
         });
 
@@ -61,7 +58,7 @@ class RedisQueueTest extends TestCase
      * @param  int  $retryAfter
      * @param  int|null  $blockFor
      */
-    private function setQueue($driver, $default = 'default', $connection = null, $retryAfter = 60, $blockFor = null)
+    private function setQueue($driver, $default = 'default', $connection = null, $retryAfter = 60, $blockFor = null): void
     {
         $this->queue = new RedisQueue($this->redis[$driver], $default, $connection, $retryAfter, $blockFor);
         $this->container = Double::for(Container::class, override: true);
@@ -270,7 +267,7 @@ class RedisQueueTest extends TestCase
     #[DataProvider('redisDriverProvider')]
     public function testBlockingPopProperlyPopsExpiredJobs($driver)
     {
-        Str::createUuidsUsing(function () {
+        Str::createUuidsUsing(function (): string {
             return 'uuid';
         });
 
@@ -511,7 +508,7 @@ class RedisQueueTest extends TestCase
         $dispatched = [];
 
         $events = new EventsDispatcher;
-        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$dispatched) {
+        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
 
@@ -815,13 +812,13 @@ class RedisQueueTest extends TestCase
 
         $receivedQueue = null;
 
-        Queue::createPayloadUsing(function ($connection, $queue, $payload) use (&$receivedQueue) {
+        Queue::createPayloadUsing(function ($connection, $queue, $payload) use (&$receivedQueue): array {
             $receivedQueue = $queue;
 
             return ['custom' => 'taylor'];
         });
 
-        Queue::createPayloadUsing(function ($connection, $queue, $payload) {
+        Queue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['bar' => 'foo'];
         });
 
@@ -966,7 +963,7 @@ class RedisQueueIntegrationTestJob
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -979,7 +976,7 @@ class RedisQueueIntegrationTestDelayedJob
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

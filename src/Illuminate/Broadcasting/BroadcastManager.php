@@ -34,7 +34,10 @@ use ReflectionException;
 use RuntimeException;
 use Throwable;
 
+use function function_exists;
 use function Illuminate\Support\enum_value;
+use function is_null;
+use function is_object;
 
 /**
  * @mixin \Illuminate\Contracts\Broadcasting\Broadcaster
@@ -111,9 +114,9 @@ class BroadcastManager implements FactoryContract
     /**
      * Register the routes for handling broadcast authentication and sockets.
      *
-     * Alias of "routes" method.
-     *
      * @return void
+     *
+     * @deprecated Use the `routes()` method instead.
      */
     public function channelRoutes(?array $attributes = null)
     {

@@ -16,6 +16,10 @@ use Illuminate\Support\Traits\Macroable;
 use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function count;
+use function is_array;
+use function sprintf;
+
 class NotificationFake implements Fake, NotificationDispatcher, NotificationFactory
 {
     use Conditionable, Macroable, MatchesProperties, ReflectsClosures;
@@ -349,7 +353,7 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
                 );
             }
 
-            if (empty($notifiableChannels)) {
+            if ($notifiableChannels === []) {
                 continue;
             }
 

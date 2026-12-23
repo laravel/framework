@@ -2,6 +2,9 @@
 
 namespace Illuminate\Routing;
 
+use function func_get_args;
+use function is_array;
+
 class ControllerMiddlewareOptions
 {
     /**

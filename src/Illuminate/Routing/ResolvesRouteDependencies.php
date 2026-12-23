@@ -3,7 +3,6 @@
 namespace Illuminate\Routing;
 
 use Illuminate\Container\Util;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Reflector;
 use ReflectionClass;
 use ReflectionFunctionAbstract;
@@ -99,7 +98,13 @@ trait ResolvesRouteDependencies
      */
     protected function alreadyInParameters($class, array $parameters)
     {
-        return ! is_null(Arr::first($parameters, fn ($value): bool => $value instanceof $class));
+        foreach ($parameters as $value) {
+            if ($value instanceof $class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -8,9 +8,9 @@ use Orchestra\Testbench\TestCase;
 
 class SupportMaintenanceModeTest extends TestCase
 {
-    public function testExtends()
+    public function testExtends(): void
     {
-        MaintenanceMode::extend('test', fn () => new TestMaintenanceMode);
+        MaintenanceMode::extend('test', fn (): TestMaintenanceMode => new TestMaintenanceMode);
 
         $this->app->config->set('app.maintenance.driver', 'test');
 

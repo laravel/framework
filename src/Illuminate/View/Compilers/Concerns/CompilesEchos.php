@@ -5,6 +5,10 @@ namespace Illuminate\View\Compilers\Concerns;
 use Closure;
 use Illuminate\Support\Stringable;
 
+use function call_user_func;
+use function is_object;
+use function sprintf;
+
 trait CompilesEchos
 {
     /**

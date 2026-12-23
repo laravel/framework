@@ -19,14 +19,17 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
+
+use function sprintf;
 
 include_once 'Fixtures/Enums.php';
 
 class RoutingUrlGeneratorTest extends TestCase
 {
-    public function testBasicGeneration()
+    public function testBasicGeneration(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
@@ -47,7 +50,17 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://www.foo.com/foo/bar', $url->to('foo/bar'));
     }
 
-    public function testQueryGeneration()
+    public function testCurrentUrlWithLeadingSlashesInPath(): void
+    {
+        $url = new UrlGenerator(
+            new RouteCollection,
+            Request::create('http://www.foo.com//bar.com/baz')
+        );
+
+        $this->assertSame('http://www.foo.com/bar.com/baz', $url->current());
+    }
+
+    public function testQueryGeneration(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
@@ -65,7 +78,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/bar?baz[0]=boom&baz[1]=bam&baz[2]=bim', urldecode($url->query('foo/bar', ['baz' => ['boom', 'bam', 'bim']])));
     }
 
-    public function testAssetGeneration()
+    public function testAssetGeneration(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
@@ -85,7 +98,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/bar', $url->asset('foo/bar', true));
     }
 
-    public function testBasicGenerationWithHostFormatting()
+    public function testBasicGenerationWithHostFormatting(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -95,7 +108,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $route = new Route(['GET'], '/named-route', ['as' => 'plain']);
         $routes->add($route);
 
-        $url->formatHostUsing(function ($host) {
+        $url->formatHostUsing(function ($host): array|string {
             return str_replace('foo.com', 'foo.org', $host);
         });
 
@@ -103,7 +116,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/named-route', $url->route('plain', [], false));
     }
 
-    public function testBasicGenerationWithRequestBaseUrlWithSubfolder()
+    public function testBasicGenerationWithRequestBaseUrlWithSubfolder(): void
     {
         $request = Request::create('http://www.foo.com/subfolder/foo/bar/subfolder/');
 
@@ -122,7 +135,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/bar/subfolder', $url->route('foobar', [], false));
     }
 
-    public function testBasicGenerationWithRequestBaseUrlWithSubfolderAndFileSuffix()
+    public function testBasicGenerationWithRequestBaseUrlWithSubfolderAndFileSuffix(): void
     {
         $request = Request::create('http://www.foo.com/subfolder/index.php');
 
@@ -142,7 +155,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/bar/subfolder', $url->route('foobar', [], false));
     }
 
-    public function testBasicGenerationWithRequestBaseUrlWithFileSuffix()
+    public function testBasicGenerationWithRequestBaseUrlWithFileSuffix(): void
     {
         $request = Request::create('http://www.foo.com/other.php');
 
@@ -162,7 +175,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/bar/subfolder', $url->route('foobar', [], false));
     }
 
-    public function testRelativeRouteGenerationTreatsRequestBaseUrlAsLiteral()
+    public function testRelativeRouteGenerationTreatsRequestBaseUrlAsLiteral(): void
     {
         $request = Request::create('http://www.foo.com/', 'GET', [], [], [], [
             'REMOTE_ADDR' => '10.0.0.1',
@@ -186,7 +199,7 @@ class RoutingUrlGeneratorTest extends TestCase
         }
     }
 
-    public function testBasicGenerationWithPathFormatting()
+    public function testBasicGenerationWithPathFormatting(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -196,7 +209,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $route = new Route(['GET'], '/named-route', ['as' => 'plain']);
         $routes->add($route);
 
-        $url->formatPathUsing(function ($path) {
+        $url->formatPathUsing(function ($path): string {
             return '/something'.$path;
         });
 
@@ -204,7 +217,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/something/named-route', $url->route('plain', [], false));
     }
 
-    public function testUrlFormattersShouldReceiveTargetRoute()
+    public function testUrlFormattersShouldReceiveTargetRoute(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -226,7 +239,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://bar.com/foo', $url->route('plain'));
     }
 
-    public function testBasicRouteGeneration()
+    public function testBasicRouteGeneration(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -275,7 +288,7 @@ class RoutingUrlGeneratorTest extends TestCase
 
         // With Default Parameter
         $url->defaults(['locale' => 'en']);
-        $route = new Route(['GET'], 'foo', ['as' => 'defaults', 'domain' => '{locale}.example.com', function () {
+        $route = new Route(['GET'], 'foo', ['as' => 'defaults', 'domain' => '{locale}.example.com', function (): void {
             //
         }]);
         $routes->add($route);
@@ -319,7 +332,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://dashboard.myapp.com/backed-enum', $url->route('prefixed.users.index'));
     }
 
-    public function testFluentRouteNameDefinitions()
+    public function testFluentRouteNameDefinitions(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -335,7 +348,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/bar', $url->route('foo'));
     }
 
-    public function testControllerRoutesWithADefaultNamespace()
+    public function testControllerRoutesWithADefaultNamespace(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -359,7 +372,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/invoke', $url->action('InvokableActionStub'));
     }
 
-    public function testControllerRoutesOutsideOfDefaultNamespace()
+    public function testControllerRoutesOutsideOfDefaultNamespace(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -378,7 +391,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/invokable/namespace', $url->action('\root\namespace\InvokableActionStub'));
     }
 
-    public function testRoutableInterfaceRouting()
+    public function testRoutableInterfaceRouting(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -394,7 +407,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/routable', $url->route('routable', [$model], false));
     }
 
-    public function testRoutableInterfaceRoutingWithCustomBindingField()
+    public function testRoutableInterfaceRoutingWithCustomBindingField(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -411,7 +424,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/test-slug', $url->route('routable', [$model], false));
     }
 
-    public function testRoutableInterfaceRoutingAsQueryString()
+    public function testRoutableInterfaceRoutingAsQueryString(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -429,7 +442,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo?foo=routable', $url->route('query-string', ['foo' => $model], false));
     }
 
-    public function testRoutableInterfaceRoutingWithSeparateBindingFieldOnlyForSecondParameter()
+    public function testRoutableInterfaceRoutingWithSeparateBindingFieldOnlyForSecondParameter(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -449,7 +462,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/routable-1/test-slug', $url->route('routable', [$model1, $model2], false));
     }
 
-    public function testRoutableInterfaceRoutingWithSingleParameter()
+    public function testRoutableInterfaceRoutingWithSingleParameter(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -465,7 +478,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/routable', $url->route('routable', $model, false));
     }
 
-    public function testRoutesMaintainRequestScheme()
+    public function testRoutesMaintainRequestScheme(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -479,7 +492,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://www.foo.com/foo/bar', $url->route('foo'));
     }
 
-    public function testHttpOnlyRoutes()
+    public function testHttpOnlyRoutes(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -493,7 +506,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/bar', $url->route('foo'));
     }
 
-    public function testRoutesWithDomains()
+    public function testRoutesWithDomains(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -512,7 +525,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/bar/otwell', $url->route('bar', ['taylor', 'otwell'], false));
     }
 
-    public function testRoutesWithDomainsAndPorts()
+    public function testRoutesWithDomainsAndPorts(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -530,7 +543,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://sub.taylor.com:8080/foo/bar/otwell', $url->route('bar', ['taylor', 'otwell']));
     }
 
-    public function testRoutesWithDomainsStripsProtocols()
+    public function testRoutesWithDomainsStripsProtocols(): void
     {
         // http:// Route
         $url = new UrlGenerator(
@@ -555,7 +568,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://sub.foo.com/foo/bar', $url->route('foo'));
     }
 
-    public function testHttpsRoutesWithDomains()
+    public function testHttpsRoutesWithDomains(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -569,7 +582,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://sub.foo.com/foo/bar', $url->route('baz'));
     }
 
-    public function testRoutesWithDomainsThroughProxy()
+    public function testRoutesWithDomainsThroughProxy(): void
     {
         Request::setTrustedProxies(['10.0.0.1'], SymfonyRequest::HEADER_X_FORWARDED_FOR | SymfonyRequest::HEADER_X_FORWARDED_HOST | SymfonyRequest::HEADER_X_FORWARDED_PORT | SymfonyRequest::HEADER_X_FORWARDED_PROTO);
 
@@ -584,7 +597,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://sub.foo.com/foo/bar', $url->route('foo'));
     }
 
-    public static function providerRouteParameters()
+    public static function providerRouteParameters(): array
     {
         return [
             [['test' => 123]],
@@ -594,7 +607,7 @@ class RoutingUrlGeneratorTest extends TestCase
     }
 
     #[DataProvider('providerRouteParameters')]
-    public function testUrlGenerationForControllersRequiresPassingOfRequiredParameters($parameters)
+    public function testUrlGenerationForControllersRequiresPassingOfRequiredParameters(array $parameters): void
     {
         $this->expectException(UrlGenerationException::class);
 
@@ -603,7 +616,7 @@ class RoutingUrlGeneratorTest extends TestCase
             Request::create('http://www.foo.com:8080/')
         );
 
-        $route = new Route(['GET'], 'foo/{one}/{two?}/{three?}', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo/{one}/{two?}/{three?}', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -611,7 +624,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com:8080/foo?test=123', $url->route('foo', $parameters));
     }
 
-    public static function provideParametersAndExpectedMeaningfulExceptionMessages()
+    public static function provideParametersAndExpectedMeaningfulExceptionMessages(): array
     {
         return [
             'Missing parameters "one", "two" and "three"' => [
@@ -646,7 +659,7 @@ class RoutingUrlGeneratorTest extends TestCase
     }
 
     #[DataProvider('provideParametersAndExpectedMeaningfulExceptionMessages')]
-    public function testUrlGenerationThrowsExceptionForMissingParametersWithMeaningfulMessage($parameters, $expectedMeaningfulExceptionMessage)
+    public function testUrlGenerationThrowsExceptionForMissingParametersWithMeaningfulMessage(array $parameters, string $expectedMeaningfulExceptionMessage): void
     {
         $this->expectExceptionObject(new UrlGenerationException($expectedMeaningfulExceptionMessage));
 
@@ -655,7 +668,7 @@ class RoutingUrlGeneratorTest extends TestCase
             Request::create('http://www.foo.com:8080/')
         );
 
-        $route = new Route(['GET'], 'foo/{one}/{two}/{three}/{four?}', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo/{one}/{two}/{three}/{four?}', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -663,7 +676,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $url->route('foo', $parameters);
     }
 
-    public function testSetAssetUrl()
+    public function testSetAssetUrl(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -681,7 +694,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://www.foo.com/foo/bar', $url->asset('foo/bar', false));
     }
 
-    public function testUseRootUrl()
+    public function testUseRootUrl(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -711,7 +724,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://www.bar.com/foo', $url->route('plain'));
     }
 
-    public function testForceHttps()
+    public function testForceHttps(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -725,7 +738,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://www.foo.com/foo', $url->route('plain'));
     }
 
-    public function testPrevious()
+    public function testPrevious(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
@@ -741,7 +754,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertEquals($url->to('/foo'), $url->previous('/foo'));
     }
 
-    public function testPreviousPath()
+    public function testPreviousPath(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
@@ -772,7 +785,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/bar', $url->previousPath('/bar'));
     }
 
-    public function testPreviousPathWithBaseUrl()
+    public function testPreviousPathWithBaseUrl(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
@@ -791,7 +804,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/', $url->previousPath());
     }
 
-    public function testRouteNotDefinedException()
+    public function testRouteNotDefinedException(): void
     {
         $this->expectExceptionObject(new RouteNotFoundException('Route [not_exists_route] not defined.'));
 
@@ -803,14 +816,14 @@ class RoutingUrlGeneratorTest extends TestCase
         $url->route('not_exists_route');
     }
 
-    public function testRouteParametersContainingPercentSignsAreEncoded()
+    public function testRouteParametersContainingPercentSignsAreEncoded(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
 
-        $routes->add(new Route(['GET'], 'foo/{bar}', ['as' => 'foo', function () {
+        $routes->add(new Route(['GET'], 'foo/{bar}', ['as' => 'foo', function (): void {
             //
         }]));
 
@@ -827,14 +840,14 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/1', $url->route('foo', ['bar' => 1]));
     }
 
-    public function testEncodedRouteParametersAreNotEncodedAgain()
+    public function testEncodedRouteParametersAreNotEncodedAgain(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
 
-        $routes->add(new Route(['GET'], 'foo/{bar}', ['as' => 'foo', function () {
+        $routes->add(new Route(['GET'], 'foo/{bar}', ['as' => 'foo', function (): void {
             //
         }]));
 
@@ -846,17 +859,17 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/foo%2520bar', $url->route('foo', ['bar' => 'foo%20bar']));
     }
 
-    public function testSignedUrl()
+    public function testSignedUrl(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
-        $route = new Route(['GET'], 'foo', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -873,18 +886,18 @@ class RoutingUrlGeneratorTest extends TestCase
 
         $this->assertTrue($url->hasValidSignature($request, ignoreQuery: ['tampered']));
 
-        $this->assertTrue($url->hasValidSignature($request, ignoreQuery: fn ($parameter) => $parameter === 'tampered'));
+        $this->assertTrue($url->hasValidSignature($request, ignoreQuery: fn ($parameter): bool => $parameter === 'tampered'));
     }
 
-    public function testNumericQueryParametersAreUrlEncoded()
+    public function testNumericQueryParametersAreUrlEncoded(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(fn () => 'secret');
+        $url->setKeyResolver(fn (): string => 'secret');
 
-        $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn () => '']));
+        $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn (): string => '']));
 
         $this->assertSame('http://www.foo.com/foo?a=1&expires%3D', $url->route('foo', ['a' => 1, 'expires=']));
 
@@ -894,14 +907,14 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertTrue($url->hasValidSignature($request));
     }
 
-    public function testEncodedNumericQueryParametersAreNotEncodedAgain()
+    public function testEncodedNumericQueryParametersAreNotEncodedAgain(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             Request::create('http://www.foo.com/')
         );
 
-        $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn () => '']));
+        $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn (): string => '']));
 
         $this->assertSame('http://www.foo.com/foo?q=000001', $url->route('foo', new EncodedParameter('q=000001')));
         $this->assertSame('http://www.foo.com/foo?a=1&q=000001', $url->route('foo', ['a' => 1, new EncodedParameter('q=000001')]));
@@ -912,7 +925,7 @@ class RoutingUrlGeneratorTest extends TestCase
 
     #[TestWith(['QUERY_STRING'])]
     #[TestWith(['VAPOR_RAW_QUERY_STRING'])]
-    public function testSignatureExpirationIsReadFromTheRawQueryString(string $serverKey)
+    public function testSignatureExpirationIsReadFromTheRawQueryString(string $serverKey): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -935,7 +948,7 @@ class RoutingUrlGeneratorTest extends TestCase
 
     #[TestWith(['QUERY_STRING'])]
     #[TestWith(['VAPOR_RAW_QUERY_STRING'])]
-    public function testSignatureExpirationRejectsArraysFromTheRawQueryString(string $serverKey)
+    public function testSignatureExpirationRejectsArraysFromTheRawQueryString(string $serverKey): void
     {
         $request = Request::create('http://www.foo.com/foo');
         $request->server->set($serverKey, 'expires[]=99999999999');
@@ -946,17 +959,58 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertFalse($url->signatureHasNotExpired($request));
     }
 
-    public function testSignedUrlWithArraySignatureReturnsFalseWithoutWarning()
+    #[TestWith(['QUERY_STRING'])]
+    #[TestWith(['VAPOR_RAW_QUERY_STRING'])]
+    public function testSignatureExpirationIsReadPastTheInputVariablesLimit(string $serverKey): void
+    {
+        Carbon::setTestNow($now = Carbon::now());
+
+        try {
+            $url = new UrlGenerator(
+                $routes = new RouteCollection,
+                Request::create('http://www.foo.com/')
+            );
+            $url->setKeyResolver(fn () => 'secret');
+            $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn () => '']));
+
+            $signedUrl = $url->temporarySignedRoute('foo', $now->copy()->subMinute());
+            $signedQuery = parse_url($signedUrl, PHP_URL_QUERY);
+            parse_str($signedQuery, $parameters);
+
+            $limit = (int) ini_get('max_input_vars');
+            $queryString = str_repeat('signature&', $limit - 1).'signature='.$parameters['signature'].'&'.$signedQuery;
+
+            // Simulate PHP populating $_GET, which stops at "max_input_vars"...
+            $query = [];
+            foreach (array_slice(explode('&', $queryString), 0, $limit) as $parameter) {
+                $query = array_replace($query, HeaderUtils::parseQuery($parameter));
+            }
+
+            $request = Request::create('http://www.foo.com/foo');
+            $request->query->replace($query);
+            $request->server->set('QUERY_STRING', $queryString);
+            $request->server->set($serverKey, $queryString);
+
+            $this->assertNull($request->query('expires'));
+            $this->assertTrue($url->hasCorrectSignature($request));
+            $this->assertFalse($url->signatureHasNotExpired($request));
+            $this->assertFalse($url->hasValidSignature($request));
+        } finally {
+            Carbon::setTestNow(null);
+        }
+    }
+
+    public function testSignedUrlWithArraySignatureReturnsFalseWithoutWarning(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
-        $route = new Route(['GET'], 'foo', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -965,7 +1019,7 @@ class RoutingUrlGeneratorTest extends TestCase
         // "Array to string conversion" warning.
         $request = Request::create('http://www.foo.com/foo?signature[]=foo&signature[]=bar');
 
-        set_error_handler(static function (int $errno, string $errstr) {
+        set_error_handler(static function (int $errno, string $errstr): never {
             throw new \ErrorException($errstr, 0, $errno);
         }, E_WARNING);
 
@@ -976,13 +1030,13 @@ class RoutingUrlGeneratorTest extends TestCase
         }
     }
 
-    public function testSignedUrlWithArrayExpiresReturnsFalse()
+    public function testSignedUrlWithArrayExpiresReturnsFalse(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
             Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -993,15 +1047,15 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertFalse($url->signatureHasNotExpired($request));
     }
 
-    public function testSignedUrlDoesNotTrustForwardedPrefixToChangeThePathBeingVerified()
+    public function testSignedUrlDoesNotTrustForwardedPrefixToChangeThePathBeingVerified(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(fn () => 'secret');
+        $url->setKeyResolver(fn (): string => 'secret');
 
-        $routes->add(new Route(['GET'], 'document/{document}', ['as' => 'document.show', function () {
+        $routes->add(new Route(['GET'], 'document/{document}', ['as' => 'document.show', function (): void {
             //
         }]));
 
@@ -1023,17 +1077,17 @@ class RoutingUrlGeneratorTest extends TestCase
         }
     }
 
-    public function testSignedUrlImplicitModelBinding()
+    public function testSignedUrlImplicitModelBinding(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
-        $route = new Route(['GET'], 'foo/{user:uuid}', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo/{user:uuid}', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -1045,17 +1099,17 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertTrue($url->hasValidSignature($request));
     }
 
-    public function testSignedRelativeUrl()
+    public function testSignedRelativeUrl(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
-        $route = new Route(['GET'], 'foo', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -1071,17 +1125,17 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertFalse($url->hasValidSignature($request, false));
     }
 
-    public function testSignedUrlParameterCannotBeNamedSignature()
+    public function testSignedUrlParameterCannotBeNamedSignature(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
-        $route = new Route(['GET'], 'foo/{signature}', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo/{signature}', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -1091,17 +1145,17 @@ class RoutingUrlGeneratorTest extends TestCase
         Request::create($url->signedRoute('foo', ['signature' => 'bar']));
     }
 
-    public function testSignedUrlParameterCannotBeNamedExpires()
+    public function testSignedUrlParameterCannotBeNamedExpires(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
-        $route = new Route(['GET'], 'foo/{expires}', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo/{expires}', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -1111,7 +1165,7 @@ class RoutingUrlGeneratorTest extends TestCase
         Request::create($url->signedRoute('foo', ['expires' => 253402300799]));
     }
 
-    public function testRouteGenerationWithBackedEnums()
+    public function testRouteGenerationWithBackedEnums(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -1124,7 +1178,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/fruits', $url->route('foo.bar', CategoryBackedEnum::Fruits));
     }
 
-    public function testRouteGenerationWithNestedBackedEnums()
+    public function testRouteGenerationWithNestedBackedEnums(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -1169,17 +1223,17 @@ class RoutingUrlGeneratorTest extends TestCase
         );
     }
 
-    public function testSignedUrlWithKeyResolver()
+    public function testSignedUrlWithKeyResolver(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'first-secret';
         });
 
-        $route = new Route(['GET'], 'foo', ['as' => 'foo', function () {
+        $route = new Route(['GET'], 'foo', ['as' => 'foo', function (): void {
             //
         }]);
         $routes->add($route);
@@ -1192,7 +1246,7 @@ class RoutingUrlGeneratorTest extends TestCase
 
         $this->assertFalse($url->hasValidSignature($request));
 
-        $url2 = $url->withKeyResolver(function () {
+        $url2 = $url->withKeyResolver(function (): string {
             return 'second-secret';
         });
 
@@ -1204,7 +1258,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertFalse($url->hasValidSignature($secondRequest));
 
         // Key resolver also supports multiple keys, for app key rotation via the config "app.previous_keys"
-        $url3 = $url->withKeyResolver(function () {
+        $url3 = $url->withKeyResolver(function (): array {
             return ['first-secret', 'second-secret'];
         });
 
@@ -1212,19 +1266,19 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertTrue($url3->hasValidSignature($secondRequest));
     }
 
-    public function testMissingNamedRouteResolution()
+    public function testMissingNamedRouteResolution(): void
     {
         $url = new UrlGenerator(
             new RouteCollection,
             Request::create('http://www.foo.com/')
         );
 
-        $url->resolveMissingNamedRoutesUsing(fn ($name, $parameters, $absolute) => 'test-url');
+        $url->resolveMissingNamedRoutesUsing(fn ($name, $parameters, $absolute): string => 'test-url');
 
         $this->assertSame('test-url', $url->route('foo'));
     }
 
-    public function testPassedParametersHavePrecedenceOverDefaults()
+    public function testPassedParametersHavePrecedenceOverDefaults(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -1235,15 +1289,15 @@ class RoutingUrlGeneratorTest extends TestCase
             'tenant' => 'defaultTenant',
         ]);
 
-        $route = new Route(['GET'], 'bar/{tenant}/{post}', ['as' => 'bar', fn () => '']);
+        $route = new Route(['GET'], 'bar/{tenant}/{post}', ['as' => 'bar', fn (): string => '']);
         $routes->add($route);
 
         // Named parameters
         $this->assertSame(
             'https://www.foo.com/bar/concreteTenant/concretePost',
             $url->route('bar', [
-                'tenant' => tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concreteTenant'),
-                'post' => tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concretePost'),
+                'tenant' => tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concreteTenant'),
+                'post' => tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concretePost'),
             ]),
         );
 
@@ -1251,13 +1305,13 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame(
             'https://www.foo.com/bar/concreteTenant/concretePost',
             $url->route('bar', [
-                tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concreteTenant'),
-                tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concretePost'),
+                tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concreteTenant'),
+                tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concretePost'),
             ]),
         );
     }
 
-    public function testComplexRouteGenerationWithDefaultsAndBindingFields()
+    public function testComplexRouteGenerationWithDefaultsAndBindingFields(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -1281,7 +1335,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * No binding fields.
          */
-        $route = new Route(['GET'], 'tenantPost/{tenant}/{post}', ['as' => 'tenantPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantPost/{tenant}/{post}', ['as' => 'tenantPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantPost: Both parameters passed positionally
@@ -1313,7 +1367,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * Binding field for the first {tenant} parameter with a default value.
          */
-        $route = new Route(['GET'], 'tenantSlugPost/{tenant:slug}/{post}', ['as' => 'tenantSlugPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantSlugPost/{tenant:slug}/{post}', ['as' => 'tenantSlugPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantSlugPost: Both parameters passed positionally
@@ -1369,7 +1423,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * need to be tested as repetitively as the other scenarios which are
          * all special in some way.
          */
-        $route = new Route(['GET'], 'tenantPostSlug/{tenant}/{post:slug}', ['as' => 'tenantPostSlug', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostSlug/{tenant}/{post:slug}', ['as' => 'tenantPostSlug', fn (): string => '']);
         $routes->add($route);
 
         // tenantPostSlug: Both parameters passed positionally
@@ -1402,7 +1456,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * Having established that passing parameters by key works fine above,
          * we mainly test positional parameters in variations of this route.
          */
-        $route = new Route(['GET'], 'tenantTeamPost/{tenant}/{team}/{post}', ['as' => 'tenantTeamPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantTeamPost/{tenant}/{team}/{post}', ['as' => 'tenantTeamPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantTeamPost: All parameters passed positionally
@@ -1434,7 +1488,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * The first {tenant} parameter also has a binding field.
          */
-        $route = new Route(['GET'], 'tenantSlugTeamPost/{tenant:slug}/{team}/{post}', ['as' => 'tenantSlugTeamPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantSlugTeamPost/{tenant:slug}/{team}/{post}', ['as' => 'tenantSlugTeamPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantSlugTeamPost: All parameters passed positionally
@@ -1466,7 +1520,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * The second {team} parameter also has a binding field.
          */
-        $route = new Route(['GET'], 'tenantTeamSlugPost/{tenant}/{team:slug}/{post}', ['as' => 'tenantTeamSlugPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantTeamSlugPost/{tenant}/{team:slug}/{post}', ['as' => 'tenantTeamSlugPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantTeamSlugPost: All parameters passed positionally
@@ -1498,7 +1552,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * Both parameters with default values, {tenant} and {team}, also have binding fields.
          */
-        $route = new Route(['GET'], 'tenantSlugTeamSlugPost/{tenant:slug}/{team:slug}/{post}', ['as' => 'tenantSlugTeamSlugPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantSlugTeamSlugPost/{tenant:slug}/{team:slug}/{post}', ['as' => 'tenantSlugTeamSlugPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantSlugTeamSlugPost: All parameters passed positionally
@@ -1530,7 +1584,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * Importantly, the parameter with the default value comes second.
          */
-        $route = new Route(['GET'], 'postUser/{post}/{user}', ['as' => 'postUser', fn () => '']);
+        $route = new Route(['GET'], 'postUser/{post}/{user}', ['as' => 'postUser', fn (): string => '']);
         $routes->add($route);
 
         // postUser: Both parameters passed positionally
@@ -1566,7 +1620,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * In this variation the first parameter, without a default value,
          * also has a binding field.
          */
-        $route = new Route(['GET'], 'postSlugUser/{post:slug}/{user}', ['as' => 'postSlugUser', fn () => '']);
+        $route = new Route(['GET'], 'postSlugUser/{post:slug}/{user}', ['as' => 'postSlugUser', fn (): string => '']);
         $routes->add($route);
 
         // postSlugUser: Both parameters passed positionally
@@ -1601,7 +1655,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * In this variation the second parameter, with a default value,
          * also has a binding field.
          */
-        $route = new Route(['GET'], 'postUserSlug/{post}/{user:slug}', ['as' => 'postUserSlug', fn () => '']);
+        $route = new Route(['GET'], 'postUserSlug/{post}/{user:slug}', ['as' => 'postUserSlug', fn (): string => '']);
         $routes->add($route);
 
         // postUserSlug: Both parameters passed positionally
@@ -1635,7 +1689,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * In this variation, both parameters have binding fields.
          */
-        $route = new Route(['GET'], 'postSlugUserSlug/{post:slug}/{user:slug}', ['as' => 'postSlugUserSlug', fn () => '']);
+        $route = new Route(['GET'], 'postSlugUserSlug/{post:slug}/{user:slug}', ['as' => 'postSlugUserSlug', fn (): string => '']);
         $routes->add($route);
 
         // postSlugUserSlug: Both parameters passed positionally
@@ -1665,7 +1719,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Parameter without a default value in between two parameters with default values.
          */
-        $route = new Route(['GET'], 'tenantPostUser/{tenant}/{post}/{user}', ['as' => 'tenantPostUser', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostUser/{tenant}/{post}/{user}', ['as' => 'tenantPostUser', fn (): string => '']);
         $routes->add($route);
 
         // tenantPostUser: All parameters passed positionally
@@ -1716,7 +1770,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * In this variation of this route, the first {tenant} parameter, with a default value,
          * also has a binding field.
          */
-        $route = new Route(['GET'], 'tenantSlugPostUser/{tenant:slug}/{post}/{user}', ['as' => 'tenantSlugPostUser', fn () => '']);
+        $route = new Route(['GET'], 'tenantSlugPostUser/{tenant:slug}/{post}/{user}', ['as' => 'tenantSlugPostUser', fn (): string => '']);
         $routes->add($route);
 
         // tenantSlugPostUser: All parameters passed positionally
@@ -1767,7 +1821,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * In this variation of this route, the last {user} parameter, with a default value,
          * also has a binding field.
          */
-        $route = new Route(['GET'], 'tenantPostUserSlug/{tenant}/{post}/{user:slug}', ['as' => 'tenantPostUserSlug', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostUserSlug/{tenant}/{post}/{user:slug}', ['as' => 'tenantPostUserSlug', fn (): string => '']);
         $routes->add($route);
 
         // tenantPostUserSlug: All parameters passed positionally
@@ -1818,7 +1872,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * In this variation of this route, the first {tenant} parameter, with a default value,
          * also has a binding field.
          */
-        $route = new Route(['GET'], 'tenantSlugPostUser/{tenant:slug}/{post}/{user}', ['as' => 'tenantSlugPostUser', fn () => '']);
+        $route = new Route(['GET'], 'tenantSlugPostUser/{tenant:slug}/{post}/{user}', ['as' => 'tenantSlugPostUser', fn (): string => '']);
         $routes->add($route);
 
         // tenantSlugPostUser: All parameters passed positionally
@@ -1869,7 +1923,7 @@ class RoutingUrlGeneratorTest extends TestCase
          * In this variation of this route, both fields with a default value, {tenant} and
          * {user}, also have binding fields.
          */
-        $route = new Route(['GET'], 'tenantSlugPostUserSlug/{tenant:slug}/{post}/{user:slug}', ['as' => 'tenantSlugPostUserSlug', fn () => '']);
+        $route = new Route(['GET'], 'tenantSlugPostUserSlug/{tenant:slug}/{post}/{user:slug}', ['as' => 'tenantSlugPostUserSlug', fn (): string => '']);
         $routes->add($route);
 
         // tenantSlugPostUserSlug: All parameters passed positionally
@@ -1915,7 +1969,7 @@ class RoutingUrlGeneratorTest extends TestCase
         );
     }
 
-    public function testComplexRouteGenerationWithDefaultsAndMixedParameterSyntax()
+    public function testComplexRouteGenerationWithDefaultsAndMixedParameterSyntax(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -1930,7 +1984,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Parameter without a default value in between two parameters with default values.
          */
-        $route = new Route(['GET'], 'tenantPostUser/{tenant}/{post}/{user}', ['as' => 'tenantPostUser', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostUser/{tenant}/{post}/{user}', ['as' => 'tenantPostUser', fn (): string => '']);
         $routes->add($route);
 
         // If the required post parameter is specified using a key,
@@ -1943,7 +1997,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Two parameters without default values in between two parameters with default values.
          */
-        $route = new Route(['GET'], 'tenantPostCommentUser/{tenant}/{post}/{comment}/{user}', ['as' => 'tenantPostCommentUser', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostCommentUser/{tenant}/{post}/{comment}/{user}', ['as' => 'tenantPostCommentUser', fn (): string => '']);
         $routes->add($route);
 
         // Pass first required parameter using a key, second positionally
@@ -2001,7 +2055,7 @@ class RoutingUrlGeneratorTest extends TestCase
         );
     }
 
-    public function testDefaultsCanBeCombinedWithExtraQueryParameters()
+    public function testDefaultsCanBeCombinedWithExtraQueryParameters(): void
     {
         $url = new UrlGenerator(
             $routes = new RouteCollection,
@@ -2019,7 +2073,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * One parameter with a default value, one parameter without a default value.
          */
-        $route = new Route(['GET'], 'tenantPost/{tenant}/{post}', ['as' => 'tenantPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantPost/{tenant}/{post}', ['as' => 'tenantPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantPost: Extra positional parameters without values are interpreted as query strings
@@ -2051,7 +2105,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * The first parameter with a default value, {tenant}, also has a binding field.
          */
-        $route = new Route(['GET'], 'tenantSlugPost/{tenant:slug}/{post}', ['as' => 'tenantSlugPost', fn () => '']);
+        $route = new Route(['GET'], 'tenantSlugPost/{tenant:slug}/{post}', ['as' => 'tenantSlugPost', fn (): string => '']);
         $routes->add($route);
 
         // tenantSlugPost: Extra positional parameters without values are interpreted as query strings
@@ -2081,7 +2135,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Parameter without a default value in between two parameters with default values.
          */
-        $route = new Route(['GET'], 'tenantPostUser/{tenant}/{post}/{user}', ['as' => 'tenantPostUser', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostUser/{tenant}/{post}/{user}', ['as' => 'tenantPostUser', fn (): string => '']);
         $routes->add($route);
 
         // tenantPostUser: Query string parameters may be passed positionally if
@@ -2129,7 +2183,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Route with one required parameter and one optional parameter.
          */
-        $route = new Route(['GET'], 'postOptionalMethod/{post}/{method?}', ['as' => 'postOptionalMethod', fn () => '']);
+        $route = new Route(['GET'], 'postOptionalMethod/{post}/{method?}', ['as' => 'postOptionalMethod', fn (): string => '']);
         $routes->add($route);
 
         $this->assertSame(
@@ -2145,7 +2199,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Route with two optional parameters.
          */
-        $route = new Route(['GET'], 'optionalPostOptionalMethod/{post}/{method?}', ['as' => 'optionalPostOptionalMethod', fn () => '']);
+        $route = new Route(['GET'], 'optionalPostOptionalMethod/{post}/{method?}', ['as' => 'optionalPostOptionalMethod', fn (): string => '']);
         $routes->add($route);
 
         $this->assertSame(
@@ -2161,7 +2215,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Route with one default parameter, one required parameter, and one optional parameter.
          */
-        $route = new Route(['GET'], 'tenantPostOptionalMethod/{tenant}/{post}/{method?}', ['as' => 'tenantPostOptionalMethod', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostOptionalMethod/{tenant}/{post}/{method?}', ['as' => 'tenantPostOptionalMethod', fn (): string => '']);
         $routes->add($route);
 
         // Passing one parameter
@@ -2185,7 +2239,7 @@ class RoutingUrlGeneratorTest extends TestCase
         /**
          * Route with two default parameters, one required parameter, and one optional parameter.
          */
-        $route = new Route(['GET'], 'tenantUserPostOptionalMethod/{tenant}/{user}/{post}/{method?}', ['as' => 'tenantUserPostOptionalMethod', fn () => '']);
+        $route = new Route(['GET'], 'tenantUserPostOptionalMethod/{tenant}/{user}/{post}/{method?}', ['as' => 'tenantUserPostOptionalMethod', fn (): string => '']);
         $routes->add($route);
 
         // Passing one parameter
@@ -2235,7 +2289,7 @@ class RoutingUrlGeneratorTest extends TestCase
          *
          * This tests interleaved default parameters when combined with optional parameters.
          */
-        $route = new Route(['GET'], 'tenantPostUserOptionalMethod/{tenant}/{post}/{user}/{method?}', ['as' => 'tenantPostUserOptionalMethod', fn () => '']);
+        $route = new Route(['GET'], 'tenantPostUserOptionalMethod/{tenant}/{post}/{user}/{method?}', ['as' => 'tenantPostUserOptionalMethod', fn (): string => '']);
         $routes->add($route);
 
         // Passing one parameter
@@ -2286,17 +2340,17 @@ class RoutableInterfaceStub implements UrlRoutable
         return $this->{$this->getRouteKeyName()};
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'key';
     }
 
-    public function resolveRouteBinding($routeKey, $field = null)
+    public function resolveRouteBinding($routeKey, $field = null): void
     {
         //
     }
 
-    public function resolveChildRouteBinding($childType, $routeKey, $field = null)
+    public function resolveChildRouteBinding($childType, $routeKey, $field = null): void
     {
         //
     }

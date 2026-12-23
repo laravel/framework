@@ -11,6 +11,10 @@ use Illuminate\Mail\Markdown;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Conditionable;
 
+use function is_array;
+use function is_int;
+use function is_null;
+
 class MailMessage extends SimpleMessage implements Renderable
 {
     use Conditionable;

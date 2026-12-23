@@ -10,18 +10,18 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
 {
     public $retrievedLogins;
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function ($table) {
+        Schema::create('users', function ($table): void {
             $table->id();
         });
 
-        Schema::create('logins', function ($table) {
+        Schema::create('logins', function ($table): void {
             $table->id();
             $table->foreignId('user_id');
         });
 
-        Schema::create('states', function ($table) {
+        Schema::create('states', function ($table): void {
             $table->increments('id');
             $table->string('state');
             $table->string('type');
@@ -30,12 +30,12 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         });
     }
 
-    public function testItOnlyEagerLoadsRequiredModels()
+    public function testItOnlyEagerLoadsRequiredModels(): void
     {
         $this->retrievedLogins = 0;
-        User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models) {
+        User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models): void {
             foreach ($models as $model) {
-                if ($model::class == Login::class) {
+                if ($model::class === Login::class) {
                     $this->retrievedLogins++;
                 }
             }
@@ -53,7 +53,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         $this->assertSame(2, $this->retrievedLogins);
     }
 
-    public function testItEagerLoadsSpecificColumns()
+    public function testItEagerLoadsSpecificColumns(): void
     {
         $user = User::create();
         $user->latest_login()->create();
@@ -65,7 +65,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         $this->assertSame(['id', 'user_id'], array_keys($user->latest_login->getAttributes()));
     }
 
-    public function testItGetsCorrectResultUsingAtLeastTwoAggregatesDistinctFromId()
+    public function testItGetsCorrectResultUsingAtLeastTwoAggregatesDistinctFromId(): void
     {
         $user = User::create();
 

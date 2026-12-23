@@ -10,24 +10,26 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Integration\Post;
 use Illuminate\Tests\Integration\Database\Fixtures\PostStringyKey;
 
+use function in_array;
+
 class EloquentDeleteTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('body')->nullable();
             $table->integer('post_id');
             $table->timestamps();
         });
 
-        Schema::create('roles', function (Blueprint $table) {
+        Schema::create('roles', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
             $table->softDeletes();
@@ -107,7 +109,7 @@ class EloquentDeleteTest extends DatabaseTestCase
             ->delete();
     }
 
-    public function testForceDeletedEventIsFired()
+    public function testForceDeletedEventIsFired(): void
     {
         $role = Role::create([]);
         $this->assertInstanceOf(Role::class, $role);
@@ -121,7 +123,7 @@ class EloquentDeleteTest extends DatabaseTestCase
         $this->assertEquals($role->id, RoleObserver::$model->id);
     }
 
-    public function testForceDeletingEventIsFired()
+    public function testForceDeletingEventIsFired(): void
     {
         $role = Role::create([]);
         $this->assertInstanceOf(Role::class, $role);
@@ -132,11 +134,11 @@ class EloquentDeleteTest extends DatabaseTestCase
         $this->assertEquals($role->id, RoleObserver::$model->id);
     }
 
-    public function testDeleteQuietly()
+    public function testDeleteQuietly(): void
     {
         $_SERVER['(-_-)'] = '\(^_^)/';
-        Post::deleting(fn () => $_SERVER['(-_-)'] = null);
-        Post::deleted(fn () => $_SERVER['(-_-)'] = null);
+        Post::deleting(fn (): null => $_SERVER['(-_-)'] = null);
+        Post::deleted(fn (): null => $_SERVER['(-_-)'] = null);
         $post = Post::query()->create([]);
         $result = $post->deleteQuietly();
 
@@ -145,9 +147,9 @@ class EloquentDeleteTest extends DatabaseTestCase
         $this->assertFalse($post->exists);
 
         // For a soft-deleted model:
-        Role::deleting(fn () => $_SERVER['(-_-)'] = null);
-        Role::deleted(fn () => $_SERVER['(-_-)'] = null);
-        Role::softDeleted(fn () => $_SERVER['(-_-)'] = null);
+        Role::deleting(fn (): null => $_SERVER['(-_-)'] = null);
+        Role::deleted(fn (): null => $_SERVER['(-_-)'] = null);
+        Role::softDeleted(fn (): null => $_SERVER['(-_-)'] = null);
         $role = Role::create([]);
         $result = $role->deleteQuietly();
         $this->assertTrue($result);
@@ -156,9 +158,9 @@ class EloquentDeleteTest extends DatabaseTestCase
         unset($_SERVER['(-_-)']);
     }
 
-    public function testDestroy()
+    public function testDestroy(): void
     {
-        Schema::create('my_posts', function (Blueprint $table) {
+        Schema::create('my_posts', function (Blueprint $table): void {
             $table->increments('my_id');
             $table->timestamps();
         });
@@ -217,7 +219,7 @@ class RoleObserver
 {
     public static $model;
 
-    public function forceDeleted($model)
+    public function forceDeleted($model): void
     {
         static::$model = $model;
     }

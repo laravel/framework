@@ -12,9 +12,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('pdo_mysql')]
 class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
 {
-    public function testAddCommentToTable()
+    public function testAddCommentToTable(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->comment('This is a comment');
         });
@@ -30,9 +30,9 @@ class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
         Schema::drop('users');
     }
 
-    public function testGetColumnsReportsJsonColumnsAsJson()
+    public function testGetColumnsReportsJsonColumnsAsJson(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->json('options');
             $table->jsonb('settings')->nullable();
             $table->longText('bio');

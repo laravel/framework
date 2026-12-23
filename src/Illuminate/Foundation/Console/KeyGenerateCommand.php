@@ -8,6 +8,8 @@ use Illuminate\Console\Prohibitable;
 use Illuminate\Encryption\Encrypter;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function strlen;
+
 #[AsCommand(name: 'key:generate')]
 class KeyGenerateCommand extends Command
 {
@@ -84,11 +86,7 @@ class KeyGenerateCommand extends Command
             return false;
         }
 
-        if (! $this->writeNewEnvironmentFileWith($key)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $this->writeNewEnvironmentFileWith($key);
     }
 
     /**

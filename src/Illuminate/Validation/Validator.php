@@ -21,6 +21,15 @@ use RuntimeException;
 use stdClass;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+use function array_key_exists;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+use function sprintf;
+
 class Validator implements ValidatorContract
 {
     use Concerns\FormatsMessages,
@@ -104,7 +113,7 @@ class Validator implements ValidatorContract
     protected $implicitAttributes = [];
 
     /**
-     * The cached sets of expanded wildcard attributes indexed by type and name.
+     * The first matching wildcard for each expanded attribute, indexed by type and name.
      *
      * @var array|null
      */
@@ -130,6 +139,13 @@ class Validator implements ValidatorContract
      * @var array
      */
     protected $distinctValueGroups = [];
+
+    /**
+     * The cached groups of values for the "in_array" rule.
+     *
+     * @var array
+     */
+    protected $inArrayValueGroups = [];
 
     /**
      * All of the registered "after" callbacks.
@@ -359,9 +375,7 @@ class Validator implements ValidatorContract
         array $messages = [],
         array $attributes = [],
     ) {
-        if (! isset(static::$placeholderHash)) {
-            static::$placeholderHash = Str::random();
-        }
+        static::$placeholderHash ??= Str::random();
 
         $this->initialRules = $rules;
         $this->translator = $translator;
@@ -473,7 +487,7 @@ class Validator implements ValidatorContract
     {
         $this->messages = new MessageBag;
 
-        [$this->distinctValues, $this->distinctValueGroups, $this->failedRules] = [[], [], []];
+        [$this->distinctValues, $this->distinctValueGroups, $this->inArrayValueGroups, $this->failedRules] = [[], [], [], []];
 
         // We'll spin through each rule, validating the attributes attached to that
         // rule. Any error messages will be added to the containers with each of
@@ -814,21 +828,17 @@ class Validator implements ValidatorContract
      */
     protected function getPrimaryAttribute($attribute)
     {
-        foreach ($this->implicitAttributes as $unparsed => $parsed) {
-            if (! isset($this->implicitAttributeKeys[$unparsed])) {
-                $this->implicitAttributeKeys[$unparsed] = [];
+        if (is_null($this->implicitAttributeKeys)) {
+            $this->implicitAttributeKeys = [];
 
+            foreach ($this->implicitAttributes as $unparsed => $parsed) {
                 foreach ($parsed as $expanded) {
-                    $this->implicitAttributeKeys[$unparsed][gettype($expanded)][$expanded] = true;
+                    $this->implicitAttributeKeys[gettype($expanded)][$expanded] ??= $unparsed;
                 }
-            }
-
-            if (isset($this->implicitAttributeKeys[$unparsed][gettype($attribute)][$attribute])) {
-                return $unparsed;
             }
         }
 
-        return $attribute;
+        return $this->implicitAttributeKeys[gettype($attribute)][$attribute] ?? $attribute;
     }
 
     /**
@@ -990,7 +1000,7 @@ class Validator implements ValidatorContract
 
         if (! $rule->passes($attribute, $value)) {
             $ruleClass = $rule instanceof InvokableValidationRule ?
-                get_class($rule->invokable()) :
+                $rule->invokable()::class :
                 $rule::class;
 
             $this->failedRules[$originalAttribute][$ruleClass] = [];

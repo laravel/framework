@@ -9,14 +9,14 @@ use Illuminate\Support\Str;
 
 class JoinLateralTest extends SqlServerTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id('id');
             $table->string('name');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->id('id');
             $table->string('title');
             $table->integer('rating');
@@ -24,7 +24,7 @@ class JoinLateralTest extends SqlServerTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('posts');
         Schema::drop('users');
@@ -46,7 +46,7 @@ class JoinLateralTest extends SqlServerTestCase
         ]);
     }
 
-    public function testJoinLateral()
+    public function testJoinLateral(): void
     {
         $subquery = DB::table('posts')
             ->select('title as best_post_title', 'rating as best_post_rating')
@@ -60,8 +60,8 @@ class JoinLateralTest extends SqlServerTestCase
             ->get();
 
         $this->assertCount(2, $userWithPosts);
-        $this->assertEquals(7, (int) $userWithPosts[0]->best_post_rating);
-        $this->assertEquals(3, (int) $userWithPosts[1]->best_post_rating);
+        $this->assertSame(7, (int) $userWithPosts[0]->best_post_rating);
+        $this->assertSame(3, (int) $userWithPosts[1]->best_post_rating);
 
         $userWithoutPosts = DB::table('users')
             ->where('id', 2)
@@ -71,7 +71,7 @@ class JoinLateralTest extends SqlServerTestCase
         $this->assertCount(0, $userWithoutPosts);
     }
 
-    public function testLeftJoinLateral()
+    public function testLeftJoinLateral(): void
     {
         $subquery = DB::table('posts')
             ->select('title as best_post_title', 'rating as best_post_rating')
@@ -85,8 +85,8 @@ class JoinLateralTest extends SqlServerTestCase
             ->get();
 
         $this->assertCount(2, $userWithPosts);
-        $this->assertEquals(7, (int) $userWithPosts[0]->best_post_rating);
-        $this->assertEquals(3, (int) $userWithPosts[1]->best_post_rating);
+        $this->assertSame(7, (int) $userWithPosts[0]->best_post_rating);
+        $this->assertSame(3, (int) $userWithPosts[1]->best_post_rating);
 
         $userWithoutPosts = DB::table('users')
             ->where('id', 2)

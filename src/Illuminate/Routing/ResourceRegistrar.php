@@ -4,6 +4,11 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function in_array;
+use function is_string;
+use function sprintf;
+
 class ResourceRegistrar
 {
     /**
@@ -71,7 +76,7 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function register($name, $controller, array $options = [])
     {
@@ -137,7 +142,7 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function singleton($name, $controller, array $options = [])
     {
@@ -728,7 +733,7 @@ class ResourceRegistrar
      */
     public static function verbs(array $verbs = [])
     {
-        if (empty($verbs)) {
+        if ($verbs === []) {
             return static::$verbs;
         }
 

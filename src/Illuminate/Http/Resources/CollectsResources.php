@@ -12,6 +12,9 @@ use LogicException;
 use ReflectionClass;
 use Traversable;
 
+use function array_key_exists;
+use function is_array;
+
 trait CollectsResources
 {
     /**

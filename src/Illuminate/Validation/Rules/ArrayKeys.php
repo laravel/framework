@@ -5,7 +5,9 @@ namespace Illuminate\Validation\Rules;
 use Illuminate\Contracts\Support\Arrayable;
 use Stringable;
 
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
 
 class ArrayKeys implements Stringable
 {

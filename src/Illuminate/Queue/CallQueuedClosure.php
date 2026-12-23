@@ -11,6 +11,8 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Laravel\SerializableClosure\SerializableClosure;
 use ReflectionFunction;
 
+use function is_null;
+
 class CallQueuedClosure implements ShouldQueue
 {
     use Batchable, Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
@@ -20,7 +22,7 @@ class CallQueuedClosure implements ShouldQueue
      *
      * @var string|null
      */
-    public $name = null;
+    public $name;
 
     /**
      * The callbacks that should be executed on failure.

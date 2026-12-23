@@ -14,7 +14,7 @@ class ConvertEmptyStringsToNullTest extends TestCase
         ConvertEmptyStringsToNull::flushState();
     }
 
-    public function testConvertsEmptyStringsToNull()
+    public function testConvertsEmptyStringsToNull(): void
     {
         $middleware = new ConvertEmptyStringsToNull;
         $symfonyRequest = new SymfonyRequest([
@@ -24,16 +24,16 @@ class ConvertEmptyStringsToNullTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('bar', $request->get('foo'));
             $this->assertNull($request->get('baz'));
         });
     }
 
-    public function testSkipConvertsEmptyStringsToNull()
+    public function testSkipConvertsEmptyStringsToNull(): void
     {
         $middleware = new ConvertEmptyStringsToNull;
-        ConvertEmptyStringsToNull::skipWhen(fn ($request) => '' === $request->baz);
+        ConvertEmptyStringsToNull::skipWhen(fn ($request): bool => '' === $request->baz);
         $symfonyRequest = new SymfonyRequest([
             'foo' => 'bar',
             'baz' => '',
@@ -41,7 +41,7 @@ class ConvertEmptyStringsToNullTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('bar', $request->get('foo'));
             $this->assertSame('', $request->get('baz'));
         });

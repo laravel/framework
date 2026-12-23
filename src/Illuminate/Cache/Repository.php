@@ -36,8 +36,19 @@ use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
 use ReflectionMethod;
 
+use function count;
+use function func_get_args;
+use function gettype;
 use function Illuminate\Support\defer;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_string;
+use function sprintf;
 
 /**
  * @mixin \Illuminate\Contracts\Cache\Store
@@ -1146,8 +1157,6 @@ class Repository implements ArrayAccess, CacheContract
 
     /**
      * Clone cache repository instance.
-     *
-     * @return void
      */
     public function __clone()
     {

@@ -138,28 +138,28 @@ class DatabaseEloquentBelongsToManyWithAttributesPendingTest extends TestCase
         $this->assertSame($post->id, $tag->morphedPosts()->first()->id);
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
-        $this->schema()->create('pending_attributes_posts', function ($table) {
+        $this->schema()->create('pending_attributes_posts', function ($table): void {
             $table->increments('id');
             $table->string('title')->nullable();
             $table->timestamps();
         });
 
-        $this->schema()->create('pending_attributes_tags', function ($table) {
+        $this->schema()->create('pending_attributes_tags', function ($table): void {
             $table->increments('id');
             $table->string('name');
             $table->boolean('visible')->nullable();
             $table->timestamps();
         });
 
-        $this->schema()->create('pending_attributes_pivot', function ($table) {
+        $this->schema()->create('pending_attributes_pivot', function ($table): void {
             $table->integer('post_id');
             $table->integer('tag_id');
             $table->string('type');
         });
 
-        $this->schema()->create('pending_attributes_taggables', function ($table) {
+        $this->schema()->create('pending_attributes_taggables', function ($table): void {
             $table->integer('tag_id');
             $table->integer('taggable_id');
             $table->string('taggable_type');

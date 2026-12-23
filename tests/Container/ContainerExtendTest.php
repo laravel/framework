@@ -8,11 +8,11 @@ use stdClass;
 
 class ContainerExtendTest extends TestCase
 {
-    public function testExtendedBindings()
+    public function testExtendedBindings(): void
     {
         $container = new Container;
         $container['foo'] = 'foo';
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'bar';
         });
 
@@ -20,7 +20,7 @@ class ContainerExtendTest extends TestCase
 
         $container = new Container;
 
-        $container->singleton('foo', function () {
+        $container->singleton('foo', function (): object {
             return (object) ['name' => 'taylor'];
         });
         $container->extend('foo', function ($old, $container) {
@@ -36,10 +36,10 @@ class ContainerExtendTest extends TestCase
         $this->assertSame($result, $container->make('foo'));
     }
 
-    public function testExtendInstancesArePreserved()
+    public function testExtendInstancesArePreserved(): void
     {
         $container = new Container;
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             $obj = new stdClass;
             $obj->foo = 'bar';
 
@@ -65,7 +65,7 @@ class ContainerExtendTest extends TestCase
         $this->assertSame('foo', $container->make('foo')->baz);
     }
 
-    public function testExtendIsLazyInitialized()
+    public function testExtendIsLazyInitialized(): void
     {
         ContainerLazyExtendStub::$initialized = false;
 
@@ -81,10 +81,10 @@ class ContainerExtendTest extends TestCase
         $this->assertTrue(ContainerLazyExtendStub::$initialized);
     }
 
-    public function testExtendCanBeCalledBeforeBind()
+    public function testExtendCanBeCalledBeforeBind(): void
     {
         $container = new Container;
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'bar';
         });
         $container['foo'] = 'foo';
@@ -92,12 +92,12 @@ class ContainerExtendTest extends TestCase
         $this->assertSame('foobar', $container->make('foo'));
     }
 
-    public function testExtendInstanceRebindingCallback()
+    public function testExtendInstanceRebindingCallback(): void
     {
         $_SERVER['_test_rebind'] = false;
 
         $container = new Container;
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['_test_rebind'] = true;
         });
 
@@ -111,15 +111,15 @@ class ContainerExtendTest extends TestCase
         $this->assertTrue($_SERVER['_test_rebind']);
     }
 
-    public function testExtendBindRebindingCallback()
+    public function testExtendBindRebindingCallback(): void
     {
         $_SERVER['_test_rebind'] = false;
 
         $container = new Container;
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['_test_rebind'] = true;
         });
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             return new stdClass;
         });
 
@@ -134,38 +134,38 @@ class ContainerExtendTest extends TestCase
         $this->assertTrue($_SERVER['_test_rebind']);
     }
 
-    public function testExtensionWorksOnAliasedBindings()
+    public function testExtensionWorksOnAliasedBindings(): void
     {
         $container = new Container;
-        $container->singleton('something', function () {
+        $container->singleton('something', function (): string {
             return 'some value';
         });
         $container->alias('something', 'something-alias');
-        $container->extend('something-alias', function ($value) {
+        $container->extend('something-alias', function ($value): string {
             return $value.' extended';
         });
 
         $this->assertSame('some value extended', $container->make('something'));
     }
 
-    public function testMultipleExtends()
+    public function testMultipleExtends(): void
     {
         $container = new Container;
         $container['foo'] = 'foo';
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'bar';
         });
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'baz';
         });
 
         $this->assertSame('foobarbaz', $container->make('foo'));
     }
 
-    public function testUnsetExtend()
+    public function testUnsetExtend(): void
     {
         $container = new Container;
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             $obj = new stdClass;
             $obj->foo = 'bar';
 
@@ -181,21 +181,21 @@ class ContainerExtendTest extends TestCase
         unset($container['foo']);
         $container->forgetExtenders('foo');
 
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): string {
             return 'foo';
         });
 
         $this->assertSame('foo', $container->make('foo'));
     }
 
-    public function testExtendContextualBinding()
+    public function testExtendContextualBinding(): void
     {
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)
             ->needs(ContainerExtendInterfaceStub::class)
-            ->give(fn () => new ContainerExtendInterfaceImplementationStub('foo'));
+            ->give(fn (): ContainerExtendInterfaceImplementationStub => new ContainerExtendInterfaceImplementationStub('foo'));
 
-        $container->extend(ContainerExtendInterfaceStub::class, function ($instance) {
+        $container->extend(ContainerExtendInterfaceStub::class, function ($instance): ContainerExtendInterfaceImplementationStub {
             $this->assertInstanceOf(ContainerExtendInterfaceImplementationStub::class, $instance);
             $this->assertSame('foo', $instance->value);
 
@@ -206,16 +206,16 @@ class ContainerExtendTest extends TestCase
     }
 
     // https://github.com/laravel/framework/issues/53501
-    public function testExtendContextualBindingAfterResolution()
+    public function testExtendContextualBindingAfterResolution(): void
     {
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)
             ->needs(ContainerExtendInterfaceStub::class)
-            ->give(fn () => new ContainerExtendInterfaceImplementationStub('foo'));
+            ->give(fn (): ContainerExtendInterfaceImplementationStub => new ContainerExtendInterfaceImplementationStub('foo'));
 
         $container->make(ContainerExtendConsumesInterfaceStub::class);
 
-        $container->extend(ContainerExtendInterfaceStub::class, function ($instance) {
+        $container->extend(ContainerExtendInterfaceStub::class, function ($instance): ContainerExtendInterfaceImplementationStub {
             $this->assertInstanceOf(ContainerExtendInterfaceImplementationStub::class, $instance);
             $this->assertSame('foo', $instance->value);
 
@@ -230,7 +230,7 @@ class ContainerLazyExtendStub
 {
     public static $initialized = false;
 
-    public function init()
+    public function init(): void
     {
         static::$initialized = true;
     }

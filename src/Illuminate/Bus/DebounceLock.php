@@ -8,6 +8,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\ReadsClassAttributes;
 
+use function is_null;
+
 class DebounceLock
 {
     use ReadsClassAttributes;
@@ -144,7 +146,8 @@ class DebounceLock
      */
     public function getMaxDebounceWait($job)
     {
-        return $this->getAttributeInstance($job, DebounceFor::class)?->maxWait ?? null;
+        return $job->debounceMaxWait
+            ?? $this->getAttributeInstance($job, DebounceFor::class)?->maxWait;
     }
 
     /**

@@ -7,6 +7,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Conditionable;
 
+use function is_null;
+use function is_string;
+
 class Envelope
 {
     use Conditionable;

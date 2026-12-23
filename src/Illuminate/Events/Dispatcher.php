@@ -32,6 +32,7 @@ use Illuminate\Queue\Attributes\RetryFor;
 use Illuminate\Queue\Attributes\Timeout;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\Attributes\UniqueFor;
+use Illuminate\Queue\Events\UniqueJobSkipped;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -44,7 +45,14 @@ use LogicException;
 use ReflectionClass;
 use Throwable;
 
+use function call_user_func;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_object;
+use function is_string;
 
 class Dispatcher implements DispatcherContract
 {
@@ -111,7 +119,7 @@ class Dispatcher implements DispatcherContract
      *
      * @var string[]|null
      */
-    protected $eventsToDefer = null;
+    protected $eventsToDefer;
 
     /**
      * Create a new event dispatcher instance.
@@ -621,9 +629,7 @@ class Dispatcher implements DispatcherContract
      */
     protected function createCallbackForListenerRunningAfterCommits($listener, $method)
     {
-        return function () use ($method, $listener): void {
-            $payload = func_get_args();
-
+        return function (...$payload) use ($method, $listener): void {
             $this->resolveTransactionManager()->addCallback(
                 function () use ($listener, $method, $payload): void {
                     $listener->$method(...$payload);
@@ -672,6 +678,8 @@ class Dispatcher implements DispatcherContract
 
         if ($job->shouldBeUnique &&
             ! (new UniqueLock($this->container->make(Cache::class)))->acquire($job)) {
+            $this->dispatch(new UniqueJobSkipped($job));
+
             return;
         }
 

@@ -8,6 +8,10 @@ use RuntimeException;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
+use function array_key_exists;
+use function call_user_func;
+use function is_null;
+
 class Composer
 {
     /**
@@ -18,21 +22,15 @@ class Composer
     protected $files;
 
     /**
-     * The working path to regenerate from.
-     *
-     * @var string|null
-     */
-    protected $workingPath;
-
-    /**
      * Create a new Composer manager instance.
      *
-     * @param  string|null  $workingPath
+     * @param  string|null  $workingPath  The working path to regenerate from.
      */
-    public function __construct(Filesystem $files, $workingPath = null)
-    {
+    public function __construct(
+        Filesystem $files,
+        protected $workingPath = null,
+    ) {
         $this->files = $files;
-        $this->workingPath = $workingPath;
     }
 
     /**

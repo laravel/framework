@@ -8,6 +8,8 @@ use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 use RuntimeException;
 
+use function is_array;
+
 class BroadcastChannel
 {
     /**

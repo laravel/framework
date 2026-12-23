@@ -7,6 +7,13 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Stringable;
 use ReflectionClass;
 
+use function array_key_exists;
+use function array_slice;
+use function func_get_args;
+use function func_num_args;
+use function is_array;
+use function is_null;
+
 trait ConditionallyLoadsAttributes
 {
     /**

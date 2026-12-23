@@ -4,6 +4,9 @@ namespace Illuminate\Testing\Console;
 
 use Symfony\Component\Console\Output\BufferedOutput;
 
+use function count;
+use function in_array;
+
 /**
  * @internal
  */
@@ -55,10 +58,6 @@ class FakeBufferedOutput extends BufferedOutput
 
     /**
      * Record the given message against the expected output.
-     *
-     * @param  string  $message
-     * @param  bool  $newline
-     * @return void
      */
     #[\Override]
     protected function doWrite(string $message, bool $newline): void

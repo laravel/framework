@@ -14,6 +14,12 @@ use Illuminate\Support\Str;
 use Predis\Response\ErrorInterface;
 use RuntimeException;
 
+use function count;
+use function defined;
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
 {
     use RetrievesMultipleKeys {
@@ -50,26 +56,21 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
     protected $lockConnection;
 
     /**
-     * The classes that should be allowed during unserialization.
-     *
-     * @var array|bool|null
-     */
-    protected $serializableClasses;
-
-    /**
      * Create a new Redis store.
      *
-     * @param  \Illuminate\Contracts\Redis\Factory  $redis
      * @param  string  $prefix
      * @param  string  $connection
-     * @param  array|bool|null  $serializableClasses
+     * @param  array|bool|null  $serializableClasses  The classes that should be allowed during unserialization.
      */
-    public function __construct(Redis $redis, $prefix = '', $connection = 'default', $serializableClasses = null)
-    {
+    public function __construct(
+        Redis $redis,
+        $prefix = '',
+        $connection = 'default',
+        protected $serializableClasses = null,
+    ) {
         $this->redis = $redis;
         $this->setPrefix($prefix);
         $this->setConnection($connection);
-        $this->serializableClasses = $serializableClasses;
     }
 
     /**
@@ -531,7 +532,7 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
 
                 $tagsChunk = array_unique($tagsChunk);
 
-                if (empty($tagsChunk)) {
+                if ($tagsChunk === []) {
                     continue;
                 }
 

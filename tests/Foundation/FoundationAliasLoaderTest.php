@@ -13,7 +13,7 @@ class FoundationAliasLoaderTest extends TestCase
         AliasLoader::setFacadeNamespace('Facades\\');
     }
 
-    public function testLoaderCanBeCreatedAndRegisteredOnce()
+    public function testLoaderCanBeCreatedAndRegisteredOnce(): void
     {
         $loader = AliasLoader::getInstance(['foo' => 'bar']);
 
@@ -24,13 +24,13 @@ class FoundationAliasLoaderTest extends TestCase
         $this->assertTrue($loader->isRegistered());
     }
 
-    public function testGetInstanceCreatesOneInstance()
+    public function testGetInstanceCreatesOneInstance(): void
     {
         $loader = AliasLoader::getInstance(['foo' => 'bar']);
         $this->assertSame($loader, AliasLoader::getInstance());
     }
 
-    public function testLoaderCanBeCreatedAndRegisteredMergingAliases()
+    public function testLoaderCanBeCreatedAndRegisteredMergingAliases(): void
     {
         $loader = AliasLoader::getInstance(['foo' => 'bar']);
         $this->assertEquals(['foo' => 'bar'], $loader->getAliases());
@@ -43,7 +43,7 @@ class FoundationAliasLoaderTest extends TestCase
         $this->assertEquals(['foo2' => 'bar2', 'foo' => 'baz'], $loader->getAliases());
     }
 
-    public function testLoaderCanAliasAndLoadClasses()
+    public function testLoaderCanAliasAndLoadClasses(): void
     {
         $loader = AliasLoader::getInstance(['some_alias_foo_bar' => FoundationAliasLoaderStub::class]);
 
@@ -56,7 +56,7 @@ class FoundationAliasLoaderTest extends TestCase
         $this->assertNull($result2);
     }
 
-    public function testSetAlias()
+    public function testSetAlias(): void
     {
         $loader = AliasLoader::getInstance();
         $loader->setAliases(['some_alias_foo' => FoundationAliasLoaderStub::class]);

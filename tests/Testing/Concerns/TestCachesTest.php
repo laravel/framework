@@ -23,13 +23,13 @@ class TestCachesTest extends TestCase
         Facade::setFacadeApplication($container);
         ParallelTestingFacade::clearResolvedInstance();
 
-        $container->singleton('config', fn () => new Config([
+        $container->singleton('config', fn (): Config => new Config([
             'cache' => [
                 'prefix' => 'myapp_cache_',
             ],
         ]));
 
-        $container->singleton(ParallelTesting::class, fn ($app) => new ParallelTesting($app));
+        $container->singleton(ParallelTesting::class, fn ($app): ParallelTesting => new ParallelTesting($app));
 
         $_SERVER['LARAVEL_PARALLEL_TESTING'] = 1;
     }
@@ -59,10 +59,10 @@ class TestCachesTest extends TestCase
     }
 
     #[DataProvider('cachePrefixes')]
-    public function testCachePrefixAppendsToken(string $prefix, string $token, string $expected)
+    public function testCachePrefixAppendsToken(string $prefix, string $token, string $expected): void
     {
         Container::getInstance()['config']->set('cache.prefix', $prefix);
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => $token);
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => $token);
 
         $this->assertSame($expected, $this->getParallelSafeCachePrefix());
     }
@@ -73,27 +73,27 @@ class TestCachesTest extends TestCase
         yield 'empty prefix' => ['', '3', 'test_3_'];
     }
 
-    public function testCachePrefixPreservesOriginalPrefix()
+    public function testCachePrefixPreservesOriginalPrefix(): void
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '1');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '1');
 
         $this->getParallelSafeCachePrefix();
 
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '2');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '2');
 
         $this->assertSame('myapp_cache_test_2_', $this->getParallelSafeCachePrefix());
     }
 
-    public function testSwitchToCachePrefixUpdatesConfig()
+    public function testSwitchToCachePrefixUpdatesConfig(): void
     {
         $this->switchToCachePrefix('new_prefix_');
 
         $this->assertSame('new_prefix_', Container::getInstance()['config']->get('cache.prefix'));
     }
 
-    public function testBootTestCacheRegistersSetUpTestCaseCallback()
+    public function testBootTestCacheRegistersSetUpTestCaseCallback(): void
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '7');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
         $instance = $this->makeTestCachesInstance();
 
@@ -108,9 +108,9 @@ class TestCachesTest extends TestCase
         $this->assertCount(1, $setUpCallbacks);
     }
 
-    public function testBootTestCacheSkipsIsolationIfOptedOut()
+    public function testBootTestCacheSkipsIsolationIfOptedOut(): void
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '7');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
         $instance = $this->makeTestCachesInstance();
 
@@ -127,11 +127,11 @@ class TestCachesTest extends TestCase
         unset($_SERVER['LARAVEL_PARALLEL_TESTING_WITHOUT_CACHE']);
     }
 
-    public function testSwitchToCachePrefixDoesNotRemoveResolvedDrivers()
+    public function testSwitchToCachePrefixDoesNotRemoveResolvedDrivers(): void
     {
         $container = Container::getInstance();
 
-        $container->singleton('cache', fn ($app) => new \Illuminate\Cache\CacheManager($app));
+        $container->singleton('cache', fn ($app): \Illuminate\Cache\CacheManager => new \Illuminate\Cache\CacheManager($app));
 
         $container['config']->set('cache.default', 'array');
         $container['config']->set('cache.stores.array', ['driver' => 'array']);
@@ -154,7 +154,7 @@ class TestCachesTest extends TestCase
         return $method->invoke($instance);
     }
 
-    protected function switchToCachePrefix($prefix)
+    protected function switchToCachePrefix($prefix): void
     {
         $instance = $this->makeTestCachesInstance();
 
@@ -162,7 +162,7 @@ class TestCachesTest extends TestCase
         $method->invoke($instance, $prefix);
     }
 
-    protected function makeTestCachesInstance()
+    protected function makeTestCachesInstance(): object
     {
         return new class
         {

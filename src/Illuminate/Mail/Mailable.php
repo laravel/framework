@@ -33,6 +33,15 @@ use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TagHeader;
 use Symfony\Component\Mime\Address;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
+
 class Mailable implements MailableContract, Renderable
 {
     use Conditionable, ForwardsCalls, Localizable, ReadsClassAttributes, Tappable, Macroable {
@@ -223,7 +232,6 @@ class Mailable implements MailableContract, Renderable
     /**
      * Queue the message for sending.
      *
-     * @param  \Illuminate\Contracts\Queue\Factory  $queue
      * @return mixed
      */
     public function queue(Queue $queue)
@@ -255,7 +263,6 @@ class Mailable implements MailableContract, Renderable
      * Deliver the queued message after (n) seconds.
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
-     * @param  \Illuminate\Contracts\Queue\Factory  $queue
      * @return mixed
      */
     public function later($delay, Queue $queue)
@@ -397,7 +404,7 @@ class Mailable implements MailableContract, Renderable
     protected function additionalMessageData(): array
     {
         return [
-            '__laravel_mailable' => $this::class,
+            '__laravel_mailable' => static::class,
         ];
     }
 
@@ -1064,9 +1071,8 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  \Illuminate\Mail\Attachment  $attachment
      * @param  array  $options
-     * @return bool
      */
-    private function hasEnvelopeAttachment($attachment, $options = [])
+    private function hasEnvelopeAttachment($attachment, $options = []): bool
     {
         if (! method_exists($this, 'envelope')) {
             return false;
@@ -1378,9 +1384,8 @@ class Mailable implements MailableContract, Renderable
      * Format actual recipients for display in assertion messages.
      *
      * @param  array  $recipients
-     * @return string
      */
-    private function formatActualRecipients($recipients)
+    private function formatActualRecipients($recipients): string
     {
         if (empty($recipients)) {
             return 'none';
@@ -1729,10 +1734,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's headers are hydrated from the "headers" method.
-     *
-     * @return void
      */
-    private function ensureHeadersAreHydrated()
+    private function ensureHeadersAreHydrated(): void
     {
         if (! method_exists($this, 'headers')) {
             return;
@@ -1757,10 +1760,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's "envelope" data is hydrated from the "envelope" method.
-     *
-     * @return void
      */
-    private function ensureEnvelopeIsHydrated()
+    private function ensureEnvelopeIsHydrated(): void
     {
         if (! method_exists($this, 'envelope')) {
             return;
@@ -1797,10 +1798,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's content is hydrated from the "content" method.
-     *
-     * @return void
      */
-    private function ensureContentIsHydrated()
+    private function ensureContentIsHydrated(): void
     {
         if (! method_exists($this, 'content')) {
             return;
@@ -1835,10 +1834,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's attachments are hydrated from the "attachments" method.
-     *
-     * @return void
      */
-    private function ensureAttachmentsAreHydrated()
+    private function ensureAttachmentsAreHydrated(): void
     {
         if (! method_exists($this, 'attachments')) {
             return;

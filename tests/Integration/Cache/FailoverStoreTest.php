@@ -18,7 +18,7 @@ class FailoverStoreTest extends TestCase
         CantSerialize::$throwException = true;
     }
 
-    public function testFailoverCacheDispatchesEventOnlyOnce()
+    public function testFailoverCacheDispatchesEventOnlyOnce(): void
     {
         config([
             'cache.stores.failing_array' => array_merge(config('cache.stores.array'), ['serialize' => true]),
@@ -32,7 +32,7 @@ class FailoverStoreTest extends TestCase
 
         Cache::put('irrelevant', new CantSerialize());
 
-        Event::assertDispatched(CacheFailedOver::class, function (CacheFailedOver $event) {
+        Event::assertDispatched(CacheFailedOver::class, function (CacheFailedOver $event): bool {
             return $event->storeName === 'failing_array';
         });
         $this->assertInstanceOf(CantSerialize::class, Cache::store('array')->get('irrelevant'));
@@ -52,7 +52,7 @@ class CantSerialize
 {
     public static bool $throwException = true;
 
-    public function __serialize()
+    public function __serialize(): array
     {
         if (self::$throwException) {
             throw new \Exception('You cannot serialize this.');

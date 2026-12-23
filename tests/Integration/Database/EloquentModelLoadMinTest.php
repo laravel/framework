@@ -12,19 +12,19 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentModelLoadMinTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('base_models', function (Blueprint $table) {
+        Schema::create('base_models', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('related1s', function (Blueprint $table) {
+        Schema::create('related1s', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('base_model_id');
             $table->integer('number');
         });
 
-        Schema::create('related2s', function (Blueprint $table) {
+        Schema::create('related2s', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('base_model_id');
             $table->integer('number');
@@ -38,7 +38,7 @@ class EloquentModelLoadMinTest extends DatabaseTestCase
         Related2::create(['base_model_id' => 1, 'number' => 13]);
     }
 
-    public function testLoadMinSingleRelation()
+    public function testLoadMinSingleRelation(): void
     {
         $model = BaseModel::first();
 
@@ -50,7 +50,7 @@ class EloquentModelLoadMinTest extends DatabaseTestCase
         $this->assertEquals(10, $model->related1_min_number);
     }
 
-    public function testLoadMinMultipleRelations()
+    public function testLoadMinMultipleRelations(): void
     {
         $model = BaseModel::first();
 

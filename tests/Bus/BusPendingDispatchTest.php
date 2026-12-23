@@ -31,21 +31,21 @@ class BusPendingDispatchTest extends TestCase
         $this->pendingDispatch = new PendingDispatchWithoutDestructor($this->job);
     }
 
-    public function testOnConnection()
+    public function testOnConnection(): void
     {
         $this->pendingDispatch->onConnection('test-connection');
 
         $this->assertSame('test-connection', $this->job->connection);
     }
 
-    public function testOnQueue()
+    public function testOnQueue(): void
     {
         $this->pendingDispatch->onQueue('test-queue');
 
         $this->assertSame('test-queue', $this->job->queue);
     }
 
-    public function testAllOnConnection()
+    public function testAllOnConnection(): void
     {
         $this->pendingDispatch->allOnConnection('test-connection');
 
@@ -53,7 +53,7 @@ class BusPendingDispatchTest extends TestCase
         $this->assertSame('test-connection', $this->job->chainConnection);
     }
 
-    public function testAllOnQueue()
+    public function testAllOnQueue(): void
     {
         $this->pendingDispatch->allOnQueue('test-queue');
 
@@ -61,42 +61,42 @@ class BusPendingDispatchTest extends TestCase
         $this->assertSame('test-queue', $this->job->chainQueue);
     }
 
-    public function testDelay()
+    public function testDelay(): void
     {
         $this->pendingDispatch->delay(60);
 
         $this->assertSame(60, $this->job->delay);
     }
 
-    public function testWithoutDelay()
+    public function testWithoutDelay(): void
     {
         $this->pendingDispatch->delay(60)->withoutDelay();
 
         $this->assertSame(0, $this->job->delay);
     }
 
-    public function testAfterCommit()
+    public function testAfterCommit(): void
     {
         $this->pendingDispatch->afterCommit();
 
         $this->assertTrue($this->job->afterCommit);
     }
 
-    public function testBeforeCommit()
+    public function testBeforeCommit(): void
     {
         $this->pendingDispatch->beforeCommit();
 
         $this->assertFalse($this->job->afterCommit);
     }
 
-    public function testChain()
+    public function testChain(): void
     {
         $this->pendingDispatch->chain([new stdClass]);
 
         $this->assertSame([serialize(new stdClass)], $this->job->chained);
     }
 
-    public function testAfterResponse()
+    public function testAfterResponse(): void
     {
         $this->pendingDispatch->afterResponse();
         $this->assertTrue(
@@ -104,40 +104,40 @@ class BusPendingDispatchTest extends TestCase
         );
     }
 
-    public function testGetJob()
+    public function testGetJob(): void
     {
         $this->assertSame($this->job, $this->pendingDispatch->getJob());
     }
 
-    public function testDynamicallyProxyMethods()
+    public function testDynamicallyProxyMethods(): void
     {
         $this->pendingDispatch->appendToChain(new stdClass);
 
         $this->assertSame([serialize(new stdClass)], $this->job->chained);
     }
 
-    public function testWhenMethodOfConditionableTraitWithTrue()
+    public function testWhenMethodOfConditionableTraitWithTrue(): void
     {
         $this->pendingDispatch->when(true, fn ($pendingDispatch) => $pendingDispatch->delay(300));
 
         $this->assertSame(300, $this->job->delay);
     }
 
-    public function testWhenMethodOfConditionableTraitWithFalse()
+    public function testWhenMethodOfConditionableTraitWithFalse(): void
     {
         $this->pendingDispatch->when(false, fn ($pendingDispatch) => $pendingDispatch->delay(300));
 
         $this->assertNull($this->job->delay);
     }
 
-    public function testUnlessMethodOfConditionableTraitWithTrue()
+    public function testUnlessMethodOfConditionableTraitWithTrue(): void
     {
         $this->pendingDispatch->unless(true, fn ($pendingDispatch) => $pendingDispatch->delay(300));
 
         $this->assertNull($this->job->delay);
     }
 
-    public function testUnlessMethodOfConditionableTraitWithFalse()
+    public function testUnlessMethodOfConditionableTraitWithFalse(): void
     {
         $this->pendingDispatch->unless(false, fn ($pendingDispatch) => $pendingDispatch->delay(300));
 

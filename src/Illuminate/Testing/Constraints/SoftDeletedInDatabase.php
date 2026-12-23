@@ -5,6 +5,8 @@ namespace Illuminate\Testing\Constraints;
 use Illuminate\Database\Connection;
 use PHPUnit\Framework\Constraint\Constraint;
 
+use function sprintf;
+
 class SoftDeletedInDatabase extends Constraint
 {
     /**

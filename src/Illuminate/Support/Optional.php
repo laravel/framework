@@ -6,6 +6,9 @@ use ArrayAccess;
 use ArrayObject;
 use Illuminate\Support\Traits\Macroable;
 
+use function is_array;
+use function is_object;
+
 class Optional implements ArrayAccess
 {
     use Macroable {

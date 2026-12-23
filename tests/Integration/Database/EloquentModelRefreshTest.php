@@ -12,9 +12,9 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentModelRefreshTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->timestamps();
@@ -22,14 +22,14 @@ class EloquentModelRefreshTest extends DatabaseTestCase
         });
     }
 
-    public function testItRefreshesModelExcludedByGlobalScope()
+    public function testItRefreshesModelExcludedByGlobalScope(): void
     {
         $post = Post::create(['title' => 'mohamed']);
 
         $post->refresh();
     }
 
-    public function testItRefreshesASoftDeletedModel()
+    public function testItRefreshesASoftDeletedModel(): void
     {
         $post = Post::create(['title' => 'said']);
 
@@ -42,7 +42,7 @@ class EloquentModelRefreshTest extends DatabaseTestCase
         $this->assertTrue($post->trashed());
     }
 
-    public function testItSyncsOriginalOnRefresh()
+    public function testItSyncsOriginalOnRefresh(): void
     {
         $post = Post::create(['title' => 'pat']);
 
@@ -55,7 +55,7 @@ class EloquentModelRefreshTest extends DatabaseTestCase
         $this->assertSame('patrick', $post->getOriginal('title'));
     }
 
-    public function testItDoesNotSyncPreviousOnRefresh()
+    public function testItDoesNotSyncPreviousOnRefresh(): void
     {
         $post = Post::create(['title' => 'pat']);
 
@@ -67,13 +67,13 @@ class EloquentModelRefreshTest extends DatabaseTestCase
         $this->assertEmpty($post->getPrevious());
     }
 
-    public function testItRefreshesModelForUpdate()
+    public function testItRefreshesModelForUpdate(): void
     {
         $post = Post::create(['title' => 'pat']);
 
         Post::whereKey($post)->update(['title' => 'patrick']);
 
-        DB::transaction(function () use ($post) {
+        DB::transaction(function () use ($post): void {
             $this->assertSame($post, $post->refreshForUpdate());
         });
 
@@ -82,9 +82,9 @@ class EloquentModelRefreshTest extends DatabaseTestCase
         $this->assertSame('patrick', $post->getOriginal('title'));
     }
 
-    public function testAsPivot()
+    public function testAsPivot(): void
     {
-        Schema::create('post_posts', function (Blueprint $table) {
+        Schema::create('post_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->bigInteger('foreign_id');
             $table->bigInteger('related_id');
@@ -109,11 +109,11 @@ class Post extends Model
 
     use SoftDeletes;
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::addGlobalScope('age', function ($query) {
+        static::addGlobalScope('age', function ($query): void {
             $query->where('title', '!=', 'mohamed');
         });
     }

@@ -179,7 +179,7 @@ class DatabaseEloquentHasManyThroughCreateOrFirstTest extends TestCase
     {
         return [
             'array' => [['val' => 'bar']],
-            'closure' => [fn () => ['val' => 'bar']],
+            'closure' => [fn (): array => ['val' => 'bar']],
         ];
     }
 
@@ -205,7 +205,7 @@ class DatabaseEloquentHasManyThroughCreateOrFirstTest extends TestCase
      */
     protected function competingInsert(array $attributes): void
     {
-        HasManyThroughCreateOrFirstTestChildModel::creating(function () use ($attributes) {
+        HasManyThroughCreateOrFirstTestChildModel::creating(function () use ($attributes): void {
             HasManyThroughCreateOrFirstTestChildModel::flushEventListeners();
 
             $this->seed($attributes);

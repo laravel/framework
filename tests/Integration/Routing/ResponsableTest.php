@@ -8,9 +8,9 @@ use Orchestra\Testbench\TestCase;
 
 class ResponsableTest extends TestCase
 {
-    public function testResponsableObjectsAreRendered()
+    public function testResponsableObjectsAreRendered(): void
     {
-        Route::get('/responsable', function () {
+        Route::get('/responsable', function (): TestResponsableResponse {
             return new TestResponsableResponse;
         });
 

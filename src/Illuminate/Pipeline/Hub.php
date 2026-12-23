@@ -7,6 +7,8 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Pipeline\Hub as HubContract;
 use InvalidArgumentException;
 
+use function call_user_func;
+
 class Hub implements HubContract
 {
     /**

@@ -12,6 +12,9 @@ use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
+use function is_int;
+use function sprintf;
+
 trait InteractsWithExceptionHandling
 {
     use ReflectsClosures;
@@ -85,7 +88,6 @@ trait InteractsWithExceptionHandling
              *
              * @param  \Illuminate\Contracts\Debug\ExceptionHandler  $originalHandler
              * @param  list<class-string<\Throwable>>  $except
-             * @return void
              */
             public function __construct(
                         protected $originalHandler,

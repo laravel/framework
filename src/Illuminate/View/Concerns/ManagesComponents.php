@@ -7,6 +7,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\View\ComponentSlot;
 
+use function array_key_exists;
+use function count;
+use function func_num_args;
+
 trait ManagesComponents
 {
     /**

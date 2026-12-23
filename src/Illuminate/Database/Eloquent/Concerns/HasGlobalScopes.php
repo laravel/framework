@@ -12,6 +12,9 @@ use InvalidArgumentException;
 use ReflectionAttribute;
 use ReflectionClass;
 
+use function is_null;
+use function is_string;
+
 trait HasGlobalScopes
 {
     /**

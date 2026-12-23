@@ -29,6 +29,12 @@ use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\StreamedJsonResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+use function count;
+use function is_array;
+use function is_bool;
+use function is_int;
+use function is_null;
+
 /**
  * @template TResponse of \Symfony\Component\HttpFoundation\Response
  *
@@ -1612,7 +1618,7 @@ class TestResponse implements ArrayAccess
             }
         }
 
-        if (! empty($expected)) {
+        if ($expected !== []) {
             PHPUnit::withResponse($this)->assertEquals($expected, $actual);
         }
 
@@ -1717,7 +1723,7 @@ class TestResponse implements ArrayAccess
     {
         $keys = (array) $keys;
 
-        if (empty($keys)) {
+        if ($keys === []) {
             return $this->assertSessionHasNoErrors();
         }
 
@@ -1944,7 +1950,7 @@ class TestResponse implements ArrayAccess
     {
         $keys = (array) $keys;
 
-        if (empty($keys)) {
+        if ($keys === []) {
             dump($this->session()->all());
         } else {
             dump($this->session()->only($keys));

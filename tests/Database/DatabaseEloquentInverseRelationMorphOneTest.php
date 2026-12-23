@@ -30,14 +30,14 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
-        $this->schema()->create('test_posts', function ($table) {
+        $this->schema()->create('test_posts', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('test_images', function ($table) {
+        $this->schema()->create('test_images', function ($table): void {
             $table->increments('id');
             $table->morphs('imageable');
             $table->timestamps();
@@ -53,7 +53,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->schema()->drop('test_images');
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenLazyLoaded()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenLazyLoaded(): void
     {
         MorphOneInverseImageModel::factory(6)->create();
         $posts = MorphOneInversePostModel::all();
@@ -66,7 +66,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         }
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenEagerLoaded()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenEagerLoaded(): void
     {
         MorphOneInverseImageModel::factory(6)->create();
         $posts = MorphOneInversePostModel::with('image')->get();
@@ -79,7 +79,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         }
     }
 
-    public function testMorphOneGuessedInverseRelationIsProperlySetToParentWhenLazyLoaded()
+    public function testMorphOneGuessedInverseRelationIsProperlySetToParentWhenLazyLoaded(): void
     {
         MorphOneInverseImageModel::factory(6)->create();
         $posts = MorphOneInversePostModel::all();
@@ -92,7 +92,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         }
     }
 
-    public function testMorphOneGuessedInverseRelationIsProperlySetToParentWhenEagerLoaded()
+    public function testMorphOneGuessedInverseRelationIsProperlySetToParentWhenEagerLoaded(): void
     {
         MorphOneInverseImageModel::factory(6)->create();
         $posts = MorphOneInversePostModel::with('guessedImage')->get();
@@ -105,7 +105,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         }
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenMaking()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenMaking(): void
     {
         $post = MorphOneInversePostModel::create();
 
@@ -115,7 +115,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->assertSame($post, $image->imageable);
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenCreating()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenCreating(): void
     {
         $post = MorphOneInversePostModel::create();
 
@@ -125,7 +125,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->assertSame($post, $image->imageable);
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenCreatingQuietly()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenCreatingQuietly(): void
     {
         $post = MorphOneInversePostModel::create();
 
@@ -135,7 +135,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->assertSame($post, $image->imageable);
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenForceCreating()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenForceCreating(): void
     {
         $post = MorphOneInversePostModel::create();
 
@@ -145,7 +145,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->assertSame($post, $image->imageable);
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenSaving()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenSaving(): void
     {
         $post = MorphOneInversePostModel::create();
         $image = MorphOneInverseImageModel::make();
@@ -157,7 +157,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->assertSame($post, $image->imageable);
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenSavingQuietly()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenSavingQuietly(): void
     {
         $post = MorphOneInversePostModel::create();
         $image = MorphOneInverseImageModel::make();
@@ -169,7 +169,7 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
         $this->assertSame($post, $image->imageable);
     }
 
-    public function testMorphOneInverseRelationIsProperlySetToParentWhenUpdating()
+    public function testMorphOneInverseRelationIsProperlySetToParentWhenUpdating(): void
     {
         $post = MorphOneInversePostModel::create();
         $image = MorphOneInverseImageModel::factory()->create();
@@ -214,7 +214,7 @@ class MorphOneInversePostModel extends Model
     protected $table = 'test_posts';
     protected $fillable = ['id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): MorphOneInversePostModelFactory
     {
         return new MorphOneInversePostModelFactory();
     }
@@ -234,7 +234,7 @@ class MorphOneInversePostModelFactory extends Factory
 {
     protected $model = MorphOneInversePostModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }
@@ -247,7 +247,7 @@ class MorphOneInverseImageModel extends Model
     protected $table = 'test_images';
     protected $fillable = ['id', 'imageable_type', 'imageable_id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): MorphOneInverseImageModelFactory
     {
         return new MorphOneInverseImageModelFactory();
     }
@@ -262,7 +262,7 @@ class MorphOneInverseImageModelFactory extends Factory
 {
     protected $model = MorphOneInverseImageModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'imageable_type' => MorphOneInversePostModel::class,

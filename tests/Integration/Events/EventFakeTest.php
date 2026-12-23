@@ -15,13 +15,15 @@ use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\ExpectationFailedException;
 
+use function sprintf;
+
 class EventFakeTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->string('slug')->unique();
@@ -29,12 +31,12 @@ class EventFakeTest extends TestCase
         });
     }
 
-    protected function beforeRefreshingDatabase()
+    protected function beforeRefreshingDatabase(): void
     {
         Schema::dropIfExists('posts');
     }
 
-    public function testNonFakedEventGetsProperlyDispatched()
+    public function testNonFakedEventGetsProperlyDispatched(): void
     {
         Event::fake(NonImportantEvent::class);
         Post::observe([PostObserver::class]);
@@ -48,16 +50,16 @@ class EventFakeTest extends TestCase
         Event::assertNotDispatched(NonImportantEvent::class);
     }
 
-    public function testNonFakedEventGetsProperlyDispatchedAndReturnsResponses()
+    public function testNonFakedEventGetsProperlyDispatchedAndReturnsResponses(): void
     {
         Event::fake(NonImportantEvent::class);
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'two';
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             //
         });
 
@@ -66,16 +68,16 @@ class EventFakeTest extends TestCase
         Event::assertNotDispatched(NonImportantEvent::class);
     }
 
-    public function testNonFakedEventGetsProperlyDispatchedAndCancelsFutureListeners()
+    public function testNonFakedEventGetsProperlyDispatchedAndCancelsFutureListeners(): void
     {
         Event::fake(NonImportantEvent::class);
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): bool {
             return false;
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             $this->fail('should not be called');
         });
 
@@ -84,16 +86,16 @@ class EventFakeTest extends TestCase
         Event::assertNotDispatched(NonImportantEvent::class);
     }
 
-    public function testNonFakedHaltedEventGetsProperlyDispatchedAndReturnsResponse()
+    public function testNonFakedHaltedEventGetsProperlyDispatchedAndReturnsResponse(): void
     {
         Event::fake(NonImportantEvent::class);
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'two';
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             $this->fail('should not be called');
         });
 
@@ -102,7 +104,7 @@ class EventFakeTest extends TestCase
         Event::assertNotDispatched(NonImportantEvent::class);
     }
 
-    public function testFakeExceptAllowsGivenEventToBeDispatched()
+    public function testFakeExceptAllowsGivenEventToBeDispatched(): void
     {
         Event::fakeExcept(NonImportantEvent::class);
 
@@ -111,7 +113,7 @@ class EventFakeTest extends TestCase
         Event::assertNotDispatched(NonImportantEvent::class);
     }
 
-    public function testFakeExceptAllowsGivenEventsToBeDispatched()
+    public function testFakeExceptAllowsGivenEventsToBeDispatched(): void
     {
         Event::fakeExcept([
             NonImportantEvent::class,
@@ -125,15 +127,15 @@ class EventFakeTest extends TestCase
         Event::assertNotDispatched('non-fake-event');
     }
 
-    public function testEventsListedInExceptAreProperlyDispatched()
+    public function testEventsListedInExceptAreProperlyDispatched(): void
     {
         Event::fake()->except('important-event');
 
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'test';
         });
 
-        Event::listen('important-event', function () {
+        Event::listen('important-event', function (): string {
             return 'important';
         });
 
@@ -141,7 +143,7 @@ class EventFakeTest extends TestCase
         $this->assertEquals(['important'], Event::dispatch('important-event'));
     }
 
-    public function testAssertListening()
+    public function testAssertListening(): void
     {
         Event::fake();
 
@@ -159,7 +161,7 @@ class EventFakeTest extends TestCase
 
         Event::subscribe(PostEventSubscriber::class);
 
-        Event::listen(function (NonImportantEvent $event) {
+        Event::listen(function (NonImportantEvent $event): void {
             // do something
         });
 
@@ -179,19 +181,19 @@ class EventFakeTest extends TestCase
         Event::assertListening('event', InvokableEventSubscriber::class);
     }
 
-    public function testMissingMethodsAreForwarded()
+    public function testMissingMethodsAreForwarded(): void
     {
-        Event::macro('foo', fn () => 'bar');
+        Event::macro('foo', fn (): string => 'bar');
 
         $this->assertSame('bar', Event::fake()->foo());
     }
 
-    public function testShouldDispatchAfterCommitEventsAreNotDispatchedIfTransactionFails()
+    public function testShouldDispatchAfterCommitEventsAreNotDispatchedIfTransactionFails(): void
     {
         Event::fake();
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): never {
                 Event::dispatch(new ShouldDispatchAfterCommitEvent());
 
                 throw new Exception('foo');
@@ -202,18 +204,18 @@ class EventFakeTest extends TestCase
         Event::assertNotDispatched(ShouldDispatchAfterCommitEvent::class);
     }
 
-    public function testShouldDispatchAfterCommitEventsAreDispatchedIfTransactionSucceeds()
+    public function testShouldDispatchAfterCommitEventsAreDispatchedIfTransactionSucceeds(): void
     {
         Event::fake();
 
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             Event::dispatch(new ShouldDispatchAfterCommitEvent());
         });
 
         Event::assertDispatched(ShouldDispatchAfterCommitEvent::class);
     }
 
-    public function testShouldDispatchAfterCommitEventsAreDispatchedIfThereIsNoTransaction()
+    public function testShouldDispatchAfterCommitEventsAreDispatchedIfThereIsNoTransaction(): void
     {
         Event::fake();
 
@@ -221,7 +223,7 @@ class EventFakeTest extends TestCase
         Event::assertDispatched(ShouldDispatchAfterCommitEvent::class);
     }
 
-    public function testAssertNothingDispatchedShouldDispatchAfterCommit()
+    public function testAssertNothingDispatchedShouldDispatchAfterCommit(): void
     {
         Event::fake();
         Event::assertNothingDispatched();
@@ -265,7 +267,7 @@ class PostEventSubscriber
     {
     }
 
-    public function subscribe($events)
+    public function subscribe($events): void
     {
         $events->listen(
             'post-created',
@@ -281,7 +283,7 @@ class PostEventSubscriber
 
 class PostAutoEventSubscriber
 {
-    public function handle($event)
+    public function handle($event): void
     {
         //
     }
@@ -289,7 +291,7 @@ class PostAutoEventSubscriber
 
 class PostObserver
 {
-    public function saving(Post $post)
+    public function saving(Post $post): void
     {
         $post->slug = sprintf('%s-Test', $post->title);
     }
@@ -297,7 +299,7 @@ class PostObserver
 
 class InvokableEventSubscriber
 {
-    public function __invoke($event)
+    public function __invoke($event): void
     {
         //
     }

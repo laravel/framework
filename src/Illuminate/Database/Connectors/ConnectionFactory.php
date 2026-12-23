@@ -14,6 +14,8 @@ use Illuminate\Support\Arr;
 use InvalidArgumentException;
 use PDOException;
 
+use function array_key_exists;
+
 class ConnectionFactory
 {
     use ConfiguresPooledConnections;

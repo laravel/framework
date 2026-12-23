@@ -31,6 +31,8 @@ use Illuminate\Routing\Events\ResponsePrepared;
 use Illuminate\Routing\Events\Routing;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Illuminate\Routing\ResourceRegistrar;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollection;
@@ -46,6 +48,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use UnexpectedValueException;
 
+use function func_get_args;
+use function strlen;
+
 include_once __DIR__.'/Fixtures/Enums.php';
 
 class RoutingRouteTest extends TestCase
@@ -59,16 +64,16 @@ class RoutingRouteTest extends TestCase
         parent::tearDown();
     }
 
-    public function testBasicDispatchingOfRoutes()
+    public function testBasicDispatchingOfRoutes(): void
     {
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): never {
             throw new HttpResponseException(new Response('hello'));
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
@@ -84,16 +89,16 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('dayle', $router->dispatch(Request::create('http://api.dayle.baz/foo/bar', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/{age}', ['domain' => 'api.{name}.bar', function ($name, $age) {
+        $router->get('foo/{age}', ['domain' => 'api.{name}.bar', function ($name, $age): string {
             return $name.$age;
         }]);
         $this->assertSame('taylor25', $router->dispatch(Request::create('http://api.taylor.bar/foo/25', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
-        $router->post('foo/bar', function () {
+        $router->post('foo/bar', function (): string {
             return 'post hello';
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
@@ -106,19 +111,19 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('taylor', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/{bar}/{baz?}', function ($name, $age = 25) {
+        $router->get('foo/{bar}/{baz?}', function ($name, $age = 25): string {
             return $name.$age;
         });
         $this->assertSame('taylor25', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/{name}/boom/{age?}/{location?}', function ($name, $age = 25, $location = 'AR') {
+        $router->get('foo/{name}/boom/{age?}/{location?}', function ($name, $age = 25, $location = 'AR'): string {
             return $name.$age.$location;
         });
         $this->assertSame('taylor30AR', $router->dispatch(Request::create('foo/taylor/boom/30', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('{bar}/{baz?}', function ($name, $age = 25) {
+        $router->get('{bar}/{baz?}', function ($name, $age = 25): string {
             return $name.$age;
         });
         $this->assertSame('taylor25', $router->dispatch(Request::create('taylor', 'GET'))->getContent());
@@ -131,7 +136,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('30', $router->dispatch(Request::create('30', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('{foo?}/{baz?}', ['as' => 'foo', function ($name = 'taylor', $age = 25) {
+        $router->get('{foo?}/{baz?}', ['as' => 'foo', function ($name = 'taylor', $age = 25): string {
             return $name.$age;
         }]);
         $this->assertSame('taylor25', $router->dispatch(Request::create('/', 'GET'))->getContent());
@@ -150,50 +155,50 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('oxygen%20', $router->dispatch(Request::create('http://test.com/foo/oxygen%2520', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->patch('foo/bar', ['as' => 'foo', function () {
+        $router->patch('foo/bar', ['as' => 'foo', function (): string {
             return 'bar';
         }]);
         $this->assertSame('bar', $router->dispatch(Request::create('foo/bar', 'PATCH'))->getContent());
         $this->assertSame('foo', $router->currentRouteName());
 
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
         $this->assertEmpty($router->dispatch(Request::create('foo/bar', 'HEAD'))->getContent());
 
         $router = $this->getRouter();
-        $router->any('foo/bar', function () {
+        $router->any('foo/bar', function (): string {
             return 'hello';
         });
         $this->assertEmpty($router->dispatch(Request::create('foo/bar', 'HEAD'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'first';
         });
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'second';
         });
         $this->assertSame('second', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/bar/åαф', function () {
+        $router->get('foo/bar/åαф', function (): string {
             return 'hello';
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar/%C3%A5%CE%B1%D1%84', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/bar', ['boom' => 'auth', function () {
+        $router->get('foo/bar', ['boom' => 'auth', function (): string {
             return 'closure';
         }]);
         $this->assertSame('closure', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
     }
 
-    public function testNotModifiedResponseIsProperlyReturned()
+    public function testNotModifiedResponseIsProperlyReturned(): void
     {
         $router = $this->getRouter();
-        $router->get('test', function () {
+        $router->get('test', function (): SymfonyResponse {
             return (new SymfonyResponse('test', 304, ['foo' => 'bar']))->setLastModified(new DateTime);
         });
 
@@ -204,31 +209,31 @@ class RoutingRouteTest extends TestCase
         $this->assertNull($response->getLastModified());
     }
 
-    public function testClosureMiddleware()
+    public function testClosureMiddleware(): void
     {
         $router = $this->getRouter();
-        $middleware = function ($request, $next) {
+        $middleware = function ($request, $next): string {
             return 'caught';
         };
-        $router->get('foo/bar', ['middleware' => $middleware, function () {
+        $router->get('foo/bar', ['middleware' => $middleware, function (): string {
             return 'hello';
         }]);
         $this->assertSame('caught', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
     }
 
-    public function testMiddlewareCanBeSkipped()
+    public function testMiddlewareCanBeSkipped(): void
     {
         $router = $this->getRouter();
         $router->aliasMiddleware('web', RoutingTestMiddlewareGroupTwo::class);
 
-        $router->get('foo/bar', ['middleware' => 'web', function () {
+        $router->get('foo/bar', ['middleware' => 'web', function (): string {
             return 'hello';
         }])->withoutMiddleware(RoutingTestMiddlewareGroupTwo::class);
 
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
     }
 
-    public function testMiddlewareCanBeSkippedFromResources()
+    public function testMiddlewareCanBeSkippedFromResources(): void
     {
         $router = $this->getRouter();
         $router->aliasMiddleware('web', RoutingTestMiddlewareGroupTwo::class);
@@ -240,14 +245,14 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('Hello World', $router->dispatch(Request::create('foo', 'GET'))->getContent());
     }
 
-    public function testMiddlewareWorksIfControllerThrowsHttpResponseException()
+    public function testMiddlewareWorksIfControllerThrowsHttpResponseException(): void
     {
         // Before calling controller
         $router = $this->getRouter();
-        $middleware = function ($request, $next) {
+        $middleware = function ($request, $next): string {
             return 'caught';
         };
-        $router->get('foo/bar', ['middleware' => $middleware, function () {
+        $router->get('foo/bar', ['middleware' => $middleware, function (): never {
             throw new HttpResponseException(new Response('hello'));
         }]);
         $response = $router->dispatch(Request::create('foo/bar', 'GET'))->getContent();
@@ -258,12 +263,12 @@ class RoutingRouteTest extends TestCase
 
         $response = new Response('hello');
 
-        $middleware = function ($request, $next) use ($response) {
+        $middleware = function ($request, $next) use ($response): Response {
             $this->assertSame($response, $next($request));
 
             return new Response($response->getContent().' caught');
         };
-        $router->get('foo/bar', ['middleware' => $middleware, function () use ($response) {
+        $router->get('foo/bar', ['middleware' => $middleware, function () use ($response): never {
             throw new HttpResponseException($response);
         }]);
 
@@ -271,7 +276,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('hello caught', $response);
     }
 
-    public function testReturnsResponseWhenMiddlewareReturnsResponsable()
+    public function testReturnsResponseWhenMiddlewareReturnsResponsable(): void
     {
         $router = $this->getRouter();
         $router->get('foo/bar', [
@@ -281,7 +286,7 @@ class RoutingRouteTest extends TestCase
         $router->aliasMiddleware('foo', function ($request, $next) {
             return $next($request);
         });
-        $router->aliasMiddleware('bar', function ($request, $next) {
+        $router->aliasMiddleware('bar', function ($request, $next): ResponsableResponse {
             return new ResponsableResponse;
         });
         $router->aliasMiddleware('baz', function ($request, $next) {
@@ -293,19 +298,19 @@ class RoutingRouteTest extends TestCase
         );
     }
 
-    public function testDefinedClosureMiddleware()
+    public function testDefinedClosureMiddleware(): void
     {
         $router = $this->getRouter();
-        $router->get('foo/bar', ['middleware' => 'foo', function () {
+        $router->get('foo/bar', ['middleware' => 'foo', function (): string {
             return 'hello';
         }]);
-        $router->aliasMiddleware('foo', function ($request, $next) {
+        $router->aliasMiddleware('foo', function ($request, $next): string {
             return 'caught';
         });
         $this->assertSame('caught', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
     }
 
-    public function testControllerClosureMiddleware()
+    public function testControllerClosureMiddleware(): void
     {
         $router = $this->getRouter();
         $router->get('foo/bar', [
@@ -324,20 +329,20 @@ class RoutingRouteTest extends TestCase
         );
     }
 
-    public function testFluentRouting()
+    public function testFluentRouting(): void
     {
         $this->expectExceptionObject(new LogicException('Route for [foo/bar] has no action.'));
 
         $router = $this->getRouter();
-        $router->get('foo/bar')->uses(function () {
+        $router->get('foo/bar')->uses(function (): string {
             return 'hello';
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
-        $router->post('foo/bar')->uses(function () {
+        $router->post('foo/bar')->uses(function (): string {
             return 'hello';
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'POST'))->getContent());
-        $router->get('foo/bar')->uses(function () {
+        $router->get('foo/bar')->uses(function (): string {
             return 'middleware';
         })->middleware(RouteTestControllerMiddleware::class);
         $this->assertSame('middleware', $router->dispatch(Request::create('foo/bar'))->getContent());
@@ -346,25 +351,25 @@ class RoutingRouteTest extends TestCase
         $router->dispatch(Request::create('foo/bar', 'GET'));
     }
 
-    public function testFluentRoutingWithControllerAction()
+    public function testFluentRoutingWithControllerAction(): void
     {
         $router = $this->getRouter();
         $router->get('foo/bar')->uses(RouteTestControllerStub::class.'@index');
         $this->assertSame('Hello World', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->group(['namespace' => 'App'], function ($router) {
+        $router->group(['namespace' => 'App'], function ($router): void {
             $router->get('foo/bar')->uses(RouteTestControllerStub::class.'@index');
         });
         $action = $router->getRoutes()->getRoutes()[0]->getAction();
         $this->assertSame('App\\'.RouteTestControllerStub::class.'@index', $action['controller']);
     }
 
-    public function testMiddlewareGroups()
+    public function testMiddlewareGroups(): void
     {
         unset($_SERVER['__middleware.group']);
         $router = $this->getRouter();
-        $router->get('foo/bar', ['middleware' => 'web', function () {
+        $router->get('foo/bar', ['middleware' => 'web', function (): string {
             return 'hello';
         }]);
 
@@ -377,11 +382,11 @@ class RoutingRouteTest extends TestCase
         unset($_SERVER['__middleware.group']);
     }
 
-    public function testMiddlewareGroupsCanReferenceOtherGroups()
+    public function testMiddlewareGroupsCanReferenceOtherGroups(): void
     {
         unset($_SERVER['__middleware.group']);
         $router = $this->getRouter();
-        $router->get('foo/bar', ['middleware' => 'web', function () {
+        $router->get('foo/bar', ['middleware' => 'web', function (): string {
             return 'hello';
         }]);
 
@@ -395,12 +400,36 @@ class RoutingRouteTest extends TestCase
         unset($_SERVER['__middleware.group']);
     }
 
-    public function testMiddlewareGroupsCannotReferenceItself()
+    public function testMiddlewareGroupsAreExpandedForBothTheStackAndExclusions(): void
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('two', RoutingTestMiddlewareGroupTwo::class);
+        $router->middlewareGroup('first', [RoutingTestMiddlewareGroupOne::class, 'two:abigail']);
+        $router->middlewareGroup('web', ['first', 'two:taylor']);
+        $closure = fn ($request, $next) => $next($request);
+
+        $this->assertSame([
+            RoutingTestMiddlewareGroupTwo::class.':taylor',
+            $closure,
+        ], $router->resolveMiddleware(['web', 'inline' => $closure, 'two:taylor'], ['first']));
+    }
+
+    public function testExcludingParentMiddlewarePreservesParameterizedMiddleware(): void
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('throttle', ThrottleRequestsWithRedis::class);
+
+        $this->assertSame([
+            ThrottleRequestsWithRedis::class.':60,1',
+        ], $router->resolveMiddleware(['throttle', 'throttle:60,1'], [ThrottleRequests::class]));
+    }
+
+    public function testMiddlewareGroupsCannotReferenceItself(): void
     {
         $this->expectExceptionObject(new LogicException('[web] middleware group is referencing itself.'));
 
         $router = $this->getRouter();
-        $router->get('foo/bar', ['middleware' => 'web', function () {
+        $router->get('foo/bar', ['middleware' => 'web', function (): string {
             return 'hello';
         }]);
 
@@ -409,11 +438,11 @@ class RoutingRouteTest extends TestCase
         $router->dispatch(Request::create('foo/bar', 'GET'));
     }
 
-    public function testFluentRouteNamingWithinAGroup()
+    public function testFluentRouteNamingWithinAGroup(): void
     {
         $router = $this->getRouter();
-        $router->group(['as' => 'foo.'], function () use ($router) {
-            $router->get('bar', function () {
+        $router->group(['as' => 'foo.'], function () use ($router): void {
+            $router->get('bar', function (): string {
                 return 'bar';
             })->name('bar');
         });
@@ -421,11 +450,11 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foo.bar', $router->currentRouteName());
     }
 
-    public function testRouteGetAction()
+    public function testRouteGetAction(): void
     {
         $router = $this->getRouter();
 
-        $route = $router->get('foo', function () {
+        $route = $router->get('foo', function (): string {
             return 'foo';
         })->name('foo');
 
@@ -435,12 +464,12 @@ class RoutingRouteTest extends TestCase
         $this->assertNull($route->getAction('unknown_property'));
     }
 
-    public function testRouteGetControllerClass()
+    public function testRouteGetControllerClass(): void
     {
         $router = $this->getRouter();
 
         $controllerRoute = $router->get('foo/bar')->uses(RouteTestControllerStub::class.'@index');
-        $closureRoute = $router->get('foo', function () {
+        $closureRoute = $router->get('foo', function (): string {
             return 'foo';
         });
 
@@ -448,28 +477,28 @@ class RoutingRouteTest extends TestCase
         $this->assertNull($closureRoute->getControllerClass());
     }
 
-    public function testResolvingBindingParameters()
+    public function testResolvingBindingParameters(): void
     {
         $router = $this->getRouter();
 
-        $route = $router->get('foo/{bar:slug}', function () {
+        $route = $router->get('foo/{bar:slug}', function (): string {
             return 'foo';
         })->name('foo');
 
         $this->assertSame('slug', $route->bindingFieldFor('bar'));
 
-        $route = $router->get('foo/{bar:slug}/{baz}', function () {
+        $route = $router->get('foo/{bar:slug}/{baz}', function (): string {
             return 'foo';
         })->name('foo');
 
         $this->assertNull($route->bindingFieldFor('baz'));
     }
 
-    public function testMacro()
+    public function testMacro(): void
     {
         $router = $this->getRouter();
-        $router->macro('webhook', function () use ($router) {
-            $router->match(['GET', 'POST'], 'webhook', function () {
+        $router->macro('webhook', function () use ($router): void {
+            $router->match(['GET', 'POST'], 'webhook', function (): string {
                 return 'OK';
             });
         });
@@ -478,7 +507,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('OK', $router->dispatch(Request::create('webhook', 'POST'))->getContent());
     }
 
-    public function testRouteMacro()
+    public function testRouteMacro(): void
     {
         $router = $this->getRouter();
 
@@ -488,7 +517,7 @@ class RoutingRouteTest extends TestCase
             return $this;
         });
 
-        $router->get('foo', function () {
+        $router->get('foo', function (): string {
             return 'bar';
         })->breadcrumb('fooBreadcrumb')->name('foo');
 
@@ -497,11 +526,11 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('fooBreadcrumb', $router->getRoutes()->getByName('foo')->getAction()['breadcrumb']);
     }
 
-    public function testClassesCanBeInjectedIntoRoutes()
+    public function testClassesCanBeInjectedIntoRoutes(): void
     {
         unset($_SERVER['__test.route_inject']);
         $router = $this->getRouter();
-        $router->get('foo/{var}', function (stdClass $foo, $var) {
+        $router->get('foo/{var}', function (stdClass $foo, $var): string {
             $_SERVER['__test.route_inject'] = func_get_args();
 
             return 'hello';
@@ -514,19 +543,19 @@ class RoutingRouteTest extends TestCase
         unset($_SERVER['__test.route_inject']);
     }
 
-    public function testNullValuesCanBeInjectedIntoRoutes()
+    public function testNullValuesCanBeInjectedIntoRoutes(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
 
-        $container->bind(RoutingTestUserModel::class, function () {
+        $container->bind(RoutingTestUserModel::class, function (): void {
         });
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $router->get('foo/{team}/{post}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (?RoutingTestUserModel $userFromContainer, RoutingTestTeamModel $team, $postId) {
+            'uses' => function (?RoutingTestUserModel $userFromContainer, RoutingTestTeamModel $team, $postId): void {
                 $this->assertNull($userFromContainer);
                 $this->assertInstanceOf(RoutingTestTeamModel::class, $team);
                 $this->assertSame('bar', $team->value);
@@ -536,7 +565,7 @@ class RoutingRouteTest extends TestCase
         $router->dispatch(Request::create('foo/bar/baz', 'GET'))->getContent();
     }
 
-    public function testQueryRoutesAreDispatched()
+    public function testQueryRoutesAreDispatched(): void
     {
         $router = $this->getRouter();
         $router->query('products/search', function () use ($router) {
@@ -549,7 +578,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame(['QUERY'], $router->getRoutes()->getRoutes()[0]->methods());
     }
 
-    public function testQueryRoutesReceiveJsonBody()
+    public function testQueryRoutesReceiveJsonBody(): void
     {
         $router = $this->getRouter();
         $router->query('products/search', function () use ($router) {
@@ -561,23 +590,23 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('taylor', $router->dispatch($request)->getContent());
     }
 
-    public function testAnyRoutesRespondToQueryRequests()
+    public function testAnyRoutesRespondToQueryRequests(): void
     {
         $router = $this->getRouter();
-        $router->any('foo', function () {
+        $router->any('foo', function (): string {
             return 'hello';
         });
 
         $this->assertSame('hello', $router->dispatch(Request::create('foo', 'QUERY'))->getContent());
     }
 
-    public function testOptionsResponsesAreGeneratedByDefault()
+    public function testOptionsResponsesAreGeneratedByDefault(): void
     {
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
-        $router->post('foo/bar', function () {
+        $router->post('foo/bar', function (): string {
             return 'hello';
         });
         $response = $router->dispatch(Request::create('foo/bar', 'OPTIONS'));
@@ -586,10 +615,10 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('GET,HEAD,POST', $response->headers->get('Allow'));
     }
 
-    public function testHeadDispatcher()
+    public function testHeadDispatcher(): void
     {
         $router = $this->getRouter();
-        $router->match(['GET', 'POST'], 'foo', function () {
+        $router->match(['GET', 'POST'], 'foo', function (): string {
             return 'bar';
         });
 
@@ -602,7 +631,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEmpty($response->getContent());
 
         $router = $this->getRouter();
-        $router->match(['GET'], 'foo', function () {
+        $router->match(['GET'], 'foo', function (): string {
             return 'bar';
         });
 
@@ -611,7 +640,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('GET,HEAD', $response->headers->get('Allow'));
 
         $router = $this->getRouter();
-        $router->match(['POST'], 'foo', function () {
+        $router->match(['POST'], 'foo', function (): string {
             return 'bar';
         });
 
@@ -620,9 +649,9 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('POST', $response->headers->get('Allow'));
     }
 
-    public function testNonGreedyMatches()
+    public function testNonGreedyMatches(): void
     {
-        $route = new Route('GET', 'images/{id}.{ext}', function () {
+        $route = new Route('GET', 'images/{id}.{ext}', function (): void {
             //
         });
 
@@ -641,7 +670,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('png', $route->parameter('ext'));
 
         // Test parameter() default value
-        $route = new Route('GET', 'foo/{foo?}', function () {
+        $route = new Route('GET', 'foo/{foo?}', function (): void {
             //
         });
 
@@ -651,9 +680,9 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('bar', $route->parameter('foo', 'bar'));
     }
 
-    public function testHasParameters()
+    public function testHasParameters(): void
     {
-        $route = new Route('GET', 'images/{id}.{ext}', function () {
+        $route = new Route('GET', 'images/{id}.{ext}', function (): void {
             //
         });
         $request1 = Request::create('images/1.png', 'GET');
@@ -663,9 +692,9 @@ class RoutingRouteTest extends TestCase
         $this->assertTrue($route->hasParameters());
     }
 
-    public function testForgetParameter()
+    public function testForgetParameter(): void
     {
-        $route = new Route('GET', 'images/{id}.{ext}', function () {
+        $route = new Route('GET', 'images/{id}.{ext}', function (): void {
             //
         });
         $request1 = Request::create('images/1.png', 'GET');
@@ -677,41 +706,41 @@ class RoutingRouteTest extends TestCase
         $this->assertTrue($route->hasParameter('ext'));
     }
 
-    public function testParameterNames()
+    public function testParameterNames(): void
     {
-        $route = new Route('GET', 'images/{id}.{ext}', function () {
+        $route = new Route('GET', 'images/{id}.{ext}', function (): void {
             //
         });
         $this->assertSame(['id', 'ext'], $route->parameterNames());
 
-        $route = new Route('GET', 'foo/{bar?}', function () {
+        $route = new Route('GET', 'foo/{bar?}', function (): void {
             //
         });
         $this->assertSame(['bar'], $route->parameterNames());
 
-        $route = new Route('GET', '/', function () {
+        $route = new Route('GET', '/', function (): void {
             //
         });
         $this->assertSame([], $route->parameterNames());
     }
 
-    public function testParametersWithoutNulls()
+    public function testParametersWithoutNulls(): void
     {
-        $route = new Route('GET', 'users/{id?}/{name?}/', function () {
+        $route = new Route('GET', 'users/{id?}/{name?}/', function (): void {
             //
         });
         $request1 = Request::create('users/12/amir', 'GET');
         $route->bind($request1);
         $this->assertSame(['id' => '12', 'name' => 'amir'], $route->parametersWithoutNulls());
 
-        $route = new Route('GET', 'users/{id?}/{name?}/', function () {
+        $route = new Route('GET', 'users/{id?}/{name?}/', function (): void {
             //
         });
         $request1 = Request::create('users/12', 'GET');
         $route->bind($request1);
         $this->assertSame(['id' => '12'], $route->parametersWithoutNulls());
 
-        $route = new Route('GET', 'users/{id?}/{name?}/', function () {
+        $route = new Route('GET', 'users/{id?}/{name?}/', function (): void {
             //
         });
         $request1 = Request::create('users/', 'GET');
@@ -719,7 +748,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame([], $route->parametersWithoutNulls());
     }
 
-    public function testRouteParametersDefaultValue()
+    public function testRouteParametersDefaultValue(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar?}', ['uses' => RouteTestControllerWithParameterStub::class.'@returnParameter'])->defaults('bar', 'foo');
@@ -734,7 +763,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foo', $router->dispatch(Request::create('foo', 'GET'))->getContent());
     }
 
-    public function testControllerCallActionMethodParameters()
+    public function testControllerCallActionMethodParameters(): void
     {
         $router = $this->getRouter();
 
@@ -784,7 +813,7 @@ class RoutingRouteTest extends TestCase
         $this->assertNull($values[3]);
     }
 
-    public function testLeadingParamDoesntReceiveForwardSlashOnEmptyPath()
+    public function testLeadingParamDoesntReceiveForwardSlashOnEmptyPath(): void
     {
         $router = $this->getRouter();
         $outer_one = 'abc1234'; // a string that is not one we're testing
@@ -806,7 +835,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foo/bar/baz', $router->dispatch(Request::create('/foo/bar/baz', 'GET'))->getContent());
     }
 
-    public function testRoutesDontMatchNonMatchingPathsWithLeadingOptionals()
+    public function testRoutesDontMatchNonMatchingPathsWithLeadingOptionals(): void
     {
         $this->expectException(NotFoundHttpException::class);
 
@@ -817,7 +846,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('25', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
     }
 
-    public function testCurrentRouteIsResetWhenTheNextRequestDoesNotMatch()
+    public function testCurrentRouteIsResetWhenTheNextRequestDoesNotMatch(): void
     {
         $router = $this->getRouter();
         $router->get('invoices/{invoice}', fn ($invoice) => $invoice)->name('invoices.show');
@@ -838,138 +867,138 @@ class RoutingRouteTest extends TestCase
         $this->assertFalse($router->is('invoices.show'));
     }
 
-    public function testRoutesDontMatchNonMatchingDomain()
+    public function testRoutesDontMatchNonMatchingDomain(): void
     {
         $this->expectException(NotFoundHttpException::class);
 
         $router = $this->getRouter();
-        $router->get('foo/bar', ['domain' => 'api.foo.bar', function () {
+        $router->get('foo/bar', ['domain' => 'api.foo.bar', function (): string {
             return 'hello';
         }]);
         $this->assertSame('hello', $router->dispatch(Request::create('http://api.baz.boom/foo/bar', 'GET'))->getContent());
     }
 
-    public function testRouteDomainRegistration()
+    public function testRouteDomainRegistration(): void
     {
         $router = $this->getRouter();
-        $router->get('/foo/bar')->domain('api.foo.bar')->uses(function () {
+        $router->get('/foo/bar')->domain('api.foo.bar')->uses(function (): string {
             return 'hello';
         });
         $this->assertSame('hello', $router->dispatch(Request::create('http://api.foo.bar/foo/bar', 'GET'))->getContent());
     }
 
-    public function testMatchesMethodAgainstRequests()
+    public function testMatchesMethodAgainstRequests(): void
     {
         // Basic
         $request = Request::create('foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', function () {
+        $route = new Route('GET', 'foo/{bar}', function (): void {
             //
         });
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/bar', 'GET');
-        $route = new Route('GET', 'foo', function () {
+        $route = new Route('GET', 'foo', function (): void {
             //
         });
         $this->assertFalse($route->matches($request));
 
         // Method checks
         $request = Request::create('foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', function () {
+        $route = new Route('GET', 'foo/{bar}', function (): void {
             //
         });
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/bar', 'POST');
-        $route = new Route('GET', 'foo', function () {
+        $route = new Route('GET', 'foo', function (): void {
             //
         });
         $this->assertFalse($route->matches($request));
 
         // Domain checks
         $request = Request::create('http://something.foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['domain' => '{foo}.foo.com', function () {
+        $route = new Route('GET', 'foo/{bar}', ['domain' => '{foo}.foo.com', function (): void {
             //
         }]);
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('http://something.bar.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['domain' => '{foo}.foo.com', function () {
+        $route = new Route('GET', 'foo/{bar}', ['domain' => '{foo}.foo.com', function (): void {
             //
         }]);
         $this->assertFalse($route->matches($request));
 
         // HTTPS checks
         $request = Request::create('https://foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['https', function () {
+        $route = new Route('GET', 'foo/{bar}', ['https', function (): void {
             //
         }]);
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('https://foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['https', 'baz' => true, function () {
+        $route = new Route('GET', 'foo/{bar}', ['https', 'baz' => true, function (): void {
             //
         }]);
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('http://foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['https', function () {
+        $route = new Route('GET', 'foo/{bar}', ['https', function (): void {
             //
         }]);
         $this->assertFalse($route->matches($request));
 
         // HTTP checks
         $request = Request::create('https://foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['http', function () {
+        $route = new Route('GET', 'foo/{bar}', ['http', function (): void {
             //
         }]);
         $this->assertFalse($route->matches($request));
 
         $request = Request::create('http://foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['http', function () {
+        $route = new Route('GET', 'foo/{bar}', ['http', function (): void {
             //
         }]);
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('http://foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['baz' => true, function () {
+        $route = new Route('GET', 'foo/{bar}', ['baz' => true, function (): void {
             //
         }]);
         $this->assertTrue($route->matches($request));
     }
 
-    public function testWherePatternsProperlyFilter()
+    public function testWherePatternsProperlyFilter(): void
     {
         $request = Request::create('foo/123', 'GET');
-        $route = new Route('GET', 'foo/{bar}', function () {
+        $route = new Route('GET', 'foo/{bar}', function (): void {
             //
         });
         $route->where('bar', '[0-9]+');
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/123abc', 'GET');
-        $route = new Route('GET', 'foo/{bar}', function () {
+        $route = new Route('GET', 'foo/{bar}', function (): void {
             //
         });
         $route->where('bar', '[0-9]+');
         $this->assertFalse($route->matches($request));
 
         $request = Request::create('foo/123abc', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['where' => ['bar' => '[0-9]+'], function () {
+        $route = new Route('GET', 'foo/{bar}', ['where' => ['bar' => '[0-9]+'], function (): void {
             //
         }]);
         $route->where('bar', '[0-9]+');
         $this->assertFalse($route->matches($request));
 
         $request = Request::create('foo/123', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['where' => ['bar' => '123|456'], function () {
+        $route = new Route('GET', 'foo/{bar}', ['where' => ['bar' => '123|456'], function (): void {
             //
         }]);
         $route->where('bar', '123|456');
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/123abc', 'GET');
-        $route = new Route('GET', 'foo/{bar}', ['where' => ['bar' => '123|456'], function () {
+        $route = new Route('GET', 'foo/{bar}', ['where' => ['bar' => '123|456'], function (): void {
             //
         }]);
         $route->where('bar', '123|456');
@@ -977,46 +1006,46 @@ class RoutingRouteTest extends TestCase
 
         // Optional
         $request = Request::create('foo/123', 'GET');
-        $route = new Route('GET', 'foo/{bar?}', function () {
+        $route = new Route('GET', 'foo/{bar?}', function (): void {
             //
         });
         $route->where('bar', '[0-9]+');
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/123', 'GET');
-        $route = new Route('GET', 'foo/{bar?}', ['where' => ['bar' => '[0-9]+'], function () {
+        $route = new Route('GET', 'foo/{bar?}', ['where' => ['bar' => '[0-9]+'], function (): void {
             //
         }]);
         $route->where('bar', '[0-9]+');
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/123', 'GET');
-        $route = new Route('GET', 'foo/{bar?}/{baz?}', function () {
+        $route = new Route('GET', 'foo/{bar?}/{baz?}', function (): void {
             //
         });
         $route->where('bar', '[0-9]+');
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/123/foo', 'GET');
-        $route = new Route('GET', 'foo/{bar?}/{baz?}', function () {
+        $route = new Route('GET', 'foo/{bar?}/{baz?}', function (): void {
             //
         });
         $route->where('bar', '[0-9]+');
         $this->assertTrue($route->matches($request));
 
         $request = Request::create('foo/123abc', 'GET');
-        $route = new Route('GET', 'foo/{bar?}', function () {
+        $route = new Route('GET', 'foo/{bar?}', function (): void {
             //
         });
         $route->where('bar', '[0-9]+');
         $this->assertFalse($route->matches($request));
 
         // Conditional
-        $route = new Route('GET', '{subdomain}.awesome.test', function () {
+        $route = new Route('GET', '{subdomain}.awesome.test', function (): void {
             //
         });
 
-        $route->when(true, function ($route) {
+        $route->when(true, function ($route): void {
             $route->whereIn('subdomain', [
                 'one',
                 'two',
@@ -1030,18 +1059,18 @@ class RoutingRouteTest extends TestCase
         $this->assertTrue($route->matches($request));
     }
 
-    public function testRoutePrefixParameterParsing()
+    public function testRoutePrefixParameterParsing(): void
     {
-        $route = new Route('GET', '/foo', ['prefix' => 'profiles/{user:username}/portfolios', 'uses' => function () {
+        $route = new Route('GET', '/foo', ['prefix' => 'profiles/{user:username}/portfolios', 'uses' => function (): void {
             //
         }]);
 
         $this->assertSame('profiles/{user}/portfolios/foo', $route->uri());
     }
 
-    public function testDotDoesNotMatchEverything()
+    public function testDotDoesNotMatchEverything(): void
     {
-        $route = new Route('GET', 'images/{id}.{ext}', function () {
+        $route = new Route('GET', 'images/{id}.{ext}', function (): void {
             //
         });
 
@@ -1058,19 +1087,19 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('png', $route->parameter('ext'));
     }
 
-    public function testRouteBinding()
+    public function testRouteBinding(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
             return $name;
         }]);
-        $router->bind('bar', function ($value) {
+        $router->bind('bar', function ($value): string {
             return strtoupper($value);
         });
         $this->assertSame('TAYLOR', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testRouteClassBinding()
+    public function testRouteClassBinding(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
@@ -1080,7 +1109,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('TAYLOR', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testRouteClassMethodBinding()
+    public function testRouteClassMethodBinding(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
@@ -1090,7 +1119,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('dragon', $router->dispatch(Request::create('foo/Dragon', 'GET'))->getContent());
     }
 
-    public function testMiddlewarePrioritySorting()
+    public function testMiddlewarePrioritySorting(): void
     {
         $middleware = [
             Placeholder1::class,
@@ -1119,7 +1148,7 @@ class RoutingRouteTest extends TestCase
         ], $router->gatherRouteMiddleware($route));
     }
 
-    public function testModelBinding()
+    public function testModelBinding(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
@@ -1129,7 +1158,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('TAYLOR', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testModelBindingWithNullReturn()
+    public function testModelBindingWithNullReturn(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Routing\RouteModelBindingNullStub].'));
 
@@ -1141,38 +1170,38 @@ class RoutingRouteTest extends TestCase
         $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent();
     }
 
-    public function testModelBindingWithCustomNullReturn()
+    public function testModelBindingWithCustomNullReturn(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
             return $name;
         }]);
-        $router->model('bar', RouteModelBindingNullStub::class, function () {
+        $router->model('bar', RouteModelBindingNullStub::class, function (): string {
             return 'missing';
         });
         $this->assertSame('missing', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testModelBindingWithBindingClosure()
+    public function testModelBindingWithBindingClosure(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
             return $name;
         }]);
-        $router->model('bar', RouteModelBindingNullStub::class, function ($value) {
+        $router->model('bar', RouteModelBindingNullStub::class, function ($value): string {
             return (new RouteModelBindingClosureStub)->findAlternate($value);
         });
         $this->assertSame('tayloralt', $router->dispatch(Request::create('foo/TAYLOR', 'GET'))->getContent());
     }
 
-    public function testModelBindingWithCompoundParameterName()
+    public function testModelBindingWithCompoundParameterName(): void
     {
         $router = $this->getRouter();
         $router->resource('foo-bar', RouteTestResourceControllerWithModelParameter::class, ['middleware' => SubstituteBindings::class]);
         $this->assertSame('12345', $router->dispatch(Request::create('foo-bar/12345', 'GET'))->getContent());
     }
 
-    public function testModelBindingWithCompoundParameterNameAndRouteBinding()
+    public function testModelBindingWithCompoundParameterNameAndRouteBinding(): void
     {
         $router = $this->getRouter();
         $router->model('foo_bar', RoutingTestUserModel::class);
@@ -1180,12 +1209,12 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('12345', $router->dispatch(Request::create('foo-bar/12345', 'GET'))->getContent());
     }
 
-    public function testModelBindingThroughIOC()
+    public function testModelBindingThroughIOC(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
         $container->bind(RouteModelInterface::class, RouteModelBindingStub::class);
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
             return $name;
@@ -1194,20 +1223,38 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('TAYLOR', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testRouteDependenciesCanBeResolvedThroughAttributes()
+    public function testRouteDependenciesPreserveBoundSubclassesAfterInjection(): void
+    {
+        $router = $this->getRouter();
+        $model = new RouteModelBindingStub;
+
+        $router->bind('post', fn (): RouteModelBindingStub => $model);
+        $router->get('teams/{team}/posts/{post}', [
+            'middleware' => SubstituteBindings::class,
+            'uses' => function (stdClass $service, string $team, Model $post) use ($model): string {
+                $this->assertSame($model, $post);
+
+                return $team;
+            },
+        ]);
+
+        $this->assertSame('north', $router->dispatch(Request::create('teams/north/posts/1'))->getContent());
+    }
+
+    public function testRouteDependenciesCanBeResolvedThroughAttributes(): void
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'timezone' => 'Europe/Paris',
             ],
         ]));
         $router = new Router(new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
         $router->get('foo', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (#[Config('app.timezone')] string $value) {
+            'uses' => function (#[Config('app.timezone')] string $value): string {
                 return $value;
             },
         ]);
@@ -1215,14 +1262,14 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('Europe/Paris', $router->dispatch(Request::create('foo', 'GET'))->getContent());
     }
 
-    public function testAfterResolvingAttributeCallbackIsCalledOnRouteDependenciesResolution()
+    public function testAfterResolvingAttributeCallbackIsCalledOnRouteDependenciesResolution(): void
     {
         $container = new Container();
         $router = new Router(new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
-        $container->afterResolvingAttribute(RoutingTestOnTenant::class, function (RoutingTestOnTenant $attribute, RoutingTestHasTenantImpl $hasTenantImpl, Container $container) {
+        $container->afterResolvingAttribute(RoutingTestOnTenant::class, function (RoutingTestOnTenant $attribute, RoutingTestHasTenantImpl $hasTenantImpl, Container $container): void {
             $hasTenantImpl->onTenant($attribute->tenant);
         });
 
@@ -1236,7 +1283,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('TenantA', $router->dispatch(Request::create('foo', 'GET'))->getContent());
     }
 
-    public function testGroupMerging()
+    public function testGroupMerging(): void
     {
         $old = ['prefix' => 'foo/bar/'];
         $this->assertEquals(['prefix' => 'foo/bar/baz', 'namespace' => null, 'where' => []], RouteGroup::merge(['prefix' => 'baz'], $old));
@@ -1258,12 +1305,12 @@ class RoutingRouteTest extends TestCase
         ]], RouteGroup::merge(['where' => ['var1' => 'foo', 'var2' => 'bar']], $old));
     }
 
-    public function testRouteGrouping()
+    public function testRouteGrouping(): void
     {
         // getPrefix() method
         $router = $this->getRouter();
-        $router->group(['prefix' => 'foo'], function () use ($router) {
-            $router->get('bar', function () {
+        $router->group(['prefix' => 'foo'], function () use ($router): void {
+            $router->get('bar', function (): string {
                 return 'hello';
             });
         });
@@ -1272,12 +1319,12 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foo', $routes[0]->getPrefix());
     }
 
-    public function testRouteGroupingOutsideOfInheritedNamespace()
+    public function testRouteGroupingOutsideOfInheritedNamespace(): void
     {
         $router = $this->getRouter();
 
-        $router->group(['namespace' => 'App\Http\Controllers'], function ($router) {
-            $router->group(['namespace' => '\Foo\Bar'], function ($router) {
+        $router->group(['namespace' => 'App\Http\Controllers'], function ($router): void {
+            $router->group(['namespace' => '\Foo\Bar'], function ($router): void {
                 $router->get('users', 'UsersController@index');
             });
         });
@@ -1291,7 +1338,7 @@ class RoutingRouteTest extends TestCase
         );
     }
 
-    public function testCurrentRouteUses()
+    public function testCurrentRouteUses(): void
     {
         $router = $this->getRouter();
         $router->get('foo/bar', ['as' => 'foo.bar', 'uses' => RouteTestControllerStub::class.'@index']);
@@ -1310,7 +1357,7 @@ class RoutingRouteTest extends TestCase
         $this->assertTrue($router->currentRouteUses(RouteTestControllerStub::class.'@index'));
     }
 
-    public function testRouteGroupingFromFile()
+    public function testRouteGroupingFromFile(): void
     {
         $router = $this->getRouter();
         $router->group(['prefix' => 'api'], __DIR__.'/Fixtures/routes.php');
@@ -1322,11 +1369,11 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('all-users', $route->bind($request)->run($request));
     }
 
-    public function testRouteGroupingWithAs()
+    public function testRouteGroupingWithAs(): void
     {
         $router = $this->getRouter();
-        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router) {
-            $router->get('bar', ['as' => 'bar', function () {
+        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
+            $router->get('bar', ['as' => 'bar', function (): string {
                 return 'hello';
             }]);
         });
@@ -1335,13 +1382,13 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foo/bar', $route->uri());
     }
 
-    public function testNestedRouteGroupingWithAs()
+    public function testNestedRouteGroupingWithAs(): void
     {
         // nested with all layers present
         $router = $this->getRouter();
-        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router) {
-            $router->group(['prefix' => 'bar', 'as' => 'Bar::'], function () use ($router) {
-                $router->get('baz', ['as' => 'baz', function () {
+        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
+            $router->group(['prefix' => 'bar', 'as' => 'Bar::'], function () use ($router): void {
+                $router->get('baz', ['as' => 'baz', function (): string {
                     return 'hello';
                 }]);
             });
@@ -1352,9 +1399,9 @@ class RoutingRouteTest extends TestCase
 
         // nested with layer skipped
         $router = $this->getRouter();
-        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router) {
-            $router->group(['prefix' => 'bar'], function () use ($router) {
-                $router->prefix('foz')->get('baz', ['as' => 'baz', function () {
+        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
+            $router->group(['prefix' => 'bar'], function () use ($router): void {
+                $router->prefix('foz')->get('baz', ['as' => 'baz', function (): string {
                     return 'hello';
                 }]);
             });
@@ -1364,12 +1411,12 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foz/foo/bar/baz', $route->uri());
     }
 
-    public function testNestedRouteGroupingPrefixing()
+    public function testNestedRouteGroupingPrefixing(): void
     {
         // nested with layer skipped
         $router = $this->getRouter();
-        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router) {
-            $router->prefix('bar')->get('baz', ['as' => 'baz', function () {
+        $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
+            $router->prefix('bar')->get('baz', ['as' => 'baz', function (): string {
                 return 'hello';
             }]);
         });
@@ -1378,11 +1425,11 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('bar/foo', $route->getAction('prefix'));
     }
 
-    public function testRouteMiddlewareMergeWithMiddlewareAttributesAsStrings()
+    public function testRouteMiddlewareMergeWithMiddlewareAttributesAsStrings(): void
     {
         $router = $this->getRouter();
-        $router->group(['prefix' => 'foo', 'middleware' => 'boo:foo'], function () use ($router) {
-            $router->get('bar', function () {
+        $router->group(['prefix' => 'foo', 'middleware' => 'boo:foo'], function () use ($router): void {
+            $router->get('bar', function (): string {
                 return 'hello';
             })->middleware('baz:gaz');
         });
@@ -1394,11 +1441,11 @@ class RoutingRouteTest extends TestCase
         );
     }
 
-    public function testRoutePrefixing()
+    public function testRoutePrefixing(): void
     {
         // Prefix route
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
         $routes = $router->getRoutes();
@@ -1408,7 +1455,7 @@ class RoutingRouteTest extends TestCase
 
         // Use empty prefix
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
         $routes = $router->getRoutes();
@@ -1418,7 +1465,7 @@ class RoutingRouteTest extends TestCase
 
         // Prefix homepage
         $router = $this->getRouter();
-        $router->get('/', function () {
+        $router->get('/', function (): string {
             return 'hello';
         });
         $routes = $router->getRoutes();
@@ -1428,7 +1475,7 @@ class RoutingRouteTest extends TestCase
 
         // Prefix homepage with empty prefix
         $router = $this->getRouter();
-        $router->get('/', function () {
+        $router->get('/', function (): string {
             return 'hello';
         });
         $routes = $router->getRoutes();
@@ -1437,10 +1484,10 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('/', $routes[0]->uri());
     }
 
-    public function testRoutePreservingOriginalParametersState()
+    public function testRoutePreservingOriginalParametersState(): void
     {
         $router = $this->getRouter();
-        $router->bind('bar', function ($value) {
+        $router->bind('bar', function ($value): int {
             return strlen($value);
         });
         $router->get('foo/{bar}', [
@@ -1459,10 +1506,10 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(6, $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testMergingControllerUses()
+    public function testMergingControllerUses(): void
     {
         $router = $this->getRouter();
-        $router->group(['namespace' => 'Namespace'], function () use ($router) {
+        $router->group(['namespace' => 'Namespace'], function () use ($router): void {
             $router->get('foo/bar', 'Controller@action');
         });
         $routes = $router->getRoutes()->getRoutes();
@@ -1471,8 +1518,8 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('Namespace\\Controller@action', $action['controller']);
 
         $router = $this->getRouter();
-        $router->group(['namespace' => 'Namespace'], function () use ($router) {
-            $router->group(['namespace' => 'Nested'], function () use ($router) {
+        $router->group(['namespace' => 'Namespace'], function () use ($router): void {
+            $router->group(['namespace' => 'Nested'], function () use ($router): void {
                 $router->get('foo/bar', 'Controller@action');
             });
         });
@@ -1482,8 +1529,8 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('Namespace\\Nested\\Controller@action', $action['controller']);
 
         $router = $this->getRouter();
-        $router->group(['prefix' => 'baz'], function () use ($router) {
-            $router->group(['namespace' => 'Namespace'], function () use ($router) {
+        $router->group(['prefix' => 'baz'], function () use ($router): void {
+            $router->group(['namespace' => 'Namespace'], function () use ($router): void {
                 $router->get('foo/bar', 'Controller@action');
             });
         });
@@ -1493,7 +1540,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('Namespace\\Controller@action', $action['controller']);
     }
 
-    public function testInvalidActionException()
+    public function testInvalidActionException(): void
     {
         $this->expectExceptionObject(new UnexpectedValueException('Invalid route action: [Illuminate\Tests\Routing\RouteTestControllerStub].'));
 
@@ -1503,7 +1550,7 @@ class RoutingRouteTest extends TestCase
         $router->dispatch(Request::create('/'));
     }
 
-    public function testShallowResourceRouting()
+    public function testShallowResourceRouting(): void
     {
         $router = $this->getRouter();
         $router->resource('foo.bar', 'FooController', ['shallow' => true]);
@@ -1538,7 +1585,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foo/{foo}/bar/{bar}/baz', $routes[9]->uri());
     }
 
-    public function testResourceRouting()
+    public function testResourceRouting(): void
     {
         $router = $this->getRouter();
         $router->resource('foo', 'FooController');
@@ -1597,7 +1644,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foo/{foo}/modifier', $routes->getByName('foo.edit')->uri());
     }
 
-    public function testResourceRoutingParameters()
+    public function testResourceRoutingParameters(): void
     {
         ResourceRegistrar::singularParameters();
 
@@ -1646,7 +1693,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('foos/{foo}/bars/{bar}', $routes[3]->uri());
     }
 
-    public function testResourceRouteNaming()
+    public function testResourceRouteNaming(): void
     {
         $router = $this->getRouter();
         $router->resource('foo', 'FooController');
@@ -1702,25 +1749,25 @@ class RoutingRouteTest extends TestCase
         $this->assertTrue($router->getRoutes()->hasNamedRoute('bar.destroy'));
     }
 
-    public function testRouterFiresRoutedEvent()
+    public function testRouterFiresRoutedEvent(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return '';
         });
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $request = Request::create('http://foo.com/foo/bar', 'GET');
-        $route = new Route('GET', 'foo/bar', ['http', function () {
+        $route = new Route('GET', 'foo/bar', ['http', function (): void {
             //
         }]);
 
         $_SERVER['__router.request'] = null;
         $_SERVER['__router.route'] = null;
 
-        $router->matched(function ($event) {
+        $router->matched(function ($event): void {
             $_SERVER['__router.request'] = $event->request;
             $_SERVER['__router.route'] = $event->route;
         });
@@ -1736,13 +1783,13 @@ class RoutingRouteTest extends TestCase
         unset($_SERVER['__router.route']);
     }
 
-    public function testRouterFiresRouteMatchingEvent()
+    public function testRouterFiresRouteMatchingEvent(): void
     {
         $container = new Container;
         $router = new Router($events = new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
-        $router->get('foo/bar', function () {
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
+        $router->get('foo/bar', function (): string {
             return '';
         });
 
@@ -1750,7 +1797,7 @@ class RoutingRouteTest extends TestCase
 
         $_SERVER['__router.request'] = null;
 
-        $events->listen(Routing::class, function ($event) {
+        $events->listen(Routing::class, function ($event): void {
             $_SERVER['__router.request'] = $event->request;
         });
 
@@ -1761,7 +1808,7 @@ class RoutingRouteTest extends TestCase
         unset($_SERVER['__router.request']);
     }
 
-    public function testRouterPatternSetting()
+    public function testRouterPatternSetting(): void
     {
         $router = $this->getRouter();
         $router->pattern('test', 'pattern');
@@ -1772,7 +1819,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(['test' => 'pattern', 'test2' => 'pattern2'], $router->getPatterns());
     }
 
-    public function testControllerRouting()
+    public function testControllerRouting(): void
     {
         unset(
             $_SERVER['route.test.controller.middleware'], $_SERVER['route.test.controller.except.middleware'],
@@ -1792,7 +1839,7 @@ class RoutingRouteTest extends TestCase
         $this->assertFalse(isset($_SERVER['route.test.controller.except.middleware']));
     }
 
-    public function testControllerRoutingArrayCallable()
+    public function testControllerRoutingArrayCallable(): void
     {
         unset(
             $_SERVER['route.test.controller.middleware'], $_SERVER['route.test.controller.except.middleware'],
@@ -1814,7 +1861,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(RouteTestControllerStub::class.'@index', $action);
     }
 
-    public function testCallableControllerRouting()
+    public function testCallableControllerRouting(): void
     {
         $router = $this->getRouter();
 
@@ -1825,7 +1872,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('baz', $router->dispatch(Request::create('foo/baz', 'GET'))->getContent());
     }
 
-    public function testControllerMiddlewareGroups()
+    public function testControllerMiddlewareGroups(): void
     {
         unset(
             $_SERVER['route.test.controller.middleware'],
@@ -1846,7 +1893,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(Response::class, $_SERVER['route.test.controller.middleware.class']);
     }
 
-    public function testImplicitBindings()
+    public function testImplicitBindings(): void
     {
         $router = $this->getRouter();
 
@@ -1862,11 +1909,11 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('taylor', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testImplicitBindingsWithClosure()
+    public function testImplicitBindingsWithClosure(): void
     {
         $router = $this->getRouter();
 
-        $router->substituteImplicitBindingsUsing(function ($container, $route, $default) {
+        $router->substituteImplicitBindingsUsing(function ($container, $route, $default): void {
             $default = $default();
 
             $model = $route->parameter('bar');
@@ -1883,13 +1930,13 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('otwell', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testImplicitBindingsWhereScopedBindingsArePrevented()
+    public function testImplicitBindingsWhereScopedBindingsArePrevented(): void
     {
         $router = $this->getRouter();
 
         $router->get('foo/{test_team}/{user:id}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (RoutingTestTeamWithoutUserModel $testTeam, RoutingTestUserModel $user) {
+            'uses' => function (RoutingTestTeamWithoutUserModel $testTeam, RoutingTestUserModel $user): string {
                 $this->assertInstanceOf(RoutingTestTeamWithoutUserModel::class, $testTeam);
                 $this->assertInstanceOf(RoutingTestUserModel::class, $user);
 
@@ -1900,13 +1947,13 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('1|4', $router->dispatch(Request::create('foo/1/4', 'GET'))->getContent());
     }
 
-    public function testParentChildImplicitBindings()
+    public function testParentChildImplicitBindings(): void
     {
         $router = $this->getRouter();
 
         $router->get('foo/{user}/{post:slug}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (RoutingTestUserModel $user, RoutingTestPostModel $post) {
+            'uses' => function (RoutingTestUserModel $user, RoutingTestPostModel $post): string {
                 $this->assertInstanceOf(RoutingTestUserModel::class, $user);
                 $this->assertInstanceOf(RoutingTestPostModel::class, $post);
 
@@ -1917,10 +1964,10 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('1|test-slug', $router->dispatch(Request::create('foo/1/test-slug', 'GET'))->getContent());
     }
 
-    public function testParentChildImplicitBindingsWhereOnlySomeParametersAreScoped()
+    public function testParentChildImplicitBindingsWhereOnlySomeParametersAreScoped(): void
     {
         $router = $this->getRouter();
-        $action = function (RoutingTestTeamModel $team, RoutingTestUserModel $user, RoutingTestPostModel $post) {
+        $action = function (RoutingTestTeamModel $team, RoutingTestUserModel $user, RoutingTestPostModel $post): string {
             $this->assertInstanceOf(RoutingTestTeamModel::class, $team);
             $this->assertInstanceOf(RoutingTestUserModel::class, $user);
             $this->assertInstanceOf(RoutingTestPostModel::class, $post);
@@ -1941,7 +1988,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('2|another-test-slug|3', $router->dispatch(Request::create('foo/2/another-test-slug/3', 'GET'))->getContent());
     }
 
-    public function testApiResourceScopingWhenChildDoesNotBelongToParent()
+    public function testApiResourceScopingWhenChildDoesNotBelongToParent(): void
     {
         ResourceRegistrar::singularParameters();
         $router = $this->getRouter();
@@ -1958,13 +2005,13 @@ class RoutingRouteTest extends TestCase
         $router->dispatch(Request::create('teams/1/users/2', 'GET'));
     }
 
-    public function testParentChildImplicitBindingsProperlyCamelCased()
+    public function testParentChildImplicitBindingsProperlyCamelCased(): void
     {
         $router = $this->getRouter();
 
         $router->get('foo/{user}/{test_team:id}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (RoutingTestUserModel $user, RoutingTestTeamModel $testTeam) {
+            'uses' => function (RoutingTestUserModel $user, RoutingTestTeamModel $testTeam): string {
                 $this->assertInstanceOf(RoutingTestUserModel::class, $user);
                 $this->assertInstanceOf(RoutingTestTeamModel::class, $testTeam);
 
@@ -1975,7 +2022,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('1|4', $router->dispatch(Request::create('foo/1/4', 'GET'))->getContent());
     }
 
-    public function testImplicitBindingsWithOptionalParameterWithExistingKeyInUri()
+    public function testImplicitBindingsWithOptionalParameterWithExistingKeyInUri(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar?}', [
@@ -1989,12 +2036,12 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('taylor', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
-    public function testOptionalBackedEnumsReturnNullWhenMissing()
+    public function testOptionalBackedEnumsReturnNullWhenMissing(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar?}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (?CategoryBackedEnum $bar = null) {
+            'uses' => function (?CategoryBackedEnum $bar = null): string {
                 $this->assertNull($bar);
 
                 return 'bar';
@@ -2004,7 +2051,7 @@ class RoutingRouteTest extends TestCase
         $router->dispatch(Request::create('foo', 'GET'))->getContent();
     }
 
-    public function testImplicitBindingsWithMissingModelHandledByMissing()
+    public function testImplicitBindingsWithMissingModelHandledByMissing(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar}', [
@@ -2014,7 +2061,7 @@ class RoutingRouteTest extends TestCase
 
                 return $bar->first();
             },
-        ])->missing(function () {
+        ])->missing(function (): RedirectResponse {
             return new RedirectResponse('/', 302);
         });
 
@@ -2025,12 +2072,12 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(302, $response->getStatusCode());
     }
 
-    public function testImplicitBindingsWithMissingModelHandledByMissingOnGroupLevel()
+    public function testImplicitBindingsWithMissingModelHandledByMissingOnGroupLevel(): void
     {
         $router = $this->getRouter();
         $router->as('foo.')
-            ->missing(fn () => new RedirectResponse('/', 302))
-            ->group(function () use ($router) {
+            ->missing(fn (): RedirectResponse => new RedirectResponse('/', 302))
+            ->group(function () use ($router): void {
                 $router->get('foo/{bar}', [
                     'middleware' => SubstituteBindings::class,
                     'uses' => function (?RouteModelBindingNullStub $bar = null) {
@@ -2048,64 +2095,64 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(302, $response->getStatusCode());
     }
 
-    public function testImplicitBindingsWithOptionalParameterWithNoKeyInUri()
+    public function testImplicitBindingsWithOptionalParameterWithNoKeyInUri(): void
     {
         $router = $this->getRouter();
         $router->get('foo/{bar?}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (?RoutingTestUserModel $bar = null) {
+            'uses' => function (?RoutingTestUserModel $bar = null): void {
                 $this->assertNull($bar);
             },
         ]);
         $router->dispatch(Request::create('foo', 'GET'))->getContent();
     }
 
-    public function testImplicitBindingsWithOptionalParameterUsingEnumIsAlwaysCastedToEnum()
+    public function testImplicitBindingsWithOptionalParameterUsingEnumIsAlwaysCastedToEnum(): void
     {
         include_once 'Fixtures/Enums.php';
 
         $router = $this->getRouter();
         $router->get('foo/{bar?}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (?\Illuminate\Tests\Routing\Fixtures\CategoryBackedEnum $bar = null) {
+            'uses' => function (?\Illuminate\Tests\Routing\Fixtures\CategoryBackedEnum $bar = null): void {
                 $this->assertInstanceOf(CategoryBackedEnum::class, $bar);
             },
         ]);
         $router->dispatch(Request::create('foo/people', 'GET'))->getContent();
     }
 
-    public function testImplicitBindingsWithOptionalParameterWithNonExistingKeyInUri()
+    public function testImplicitBindingsWithOptionalParameterWithNonExistingKeyInUri(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
         $router = $this->getRouter();
         $router->get('foo/{bar?}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (?RoutingTestNonExistingUserModel $bar = null) {
+            'uses' => function (?RoutingTestNonExistingUserModel $bar = null): void {
                 $this->fail('ModelNotFoundException was expected.');
             },
         ]);
         $router->dispatch(Request::create('foo/nonexisting', 'GET'))->getContent();
     }
 
-    public function testImplicitBindingThroughIOC()
+    public function testImplicitBindingThroughIOC(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $container->bind(RoutingTestUserModel::class, RoutingTestExtendedUserModel::class);
         $router->get('foo/{bar}', [
             'middleware' => SubstituteBindings::class,
-            'uses' => function (RoutingTestUserModel $bar) {
+            'uses' => function (RoutingTestUserModel $bar): void {
                 $this->assertInstanceOf(RoutingTestExtendedUserModel::class, $bar);
             },
         ]);
         $router->dispatch(Request::create('foo/baz', 'GET'))->getContent();
     }
 
-    public function testDispatchingCallableActionClasses()
+    public function testDispatchingCallableActionClasses(): void
     {
         $router = $this->getRouter();
         $router->get('foo/bar', ActionStub::class);
@@ -2119,10 +2166,10 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar2', 'GET'))->getContent());
     }
 
-    public function testResponseIsReturned()
+    public function testResponseIsReturned(): void
     {
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
 
@@ -2146,10 +2193,10 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('value', $response->headers->get('X-Test'));
     }
 
-    public function testJsonResponseIsReturned()
+    public function testJsonResponseIsReturned(): void
     {
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): array {
             return ['foo', 'bar'];
         });
 
@@ -2158,9 +2205,8 @@ class RoutingRouteTest extends TestCase
         $this->assertInstanceOf(JsonResponse::class, $response);
     }
 
-    public function testRouteFlushController()
+    public function testRouteFlushController(): void
     {
-        $container = new Container;
         $router = $this->getRouter();
 
         $router->get('count', ActionCountStub::class);
@@ -2180,7 +2226,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame(1, $response->original['middlewareInvokedCount']);
     }
 
-    public function testRouteRedirect()
+    public function testRouteRedirect(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
@@ -2189,7 +2235,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact');
@@ -2199,7 +2245,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(302, $response->getStatusCode());
     }
 
-    public function testRouteRedirectRetainsExistingStartingForwardSlash()
+    public function testRouteRedirectRetainsExistingStartingForwardSlash(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
@@ -2208,7 +2254,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', '/contact');
@@ -2218,7 +2264,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(302, $response->getStatusCode());
     }
 
-    public function testRouteRedirectStripsMissingStartingForwardSlash()
+    public function testRouteRedirectStripsMissingStartingForwardSlash(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
@@ -2227,7 +2273,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact');
@@ -2237,7 +2283,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(302, $response->getStatusCode());
     }
 
-    public function testRouteRedirectExceptionWhenMissingExpectedParameters()
+    public function testRouteRedirectExceptionWhenMissingExpectedParameters(): void
     {
         $this->expectExceptionObject(new UrlGenerationException('Missing required parameter for [Route: laravel_route_redirect_destination] [URI: users/{user}] [Missing parameter: user].'));
 
@@ -2248,7 +2294,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('users', function () {
+        $router->get('users', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('users', 'users/{user}');
@@ -2256,7 +2302,7 @@ class RoutingRouteTest extends TestCase
         $router->dispatch($request);
     }
 
-    public function testRouteRedirectWithCustomStatus()
+    public function testRouteRedirectWithCustomStatus(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
@@ -2265,7 +2311,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact', 301);
@@ -2275,7 +2321,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(301, $response->getStatusCode());
     }
 
-    public function testRoutePermanentRedirect()
+    public function testRoutePermanentRedirect(): void
     {
         $container = new Container;
         $router = new Router(new Dispatcher, $container);
@@ -2284,7 +2330,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->permanentRedirect('contact_us', 'contact');
@@ -2294,7 +2340,7 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(301, $response->getStatusCode());
     }
 
-    public function testRouteCanMiddlewareCanBeAssigned()
+    public function testRouteCanMiddlewareCanBeAssigned(): void
     {
         $route = new Route(['GET'], '/', []);
         $route->middleware(['foo'])->can('create', Route::class);
@@ -2321,21 +2367,21 @@ class RoutingRouteTest extends TestCase
         ], $route->middleware());
     }
 
-    public function testItDispatchesEventsWhilePreparingRequest()
+    public function testItDispatchesEventsWhilePreparingRequest(): void
     {
         $events = new Dispatcher;
         $preparing = [];
         $prepared = [];
-        $events->listen(PreparingResponse::class, function ($event) use (&$preparing) {
+        $events->listen(PreparingResponse::class, function ($event) use (&$preparing): void {
             $preparing[] = $event;
         });
-        $events->listen(ResponsePrepared::class, function ($event) use (&$prepared) {
+        $events->listen(ResponsePrepared::class, function ($event) use (&$prepared): void {
             $prepared[] = $event;
         });
         $container = new Container;
         $container->instance(Dispatcher::class, $events);
         $router = $this->getRouter($container);
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): string {
             return 'hello';
         });
         $request = Request::create('foo/bar', 'GET');
@@ -2355,7 +2401,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame($response, $prepared[1]->response);
     }
 
-    protected function getRouter($container = null)
+    protected function getRouter($container = null): Router
     {
         $container ??= new Container;
 
@@ -2363,16 +2409,16 @@ class RoutingRouteTest extends TestCase
 
         $container->instance(Registrar::class, $router);
 
-        $container->bind(ControllerDispatcherContract::class, fn ($app) => new ControllerDispatcher($app));
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(ControllerDispatcherContract::class, fn ($app): ControllerDispatcher => new ControllerDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         return $router;
     }
 
-    public function testRouteDeserializationAllowedClasses()
+    public function testRouteDeserializationAllowedClasses(): void
     {
         $badObject = new RouteTestInsecureDeserializationStub;
-        $closureWithUse = function () use ($badObject) {
+        $closureWithUse = function () use ($badObject): RouteTestInsecureDeserializationStub {
             return $badObject;
         };
 
@@ -2407,7 +2453,7 @@ class RouteTestControllerStub extends Controller
         $this->middleware(RouteTestControllerExceptMiddleware::class, ['except' => 'index']);
     }
 
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }
@@ -2428,7 +2474,7 @@ class RouteTestControllerMiddlewareGroupStub extends Controller
         $this->middleware('web');
     }
 
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }
@@ -2444,32 +2490,32 @@ class RouteTestControllerWithParameterStub extends Controller
 
 class RouteTestAnotherControllerWithParameterStub extends Controller
 {
-    public function callAction($method, $parameters)
+    public function callAction($method, $parameters): void
     {
         $_SERVER['__test.controller_callAction_parameters'] = $parameters;
     }
 
-    public function oneArgument($one)
+    public function oneArgument($one): void
     {
         //
     }
 
-    public function twoArguments($one, $two)
+    public function twoArguments($one, $two): void
     {
         //
     }
 
-    public function differentArgumentNames($bar, $baz)
+    public function differentArgumentNames($bar, $baz): void
     {
         //
     }
 
-    public function reversedArguments($two, $one)
+    public function reversedArguments($two, $one): void
     {
         //
     }
 
-    public function withModels(Request $request, RoutingTestUserModel $user, $defaultNull = null, ?RoutingTestTeamModel $team = null)
+    public function withModels(Request $request, RoutingTestUserModel $user, $defaultNull = null, ?RoutingTestTeamModel $team = null): void
     {
         //
     }
@@ -2503,7 +2549,7 @@ class RouteTestClosureMiddlewareController extends Controller
         });
     }
 
-    public function index()
+    public function index(): string
     {
         return 'index';
     }
@@ -2523,7 +2569,7 @@ class RouteTestControllerMiddleware
 
 class RouteTestControllerMiddlewareTwo
 {
-    public function handle($request, $next)
+    public function handle($request, $next): \Illuminate\Http\Response
     {
         return new Response('caught');
     }
@@ -2561,7 +2607,7 @@ class RouteTestControllerExceptMiddleware
 
 class ResponsableResponse implements Responsable
 {
-    public function toResponse($request)
+    public function toResponse($request): Response
     {
         return new Response('bar');
     }
@@ -2569,12 +2615,12 @@ class ResponsableResponse implements Responsable
 
 class RouteBindingStub
 {
-    public function bind($value, $route)
+    public function bind($value, $route): string
     {
         return strtoupper($value);
     }
 
-    public function find($value, $route)
+    public function find($value, $route): string
     {
         return strtolower($value);
     }
@@ -2582,19 +2628,19 @@ class RouteBindingStub
 
 class RouteModelBindingStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): string
     {
         return strtoupper($this->value);
     }
@@ -2602,17 +2648,17 @@ class RouteModelBindingStub extends Model
 
 class RouteModelBindingNullStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         return $this;
     }
 
-    public function first()
+    public function first(): void
     {
         //
     }
@@ -2620,7 +2666,7 @@ class RouteModelBindingNullStub extends Model
 
 class RouteModelBindingClosureStub
 {
-    public function findAlternate($value)
+    public function findAlternate($value): string
     {
         return strtolower($value).'alt';
     }
@@ -2638,7 +2684,7 @@ class RoutingTestMiddlewareGroupOne
 
 class RoutingTestMiddlewareGroupTwo
 {
-    public function handle($request, $next, $parameter = null)
+    public function handle($request, $next, $parameter = null): \Illuminate\Http\Response
     {
         return new Response('caught '.$parameter);
     }
@@ -2646,22 +2692,22 @@ class RoutingTestMiddlewareGroupTwo
 
 class RoutingTestUserModel extends Model
 {
-    public function posts()
+    public function posts(): RoutingTestPostModel
     {
         return new RoutingTestPostModel;
     }
 
-    public function testTeams()
+    public function testTeams(): RoutingTestTeamModel
     {
         return new RoutingTestTeamModel;
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
@@ -2681,19 +2727,19 @@ class RoutingTestUserModel extends Model
 
 class RoutingTestPostModel extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): static
     {
         return $this;
     }
@@ -2706,24 +2752,24 @@ class RoutingTestTeamModel extends Model
         return new RoutingTestUserModel;
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): static
     {
         return $this;
     }
 
-    public function firstOrFail()
+    public function firstOrFail(): static
     {
         return $this;
     }
@@ -2736,12 +2782,12 @@ class RoutingTestExtendedUserModel extends RoutingTestUserModel
 
 class RoutingTestNonExistingUserModel extends RoutingTestUserModel
 {
-    public function first()
+    public function first(): void
     {
         //
     }
 
-    public function firstOrFail()
+    public function firstOrFail(): never
     {
         throw new ModelNotFoundException;
     }
@@ -2749,7 +2795,7 @@ class RoutingTestNonExistingUserModel extends RoutingTestUserModel
 
 class RoutingTestTeamWithoutUserModel extends RoutingTestTeamModel
 {
-    public function users()
+    public function users(): never
     {
         throw new ModelNotFoundException();
     }
@@ -2778,7 +2824,7 @@ class ActionCountStub extends Controller
         });
     }
 
-    public function __invoke()
+    public function __invoke(): array
     {
         $this->invokedCount++;
 
@@ -2831,7 +2877,7 @@ class RouteTestInsecureDeserializationStub
 {
     public static $instantiated = false;
 
-    public function __wakeup()
+    public function __wakeup(): void
     {
         self::$instantiated = true;
     }

@@ -10,6 +10,8 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Collection;
 use Throwable;
 
+use function is_array;
+
 class ChainedBatch implements ShouldQueue
 {
     use Batchable, Dispatchable, InteractsWithQueue, Queueable;
@@ -106,7 +108,7 @@ class ChainedBatch implements ShouldQueue
      */
     protected function attachRemainderOfChainToEndOfBatch(PendingBatch $batch)
     {
-        if (is_array($this->chained) && ! empty($this->chained)) {
+        if (is_array($this->chained) && $this->chained !== []) {
             $next = unserialize(array_shift($this->chained));
 
             $next->chained = $this->chained;

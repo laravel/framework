@@ -5,6 +5,10 @@ namespace Illuminate\Validation\Concerns;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function is_array;
+use function is_null;
+
 trait ReplacesAttributes
 {
     /**
@@ -238,9 +242,9 @@ trait ReplacesAttributes
      */
     protected function replaceMissingUnless($message, $attribute, $rule, $parameters)
     {
-        return strtr($message, [
-            ':other' => $this->getDisplayableAttribute($parameters[0]),
-            ':value' => $this->getDisplayableValue($parameters[0], $parameters[1]),
+        return $this->replaceWhileKeepingCase($message, [
+            'other' => $this->getDisplayableAttribute($parameters[0]),
+            'value' => $this->getDisplayableValue($parameters[0], $parameters[1]),
         ]);
     }
 

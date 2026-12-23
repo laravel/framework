@@ -4,6 +4,15 @@ namespace Illuminate\JsonSchema;
 
 use InvalidArgumentException;
 
+use function array_key_exists;
+use function count;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_string;
+
 class Deserializer
 {
     /**
@@ -163,7 +172,7 @@ class Deserializer
 
         if (isset($schema['properties']) && is_array($schema['properties'])) {
             $required = is_array($schema['required'] ?? null)
-                ? array_flip(array_map('strval', $schema['required']))
+                ? array_flip(array_map(strval(...), $schema['required']))
                 : [];
 
             foreach ($schema['properties'] as $key => $definition) {
@@ -353,7 +362,7 @@ class Deserializer
         if (is_array($type)) {
             $nullable = in_array('null', $type, true);
 
-            $names = array_values(array_unique(array_map('strval', array_filter(
+            $names = array_values(array_unique(array_map(strval(...), array_filter(
                 $type,
                 static fn ($value): bool => $value !== 'null',
             ))));

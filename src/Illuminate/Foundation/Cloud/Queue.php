@@ -14,6 +14,10 @@ use Illuminate\Support\Stringable;
 use Illuminate\Support\Traits\ForwardsCalls;
 use Symfony\Component\Console\Input\ArgvInput;
 
+use function func_get_args;
+use function is_array;
+use function is_string;
+
 class Queue implements QueueContract, ClearableQueue
 {
     use ForwardsCalls;
@@ -23,21 +27,21 @@ class Queue implements QueueContract, ClearableQueue
      *
      * @var \Illuminate\Contracts\Queue\Job|null
      */
-    protected $processingJob = null;
+    protected $processingJob;
 
     /**
      * The queue for the currently processing job.
      *
      * @var string|null
      */
-    protected $processingQueue = null;
+    protected $processingQueue;
 
     /**
      * The date the last job started processing.
      *
-     * @var \Carbon\CarbonImmutable
+     * @var \Carbon\CarbonImmutable|null
      */
-    protected $processingJobStartedAt = null;
+    protected $processingJobStartedAt;
 
     /**
      * Create a new Queue instance.

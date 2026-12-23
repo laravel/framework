@@ -13,7 +13,12 @@ use Illuminate\Support\InteractsWithTime;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
+use function func_get_args;
+use function func_num_args;
 use function Illuminate\Support\enum_value;
+use function is_callable;
+use function is_null;
+use function is_string;
 
 class ThrottleRequests
 {
@@ -200,7 +205,7 @@ class ThrottleRequests
         if (! is_numeric($maxAttempts)) {
             is_null($request->user())
                 ? throw MissingRateLimiterException::forLimiter($maxAttempts)
-                : throw MissingRateLimiterException::forLimiterAndUser($maxAttempts, get_class($request->user()));
+                : throw MissingRateLimiterException::forLimiterAndUser($maxAttempts, $request->user()::class);
         }
 
         return (int) $maxAttempts;

@@ -9,6 +9,12 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionUnionType;
 
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+use function is_string;
+
 class Reflector
 {
     /**

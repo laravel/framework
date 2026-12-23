@@ -6,13 +6,17 @@ use Closure;
 use Illuminate\Console\CommandInput;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Contracts\Support\Arrayable;
-use Illuminate\Support\Str;
 use Symfony\Component\Console\Formatter\OutputFormatterStyle;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
+
+use function count;
+use function is_callable;
+use function is_int;
+use function is_null;
 
 trait InteractsWithIO
 {
@@ -386,7 +390,7 @@ trait InteractsWithIO
      */
     public function alert($string, $verbosity = null)
     {
-        $length = Str::length(strip_tags($string)) + 12;
+        $length = mb_strwidth(strip_tags($string)) + 12;
 
         $this->comment(str_repeat('*', $length), $verbosity);
         $this->comment('*     '.$string.'     *', $verbosity);

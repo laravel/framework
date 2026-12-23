@@ -12,6 +12,12 @@ use Illuminate\Filesystem\LockableFile;
 use Illuminate\Support\InteractsWithTime;
 use RuntimeException;
 
+use function array_slice;
+use function dirname;
+use function intval;
+use function is_null;
+use function strlen;
+
 class FileStore implements CanFlushLocks, LockProvider, Store
 {
     use InteractsWithTime, RetrievesMultipleKeys;

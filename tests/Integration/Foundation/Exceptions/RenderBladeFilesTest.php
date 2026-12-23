@@ -12,9 +12,9 @@ use function Orchestra\Testbench\package_path;
 #[WithConfig('app.debug', true)]
 class RenderBladeFilesTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
-        after_resolving($app, 'view.engine.resolver', function ($resolver) {
+        after_resolving($app, 'view.engine.resolver', function ($resolver): void {
             $resolver->resolve('blade')->getCompiler()->withoutComponentTags();
         });
     }
@@ -94,7 +94,7 @@ class RenderBladeFilesTest extends TestCase
 
         $path = package_path('src/Illuminate/Foundation/resources/exceptions/renderer/components/request-url.blade.php');
 
-        $html = (string) $this->app['view']->file($path, compact('exception', 'request'))->render();
+        $html = (string) $this->app['view']->file($path, ['exception' => $exception, 'request' => $request])->render();
 
         $this->assertStringContainsString(
             "await window.copyToClipboard('{$encodedUrl}');",

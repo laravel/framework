@@ -3,7 +3,7 @@
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
-return fn () => throw new ProcessFailedException(new class([]) extends Process
+return fn (): never => throw new ProcessFailedException(new class([]) extends Process
 {
     public function isSuccessful(): bool
     {

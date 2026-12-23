@@ -22,7 +22,7 @@ trait EloquentTransactionWithAfterCommitTests
         User::reguard();
     }
 
-    public function testObserverIsCalledOnTestsWithAfterCommit()
+    public function testObserverIsCalledOnTestsWithAfterCommit(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsUserObserver::resetting());
 
@@ -32,7 +32,7 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertEquals(1, $observer::$calledTimes, 'Failed to assert the observer was called once.');
     }
 
-    public function testObserverCalledWithAfterCommitWhenInsideTransaction()
+    public function testObserverCalledWithAfterCommitWhenInsideTransaction(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsUserObserver::resetting());
 
@@ -42,7 +42,7 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertEquals(1, $observer::$calledTimes, 'Failed to assert the observer was called once.');
     }
 
-    public function testObserverCalledWithAfterCommitWhenInsideTransactionWithDispatchSync()
+    public function testObserverCalledWithAfterCommitWhenInsideTransactionWithDispatchSync(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsUserObserverUsingDispatchSync::resetting());
 
@@ -57,7 +57,7 @@ trait EloquentTransactionWithAfterCommitTests
         ]);
     }
 
-    public function testObserverIsCalledOnTestsWithAfterCommitWhenUsingSavepoint()
+    public function testObserverIsCalledOnTestsWithAfterCommitWhenUsingSavepoint(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsUserObserver::resetting());
 
@@ -67,7 +67,7 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertEquals(1, $observer::$calledTimes, 'Failed to assert the observer was called once.');
     }
 
-    public function testObserverIsCalledOnTestsWithAfterCommitWhenUsingSavepointAndInsideTransaction()
+    public function testObserverIsCalledOnTestsWithAfterCommitWhenUsingSavepointAndInsideTransaction(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsUserObserver::resetting());
 
@@ -77,20 +77,20 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertEquals(1, $observer::$calledTimes, 'Failed to assert the observer was called once.');
     }
 
-    public function testObserverIsCalledEvenWhenDeeplyNestingTransactions()
+    public function testObserverIsCalledEvenWhenDeeplyNestingTransactions(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsUserObserver::resetting());
 
         $user1 = DB::transaction(function () use ($observer) {
             return tap(DB::transaction(function () use ($observer) {
                 return tap(DB::transaction(function () use ($observer) {
-                    return tap(User::createOrFirst(UserFactory::new()->raw()), function () use ($observer) {
+                    return tap(User::createOrFirst(UserFactory::new()->raw()), function () use ($observer): void {
                         $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
                     });
-                }), function () use ($observer) {
+                }), function () use ($observer): void {
                     $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
                 });
-            }), function () use ($observer) {
+            }), function () use ($observer): void {
                 $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
             });
         });
@@ -99,11 +99,11 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertEquals(1, $observer::$calledTimes, 'Failed to assert the observer was called once.');
     }
 
-    public function testAfterCommitObserverCreatingEventFiresImmediately()
+    public function testAfterCommitObserverCreatingEventFiresImmediately(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsCreatingObserver::resetting());
 
-        DB::transaction(function () use ($observer) {
+        DB::transaction(function () use ($observer): void {
             User::create(UserFactory::new()->raw());
 
             $this->assertTrue($observer::$creatingCalled, 'creating should fire immediately inside the transaction');
@@ -113,13 +113,13 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertTrue($observer::$createdCalled, 'created should fire after commit');
     }
 
-    public function testAfterCommitObserverUpdatingEventFiresImmediately()
+    public function testAfterCommitObserverUpdatingEventFiresImmediately(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsUpdatingObserver::resetting());
 
         $user = User::create(UserFactory::new()->raw());
 
-        DB::transaction(function () use ($user, $observer) {
+        DB::transaction(function () use ($user, $observer): void {
             $user->update(['name' => 'Updated Name']);
 
             $this->assertTrue($observer::$updatingCalled, 'updating should fire immediately inside the transaction');
@@ -129,7 +129,7 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertTrue($observer::$updatedCalled, 'updated should fire after commit');
     }
 
-    public function testAfterCommitObserverCreatingCanCancelOperation()
+    public function testAfterCommitObserverCreatingCanCancelOperation(): void
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsCancellingObserver::resetting());
 
@@ -140,7 +140,7 @@ trait EloquentTransactionWithAfterCommitTests
         $this->assertFalse($observer::$createdCalled, 'created should not fire when creating was cancelled');
     }
 
-    public function testTransactionCallbackExceptions()
+    public function testTransactionCallbackExceptions(): void
     {
         [$firstObject, $secondObject] = [
             new EloquentTransactionWithAfterCommitTestsTestObjectForTransactions(),
@@ -153,12 +153,12 @@ trait EloquentTransactionWithAfterCommitTests
         // executed. It's important that the transaction would already be committed by that point, so the
         // transaction level should be modified before executing any callbacks. Also, exceptions in the
         // callbacks should not affect the connection's transaction level.
-        $this->assertThrows(function () use ($rootTransactionLevel, $secondObject, $firstObject) {
-            DB::transaction(function () use ($rootTransactionLevel, $firstObject, $secondObject) {
-                DB::transaction(function () use ($rootTransactionLevel, $firstObject) {
+        $this->assertThrows(function () use ($rootTransactionLevel, $secondObject, $firstObject): void {
+            DB::transaction(function () use ($rootTransactionLevel, $firstObject, $secondObject): void {
+                DB::transaction(function () use ($rootTransactionLevel, $firstObject): void {
                     $this->assertSame($rootTransactionLevel + 2, DB::transactionLevel());
 
-                    DB::afterCommit(function () use ($rootTransactionLevel, $firstObject) {
+                    DB::afterCommit(function () use ($rootTransactionLevel, $firstObject): void {
                         $this->assertSame($rootTransactionLevel, DB::transactionLevel());
 
                         $firstObject->handle();
@@ -167,7 +167,7 @@ trait EloquentTransactionWithAfterCommitTests
 
                 $this->assertSame($rootTransactionLevel + 1, DB::transactionLevel());
 
-                DB::afterCommit(fn () => throw new \RuntimeException());
+                DB::afterCommit(fn (): never => throw new \RuntimeException());
                 DB::afterCommit(fn () => $secondObject->handle());
             });
         }, \RuntimeException::class);
@@ -186,14 +186,14 @@ class EloquentTransactionWithAfterCommitTestsUserObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$calledTimes = 0;
 
         return new static();
     }
 
-    public function created($user)
+    public function created($user): void
     {
         static::$calledTimes++;
     }
@@ -201,7 +201,7 @@ class EloquentTransactionWithAfterCommitTestsUserObserver
 
 class EloquentTransactionWithAfterCommitTestsUserObserverUsingDispatchSync extends EloquentTransactionWithAfterCommitTestsUserObserver
 {
-    public function created($user)
+    public function created($user): void
     {
         dispatch_sync(new EloquentTransactionWithAfterCommitTestsJob($user->email));
 
@@ -215,7 +215,7 @@ class EloquentTransactionWithAfterCommitTestsTestObjectForTransactions
 
     public $runs = 0;
 
-    public function handle()
+    public function handle(): void
     {
         $this->ran = true;
         $this->runs++;
@@ -230,7 +230,7 @@ class EloquentTransactionWithAfterCommitTestsCreatingObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$creatingCalled = false;
         static::$createdCalled = false;
@@ -238,12 +238,12 @@ class EloquentTransactionWithAfterCommitTestsCreatingObserver
         return new static();
     }
 
-    public function creating($user)
+    public function creating($user): void
     {
         static::$creatingCalled = true;
     }
 
-    public function created($user)
+    public function created($user): void
     {
         static::$createdCalled = true;
     }
@@ -257,7 +257,7 @@ class EloquentTransactionWithAfterCommitTestsUpdatingObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$updatingCalled = false;
         static::$updatedCalled = false;
@@ -265,12 +265,12 @@ class EloquentTransactionWithAfterCommitTestsUpdatingObserver
         return new static();
     }
 
-    public function updating($user)
+    public function updating($user): void
     {
         static::$updatingCalled = true;
     }
 
-    public function updated($user)
+    public function updated($user): void
     {
         static::$updatedCalled = true;
     }
@@ -284,7 +284,7 @@ class EloquentTransactionWithAfterCommitTestsCancellingObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$creatingCalled = false;
         static::$createdCalled = false;
@@ -299,7 +299,7 @@ class EloquentTransactionWithAfterCommitTestsCancellingObserver
         return false;
     }
 
-    public function created($user)
+    public function created($user): void
     {
         static::$createdCalled = true;
     }

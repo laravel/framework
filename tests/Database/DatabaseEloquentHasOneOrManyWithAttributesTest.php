@@ -320,7 +320,7 @@ class DatabaseEloquentHasOneOrManyWithAttributesTest extends TestCase
 
     protected function createTable(): void
     {
-        DB::schema()->create((new RelatedWithAttributesModel)->getTable(), function ($table) {
+        DB::schema()->create((new RelatedWithAttributesModel)->getTable(), function ($table): void {
             $table->id();
             $table->unsignedBigInteger('parent_id')->nullable();
             $table->nullableMorphs('relatable');

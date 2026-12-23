@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+use function sprintf;
+
 class FoundationHelpersTest extends TestCase
 {
     protected function setUp(): void
@@ -39,7 +41,7 @@ class FoundationHelpersTest extends TestCase
         @rmdir(__DIR__.'/mix');
     }
 
-    public function testCache()
+    public function testCache(): void
     {
         $app = new Application;
         $app['cache'] = $cache = new CacheRepositoryImpl(new ArrayStore);
@@ -61,17 +63,17 @@ class FoundationHelpersTest extends TestCase
         $this->assertSame('default', cache('baz', 'default'));
     }
 
-    public function testEvents()
+    public function testEvents(): void
     {
         $app = new Application;
         $app['events'] = $dispatcher = new Dispatcher;
 
-        $dispatcher->listen('a', fn ($payload) => $payload === 'b' ? 'foo' : null);
+        $dispatcher->listen('a', fn ($payload): ?string => $payload === 'b' ? 'foo' : null);
 
         $this->assertSame('foo', event('a', 'b', true));
     }
 
-    public function testMixDoesNotIncludeHost()
+    public function testMixDoesNotIncludeHost(): void
     {
         $app = new Application;
         $app['config'] = new ConfigRepository;
@@ -85,7 +87,7 @@ class FoundationHelpersTest extends TestCase
         unlink($manifest);
     }
 
-    public function testMixCachesManifestForSubsequentCalls()
+    public function testMixCachesManifestForSubsequentCalls(): void
     {
         $app = new Application;
         $app['config'] = new ConfigRepository;
@@ -99,7 +101,7 @@ class FoundationHelpersTest extends TestCase
         $this->assertSame('/versioned.css', $result->toHtml());
     }
 
-    public function testMixAssetMissingStartingSlashHaveItAdded()
+    public function testMixAssetMissingStartingSlashHaveItAdded(): void
     {
         $app = new Application;
         $app['config'] = new ConfigRepository;
@@ -113,14 +115,14 @@ class FoundationHelpersTest extends TestCase
         unlink($manifest);
     }
 
-    public function testMixMissingManifestThrowsException()
+    public function testMixMissingManifestThrowsException(): void
     {
         $this->expectExceptionObject(new Exception('Mix manifest not found'));
 
         mix('unversioned.css', 'missing');
     }
 
-    public function testMixWithManifestDirectory()
+    public function testMixWithManifestDirectory(): void
     {
         $app = new Application;
         $app['config'] = new ConfigRepository;
@@ -136,7 +138,7 @@ class FoundationHelpersTest extends TestCase
         rmdir($directory);
     }
 
-    public function testMixManifestDirectoryMissingStartingSlashHasItAdded()
+    public function testMixManifestDirectoryMissingStartingSlashHasItAdded(): void
     {
         mkdir($directory = __DIR__.'/mix');
         $manifest = $this->makeManifest('/mix');
@@ -149,7 +151,7 @@ class FoundationHelpersTest extends TestCase
         rmdir($directory);
     }
 
-    public function testMixHotModuleReloadingGetsUrlFromFileWithHttps()
+    public function testMixHotModuleReloadingGetsUrlFromFileWithHttps(): void
     {
         $path = $this->makeHotModuleReloadFile('https://laravel.com/docs');
 
@@ -160,7 +162,7 @@ class FoundationHelpersTest extends TestCase
         unlink($path);
     }
 
-    public function testMixHotModuleReloadingGetsUrlFromFileWithHttp()
+    public function testMixHotModuleReloadingGetsUrlFromFileWithHttp(): void
     {
         $path = $this->makeHotModuleReloadFile('http://laravel.com/docs');
 
@@ -171,7 +173,7 @@ class FoundationHelpersTest extends TestCase
         unlink($path);
     }
 
-    public function testMixHotModuleReloadingGetsUrlFromFileWithManifestDirectoryAndHttps()
+    public function testMixHotModuleReloadingGetsUrlFromFileWithManifestDirectoryAndHttps(): void
     {
         mkdir($directory = __DIR__.'/mix');
         $path = $this->makeHotModuleReloadFile('https://laravel.com/docs', 'mix');
@@ -184,7 +186,7 @@ class FoundationHelpersTest extends TestCase
         rmdir($directory);
     }
 
-    public function testMixHotModuleReloadingGetsUrlFromFileWithManifestDirectoryAndHttp()
+    public function testMixHotModuleReloadingGetsUrlFromFileWithManifestDirectoryAndHttp(): void
     {
         mkdir($directory = __DIR__.'/mix');
         $path = $this->makeHotModuleReloadFile('http://laravel.com/docs', 'mix');
@@ -197,7 +199,7 @@ class FoundationHelpersTest extends TestCase
         rmdir($directory);
     }
 
-    public function testMixHotModuleReloadingUsesLocalhostIfNoHttpScheme()
+    public function testMixHotModuleReloadingUsesLocalhostIfNoHttpScheme(): void
     {
         $path = $this->makeHotModuleReloadFile('');
 
@@ -208,7 +210,7 @@ class FoundationHelpersTest extends TestCase
         unlink($path);
     }
 
-    public function testMixHotModuleReloadingWithManifestDirectoryUsesLocalhostIfNoHttpScheme()
+    public function testMixHotModuleReloadingWithManifestDirectoryUsesLocalhostIfNoHttpScheme(): void
     {
         mkdir($directory = __DIR__.'/mix');
         $path = $this->makeHotModuleReloadFile('', 'mix');
@@ -251,16 +253,16 @@ class FoundationHelpersTest extends TestCase
         return $path;
     }
 
-    public function testMixIsSwappableForTests()
+    public function testMixIsSwappableForTests(): void
     {
-        (new Application)->instance(Mix::class, function () {
+        (new Application)->instance(Mix::class, function (): string {
             return 'expected';
         });
 
         $this->assertSame('expected', mix('asset.png'));
     }
 
-    public function testAbortReceivesCodeAsSymfonyResponseInstance()
+    public function testAbortReceivesCodeAsSymfonyResponseInstance(): void
     {
         try {
             abort($code = new SymfonyResponse());
@@ -273,7 +275,7 @@ class FoundationHelpersTest extends TestCase
         }
     }
 
-    public function testAbortReceivesCodeAsResponableImplementation()
+    public function testAbortReceivesCodeAsResponableImplementation(): void
     {
         app()->instance('request', $request = Request::create('/'));
 
@@ -282,7 +284,7 @@ class FoundationHelpersTest extends TestCase
             {
                 public $request;
 
-                public function toResponse($request)
+                public function toResponse($request): SymfonyResponse
                 {
                     $this->request = $request;
 
@@ -298,7 +300,7 @@ class FoundationHelpersTest extends TestCase
         }
     }
 
-    public function testAbortReceivesCodeAsInteger()
+    public function testAbortReceivesCodeAsInteger(): void
     {
         Container::setInstance(new Application);
 
@@ -312,7 +314,7 @@ class FoundationHelpersTest extends TestCase
         }
     }
 
-    public function testBroadcastIfReturnsFakeOnFalse()
+    public function testBroadcastIfReturnsFakeOnFalse(): void
     {
         $this->assertInstanceOf(FakePendingBroadcast::class, broadcast_if(false, 'foo'));
     }

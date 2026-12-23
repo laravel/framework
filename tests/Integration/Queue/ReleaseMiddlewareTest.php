@@ -13,70 +13,70 @@ use Orchestra\Testbench\TestCase;
 
 class ReleaseMiddlewareTest extends TestCase
 {
-    public function testJobIsReleasedWhenConditionIsTrue()
+    public function testJobIsReleasedWhenConditionIsTrue(): void
     {
         $job = new ReleaseTestJob(release: true, releaseAfter: 60);
 
         $this->assertJobWasReleased($job, releaseAfter: 60);
     }
 
-    public function testJobIsReleasedWhenConditionIsTrueUsingClosure()
+    public function testJobIsReleasedWhenConditionIsTrueUsingClosure(): void
     {
-        $job = new ReleaseTestJob(release: new SerializableClosure(fn () => true), releaseAfter: 60);
+        $job = new ReleaseTestJob(release: new SerializableClosure(fn (): bool => true), releaseAfter: 60);
 
         $this->assertJobWasReleased($job, releaseAfter: 60);
     }
 
-    public function testJobRunsWhenConditionIsFalse()
+    public function testJobRunsWhenConditionIsFalse(): void
     {
         $job = new ReleaseTestJob(release: false);
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobRunsWhenConditionIsFalseUsingClosure()
+    public function testJobRunsWhenConditionIsFalseUsingClosure(): void
     {
-        $job = new ReleaseTestJob(release: new SerializableClosure(fn () => false));
+        $job = new ReleaseTestJob(release: new SerializableClosure(fn (): bool => false));
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobIsReleasedWithoutDelayByDefault()
+    public function testJobIsReleasedWithoutDelayByDefault(): void
     {
         $job = new ReleaseTestJob(release: true);
 
         $this->assertJobWasReleased($job, releaseAfter: 0);
     }
 
-    public function testJobRunsWhenConditionIsTrueWithUnless()
+    public function testJobRunsWhenConditionIsTrueWithUnless(): void
     {
         $job = new ReleaseTestJob(release: true, useUnless: true);
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobRunsWhenConditionIsTrueWithUnlessUsingClosure()
+    public function testJobRunsWhenConditionIsTrueWithUnlessUsingClosure(): void
     {
-        $job = new ReleaseTestJob(release: new SerializableClosure(fn () => true), useUnless: true);
+        $job = new ReleaseTestJob(release: new SerializableClosure(fn (): bool => true), useUnless: true);
 
         $this->assertJobRanSuccessfully($job);
     }
 
-    public function testJobIsReleasedWhenConditionIsFalseWithUnless()
+    public function testJobIsReleasedWhenConditionIsFalseWithUnless(): void
     {
         $job = new ReleaseTestJob(release: false, useUnless: true, releaseAfter: 60);
 
         $this->assertJobWasReleased($job, releaseAfter: 60);
     }
 
-    public function testJobIsReleasedWhenConditionIsFalseWithUnlessUsingClosure()
+    public function testJobIsReleasedWhenConditionIsFalseWithUnlessUsingClosure(): void
     {
-        $job = new ReleaseTestJob(release: new SerializableClosure(fn () => false), useUnless: true, releaseAfter: 60);
+        $job = new ReleaseTestJob(release: new SerializableClosure(fn (): bool => false), useUnless: true, releaseAfter: 60);
 
         $this->assertJobWasReleased($job, releaseAfter: 60);
     }
 
-    protected function assertJobRanSuccessfully(ReleaseTestJob $class)
+    protected function assertJobRanSuccessfully(ReleaseTestJob $class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -93,7 +93,7 @@ class ReleaseMiddlewareTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobWasReleased(ReleaseTestJob $class, int $releaseAfter = 0)
+    protected function assertJobWasReleased(ReleaseTestJob $class, int $releaseAfter = 0): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);

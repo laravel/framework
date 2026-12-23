@@ -7,6 +7,9 @@ use Illuminate\Bus\PendingBatch;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\ReflectsClosures;
 
+use function count;
+use function is_string;
+
 class PendingBatchFake extends PendingBatch
 {
     use ReflectsClosures;
@@ -70,7 +73,7 @@ class PendingBatchFake extends PendingBatch
                     return false;
                 }
             } elseif (is_string($expectedJob)) {
-                if ($expectedJob != $this->jobs[$index]::class) {
+                if ($expectedJob !== $this->jobs[$index]::class) {
                     return false;
                 }
             } elseif (serialize($expectedJob) != serialize($this->jobs[$index])) {

@@ -12,7 +12,7 @@ use Orchestra\Testbench\TestCase;
 #[RequiresDatabase('sqlite')]
 class DatabaseSchemaBuilderTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set([
             'database.connections.sqlite-with-prefix' => [
@@ -30,14 +30,14 @@ class DatabaseSchemaBuilderTest extends TestCase
         ]);
     }
 
-    public function testDropAllTablesWorksWithForeignKeys()
+    public function testDropAllTablesWorksWithForeignKeys(): void
     {
-        Schema::create('table1', function (Blueprint $table) {
+        Schema::create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name');
         });
 
-        Schema::create('table2', function (Blueprint $table) {
+        Schema::create('table2', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('user_id');
             $table->foreign('user_id')->references('id')->on('table1');
@@ -52,11 +52,11 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertFalse(Schema::hasTable('table2'));
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexDisabled()
+    public function testHasColumnAndIndexWithPrefixIndexDisabled(): void
     {
         $connection = DB::connection('sqlite-with-prefix');
 
-        Schema::connection('sqlite-with-prefix')->create('table1', function (Blueprint $table) {
+        Schema::connection('sqlite-with-prefix')->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name')->index();
         });
@@ -66,11 +66,11 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertContains('table1_name_index', $indexes, 'name');
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexEnabled()
+    public function testHasColumnAndIndexWithPrefixIndexEnabled(): void
     {
         $connection = DB::connection('sqlite-with-indexed-prefix');
 
-        Schema::connection('sqlite-with-indexed-prefix')->create('table1', function (Blueprint $table) {
+        Schema::connection('sqlite-with-indexed-prefix')->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name')->index();
         });
@@ -80,74 +80,74 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertContains('example_table1_name_index', $indexes);
     }
 
-    public function testAlterTableAddForeignKeyWithPrefix()
+    public function testAlterTableAddForeignKeyWithPrefix(): void
     {
         $schema = Schema::connection('sqlite-with-prefix');
 
-        $schema->create('table1', function (Blueprint $table) {
+        $schema->create('table1', function (Blueprint $table): void {
             $table->id();
         });
 
-        $schema->create('table2', function (Blueprint $table) {
+        $schema->create('table2', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('author_id')->constrained('table1');
         });
 
-        $schema->table('table2', function (Blueprint $table) {
+        $schema->table('table2', function (Blueprint $table): void {
             $table->foreignId('moderator_id')->constrained('table1');
         });
 
         $foreignKeys = collect($schema->getForeignKeys('table2'));
 
         $this->assertTrue($foreignKeys->contains(
-            fn ($fk) => $fk['foreign_table'] === 'example_table1' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'example_table1' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['author_id'])
         );
 
         $this->assertTrue($foreignKeys->contains(
-            fn ($fk) => $fk['foreign_table'] === 'example_table1' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'example_table1' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['moderator_id'])
         );
     }
 
-    public function testAlterTableWithForeignKeyToTableNameThatNeedsQuoting()
+    public function testAlterTableWithForeignKeyToTableNameThatNeedsQuoting(): void
     {
-        Schema::create('group', function (Blueprint $table) {
+        Schema::create('group', function (Blueprint $table): void {
             $table->id();
         });
 
-        Schema::create('members', function (Blueprint $table) {
+        Schema::create('members', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('group_id')->constrained('group');
             $table->string('name');
         });
 
-        Schema::table('members', function (Blueprint $table) {
+        Schema::table('members', function (Blueprint $table): void {
             $table->string('name')->nullable()->change();
         });
 
         $this->assertTrue(collect(Schema::getForeignKeys('members'))->contains(
-            fn ($fk) => $fk['foreign_table'] === 'group' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'group' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['group_id']
         ));
     }
 
-    public function testAlterTableAddForeignKeyWithExpressionDefault()
+    public function testAlterTableAddForeignKeyWithExpressionDefault(): void
     {
-        Schema::create('items', function (Blueprint $table) {
+        Schema::create('items', function (Blueprint $table): void {
             $table->id();
             $table->json('flags')->default(new Expression('(JSON_ARRAY())'));
         });
 
-        Schema::table('items', function (Blueprint $table) {
+        Schema::table('items', function (Blueprint $table): void {
             $table->foreignId('item_id')->nullable()->constrained('items');
         });
 
         $this->assertTrue(collect(Schema::getForeignKeys('items'))->contains(
-            fn ($fk) => $fk['foreign_table'] === 'items' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'items' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['item_id']
         ));
@@ -155,9 +155,9 @@ class DatabaseSchemaBuilderTest extends TestCase
         $columns = Schema::getColumns('items');
 
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'flags' && $column['default'] === 'JSON_ARRAY()'
+            fn ($column): bool => $column['name'] === 'flags' && $column['default'] === 'JSON_ARRAY()'
         ));
 
-        $this->assertTrue(collect($columns)->contains(fn ($column) => $column['name'] === 'item_id' && $column['nullable']));
+        $this->assertTrue(collect($columns)->contains(fn ($column): bool => $column['name'] === 'item_id' && $column['nullable']));
     }
 }

@@ -6,6 +6,8 @@ use Egulias\EmailValidator\EmailLexer;
 use Egulias\EmailValidator\Result\InvalidEmail;
 use Egulias\EmailValidator\Validation\EmailValidation;
 
+use function is_null;
+
 class FilterEmailValidation implements EmailValidation
 {
     /**

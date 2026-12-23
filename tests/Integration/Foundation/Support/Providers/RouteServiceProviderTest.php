@@ -26,19 +26,19 @@ class RouteServiceProviderTest extends TestCase
                 AppRouteServiceProvider::class,
             ])
             ->withRouting(
-                using: function () {
-                    Route::get('login', fn () => 'Login')->name('login');
+                using: function (): void {
+                    Route::get('login', fn (): string => 'Login')->name('login');
                 }
             )
-            ->withMiddleware(function (Middleware $middleware) {
+            ->withMiddleware(function (Middleware $middleware): void {
                 //
             })
-            ->withExceptions(function (Exceptions $exceptions) {
+            ->withExceptions(function (Exceptions $exceptions): void {
                 //
             })->create();
     }
 
-    public function test_it_can_register_multiple_route_service_providers()
+    public function test_it_can_register_multiple_route_service_providers(): void
     {
         Assert::assertArraySubset([
             RouteServiceProvider::class => true,
@@ -46,14 +46,14 @@ class RouteServiceProviderTest extends TestCase
         ], $this->app->getLoadedProviders());
     }
 
-    public function test_it_can_uses_routes_registered_using_bootstrap_file()
+    public function test_it_can_uses_routes_registered_using_bootstrap_file(): void
     {
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Login');
     }
 
-    public function test_it_can_uses_routes_registered_using_configuration_file()
+    public function test_it_can_uses_routes_registered_using_configuration_file(): void
     {
         $this->get(route('dashboard'))
             ->assertOk()
@@ -65,13 +65,11 @@ class AppRouteServiceProvider extends RouteServiceProvider
 {
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        $this->routes(function () {
-            Route::get('dashboard', fn () => 'Hello')->name('dashboard');
+        $this->routes(function (): void {
+            Route::get('dashboard', fn (): string => 'Hello')->name('dashboard');
         });
     }
 }

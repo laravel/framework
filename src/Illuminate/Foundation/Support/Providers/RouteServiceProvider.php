@@ -8,6 +8,8 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Traits\ForwardsCalls;
 
+use function is_null;
+
 /**
  * @mixin \Illuminate\Routing\Router
  */

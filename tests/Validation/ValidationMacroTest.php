@@ -7,10 +7,10 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationMacroTest extends TestCase
 {
-    public function testMacroable()
+    public function testMacroable(): void
     {
         // Define a phone validation macro
-        Rule::macro('phone', function () {
+        Rule::macro('phone', function (): string {
             return 'regex:/^([0-9\s\-\+\(\)]*)$/';
         });
 
@@ -18,9 +18,9 @@ class ValidationMacroTest extends TestCase
         $this->assertSame('regex:/^([0-9\s\-\+\(\)]*)$/', $actualRule);
     }
 
-    public function testMacroArguments()
+    public function testMacroArguments(): void
     {
-        Rule::macro('maxLength', function (int $length) {
+        Rule::macro('maxLength', function (int $length): string {
             return "max:{$length}";
         });
 
@@ -28,9 +28,9 @@ class ValidationMacroTest extends TestCase
         $this->assertSame('max:10', $actualRule);
     }
 
-    public function testMacroDefaultArguments()
+    public function testMacroDefaultArguments(): void
     {
-        Rule::macro('maxLength', function ($length = 255) {
+        Rule::macro('maxLength', function ($length = 255): string {
             return "max:{$length}";
         });
 

@@ -5,6 +5,8 @@ namespace Illuminate\Database\Schema;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
 
+use function is_array;
+
 class PostgresSchemaState extends SchemaState
 {
     /**

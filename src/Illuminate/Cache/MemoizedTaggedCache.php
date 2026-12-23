@@ -2,7 +2,10 @@
 
 namespace Illuminate\Cache;
 
+use function array_key_exists;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 class MemoizedTaggedCache extends TaggedCache
 {
@@ -14,23 +17,15 @@ class MemoizedTaggedCache extends TaggedCache
     protected $cache = [];
 
     /**
-     * The tagged cache instance.
-     */
-    protected TaggedCache $taggedCache;
-
-    /**
-     * The memoized store instance.
-     */
-    protected MemoizedStore $memoizedStore;
-
-    /**
      * Create a new memoized tagged cache.
+     *
+     * @param  \Illuminate\Cache\TaggedCache  $taggedCache  The tagged cache instance.
+     * @param  \Illuminate\Cache\MemoizedStore  $memoizedStore  The memoized store instance.
      */
-    public function __construct(TaggedCache $taggedCache, MemoizedStore $memoizedStore)
-    {
-        $this->taggedCache = $taggedCache;
-        $this->memoizedStore = $memoizedStore;
-
+    public function __construct(
+        protected TaggedCache $taggedCache,
+        protected MemoizedStore $memoizedStore,
+    ) {
         parent::__construct($taggedCache->getStore(), $taggedCache->getTags());
 
         $this->config = ['store' => $taggedCache->getName()];
@@ -91,7 +86,7 @@ class MemoizedTaggedCache extends TaggedCache
             }
         }
 
-        if (! empty($missing)) {
+        if ($missing !== []) {
             $retrieved = $this->taggedCache->many($missing);
 
             foreach ($retrieved as $key => $value) {

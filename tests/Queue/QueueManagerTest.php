@@ -21,7 +21,7 @@ class QueueManagerTest extends TestCase
         Queue::createPayloadUsing(null);
     }
 
-    public function testDefaultConnectionCanBeResolved()
+    public function testDefaultConnectionCanBeResolved(): void
     {
         $app = new Container;
         $app['config'] = [
@@ -31,7 +31,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('sync', fn () => new SyncConnector);
+        $manager->addConnector('sync', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection('sync');
 
@@ -40,7 +40,7 @@ class QueueManagerTest extends TestCase
         $this->assertSame($app, $queue->getContainer());
     }
 
-    public function testOtherConnectionCanBeResolved()
+    public function testOtherConnectionCanBeResolved(): void
     {
         $app = new Container;
         $app['config'] = [
@@ -50,7 +50,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('bar', fn () => new SyncConnector);
+        $manager->addConnector('bar', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection('foo');
 
@@ -59,7 +59,7 @@ class QueueManagerTest extends TestCase
         $this->assertSame($app, $queue->getContainer());
     }
 
-    public function testNullConnectionCanBeResolved()
+    public function testNullConnectionCanBeResolved(): void
     {
         $app = new Container;
         $app['config'] = [
@@ -68,7 +68,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('null', fn () => new SyncConnector);
+        $manager->addConnector('null', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection('null');
 
@@ -77,7 +77,7 @@ class QueueManagerTest extends TestCase
         $this->assertSame($app, $queue->getContainer());
     }
 
-    public function testEnumConnectionCanBeResolved()
+    public function testEnumConnectionCanBeResolved(): void
     {
         $app = new Container;
         $app['config'] = [
@@ -87,7 +87,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('sync', fn () => new SyncConnector);
+        $manager->addConnector('sync', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection(QueueConnectionName::Sync);
 
@@ -96,7 +96,7 @@ class QueueManagerTest extends TestCase
         $this->assertSame($app, $queue->getContainer());
     }
 
-    public function testEnumConnectionCanBeChecked()
+    public function testEnumConnectionCanBeChecked(): void
     {
         $app = new Container;
         $app['config'] = [
@@ -106,14 +106,14 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('sync', fn () => new SyncConnector);
+        $manager->addConnector('sync', fn (): SyncConnector => new SyncConnector);
 
         $this->assertFalse($manager->connected(QueueConnectionName::Sync));
         $manager->connection(QueueConnectionName::Sync);
         $this->assertTrue($manager->connected(QueueConnectionName::Sync));
     }
 
-    public function testCreatePayloadUsingDoesNotResolveTheDefaultConnection()
+    public function testCreatePayloadUsingDoesNotResolveTheDefaultConnection(): void
     {
         $app = new Container;
         $app['config'] = [
@@ -122,7 +122,7 @@ class QueueManagerTest extends TestCase
 
         $manager = new QueueManager($app);
 
-        $manager->createPayloadUsing(function ($connection, $queue, $payload) {
+        $manager->createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['foo' => 'bar'];
         });
 
@@ -133,7 +133,7 @@ class QueueManagerTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $callbacks[array_key_last($callbacks)](null, null, null));
     }
 
-    public function testSetDefaultDriverAcceptsBackedEnum()
+    public function testSetDefaultDriverAcceptsBackedEnum(): void
     {
         $app = [
             'config' => [
@@ -148,7 +148,7 @@ class QueueManagerTest extends TestCase
         $this->assertSame('sync', $app['config']['queue.default']);
     }
 
-    public function testWhenJobRunsLongerThan()
+    public function testWhenJobRunsLongerThan(): void
     {
         $app = new Container;
         $app['events'] = new Dispatcher($app);
@@ -157,7 +157,7 @@ class QueueManagerTest extends TestCase
 
         $called = false;
 
-        $manager->whenJobRunsLongerThan(1000, function () use (&$called) {
+        $manager->whenJobRunsLongerThan(1000, function () use (&$called): void {
             $called = true;
         });
 

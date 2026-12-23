@@ -25,14 +25,14 @@ class MigrateFreshCommandWithJournalModeWalTest extends DatabaseTestCase
             join_paths(default_skeleton_path(), 'database', 'database.sqlite')
         );
 
-        $this->beforeApplicationDestroyed(function () use ($files) {
+        $this->beforeApplicationDestroyed(function () use ($files): void {
             $files->delete(database_path('database.sqlite'));
         });
 
         parent::setUp();
     }
 
-    public function testRunningMigrateFreshCommandWithWalJournalMode()
+    public function testRunningMigrateFreshCommandWithWalJournalMode(): void
     {
         $this->artisan('migrate:fresh', [
             '--realpath' => true,

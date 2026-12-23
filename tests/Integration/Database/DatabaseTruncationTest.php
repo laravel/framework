@@ -9,20 +9,20 @@ use Illuminate\Support\Facades\Schema;
 
 class DatabaseTruncationTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->id();
             $table->string('title');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->id();
             $table->string('body');
         });
     }
 
-    public function testTruncateTables()
+    public function testTruncateTables(): void
     {
         DB::table('posts')->insert([['title' => 'Laravel'], ['title' => 'Laravel']]);
         DB::table('comments')->insert(['body' => 'Laravel']);

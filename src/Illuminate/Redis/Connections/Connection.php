@@ -11,7 +11,12 @@ use Illuminate\Redis\Limiters\DurationLimiterBuilder;
 use Illuminate\Support\Traits\Macroable;
 use Throwable;
 
+use function in_array;
+
 /**
+ * @method mixed pipeline(callable|null $callback = null)
+ * @method mixed transaction(callable|null $callback = null)
+ *
  * @mixin \Redis
  */
 abstract class Connection

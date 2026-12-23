@@ -5,6 +5,8 @@ namespace Illuminate\Cache;
 use Illuminate\Support\Collection;
 
 use function Illuminate\Support\enum_value;
+use function is_null;
+use function is_string;
 
 trait RetrievesMultipleKeys
 {

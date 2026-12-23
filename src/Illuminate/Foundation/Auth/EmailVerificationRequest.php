@@ -19,11 +19,7 @@ class EmailVerificationRequest extends FormRequest
             return false;
         }
 
-        if (! hash_equals(sha1($this->user()->getEmailForVerification()), (string) $this->route('hash'))) {
-            return false;
-        }
-
-        return true;
+        return hash_equals(sha1($this->user()->getEmailForVerification()), (string) $this->route('hash'));
     }
 
     /**

@@ -143,7 +143,7 @@ class MailMessageTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'expected attachment body', 'foo.jpg')
+                return Attachment::fromData(fn (): string => 'expected attachment body', 'foo.jpg')
                     ->withMime('image/png');
             }
         });
@@ -221,7 +221,7 @@ class MailMessageTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar', 'foo.jpg')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar', 'foo.jpg')->withMime('image/png');
             }
         });
 

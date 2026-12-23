@@ -89,7 +89,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine = $this->getEngine($files);
 
         $calls = 0;
-        $files->expects('getRequire')->with($compiled, [])->times(3)->resolves(function () use (&$calls, $path) {
+        $files->expects('getRequire')->with($compiled, [])->times(3)->resolves(function () use (&$calls, $path): string {
             if (++$calls === 2) {
                 throw new FileNotFoundException(
                     "File does not exist at path {$path}."
@@ -121,7 +121,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine = $this->getEngine($files);
 
         $calls = 0;
-        $files->expects('getRequire')->with($compiled, [])->times(3)->resolves(function () use (&$calls, $path) {
+        $files->expects('getRequire')->with($compiled, [])->times(3)->resolves(function () use (&$calls, $path): string {
             if (++$calls === 2) {
                 throw new ErrorException(
                     "require({$path}): Failed to open stream: No such file or directory",
@@ -153,7 +153,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine = $this->getEngine($files);
 
         $requires = 0;
-        $files->expects('getRequire')->times(3)->with($compiled, [])->resolves(function () use (&$requires, $path) {
+        $files->expects('getRequire')->times(3)->with($compiled, [])->resolves(function () use (&$requires, $path): string {
             if ($requires++ === 0) {
                 return 'compiled-content';
             }

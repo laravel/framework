@@ -5,6 +5,8 @@ namespace Illuminate\Redis\Connections;
 use Predis\Command\Redis\FLUSHDB;
 use Predis\Command\ServerFlushDatabase;
 
+use function func_get_args;
+
 class PredisClusterConnection extends PredisConnection
 {
     /**

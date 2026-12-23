@@ -8,12 +8,12 @@ class PostCollectionResourceWithPaginationInformation extends ResourceCollection
 {
     public $collects = PostResource::class;
 
-    public function toArray($request)
+    public function toArray($request): array
     {
         return ['data' => $this->collection];
     }
 
-    public function paginationInformation($request)
+    public function paginationInformation($request): array
     {
         $paginated = $this->resource->toArray();
 

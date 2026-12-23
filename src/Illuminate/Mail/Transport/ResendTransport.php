@@ -13,6 +13,10 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\MessageConverter;
 
+use function in_array;
+use function is_int;
+use function sprintf;
+
 /*
 MIT License
 

@@ -4,6 +4,11 @@ namespace Illuminate\Http\Testing;
 
 use LogicException;
 
+use function call_user_func;
+use function function_exists;
+use function in_array;
+use function is_string;
+
 class FileFactory
 {
     /**

@@ -8,6 +8,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\InteractsWithTime;
 use RuntimeException;
 
+use function array_key_exists;
+use function is_null;
+
 class ArrayStore extends TaggableStore implements CanFlushLocks, LockProvider
 {
     use InteractsWithTime, RetrievesMultipleKeys;

@@ -23,6 +23,9 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
+use function count;
+use function is_null;
+
 class PendingCommand
 {
     use Conditionable, Macroable, Tappable;
@@ -93,7 +96,6 @@ class PendingCommand
     /**
      * Create a new pending console command run.
      *
-     * @param  \PHPUnit\Framework\TestCase  $test
      * @param  string  $command
      * @param  array  $parameters
      */
@@ -585,8 +587,6 @@ class PendingCommand
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

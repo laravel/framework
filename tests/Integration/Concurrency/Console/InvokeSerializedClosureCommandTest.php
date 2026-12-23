@@ -24,7 +24,7 @@ class CustomParameterException extends RuntimeException
 
 class InvokeSerializedClosureCommandTest extends TestCase
 {
-    private const KEY = 'test-envelope-key';
+    private const string KEY = 'test-envelope-key';
 
     protected function setUp(): void
     {
@@ -42,10 +42,10 @@ class InvokeSerializedClosureCommandTest extends TestCase
         parent::tearDown();
     }
 
-    public function testItCanInvokeSerializedClosureFromArgument()
+    public function testItCanInvokeSerializedClosureFromArgument(): void
     {
         // Create a simple closure and serialize it
-        $closure = fn () => 'Hello, World!';
+        $closure = fn (): string => 'Hello, World!';
         $serialized = serialize(new SerializableClosure($closure));
 
         // Create a new output buffer
@@ -64,10 +64,10 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertSame('Hello, World!', unserialize($result['result']));
     }
 
-    public function testItCanInvokeSerializedClosureFromEnvironment()
+    public function testItCanInvokeSerializedClosureFromEnvironment(): void
     {
         // Create a simple closure and serialize it
-        $closure = fn () => 'From Environment';
+        $closure = fn (): string => 'From Environment';
         $serialized = serialize(new SerializableClosure($closure));
 
         // Set the environment variable
@@ -90,7 +90,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
         unset($_SERVER['LARAVEL_INVOKABLE_CLOSURE']);
     }
 
-    public function testItReturnsNullWhenNoClosureIsProvided()
+    public function testItReturnsNullWhenNoClosureIsProvided(): void
     {
         // Create a new output buffer
         $output = new BufferedOutput;
@@ -106,10 +106,10 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertNull(unserialize($result['result']));
     }
 
-    public function testItHandlesExceptionsGracefully()
+    public function testItHandlesExceptionsGracefully(): void
     {
         // Create a closure that throws an exception
-        $closure = fn () => throw new RuntimeException('Test exception');
+        $closure = fn (): never => throw new RuntimeException('Test exception');
         $serialized = serialize(new SerializableClosure($closure));
 
         // Create a new output buffer
@@ -129,10 +129,10 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertSame('Test exception', $result['message']);
     }
 
-    public function testItHandlesCustomExceptionWithParameters()
+    public function testItHandlesCustomExceptionWithParameters(): void
     {
         // Create a closure that throws an exception with parameters
-        $closure = fn () => throw new CustomParameterException('Test param');
+        $closure = fn (): never => throw new CustomParameterException('Test param');
         $serialized = serialize(new SerializableClosure($closure));
 
         // Create a new output buffer
@@ -152,11 +152,11 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertSame('Test param', $result['parameters']['customParam'] ?? null);
     }
 
-    public function testEnvelopeKeyIsRemovedFromTheEnvironmentBeforeTheTaskRuns()
+    public function testEnvelopeKeyIsRemovedFromTheEnvironmentBeforeTheTaskRuns(): void
     {
         putenv('LARAVEL_CONCURRENCY_HMAC_KEY='.self::KEY);
 
-        $closure = fn () => [
+        $closure = fn (): array => [
             $_SERVER['LARAVEL_CONCURRENCY_HMAC_KEY'] ?? null,
             $_ENV['LARAVEL_CONCURRENCY_HMAC_KEY'] ?? null,
             getenv('LARAVEL_CONCURRENCY_HMAC_KEY'),

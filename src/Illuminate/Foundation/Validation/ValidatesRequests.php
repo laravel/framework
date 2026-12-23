@@ -7,6 +7,8 @@ use Illuminate\Foundation\Precognition;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
+use function is_array;
+
 trait ValidatesRequests
 {
     /**
@@ -24,6 +26,12 @@ trait ValidatesRequests
         if (is_array($validator)) {
             $validator = $this->getValidationFactory()->make($request->all(), $validator);
         }
+
+        $validator->after(function ($validator) use ($request) {
+            foreach ($request->inputFileCollisions() as $key) {
+                $validator->addFailure($key, 'uploaded');
+            }
+        });
 
         if ($request->isPrecognitive()) {
             $validator->after(Precognition::afterValidationHook($request))
@@ -48,6 +56,12 @@ trait ValidatesRequests
         $validator = $this->getValidationFactory()->make(
             $request->all(), $rules, $messages, $attributes
         );
+
+        $validator->after(function ($validator) use ($request) {
+            foreach ($request->inputFileCollisions() as $key) {
+                $validator->addFailure($key, 'uploaded');
+            }
+        });
 
         if ($request->isPrecognitive()) {
             $validator->after(Precognition::afterValidationHook($request))

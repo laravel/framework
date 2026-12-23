@@ -4,6 +4,9 @@ namespace Illuminate\Support;
 
 use Doctrine\Inflector\InflectorFactory;
 
+use function count;
+use function in_array;
+
 class Pluralizer
 {
     /**
@@ -105,9 +108,7 @@ class Pluralizer
      */
     public static function inflector()
     {
-        if (is_null(static::$inflector)) {
-            static::$inflector = InflectorFactory::createForLanguage(static::$language)->build();
-        }
+        static::$inflector ??= InflectorFactory::createForLanguage(static::$language)->build();
 
         return static::$inflector;
     }

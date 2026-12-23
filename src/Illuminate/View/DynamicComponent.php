@@ -10,6 +10,7 @@ use Illuminate\View\Compilers\BladeCompiler;
 use Illuminate\View\Compilers\ComponentTagCompiler;
 use InvalidArgumentException;
 
+use function array_key_exists;
 use function Illuminate\Support\enum_value;
 
 class DynamicComponent extends Component
@@ -147,7 +148,7 @@ EOF;
      */
     protected function compileProps(array $bindings)
     {
-        if (empty($bindings)) {
+        if ($bindings === []) {
             return '';
         }
 

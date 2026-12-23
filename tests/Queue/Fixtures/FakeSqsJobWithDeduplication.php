@@ -5,6 +5,9 @@ namespace Illuminate\Tests\Queue\Fixtures;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+use function call_user_func;
+use function func_get_args;
+
 class FakeSqsJobWithDeduplication implements ShouldQueue
 {
     use Queueable;
@@ -31,20 +34,16 @@ class FakeSqsJobWithDeduplication implements ShouldQueue
 
     /**
      * Set the callable that will be used to generate deduplication IDs.
-     *
-     * @return void
      */
-    public static function createDeduplicationIdsUsing(?callable $factory = null)
+    public static function createDeduplicationIdsUsing(?callable $factory = null): void
     {
         static::$deduplicationIdFactory = $factory;
     }
 
     /**
      * Indicate that deduplication IDs should be created normally and not using a custom factory.
-     *
-     * @return void
      */
-    public static function createDeduplicationIdsNormally()
+    public static function createDeduplicationIdsNormally(): void
     {
         static::$deduplicationIdFactory = null;
     }

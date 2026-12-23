@@ -20,7 +20,7 @@ class DatabaseNotificationTest extends TestCase
     use RefreshDatabase;
 
     #[DefineDatabase('defineDatabaseAndConvertUserIdToUuid')]
-    public function testAssertSentToWhenNotifiableHasStringableKey()
+    public function testAssertSentToWhenNotifiableHasStringableKey(): void
     {
         Notification::fake();
 
@@ -28,7 +28,7 @@ class DatabaseNotificationTest extends TestCase
 
         $user->notify(new NotificationStub);
 
-        Notification::assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable) use ($user) {
+        Notification::assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable) use ($user): bool {
             return $notifiable === $user;
         });
     }
@@ -40,7 +40,7 @@ class DatabaseNotificationTest extends TestCase
      */
     protected function defineDatabaseAndConvertUserIdToUuid($app): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->uuid('id')->change();
         });
     }
@@ -58,7 +58,7 @@ class UuidUserStub extends \Illuminate\Foundation\Auth\User
     protected $table = 'users';
 
     #[\Override]
-    public function casts()
+    public function casts(): array
     {
         return array_merge(parent::casts(), ['id' => AsStringable::class]);
     }

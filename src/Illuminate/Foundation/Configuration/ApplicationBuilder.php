@@ -20,6 +20,11 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Folio\Folio;
 use WeakMap;
 
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class ApplicationBuilder
 {
     /**
@@ -278,7 +283,7 @@ class ApplicationBuilder
      */
     public function withCommands(array $commands = [])
     {
-        if (empty($commands)) {
+        if ($commands === []) {
             $commands = [$this->app->path('Console/Commands')];
         }
 

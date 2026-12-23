@@ -5,6 +5,8 @@ namespace Illuminate\Testing\Constraints;
 use PHPUnit\Framework\Constraint\Constraint;
 use ReflectionClass;
 
+use function sprintf;
+
 class SeeInOrder extends Constraint
 {
     /**

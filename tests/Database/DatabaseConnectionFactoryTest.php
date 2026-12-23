@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
+use function is_null;
+
 class DatabaseConnectionFactoryTest extends TestCase
 {
     use VerifiesDoubles;
@@ -286,7 +288,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     }
 
     #[DataProvider('pooledPostgresEmulatePreparesProvider')]
-    public function testPooledPostgresEmulatePreparesPrecedence($baseOption, $directOption, $expectedPooledOption, $expectedDirectOption)
+    public function testPooledPostgresEmulatePreparesPrecedence(?bool $baseOption, ?bool $directOption, bool $expectedPooledOption, bool $expectedDirectOption)
     {
         $config = [
             'driver' => 'pgsql',
@@ -381,7 +383,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $warning = null;
 
-        set_error_handler(function ($level, $message) use (&$warning) {
+        set_error_handler(function ($level, $message) use (&$warning): bool {
             $warning = [$level, $message];
 
             return true;

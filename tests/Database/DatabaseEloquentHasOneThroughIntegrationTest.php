@@ -27,12 +27,10 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->unsignedInteger('position_id')->unique()->nullable();
@@ -41,7 +39,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
             $table->softDeletes();
         });
 
-        $this->schema()->create('contracts', function ($table) {
+        $this->schema()->create('contracts', function ($table): void {
             $table->increments('id');
             $table->integer('user_id')->unique();
             $table->string('title');
@@ -50,7 +48,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('positions', function ($table) {
+        $this->schema()->create('positions', function ($table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('shortname');
@@ -68,7 +66,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->schema()->drop('positions');
     }
 
-    public function testItLoadsAHasOneThroughRelationWithCustomKeys()
+    public function testItLoadsAHasOneThroughRelationWithCustomKeys(): void
     {
         $this->seedData();
         $contract = HasOneThroughTestPosition::first()->contract;
@@ -76,7 +74,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertSame('A title', $contract->title);
     }
 
-    public function testIsMethod()
+    public function testIsMethod(): void
     {
         $otherPosition = HasOneThroughTestPosition::create(['id' => 1, 'name' => 'Engineer', 'shortname' => 'eng']);
         $position = HasOneThroughTestPosition::create(['id' => 2, 'name' => 'President', 'shortname' => 'ps']);
@@ -91,7 +89,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertFalse($otherPosition->contract()->isNot($otherContract));
     }
 
-    public function testItLoadsADefaultHasOneThroughRelation()
+    public function testItLoadsADefaultHasOneThroughRelation(): void
     {
         $this->migrateDefault();
         $this->seedDefaultData();
@@ -103,7 +101,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->resetDefault();
     }
 
-    public function testItLoadsARelationWithCustomIntermediateAndLocalKey()
+    public function testItLoadsARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
         $contract = HasOneThroughIntermediateTestPosition::first()->contract;
@@ -111,7 +109,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertSame('A title', $contract->title);
     }
 
-    public function testEagerLoadingARelationWithCustomIntermediateAndLocalKey()
+    public function testEagerLoadingARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
         $contract = HasOneThroughIntermediateTestPosition::with('contract')->first()->contract;
@@ -119,20 +117,20 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertSame('A title', $contract->title);
     }
 
-    public function testWhereHasOnARelationWithCustomIntermediateAndLocalKey()
+    public function testWhereHasOnARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
-        $position = HasOneThroughIntermediateTestPosition::whereHas('contract', function ($query) {
+        $position = HasOneThroughIntermediateTestPosition::whereHas('contract', function ($query): void {
             $query->where('title', 'A title');
         })->get();
 
         $this->assertCount(1, $position);
     }
 
-    public function testWithWhereHasOnARelationWithCustomIntermediateAndLocalKey()
+    public function testWithWhereHasOnARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();
-        $position = HasOneThroughIntermediateTestPosition::withWhereHas('contract', function ($query) {
+        $position = HasOneThroughIntermediateTestPosition::withWhereHas('contract', function ($query): void {
             $query->where('title', 'A title');
         })->get();
 
@@ -141,7 +139,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertEquals(['A title'], $position->first()->contract->pluck('title')->unique()->toArray());
     }
 
-    public function testFirstOrFailThrowsAnException()
+    public function testFirstOrFailThrowsAnException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\HasOneThroughTestContract].'));
 
@@ -151,7 +149,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         HasOneThroughTestPosition::first()->contract()->firstOrFail();
     }
 
-    public function testFindOrFailThrowsAnException()
+    public function testFindOrFailThrowsAnException(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
@@ -161,7 +159,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         HasOneThroughTestPosition::first()->contract()->findOrFail(1);
     }
 
-    public function testFirstRetrievesFirstRecord()
+    public function testFirstRetrievesFirstRecord(): void
     {
         $this->seedData();
         $contract = HasOneThroughTestPosition::first()->contract()->first();
@@ -170,7 +168,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertSame('A title', $contract->title);
     }
 
-    public function testAllColumnsAreRetrievedByDefault()
+    public function testAllColumnsAreRetrievedByDefault(): void
     {
         $this->seedData();
         $contract = HasOneThroughTestPosition::first()->contract()->first();
@@ -186,7 +184,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         ], array_keys($contract->getAttributes()));
     }
 
-    public function testOnlyProperColumnsAreSelectedIfProvided()
+    public function testOnlyProperColumnsAreSelectedIfProvided(): void
     {
         $this->seedData();
         $contract = HasOneThroughTestPosition::first()->contract()->first(['title', 'body']);
@@ -198,13 +196,13 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         ], array_keys($contract->getAttributes()));
     }
 
-    public function testChunkReturnsCorrectModels()
+    public function testChunkReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $position = HasOneThroughTestPosition::find(1);
 
-        $position->contract()->chunk(10, function ($contractsChunk) {
+        $position->contract()->chunk(10, function ($contractsChunk): void {
             $contract = $contractsChunk->first();
             $this->assertEquals([
                 'id',
@@ -218,7 +216,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         });
     }
 
-    public function testCursorReturnsCorrectModels()
+    public function testCursorReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
@@ -239,13 +237,13 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         }
     }
 
-    public function testEachReturnsCorrectModels()
+    public function testEachReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $position = HasOneThroughTestPosition::find(1);
 
-        $position->contract()->each(function ($contract) {
+        $position->contract()->each(function ($contract): void {
             $this->assertEquals([
                 'id',
                 'user_id',
@@ -258,13 +256,13 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         });
     }
 
-    public function testLazyReturnsCorrectModels()
+    public function testLazyReturnsCorrectModels(): void
     {
         $this->seedData();
         $this->seedDataExtended();
         $position = HasOneThroughTestPosition::find(1);
 
-        $position->contract()->lazy()->each(function ($contract) {
+        $position->contract()->lazy()->each(function ($contract): void {
             $this->assertEquals([
                 'id',
                 'user_id',
@@ -277,7 +275,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         });
     }
 
-    public function testIntermediateSoftDeletesAreIgnored()
+    public function testIntermediateSoftDeletesAreIgnored(): void
     {
         $this->seedData();
         HasOneThroughSoftDeletesTestUser::first()->delete();
@@ -287,7 +285,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertSame('A title', $contract->title);
     }
 
-    public function testEagerLoadingLoadsRelatedModelsCorrectly()
+    public function testEagerLoadingLoadsRelatedModelsCorrectly(): void
     {
         $this->seedData();
         $position = HasOneThroughSoftDeletesTestPosition::with('contract')->first();
@@ -296,7 +294,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->assertSame('A title', $position->contract->title);
     }
 
-    public function testTouch()
+    public function testTouch(): void
     {
         $this->seedData();
         $position = HasOneThroughTestPosition::first();
@@ -312,14 +310,14 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         HasOneThroughTestPosition::create(['id' => 1, 'name' => 'President', 'shortname' => 'ps'])
             ->user()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'position_short' => 'ps'])
             ->contract()->create(['title' => 'A title', 'body' => 'A body', 'email' => 'taylorotwell@gmail.com']);
     }
 
-    protected function seedDataExtended()
+    protected function seedDataExtended(): void
     {
         $position = HasOneThroughTestPosition::create(['id' => 2, 'name' => 'Vice President', 'shortname' => 'vp']);
         $position->user()->create(['id' => 2, 'email' => 'example1@gmail.com', 'position_short' => 'vp'])
@@ -331,7 +329,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Seed data for a default HasOneThrough setup.
      */
-    protected function seedDefaultData()
+    protected function seedDefaultData(): void
     {
         HasOneThroughDefaultTestPosition::create(['id' => 1, 'name' => 'President'])
             ->user()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com'])
@@ -341,7 +339,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Drop the default tables.
      */
-    protected function resetDefault()
+    protected function resetDefault(): void
     {
         $this->schema()->drop('users_default');
         $this->schema()->drop('contracts_default');
@@ -351,16 +349,16 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Migrate tables for classes with a Laravel "default" HasOneThrough setup.
      */
-    protected function migrateDefault()
+    protected function migrateDefault(): void
     {
-        $this->schema()->create('users_default', function ($table) {
+        $this->schema()->create('users_default', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->unsignedInteger('has_one_through_default_test_position_id')->unique()->nullable();
             $table->timestamps();
         });
 
-        $this->schema()->create('contracts_default', function ($table) {
+        $this->schema()->create('contracts_default', function ($table): void {
             $table->increments('id');
             $table->integer('has_one_through_default_test_user_id')->unique();
             $table->string('title');
@@ -368,7 +366,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('positions_default', function ($table) {
+        $this->schema()->create('positions_default', function ($table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();

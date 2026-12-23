@@ -76,12 +76,10 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create($this->table, function (Blueprint $table) {
+        $this->schema()->create($this->table, function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('queue');
             $table->longText('payload');
@@ -126,7 +124,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     /**
      * Test that jobs that are not reserved and have an available_at value less then now, are popped.
      */
-    public function testAvailableAndUnReservedJobsArePopped()
+    public function testAvailableAndUnReservedJobsArePopped(): void
     {
         $this->connection()
             ->table('jobs')
@@ -148,7 +146,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     /**
      * Test that when jobs are popped, the attempts attribute is incremented.
      */
-    public function testPoppedJobsIncrementAttempts()
+    public function testPoppedJobsIncrementAttempts(): void
     {
         $job = [
             'id' => 1,
@@ -170,7 +168,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertEquals(1, $popped_job->attempts(), 'The "attempts" attribute of the Job object was not updated by pop!');
     }
 
-    public function testJobIsNotFailedWhenReservingItThrowsAConcurrencyError()
+    public function testJobIsNotFailedWhenReservingItThrowsAConcurrencyError(): void
     {
         $this->connection()->table('jobs')->insert($this->availableJob());
 
@@ -179,7 +177,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->container->instance(DispatcherContract::class, $this->container['events']);
 
         $failed = 0;
-        $this->container['events']->listen(JobFailed::class, function () use (&$failed) {
+        $this->container['events']->listen(JobFailed::class, function () use (&$failed): void {
             $failed++;
         });
 
@@ -195,7 +193,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(0, $failed);
     }
 
-    public function testJobIsFailedWhenReservingItThrowsAnotherError()
+    public function testJobIsFailedWhenReservingItThrowsAnotherError(): void
     {
         $this->connection()->table('jobs')->insert($this->availableJob());
 
@@ -204,7 +202,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->container->instance(DispatcherContract::class, $this->container['events']);
 
         $failed = 0;
-        $this->container['events']->listen(JobFailed::class, function () use (&$failed) {
+        $this->container['events']->listen(JobFailed::class, function () use (&$failed): void {
             $failed++;
         });
 
@@ -220,7 +218,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(1, $failed);
     }
 
-    protected function availableJob()
+    protected function availableJob(): array
     {
         return [
             'id' => 1,
@@ -236,7 +234,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     /**
      * Test that the queue can be cleared.
      */
-    public function testThatQueueCanBeCleared()
+    public function testThatQueueCanBeCleared(): void
     {
         $this->connection()
             ->table('jobs')
@@ -265,7 +263,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     /**
      * Test that jobs that are not reserved and have an available_at value in the future, are not popped.
      */
-    public function testUnavailableJobsAreNotPopped()
+    public function testUnavailableJobsAreNotPopped(): void
     {
         $this->connection()
             ->table('jobs')
@@ -287,7 +285,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     /**
      * Test that jobs that are reserved and have expired are popped.
      */
-    public function testThatReservedAndExpiredJobsArePopped()
+    public function testThatReservedAndExpiredJobsArePopped(): void
     {
         $this->connection()
             ->table('jobs')
@@ -309,7 +307,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     /**
      * Test that jobs that are reserved and not expired and available are not popped.
      */
-    public function testThatReservedJobsAreNotPopped()
+    public function testThatReservedJobsAreNotPopped(): void
     {
         $this->connection()
             ->table('jobs')
@@ -328,9 +326,9 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertNull($popped_job);
     }
 
-    public function testCustomPayloadIsExposedOnInspectedJob()
+    public function testCustomPayloadIsExposedOnInspectedJob(): void
     {
-        Queue::createPayloadUsing(function ($connection, $queue, $payload) {
+        Queue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['context' => ['tenant' => 'acme']];
         });
 
@@ -343,17 +341,17 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         Queue::createPayloadUsing(null);
     }
 
-    public function testJobPayloadIsAvailableOnEvents()
+    public function testJobPayloadIsAvailableOnEvents(): void
     {
         $jobQueueingEvent = null;
         $jobQueuedEvent = null;
         Str::createUuidsUsingSequence([
             'expected-job-uuid',
         ]);
-        $this->container['events']->listen(function (JobQueueing $e) use (&$jobQueueingEvent) {
+        $this->container['events']->listen(function (JobQueueing $e) use (&$jobQueueingEvent): void {
             $jobQueueingEvent = $e;
         });
-        $this->container['events']->listen(function (JobQueued $e) use (&$jobQueuedEvent) {
+        $this->container['events']->listen(function (JobQueued $e) use (&$jobQueuedEvent): void {
             $jobQueuedEvent = $e;
         });
 
@@ -369,7 +367,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     }
 
     #[DataProvider('pushJobsDataProvider')]
-    public function testPushProperlyPushesJobOntoDatabase($uuid, $job, $displayNameStartsWith, $jobStartsWith)
+    public function testPushProperlyPushesJobOntoDatabase($uuid, $job, string $displayNameStartsWith, string $jobStartsWith): void
     {
         Str::createUuidsUsing(fn () => $uuid);
 
@@ -392,18 +390,18 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertIsNumeric($row->available_at);
     }
 
-    public static function pushJobsDataProvider()
+    public static function pushJobsDataProvider(): array
     {
         $uuid = Str::uuid()->toString();
 
         return [
             [$uuid, new MyTestJob, 'MyTestJob', 'CallQueuedHandler'],
-            [$uuid, fn () => 0, 'Closure', 'CallQueuedHandler'],
+            [$uuid, fn (): int => 0, 'Closure', 'CallQueuedHandler'],
             [$uuid, 'foo', 'foo', 'foo'],
         ];
     }
 
-    public function testDelayedPushProperlyPushesJobOntoDatabase()
+    public function testDelayedPushProperlyPushesJobOntoDatabase(): void
     {
         Carbon::setTestNow($time = Carbon::now());
 
@@ -421,7 +419,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertEquals($time->getTimestamp() + 10, $row->available_at);
     }
 
-    public function testPushIncludesBatchIdInPayloadForBatchableJob()
+    public function testPushIncludesBatchIdInPayloadForBatchableJob(): void
     {
         $this->queue->push((new MyBatchableJob)->withBatchId('test-batch-id'), ['data']);
 
@@ -430,7 +428,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame('test-batch-id', $payload['data']['batchId']);
     }
 
-    public function testPushUsesPropertiesDeclaredOnChildClassOverInheritedAttributes()
+    public function testPushUsesPropertiesDeclaredOnChildClassOverInheritedAttributes(): void
     {
         $this->queue->push(new ChildJobWithPropertiesOverridingParentAttributes, ['data']);
 
@@ -444,7 +442,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertFalse($payload['countCrashesAsExceptions']);
     }
 
-    public function testPushStillUsesAttributesDeclaredOnSameClassOverDefaultProperties()
+    public function testPushStillUsesAttributesDeclaredOnSameClassOverDefaultProperties(): void
     {
         $this->queue->push(new JobWithAttributesAndDefaultProperties, ['data']);
 
@@ -458,14 +456,14 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertTrue($payload['countCrashesAsExceptions']);
     }
 
-    public function testBulkBatchPushesOntoDatabase()
+    public function testBulkBatchPushesOntoDatabase(): void
     {
         Str::createUuidsUsingSequence(['uuid-1', 'uuid-2']);
         Carbon::setTestNow($time = Carbon::now());
 
         $this->connection()->setEventDispatcher(new Dispatcher);
         $inserts = 0;
-        $this->connection()->listen(function (QueryExecuted $query) use (&$inserts) {
+        $this->connection()->listen(function (QueryExecuted $query) use (&$inserts): void {
             $inserts += str_starts_with($query->sql, 'insert') ? 1 : 0;
         });
 
@@ -494,7 +492,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         }
     }
 
-    public function testDelayAttributeIsRespectedWhenBulkPushing()
+    public function testDelayAttributeIsRespectedWhenBulkPushing(): void
     {
         Carbon::setTestNow($time = Carbon::now());
 
@@ -506,14 +504,14 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertEquals($time->getTimestamp(), $rows[1]->available_at);
     }
 
-    public function testBulkDefersAfterCommitJobsUntilTheTransactionCommits()
+    public function testBulkDefersAfterCommitJobsUntilTheTransactionCommits(): void
     {
         $this->connection()->setTransactionManager($manager = new DatabaseTransactionsManager);
         $this->container->instance('db.transactions', $manager);
 
         $insertedDuringTransaction = null;
 
-        $this->connection()->transaction(function () use (&$insertedDuringTransaction) {
+        $this->connection()->transaction(function () use (&$insertedDuringTransaction): void {
             $this->queue->bulk([new AfterCommitJob]);
 
             $insertedDuringTransaction = $this->rows()->count();
@@ -523,7 +521,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertCount(1, $this->rows());
     }
 
-    public function testPendingJobs()
+    public function testPendingJobs(): void
     {
         $this->seedJobsInEveryState();
 
@@ -538,7 +536,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(1000000, $job->createdAt->getTimestamp());
     }
 
-    public function testDelayedJobs()
+    public function testDelayedJobs(): void
     {
         $this->seedJobsInEveryState();
 
@@ -553,7 +551,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(1000000, $job->createdAt->getTimestamp());
     }
 
-    public function testReservedJobs()
+    public function testReservedJobs(): void
     {
         $this->seedJobsInEveryState();
 
@@ -568,7 +566,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(1000000, $job->createdAt->getTimestamp());
     }
 
-    public function testAllPendingJobs()
+    public function testAllPendingJobs(): void
     {
         $this->seedJobsInEveryState();
 
@@ -578,7 +576,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(['default', 'emails'], $jobs->map->queue->all());
     }
 
-    public function testAllDelayedJobs()
+    public function testAllDelayedJobs(): void
     {
         $this->seedJobsInEveryState();
 
@@ -588,7 +586,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(['default', 'emails'], $jobs->map->queue->all());
     }
 
-    public function testAllReservedJobs()
+    public function testAllReservedJobs(): void
     {
         $this->seedJobsInEveryState();
 
@@ -599,28 +597,28 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame([1, 2], $jobs->map->attempts->all());
     }
 
-    public function testTotalSize()
+    public function testTotalSize(): void
     {
         $this->seedJobsInEveryState();
 
         $this->assertSame(6, $this->queue->totalSize());
     }
 
-    public function testTotalPendingSize()
+    public function testTotalPendingSize(): void
     {
         $this->seedJobsInEveryState();
 
         $this->assertSame(2, $this->queue->totalPendingSize());
     }
 
-    public function testTotalDelayedSize()
+    public function testTotalDelayedSize(): void
     {
         $this->seedJobsInEveryState();
 
         $this->assertSame(2, $this->queue->totalDelayedSize());
     }
 
-    public function testTotalReservedSize()
+    public function testTotalReservedSize(): void
     {
         $this->seedJobsInEveryState();
 
@@ -666,7 +664,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
 class MyTestJob
 {
-    public function handle()
+    public function handle(): void
     {
         // ...
     }

@@ -7,12 +7,12 @@ use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 
 class UserWithArrayRelationshipResource extends JsonApiResource
 {
-    public function toType(Request $request)
+    public function toType(Request $request): string
     {
         return 'users';
     }
 
-    public function toAttributes(Request $request)
+    public function toAttributes(Request $request): array
     {
         return [
             'name' => $this->name,

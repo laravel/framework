@@ -60,6 +60,9 @@ use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\Rules\Url;
 use Illuminate\Validation\Rules\Uuid;
 
+use function func_get_args;
+use function is_array;
+
 class Rule
 {
     use Macroable;
@@ -936,9 +939,15 @@ class Rule
      */
     public static function compile($attribute, $rules, $data = null)
     {
-        $parser = new ValidationRuleParser(
-            Arr::undot(Arr::wrap($data))
-        );
+        static $lastData = null, $lastUndotted = [];
+
+        $wrapped = Arr::wrap($data);
+
+        if ($wrapped !== $lastData) {
+            [$lastData, $lastUndotted] = [$wrapped, Arr::undot($wrapped)];
+        }
+
+        $parser = new ValidationRuleParser($lastUndotted);
 
         if (is_array($rules) && ! array_is_list($rules)) {
             $nested = [];

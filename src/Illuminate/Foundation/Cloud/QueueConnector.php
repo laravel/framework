@@ -15,6 +15,10 @@ use Illuminate\Queue\Worker;
 use Illuminate\Queue\WorkerStopReason;
 use Psr\Http\Message\RequestInterface;
 
+use function function_exists;
+use function in_array;
+use function is_null;
+
 class QueueConnector implements ConnectorInterface
 {
     /**

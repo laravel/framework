@@ -26,11 +26,29 @@ use Illuminate\Validation\FakeDnsGetRecordWrapper;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\ValidationData;
+use Illuminate\Validation\ValidationRuleParser;
 use InvalidArgumentException;
 use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use ValueError;
+
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_resource;
+use function is_scalar;
+use function is_string;
+use function sprintf;
+use function strlen;
 
 trait ValidatesAttributes
 {
@@ -282,7 +300,8 @@ trait ValidatesAttributes
             return $this->checkDateTimeOrder($format, $value, $parameters[0], $operator);
         }
 
-        if (is_null($date = $this->getDateTimestamp($parameters[0]))) {
+        if ($this->comparesToWildcardField() ||
+            is_null($date = $this->getDateTimestamp($parameters[0]))) {
             $date = $this->getDateTimestamp($this->getValue($parameters[0]));
         }
 
@@ -330,7 +349,8 @@ trait ValidatesAttributes
 
         $format = $this->getDateFormat($second) ?: $format;
 
-        if (! $secondDate = $this->getDateTimeWithOptionalFormat($format, $second)) {
+        if ($this->comparesToWildcardField() ||
+            ! $secondDate = $this->getDateTimeWithOptionalFormat($format, $second)) {
             if (is_null($second = $this->getValue($second))) {
                 return true;
             }
@@ -908,7 +928,7 @@ trait ValidatesAttributes
      * @param  int  $width
      * @param  int  $height
      */
-    private function failsMinRatioCheck($parameters, $width, $height): bool
+    private function failsMinRatioCheck(array $parameters, $width, $height): bool
     {
         if (! isset($parameters['min_ratio'])) {
             return false;
@@ -930,7 +950,7 @@ trait ValidatesAttributes
      * @param  int  $width
      * @param  int  $height
      */
-    private function failsMaxRatioCheck($parameters, $width, $height): bool
+    private function failsMaxRatioCheck(array $parameters, $width, $height): bool
     {
         if (! isset($parameters['max_ratio'])) {
             return false;
@@ -1946,15 +1966,46 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'in_array');
 
-        $explicitPath = ValidationData::getLeadingExplicitAttributePath($parameters[0]);
+        $groups = $this->getInArrayValueGroups($parameters[0]);
+
+        [, $groupsToCompare] = $this->getDistinctValueGroups($value, 'strict');
+
+        foreach ($groupsToCompare as $group) {
+            if (in_array($value, $groups[$group] ?? [], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the values of the given attribute for the "in_array" rule, grouped by value.
+     *
+     * @param  string  $attribute
+     * @return array<string, array>
+     */
+    protected function getInArrayValueGroups($attribute)
+    {
+        if (property_exists($this, 'inArrayValueGroups') && array_key_exists($attribute, $this->inArrayValueGroups)) {
+            return $this->inArrayValueGroups[$attribute];
+        }
+
+        $explicitPath = ValidationData::getLeadingExplicitAttributePath($attribute);
 
         $attributeData = ValidationData::extractDataFromPath($explicitPath, $this->data);
 
-        $otherValues = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($parameters) {
-            return Str::is($parameters[0], $key);
+        $values = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($attribute) {
+            return Str::is($attribute, $key);
         });
 
-        return in_array($value, $otherValues, true);
+        $groups = $this->groupDistinctValues($values, 'strict');
+
+        if (property_exists($this, 'inArrayValueGroups')) {
+            $this->inArrayValueGroups[$attribute] = $groups;
+        }
+
+        return $groups;
     }
 
     /**
@@ -2835,11 +2886,7 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'exclude_with');
 
-        if (! Arr::has($this->data, $parameters[0])) {
-            return true;
-        }
-
-        return false;
+        return ! Arr::has($this->data, $parameters[0]);
     }
 
     /**
@@ -2854,11 +2901,7 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'exclude_without');
 
-        if ($this->anyFailingRequired($parameters)) {
-            return false;
-        }
-
-        return true;
+        return ! $this->anyFailingRequired($parameters);
     }
 
     /**
@@ -3150,7 +3193,7 @@ trait ValidatesAttributes
     public function validateTimezone($attribute, $value, $parameters = [])
     {
         return in_array($value, timezone_identifiers_list(
-            constant(DateTimeZone::class.'::'.Str::upper($parameters[0] ?? 'ALL')),
+            DateTimeZone::{Str::upper($parameters[0] ?? 'ALL')},
             isset($parameters[1]) ? Str::upper($parameters[1]) : null,
         ), true);
     }
@@ -3245,6 +3288,22 @@ trait ValidatesAttributes
     }
 
     /**
+     * Determine if the current rule compares against a wildcard field, whose asterisks were replaced by data keys.
+     *
+     * @return bool
+     */
+    protected function comparesToWildcardField()
+    {
+        if (! is_string($this->currentRule)) {
+            return false;
+        }
+
+        [, $parameters] = ValidationRuleParser::parse($this->currentRule);
+
+        return str_contains($parameters[0] ?? '', '*');
+    }
+
+    /**
      * Determine if a comparison passes between the given values.
      *
      * @param  mixed  $first
@@ -3309,7 +3368,7 @@ trait ValidatesAttributes
      */
     protected function isSameType($first, $second)
     {
-        return gettype($first) == gettype($second);
+        return gettype($first) === gettype($second);
     }
 
     /**

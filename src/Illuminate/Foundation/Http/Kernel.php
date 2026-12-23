@@ -17,6 +17,11 @@ use Illuminate\Support\InteractsWithTime;
 use InvalidArgumentException;
 use Throwable;
 
+use function count;
+use function in_array;
+use function is_null;
+use function is_string;
+
 class Kernel implements KernelContract
 {
     use InteractsWithTime;
@@ -250,6 +255,10 @@ class Kernel implements KernelContract
             }
 
             [$name] = $this->parseMiddleware($middleware);
+
+            if (class_exists($name) && ! method_exists($name, 'terminate') && ! $this->app->bound($name)) {
+                continue;
+            }
 
             $instance = $this->app->make($name);
 

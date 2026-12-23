@@ -7,6 +7,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Stringable;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function in_array;
+
 #[AsCommand(name: 'migrate:status')]
 class StatusCommand extends BaseCommand
 {

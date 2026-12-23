@@ -4,6 +4,8 @@ namespace Illuminate\Database\Connectors;
 
 use PDO;
 
+use function sprintf;
+
 class MySqlConnector extends Connector implements ConnectorInterface
 {
     /**

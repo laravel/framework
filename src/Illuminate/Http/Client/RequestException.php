@@ -4,6 +4,9 @@ namespace Illuminate\Http\Client;
 
 use GuzzleHttp\Psr7\Message;
 
+use function is_int;
+use function is_null;
+
 class RequestException extends HttpClientException
 {
     /**

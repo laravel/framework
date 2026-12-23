@@ -4,6 +4,7 @@ namespace Illuminate\Console;
 
 use Illuminate\Filesystem\Filesystem;
 
+use function count;
 use function Illuminate\Filesystem\join_paths;
 
 abstract class MigrationGeneratorCommand extends Command

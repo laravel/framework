@@ -20,7 +20,13 @@ use ReflectionClass;
 use Throwable;
 use UnitEnum;
 
+use function array_key_exists;
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_callable;
+use function is_string;
 
 /**
  * @template TModel of \Illuminate\Database\Eloquent\Model
@@ -127,7 +133,7 @@ abstract class Factory
     /**
      * @deprecated use $modelNameResolvers
      *
-     * @var callable(self): class-string<TModel>
+     * @var (callable(self): class-string<TModel>)|null
      */
     protected static $modelNameResolver;
 
@@ -141,7 +147,7 @@ abstract class Factory
     /**
      * The factory name resolver.
      *
-     * @var callable
+     * @var callable|null
      */
     protected static $factoryNameResolver;
 
@@ -676,7 +682,6 @@ abstract class Factory
     /**
      * Define a child relationship for the model.
      *
-     * @param  \Illuminate\Database\Eloquent\Factories\Factory  $factory
      * @param  string|null  $relationship
      * @return static
      */
@@ -790,6 +795,17 @@ abstract class Factory
     public function afterMaking(Closure $callback)
     {
         return $this->newInstance(['afterMaking' => $this->afterMaking->concat([$callback])]);
+    }
+
+    /**
+     * Prepend a new "after making" callback to the model definition.
+     *
+     * @param  \Closure(TModel): mixed  $callback
+     * @return static
+     */
+    public function prependAfterMaking(Closure $callback)
+    {
+        return $this->newInstance(['afterMaking' => (new Collection([$callback]))->concat($this->afterMaking)]);
     }
 
     /**
@@ -1125,7 +1141,7 @@ abstract class Factory
 
         $relationship = Str::camel(Str::substr($method, 3));
 
-        $relatedModel = get_class($this->newModel()->{$relationship}()->getRelated());
+        $relatedModel = $this->newModel()->{$relationship}()->getRelated()::class;
 
         if (method_exists($relatedModel, 'newFactory')) {
             $factory = $relatedModel::newFactory() ?? static::factoryForModel($relatedModel);

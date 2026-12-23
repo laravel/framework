@@ -6,6 +6,9 @@ use Exception;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Str;
 
+use function count;
+use function sprintf;
+
 class UrlGenerationException extends Exception
 {
     /**

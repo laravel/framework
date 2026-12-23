@@ -15,24 +15,24 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
     {
         parent::setUp();
 
-        Event::listen(CustomEvent::class, function () {
+        Event::listen(CustomEvent::class, function (): void {
             $_SERVER['fired_event'] = true;
         });
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('eloquent_model_stub_with_custom_event_from_traits', function (Blueprint $table) {
+        Schema::create('eloquent_model_stub_with_custom_event_from_traits', function (Blueprint $table): void {
             $table->boolean('custom_attribute');
             $table->boolean('observer_attribute');
         });
     }
 
-    public function testFlushListenersClearsCustomEvents()
+    public function testFlushListenersClearsCustomEvents(): void
     {
         $_SERVER['fired_event'] = false;
 
@@ -43,7 +43,7 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
         $this->assertFalse($_SERVER['fired_event']);
     }
 
-    public function testCustomEventListenersAreFired()
+    public function testCustomEventListenersAreFired(): void
     {
         $_SERVER['fired_event'] = false;
 
@@ -52,7 +52,7 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
         $this->assertTrue($_SERVER['fired_event']);
     }
 
-    public function testAddObservableEventFromTrait()
+    public function testAddObservableEventFromTrait(): void
     {
         $model = new EloquentModelStubWithCustomEventFromTrait();
 
@@ -81,14 +81,14 @@ class CustomEvent
 
 trait CustomEventTrait
 {
-    public function completeCustomAction()
+    public function completeCustomAction(): void
     {
         $this->custom_attribute = true;
 
         $this->fireModelEvent('customEvent');
     }
 
-    public function initializeCustomEventTrait()
+    public function initializeCustomEventTrait(): void
     {
         $this->addObservableEvents([
             'customEvent',
@@ -98,7 +98,7 @@ trait CustomEventTrait
 
 class CustomObserver
 {
-    public function customEvent(EloquentModelStubWithCustomEventFromTrait $model)
+    public function customEvent(EloquentModelStubWithCustomEventFromTrait $model): void
     {
         $model->observer_attribute = true;
     }

@@ -38,6 +38,11 @@ use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function count;
+use function is_array;
+use function is_callable;
+use function is_string;
+
 class QueueSqsQueueTest extends TestCase
 {
     use VerifiesDoubles;
@@ -138,7 +143,7 @@ class QueueSqsQueueTest extends TestCase
             $this->handler->append(function (CommandInterface $command) use ($name, $parameters, $result) {
                 $this->assertSame(ucfirst($name), $command->getName());
 
-                $arguments = array_filter($command->toArray(), fn ($key) => ! str_starts_with($key, '@'), ARRAY_FILTER_USE_KEY);
+                $arguments = array_filter($command->toArray(), fn ($key): bool => ! str_starts_with($key, '@'), ARRAY_FILTER_USE_KEY);
 
                 if (is_array($parameters)) {
                     foreach ($parameters as $key => $expected) {
@@ -167,7 +172,7 @@ class QueueSqsQueueTest extends TestCase
      */
     protected function isPayloadOf(string $job): Closure
     {
-        return function ($body) use ($job) {
+        return function ($body) use ($job): bool {
             $payload = json_decode($body, true);
 
             return ($payload['displayName'] ?? null) === $job
@@ -467,7 +472,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->setContainer($container->instance());
         $this->expectSqsCommand('sendMessage', ['QueueUrl' => $this->queueUrl, 'MessageBody' => $this->isPayloadOf(FakeSqsJob::class)], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -498,7 +503,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->setContainer($container->instance());
         $this->expectSqsCommand('sendMessage', ['QueueUrl' => $this->queueUrl, 'MessageBody' => $this->isPayloadOf(FakeSqsJob::class), 'MessageGroupId' => $this->mockedMessageGroupId], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -576,7 +581,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
         $calls = 0;
-        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () use (&$calls) {
+        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () use (&$calls): string {
             $calls++;
 
             return '';
@@ -628,7 +633,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
         // Ensure the messageGroup method is not called when a messageGroup property is provided.
-        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () {
+        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function (): void {
             $this->fail('The messageGroup method should not be called when a message group is provided.');
         });
 
@@ -681,7 +686,7 @@ class QueueSqsQueueTest extends TestCase
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator()
     {
         // Ensure the deduplicationId method is not called when a deduplicator callback is provided.
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function () {
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function (): void {
             $this->fail('The deduplicationId method should not be called when a deduplicator callback is provided.');
         });
 
@@ -723,7 +728,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -750,7 +755,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -763,7 +768,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator()
     {
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue) {
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue): string {
             $this->fail('The deduplicationId method should not be called when a deduplicator callback is provided.');
 
             return 'this-should-not-be-used';
@@ -787,7 +792,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -810,7 +815,7 @@ class QueueSqsQueueTest extends TestCase
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $container = $this->createSpyContainer();
         $queue->setContainer($container->instance());
-        $this->expectSqsCommand('sendMessage', function ($args) {
+        $this->expectSqsCommand('sendMessage', function ($args): bool {
             $this->assertIsArray($args);
             $this->assertEqualsCanonicalizing(['QueueUrl', 'MessageBody', 'MessageGroupId', 'MessageDeduplicationId'], array_keys($args));
             $this->assertEquals($this->fifoQueueUrl, $args['QueueUrl']);
@@ -825,7 +830,7 @@ class QueueSqsQueueTest extends TestCase
             return true;
         }, $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -892,7 +897,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -927,7 +932,7 @@ class QueueSqsQueueTest extends TestCase
         ]);
         $queue->setContainer($container->instance());
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer): bool {
             return $args['MessageBody'] === $expectedPointer;
         }, $this->mockedSendMessageResponseModel);
 
@@ -946,7 +951,7 @@ class QueueSqsQueueTest extends TestCase
         ]);
         $queue->setContainer(new Container);
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($smallPayload) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($smallPayload): bool {
             return $args['MessageBody'] === $smallPayload;
         }, $this->mockedSendMessageResponseModel);
 
@@ -977,7 +982,7 @@ class QueueSqsQueueTest extends TestCase
         ]);
         $queue->setContainer($container->instance());
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer): bool {
             return $args['MessageBody'] === $expectedPointer;
         }, $this->mockedSendMessageResponseModel);
 
@@ -991,7 +996,7 @@ class QueueSqsQueueTest extends TestCase
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($largePayload) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($largePayload): bool {
             return $args['MessageBody'] === $largePayload;
         }, $this->mockedSendMessageResponseModel);
 
@@ -1129,7 +1134,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1154,7 +1159,7 @@ class QueueSqsQueueTest extends TestCase
 
         $batchSizes = [];
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes): bool {
             $batchSizes[] = count($args['Entries']);
 
             return true;
@@ -1174,7 +1179,7 @@ class QueueSqsQueueTest extends TestCase
 
         $batchSizes = [];
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes): bool {
             $batchSizes[] = count($args['Entries']);
 
             return true;
@@ -1189,7 +1194,7 @@ class QueueSqsQueueTest extends TestCase
     {
         $events = Double::for(\Illuminate\Contracts\Events\Dispatcher::class);
         $dispatched = [];
-        $events->expects('dispatch')->times(4)->resolves(function ($event) use (&$dispatched) {
+        $events->expects('dispatch')->times(4)->resolves(function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
 
@@ -1202,9 +1207,9 @@ class QueueSqsQueueTest extends TestCase
         $queue->setContainer($container->instance());
         $queue->setConnectionName('sqs');
 
-        $this->expectSqsCommand('sendMessageBatch', null, function ($args) {
+        $this->expectSqsCommand('sendMessageBatch', null, function ($args): Result {
             $successful = array_map(
-                fn ($entry, $i) => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
+                fn ($entry, $i): array => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
                 $args['Entries'],
                 array_keys($args['Entries'])
             );
@@ -1214,8 +1219,8 @@ class QueueSqsQueueTest extends TestCase
 
         $queue->bulk(['a', 'b'], 'data', $this->queueName);
 
-        $queueingEvents = array_filter($dispatched, fn ($e) => $e instanceof \Illuminate\Queue\Events\JobQueueing);
-        $queuedEvents = array_filter($dispatched, fn ($e) => $e instanceof \Illuminate\Queue\Events\JobQueued);
+        $queueingEvents = array_filter($dispatched, fn ($e): bool => $e instanceof \Illuminate\Queue\Events\JobQueueing);
+        $queuedEvents = array_filter($dispatched, fn ($e): bool => $e instanceof \Illuminate\Queue\Events\JobQueued);
 
         $this->assertCount(2, $queueingEvents);
         $this->assertCount(2, $queuedEvents);
@@ -1228,7 +1233,7 @@ class QueueSqsQueueTest extends TestCase
         $container->instance('events', $events = new EventDispatcher);
 
         $queues = [];
-        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$queues) {
+        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$queues): void {
             $queues[] = $event->queue;
         });
 
@@ -1255,7 +1260,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1274,7 +1279,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1291,7 +1296,7 @@ class QueueSqsQueueTest extends TestCase
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
 
-        $this->expectSqsCommand('sendMessageBatch', null, function ($args) {
+        $this->expectSqsCommand('sendMessageBatch', null, function ($args): Result {
             return new Result([
                 'Successful' => [],
                 'Failed' => [
@@ -1322,7 +1327,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = [];
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured[] = $args;
 
             return true;
@@ -1330,7 +1335,7 @@ class QueueSqsQueueTest extends TestCase
 
         $queue->bulk(range(1, 15), 'data', $this->fifoQueueName);
 
-        $this->assertSame([10, 5], array_map(fn ($args) => count($args['Entries']), $captured));
+        $this->assertSame([10, 5], array_map(fn ($args): int => count($args['Entries']), $captured));
         $this->assertSame($this->fifoQueueUrl, $captured[0]['QueueUrl']);
         $this->assertSame($this->fifoQueueName, $captured[0]['Entries'][0]['MessageGroupId']);
         $this->assertNotEmpty($captured[0]['Entries'][0]['MessageDeduplicationId']);
@@ -1358,7 +1363,7 @@ class QueueSqsQueueTest extends TestCase
 
         $committed = null;
 
-        $transactions->expects('addCallback')->resolves(function ($callback) use (&$committed) {
+        $transactions->expects('addCallback')->resolves(function ($callback) use (&$committed): void {
             $committed = $callback;
         });
 
@@ -1372,7 +1377,7 @@ class QueueSqsQueueTest extends TestCase
 
         $sent = false;
 
-        $this->expectSqsCommand('sendMessageBatch', null, function () use (&$sent) {
+        $this->expectSqsCommand('sendMessageBatch', null, function () use (&$sent): Result {
             $sent = true;
 
             return new Result(['Successful' => [], 'Failed' => []]);
@@ -1412,11 +1417,11 @@ class QueueSqsQueueTest extends TestCase
     {
         $job = new FakeSqsJob;
         $job->messageGroup = 'group-1';
-        $job->withDeduplicator(static fn ($payload, $queue) => 'dedupe-'.$payload);
+        $job->withDeduplicator(static fn ($payload, $queue): string => 'dedupe-'.$payload);
 
         $stored = null;
         $store = Double::for(CacheRepository::class);
-        $store->expects('put')->with(Argument::type('string'), Argument::type('string'))->resolves(function ($key, $value) use (&$stored) {
+        $store->expects('put')->with(Argument::type('string'), Argument::type('string'))->resolves(function ($key, $value) use (&$stored): void {
             $stored = $value;
         });
 
@@ -1432,7 +1437,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1451,7 +1456,7 @@ class QueueSqsQueueTest extends TestCase
     {
         $events = Double::for(\Illuminate\Contracts\Events\Dispatcher::class);
         $dispatched = [];
-        $events->expects('dispatch')->times(25)->resolves(function ($event) use (&$dispatched) {
+        $events->expects('dispatch')->times(25)->resolves(function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
 
@@ -1466,11 +1471,11 @@ class QueueSqsQueueTest extends TestCase
 
         $calls = 0;
 
-        $this->expectSqsCommand('sendMessageBatch', null, function ($args) use (&$calls) {
+        $this->expectSqsCommand('sendMessageBatch', null, function ($args) use (&$calls): Result {
             if ($calls++ === 0) {
                 return new Result([
                     'Successful' => array_map(
-                        fn ($entry, $i) => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
+                        fn ($entry, $i): array => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
                         $args['Entries'],
                         array_keys($args['Entries'])
                     ),
@@ -1490,7 +1495,7 @@ class QueueSqsQueueTest extends TestCase
         }
 
         // The first chunk was queued before the second failed, so its queued events must already have fired.
-        $queuedEvents = array_filter($dispatched, fn ($e) => $e instanceof \Illuminate\Queue\Events\JobQueued);
+        $queuedEvents = array_filter($dispatched, fn ($e): bool => $e instanceof \Illuminate\Queue\Events\JobQueued);
 
         $this->assertCount(10, $queuedEvents);
     }

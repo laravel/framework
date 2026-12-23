@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseSQLiteQueryGrammarTest extends TestCase
 {
-    public function testToRawSql()
+    public function testToRawSql(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $grammar = new SQLiteGrammar($connection);

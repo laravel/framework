@@ -134,7 +134,7 @@ if (! function_exists('e')) {
             $value = $value->value;
         }
 
-        return (new EncodedHtmlString($value ?? '', $doubleEncode))->toHtml();
+        return EncodedHtmlString::encode($value ?? '', $doubleEncode);
     }
 }
 

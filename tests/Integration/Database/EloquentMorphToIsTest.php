@@ -10,14 +10,14 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentMorphToIsTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -27,7 +27,7 @@ class EloquentMorphToIsTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($post)->save();
     }
 
-    public function testParentIsNotNull()
+    public function testParentIsNotNull(): void
     {
         $child = Comment::first();
         $parent = null;
@@ -36,7 +36,7 @@ class EloquentMorphToIsTest extends DatabaseTestCase
         $this->assertTrue($child->commentable()->isNot($parent));
     }
 
-    public function testParentIsModel()
+    public function testParentIsModel(): void
     {
         $child = Comment::first();
         $parent = Post::first();
@@ -45,7 +45,7 @@ class EloquentMorphToIsTest extends DatabaseTestCase
         $this->assertFalse($child->commentable()->isNot($parent));
     }
 
-    public function testParentIsNotAnotherModel()
+    public function testParentIsNotAnotherModel(): void
     {
         $child = Comment::first();
         $parent = new Post;
@@ -55,7 +55,7 @@ class EloquentMorphToIsTest extends DatabaseTestCase
         $this->assertTrue($child->commentable()->isNot($parent));
     }
 
-    public function testNullParentIsNotModel()
+    public function testNullParentIsNotModel(): void
     {
         $child = Comment::first();
         $child->commentable()->dissociate();
@@ -65,7 +65,7 @@ class EloquentMorphToIsTest extends DatabaseTestCase
         $this->assertTrue($child->commentable()->isNot($parent));
     }
 
-    public function testParentIsNotModelWithAnotherTable()
+    public function testParentIsNotModelWithAnotherTable(): void
     {
         $child = Comment::first();
         $parent = Post::first();
@@ -75,7 +75,7 @@ class EloquentMorphToIsTest extends DatabaseTestCase
         $this->assertTrue($child->commentable()->isNot($parent));
     }
 
-    public function testParentIsNotModelWithAnotherConnection()
+    public function testParentIsNotModelWithAnotherConnection(): void
     {
         $child = Comment::first();
         $parent = Post::first();

@@ -18,7 +18,7 @@ abstract class DatabaseTestCase extends TestCase
 
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             foreach (array_keys($this->app['db']->getConnections()) as $name) {
                 $this->app['db']->purge($name);
             }
@@ -27,7 +27,7 @@ abstract class DatabaseTestCase extends TestCase
         parent::setUp();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $connection = $app['config']->get('database.default');
 

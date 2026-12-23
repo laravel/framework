@@ -21,22 +21,21 @@ abstract class QueueTestCase extends TestCase
      * Define the test environment.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $this->driver = $app['config']->get('queue.default', 'sync');
     }
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             if ($this->getQueueDriver() === 'redis') {
                 $this->setUpRedis();
             }
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             if ($this->getQueueDriver() === 'redis') {
                 $this->tearDownRedis();
             }

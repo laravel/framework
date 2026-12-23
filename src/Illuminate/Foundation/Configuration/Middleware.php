@@ -18,6 +18,9 @@ use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
+use function is_null;
+use function is_string;
+
 class Middleware
 {
     /**
@@ -389,10 +392,8 @@ class Middleware
             $this->removeFromGroup($group, $remove);
         }
 
-        if (! empty($replace)) {
-            foreach ($replace as $search => $replace) {
-                $this->replaceInGroup($group, $search, $replace);
-            }
+        foreach ($replace as $search => $replace) {
+            $this->replaceInGroup($group, $search, $replace);
         }
 
         return $this;
@@ -612,7 +613,7 @@ class Middleware
      */
     public function preventRequestForgery(array $except = [], bool $originOnly = false, bool $allowSameSite = false)
     {
-        if (! empty($except)) {
+        if ($except !== []) {
             PreventRequestForgery::except($except);
         }
 

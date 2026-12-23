@@ -5,6 +5,7 @@ namespace Illuminate\Session\Console;
 use Illuminate\Console\MigrationGeneratorCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
 use function Illuminate\Filesystem\join_paths;
 
 #[AsCommand(name: 'make:session-table', aliases: ['session:table'])]

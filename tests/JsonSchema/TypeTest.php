@@ -461,7 +461,7 @@ class TypeTest extends TestCase
         $resolver = new SchemaResolver;
 
         $loader->setResolver($resolver);
-        $resolver->registerProtocol('https', function (Uri $uri) {
+        $resolver->registerProtocol('https', function (Uri $uri): string|false {
             return file_get_contents($uri->__toString());
         });
 

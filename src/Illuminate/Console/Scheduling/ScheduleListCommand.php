@@ -14,6 +14,13 @@ use ReflectionFunction;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Terminal;
 
+use function call_user_func;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'schedule:list')]
 class ScheduleListCommand extends Command
 {
@@ -148,7 +155,7 @@ class ScheduleListCommand extends Command
      * @param  \Illuminate\Support\Collection  $events
      * @return array<int, int>
      */
-    private function getCronExpressionSpacing($events, DateTimeZone $timezone)
+    private function getCronExpressionSpacing($events, DateTimeZone $timezone): array
     {
         $rows = $events->flatMap(fn ($event) => (new Collection(CronExpressionTimezoneConverter::forEvent($event, $timezone)))
             ->map(fn ($expression) => array_map(mb_strlen(...), preg_split("/\s+/", $expression))));
@@ -176,7 +183,6 @@ class ScheduleListCommand extends Command
      * @param  int  $repeatExpressionSpacing
      * @param  \DateTimeZone  $timezone
      * @param  string|null  $convertedExpression
-     * @return array
      */
     private function listEvent($event, $terminalWidth, $expressionSpacing, $repeatExpressionSpacing, $timezone, $convertedExpression = null): array
     {
@@ -240,7 +246,6 @@ class ScheduleListCommand extends Command
      * Get the repeat expression for an event.
      *
      * @param  \Illuminate\Console\Scheduling\Event  $event
-     * @return string
      */
     private function getRepeatExpression($event): string
     {
@@ -249,10 +254,8 @@ class ScheduleListCommand extends Command
 
     /**
      * Sort the events by due date if option set.
-     *
-     * @return \Illuminate\Support\Collection
      */
-    private function sortEvents(\Illuminate\Support\Collection $events, DateTimeZone $timezone)
+    private function sortEvents(Collection $events, DateTimeZone $timezone): Collection
     {
         return $this->option('next')
             ? $events->sortBy(fn ($event) => $this->getNextDueDateForEvent($event, $timezone))
@@ -273,9 +276,8 @@ class ScheduleListCommand extends Command
      * Get the next due date for an event.
      *
      * @param  \Illuminate\Console\Scheduling\Event  $event
-     * @return \Illuminate\Support\Carbon
      */
-    private function getNextDueDateForEvent($event, DateTimeZone $timezone)
+    private function getNextDueDateForEvent($event, DateTimeZone $timezone): Carbon
     {
         $nextDueDate = Carbon::instance(
             (new CronExpression($event->expression))
@@ -308,9 +310,8 @@ class ScheduleListCommand extends Command
      * Get the timezone the event's cron expression is evaluated in.
      *
      * @param  \Illuminate\Console\Scheduling\Event  $event
-     * @return \DateTimeZone
      */
-    private function getTimezoneForEvent($event)
+    private function getTimezoneForEvent($event): DateTimeZone
     {
         if ($event->timezone instanceof DateTimeZone) {
             return $event->timezone;
@@ -324,9 +325,8 @@ class ScheduleListCommand extends Command
      *
      * @param  string  $expression
      * @param  array<int, int>  $spacing
-     * @return string
      */
-    private function formatCronExpression($expression, $spacing)
+    private function formatCronExpression($expression, $spacing): string
     {
         $expressions = preg_split("/\s+/", $expression);
 
@@ -337,10 +337,8 @@ class ScheduleListCommand extends Command
 
     /**
      * Get the file and line number for the event closure.
-     *
-     * @return string
      */
-    private function getClosureLocation(CallbackEvent $event)
+    private function getClosureLocation(CallbackEvent $event): string
     {
         $callback = (new ReflectionClass($event))->getProperty('callback')->getValue($event);
 

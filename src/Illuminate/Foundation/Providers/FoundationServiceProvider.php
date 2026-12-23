@@ -36,6 +36,8 @@ use Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer;
 use Symfony\Component\VarDumper\Caster\StubCaster;
 use Symfony\Component\VarDumper\Cloner\AbstractCloner;
 
+use function in_array;
+
 class FoundationServiceProvider extends AggregateServiceProvider
 {
     /**
@@ -149,6 +151,12 @@ class FoundationServiceProvider extends AggregateServiceProvider
     {
         Request::macro('validate', function (array $rules, ...$params) {
             return tap(validator($this->all(), $rules, ...$params), function ($validator): void {
+                $validator->after(function ($validator): void {
+                    foreach ($this->inputFileCollisions() as $key) {
+                        $validator->addFailure($key, 'uploaded');
+                    }
+                });
+
                 if ($this->isPrecognitive()) {
                     $validator->after(Precognition::afterValidationHook($this))
                         ->setRules(

@@ -11,6 +11,9 @@ use Illuminate\Support\Traits\Macroable;
 use Illuminate\View\Engines\EngineResolver;
 use InvalidArgumentException;
 
+use function count;
+use function is_array;
+
 class Factory implements FactoryContract
 {
     use Macroable,

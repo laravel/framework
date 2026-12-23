@@ -22,6 +22,10 @@ use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Email;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class Mailer implements MailerContract, MailQueueContract
 {
     use Macroable;
@@ -334,7 +338,6 @@ class Mailer implements MailerContract, MailQueueContract
     /**
      * Send the given mailable.
      *
-     * @param  \Illuminate\Contracts\Mail\Mailable  $mailable
      * @return \Illuminate\Mail\SentMessage|null
      */
     protected function sendMailable(MailableContract $mailable)
@@ -487,11 +490,11 @@ class Mailer implements MailerContract, MailQueueContract
     /**
      * Queue a new mail message for sending on the given queue.
      *
-     * This method didn't match rest of framework's "onQueue" phrasing. Added "onQueue".
-     *
      * @param  string  $queue
      * @param  \Illuminate\Contracts\Mail\Mailable  $view
      * @return mixed
+     *
+     * @deprecated Use the `onQueue()` method instead.
      */
     public function queueOn($queue, $view)
     {
@@ -645,7 +648,6 @@ class Mailer implements MailerContract, MailQueueContract
     /**
      * Set the queue manager instance.
      *
-     * @param  \Illuminate\Contracts\Queue\Factory  $queue
      * @return $this
      */
     public function setQueue(QueueContract $queue)

@@ -15,10 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 class ConsoleEventSchedulerTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Console\Scheduling\Schedule
-     */
-    private $schedule;
+    private ?Schedule $schedule = null;
 
     protected function setUp(): void
     {
@@ -33,7 +30,7 @@ class ConsoleEventSchedulerTest extends TestCase
         $container->instance(Schedule::class, $this->schedule = new Schedule);
     }
 
-    public function testMutexCanReceiveCustomStore()
+    public function testMutexCanReceiveCustomStore(): void
     {
         $this->schedule->useCache('test');
 
@@ -41,7 +38,7 @@ class ConsoleEventSchedulerTest extends TestCase
         $this->assertSame('test', Container::getInstance()->make(SchedulingMutex::class)->store);
     }
 
-    public function testExecCreatesNewCommand()
+    public function testExecCreatesNewCommand(): void
     {
         $escape = '\\' === DIRECTORY_SEPARATOR ? '"' : '\'';
         $escapeReal = '\\' === DIRECTORY_SEPARATOR ? '\\"' : '"';
@@ -73,7 +70,7 @@ class ConsoleEventSchedulerTest extends TestCase
         $this->assertSame("path/to/command -F {$escape}bar{$escape} -F {$escape}baz{$escape}", $events[10]->command);
     }
 
-    public function testExecCreatesNewCommandWithTimezone()
+    public function testExecCreatesNewCommandWithTimezone(): void
     {
         $schedule = new Schedule('UTC');
         $schedule->exec('path/to/command');
@@ -86,7 +83,7 @@ class ConsoleEventSchedulerTest extends TestCase
         $this->assertSame('Asia/Tokyo', $events[0]->timezone);
     }
 
-    public function testCommandCreatesNewArtisanCommand()
+    public function testCommandCreatesNewArtisanCommand(): void
     {
         $schedule = $this->schedule;
         $schedule->command('queue:listen');
@@ -101,7 +98,7 @@ class ConsoleEventSchedulerTest extends TestCase
         $this->assertEquals($phpBinary.' '.$artisanBinary.' queue:listen --tries=3', $events[2]->command);
     }
 
-    public function testCreateNewArtisanCommandUsingCommandClass()
+    public function testCreateNewArtisanCommandUsingCommandClass(): void
     {
         $schedule = $this->schedule;
         $schedule->command(ConsoleCommandStub::class, ['--force']);
@@ -112,13 +109,13 @@ class ConsoleEventSchedulerTest extends TestCase
         $this->assertEquals($phpBinary.' '.$artisanBinary.' foo:bar --force', $events[0]->command);
     }
 
-    public function testCreateNewArtisanCommandUsingCommandClassObject()
+    public function testCreateNewArtisanCommandUsingCommandClassObject(): void
     {
         $command = new class extends Command
         {
             protected $signature = 'foo:bar';
 
-            public function handle()
+            public function handle(): void
             {
             }
         };
@@ -132,14 +129,14 @@ class ConsoleEventSchedulerTest extends TestCase
         $this->assertEquals($phpBinary.' '.$artisanBinary.' foo:bar --force', $events[0]->command);
     }
 
-    public function testItUsesCommandDescriptionAsEventDescription()
+    public function testItUsesCommandDescriptionAsEventDescription(): void
     {
         $schedule = $this->schedule;
         $event = $schedule->command(ConsoleCommandStub::class);
         $this->assertSame('This is a description about the command', $event->description);
     }
 
-    public function testItShouldBePossibleToOverwriteTheDescription()
+    public function testItShouldBePossibleToOverwriteTheDescription(): void
     {
         $schedule = $this->schedule;
         $event = $schedule->command(ConsoleCommandStub::class)
@@ -147,7 +144,7 @@ class ConsoleEventSchedulerTest extends TestCase
         $this->assertSame('This is an alternative description', $event->description);
     }
 
-    public function testCallCreatesNewJobWithTimezone()
+    public function testCallCreatesNewJobWithTimezone(): void
     {
         $schedule = new Schedule('UTC');
         $schedule->call('path/to/command');

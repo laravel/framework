@@ -28,7 +28,7 @@ class FailoverQueueTest extends TestCase
         $queue = Double::for(QueueManager::class);
         $events = new Dispatcher;
         $failedOver = [];
-        $events->listen(QueueFailedOver::class, function ($event) use (&$failedOver) {
+        $events->listen(QueueFailedOver::class, function ($event) use (&$failedOver): void {
             $failedOver[] = $event;
         });
         $failover = new FailoverQueue($queue, $events, [
@@ -42,7 +42,7 @@ class FailoverQueueTest extends TestCase
         $sync = Double::for(Queue::class);
         $queue->expects('connection')->with('sync')->returns($sync);
 
-        $redis->expects('push')->resolves(fn () => throw new \Exception('error'));
+        $redis->expects('push')->resolves(fn (): never => throw new \Exception('error'));
 
         $sync->expects('push');
 

@@ -4,6 +4,10 @@ namespace Illuminate\Process;
 
 use Illuminate\Contracts\Process\InvokedProcess as InvokedProcessContract;
 
+use function call_user_func;
+use function count;
+use function in_array;
+
 class FakeInvokedProcess implements InvokedProcessContract
 {
     /**
@@ -139,7 +143,7 @@ class FakeInvokedProcess implements InvokedProcessContract
             return false;
         }
 
-        $this->remainingRunIterations = $this->remainingRunIterations - 1;
+        $this->remainingRunIterations -= 1;
 
         return true;
     }

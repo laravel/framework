@@ -16,6 +16,11 @@ use ReflectionClass;
 use ReflectionFunction;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+use function call_user_func;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 abstract class Broadcaster implements BroadcasterContract
 {
     /**
@@ -23,7 +28,7 @@ abstract class Broadcaster implements BroadcasterContract
      *
      * @var \Closure|null
      */
-    protected $authenticatedUserCallback = null;
+    protected $authenticatedUserCallback;
 
     /**
      * The registered channel authenticators.

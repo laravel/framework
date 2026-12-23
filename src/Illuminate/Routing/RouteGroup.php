@@ -4,6 +4,8 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Arr;
 
+use function is_array;
+
 class RouteGroup
 {
     /**

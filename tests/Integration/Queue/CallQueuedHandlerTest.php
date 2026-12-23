@@ -69,7 +69,7 @@ class CallQueuedHandlerTest extends TestCase
 
         $job = new FakeJob;
 
-        $command = $command = new CallQueuedHandlerTestJobWithMiddleware;
+        $command = new CallQueuedHandlerTestJobWithMiddleware;
         $command->through([new TestJobMiddleware]);
 
         $instance->call($job, [
@@ -202,7 +202,7 @@ class CallQueuedHandlerTestJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -213,7 +213,7 @@ abstract class AbstractCallQueuedHandlerTestJobWithMiddleware
 {
     public static $middlewareCommand;
 
-    public function middleware()
+    public function middleware(): array
     {
         return [
             new class
@@ -235,7 +235,7 @@ class CallQueuedHandlerTestJobWithMiddleware extends AbstractCallQueuedHandlerTe
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -245,7 +245,7 @@ class CallQueuedHandlerExceptionThrower
 {
     public $deleteWhenMissingModels = true;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -258,7 +258,7 @@ class CallQueuedHandlerExceptionThrower
 
 class CallQueuedHandlerExceptionThrowerWithoutDelete
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -272,7 +272,7 @@ class CallQueuedHandlerExceptionThrowerWithoutDelete
 #[DeleteWhenMissingModels]
 class CallQueuedHandlerAttributeExceptionThrower
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -288,7 +288,7 @@ class CallQueuedHandlerBatchableExceptionThrower
 {
     use Batchable, InteractsWithQueue;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

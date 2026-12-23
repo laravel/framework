@@ -5,6 +5,11 @@ namespace Illuminate\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_string;
+
 class TrustProxies
 {
     /**
@@ -61,7 +66,6 @@ class TrustProxies
     /**
      * Ensure the X-Forwarded-Prefix header only contains valid URL paths.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return void
      */
     protected function normalizeForwardedPrefix(Request $request)

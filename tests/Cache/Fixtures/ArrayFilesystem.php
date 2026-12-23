@@ -4,6 +4,9 @@ namespace Illuminate\Tests\Cache\Fixtures;
 
 use Illuminate\Contracts\Filesystem\Filesystem;
 
+use function array_key_exists;
+use function strlen;
+
 class ArrayFilesystem implements Filesystem
 {
     public array $files = [];
@@ -13,7 +16,7 @@ class ArrayFilesystem implements Filesystem
         return $path;
     }
 
-    public function exists($path)
+    public function exists($path): bool
     {
         return array_key_exists($path, $this->files) || $this->files($path) !== [];
     }
@@ -28,24 +31,24 @@ class ArrayFilesystem implements Filesystem
         return null;
     }
 
-    public function put($path, $contents, $options = [])
+    public function put($path, $contents, $options = []): bool
     {
         $this->files[$path] = $contents;
 
         return true;
     }
 
-    public function putFile($path, $file = null, $options = [])
+    public function putFile($path, $file = null, $options = []): bool
     {
         return false;
     }
 
-    public function putFileAs($path, $file, $name = null, $options = [])
+    public function putFileAs($path, $file, $name = null, $options = []): bool
     {
         return false;
     }
 
-    public function writeStream($path, $resource, array $options = [])
+    public function writeStream($path, $resource, array $options = []): bool
     {
         return false;
     }
@@ -55,17 +58,17 @@ class ArrayFilesystem implements Filesystem
         return Filesystem::VISIBILITY_PRIVATE;
     }
 
-    public function setVisibility($path, $visibility)
+    public function setVisibility($path, $visibility): bool
     {
         return true;
     }
 
-    public function prepend($path, $data)
+    public function prepend($path, $data): bool
     {
         return false;
     }
 
-    public function append($path, $data)
+    public function append($path, $data): bool
     {
         return false;
     }
@@ -85,31 +88,31 @@ class ArrayFilesystem implements Filesystem
         return $deleted;
     }
 
-    public function copy($from, $to)
+    public function copy($from, $to): bool
     {
         return false;
     }
 
-    public function move($from, $to)
+    public function move($from, $to): bool
     {
         return false;
     }
 
-    public function size($path)
+    public function size($path): int
     {
         return strlen($this->files[$path] ?? '');
     }
 
-    public function lastModified($path)
+    public function lastModified($path): int
     {
         return 0;
     }
 
-    public function files($directory = null, $recursive = false)
+    public function files($directory = null, $recursive = false): array
     {
         $directory = trim((string) $directory, '/');
 
-        return array_values(array_filter(array_keys($this->files), function ($path) use ($directory) {
+        return array_values(array_filter(array_keys($this->files), function ($path) use ($directory): bool {
             return $directory === '' || str_starts_with($path, $directory.'/');
         }));
     }
@@ -119,17 +122,17 @@ class ArrayFilesystem implements Filesystem
         return $this->files($directory, true);
     }
 
-    public function directories($directory = null, $recursive = false)
+    public function directories($directory = null, $recursive = false): array
     {
         return [];
     }
 
-    public function allDirectories($directory = null)
+    public function allDirectories($directory = null): array
     {
         return [];
     }
 
-    public function makeDirectory($path)
+    public function makeDirectory($path): bool
     {
         return true;
     }

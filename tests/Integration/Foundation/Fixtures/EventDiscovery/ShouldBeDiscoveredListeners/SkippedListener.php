@@ -12,7 +12,7 @@ class SkippedListener implements ShouldBeDiscovered
         return false;
     }
 
-    public function handle(EventOne $event)
+    public function handle(EventOne $event): void
     {
         //
     }

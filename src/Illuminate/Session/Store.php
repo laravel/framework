@@ -19,7 +19,13 @@ use SessionHandlerInterface;
 use stdClass;
 use UnitEnum;
 
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
+use function is_string;
+use function strlen;
 
 class Store implements Session
 {
@@ -459,7 +465,6 @@ class Store implements Session
     /**
      * Flash a key / value pair to the session.
      *
-     * @param  \UnitEnum|string  $key
      * @param  mixed  $value
      * @return void
      */

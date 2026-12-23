@@ -6,6 +6,8 @@ use Illuminate\Contracts\Cache\Store;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\InteractsWithTime;
 
+use function is_null;
+
 class SessionStore implements Store
 {
     use InteractsWithTime, RetrievesMultipleKeys;

@@ -41,6 +41,15 @@ use Psr\Http\Message\StreamInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+use function array_key_exists;
+use function call_user_func;
+use function count;
+use function func_get_args;
+use function is_array;
+use function is_null;
+use function is_resource;
+use function is_string;
+
 /**
  * @mixin \League\Flysystem\FilesystemOperator
  */
@@ -988,7 +997,7 @@ class FilesystemAdapter implements CloudFilesystemContract
      *
      * @param  string|null  $directory
      * @param  bool  $recursive
-     * @return array<string>
+     * @return list<string>
      */
     public function files($directory = null, $recursive = false)
     {
@@ -1007,7 +1016,7 @@ class FilesystemAdapter implements CloudFilesystemContract
      * Get all of the files from the given directory (recursive).
      *
      * @param  string|null  $directory
-     * @return array<string>
+     * @return list<string>
      */
     public function allFiles($directory = null)
     {
@@ -1019,7 +1028,7 @@ class FilesystemAdapter implements CloudFilesystemContract
      *
      * @param  string|null  $directory
      * @param  bool  $recursive
-     * @return array<string>
+     * @return list<string>
      */
     public function directories($directory = null, $recursive = false)
     {
@@ -1037,7 +1046,7 @@ class FilesystemAdapter implements CloudFilesystemContract
      * Get all the directories within a given directory (recursive).
      *
      * @param  string|null  $directory
-     * @return array<string>
+     * @return list<string>
      */
     public function allDirectories($directory = null)
     {

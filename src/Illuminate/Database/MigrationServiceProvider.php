@@ -17,6 +17,8 @@ use Illuminate\Database\Migrations\MigrationCreator;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\ServiceProvider;
 
+use function is_array;
+
 class MigrationServiceProvider extends ServiceProvider implements DeferrableProvider
 {
     /**

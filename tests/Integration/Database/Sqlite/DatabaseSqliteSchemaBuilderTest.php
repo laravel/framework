@@ -11,7 +11,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 #[RequiresDatabase('sqlite')]
 class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -24,9 +24,9 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
         ]);
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name');
             $table->string('age');
@@ -34,12 +34,12 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('users');
     }
 
-    public function testGetTablesAndColumnListing()
+    public function testGetTablesAndColumnListing(): void
     {
         $tables = Schema::getTables();
 
@@ -52,7 +52,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
             $this->assertContains($column, $columns);
         }
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('title');
         });
@@ -61,7 +61,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
         Schema::drop('posts');
     }
 
-    public function testGetViews()
+    public function testGetViews(): void
     {
         DB::connection('conn1')->statement(<<<'SQL'
 CREATE VIEW users_view
@@ -81,9 +81,9 @@ SQL);
         $this->assertEmpty(Schema::getViews());
     }
 
-    public function testGetRawIndex()
+    public function testGetRawIndex(): void
     {
-        Schema::create('table', function (Blueprint $table) {
+        Schema::create('table', function (Blueprint $table): void {
             $table->id();
             $table->timestamps();
             $table->rawIndex('(strftime("%Y", created_at))', 'table_raw_index');

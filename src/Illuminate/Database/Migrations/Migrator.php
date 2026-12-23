@@ -25,6 +25,14 @@ use ReflectionClass;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
+use function array_slice;
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+
 class Migrator
 {
     use InteractsWithTime;
@@ -101,8 +109,6 @@ class Migrator
 
     /**
      * Create a new migrator instance.
-     *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
      */
     public function __construct(
         MigrationRepositoryInterface $repository,

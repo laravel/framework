@@ -10,6 +10,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use RuntimeException;
 
+use function in_array;
+use function is_array;
+use function is_null;
+use function sprintf;
+
 class SQLiteGrammar extends Grammar
 {
     /**
@@ -372,8 +377,6 @@ class SQLiteGrammar extends Grammar
 
     /**
      * Compile a primary key command.
-     *
-     * @return null
      */
     public function compilePrimary(Blueprint $blueprint, Fluent $command)
     {
@@ -517,8 +520,6 @@ class SQLiteGrammar extends Grammar
 
     /**
      * Compile a drop primary key command.
-     *
-     * @return null
      */
     public function compileDropPrimary(Blueprint $blueprint, Fluent $command)
     {
@@ -564,8 +565,6 @@ class SQLiteGrammar extends Grammar
 
     /**
      * Compile a drop foreign key command.
-     *
-     * @return null
      *
      * @throws \RuntimeException
      */

@@ -25,7 +25,7 @@ class NotificationSendQueuedNotificationTest extends TestCase
         $notification = new TestNotification;
         $job = new SendQueuedNotifications('notifiables', $notification);
         $manager = Double::for(ChannelManager::class);
-        $manager->expects('sendNow')->with(Argument::all(function ($notifiables, $notification, $channels) {
+        $manager->expects('sendNow')->with(Argument::all(function ($notifiables, $notification, $channels): bool {
             return $notifiables instanceof Collection && $notifiables->toArray() === ['notifiables']
                 && $notification instanceof TestNotification
                 && $channels === null;

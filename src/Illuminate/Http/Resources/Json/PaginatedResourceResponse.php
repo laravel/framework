@@ -4,6 +4,9 @@ namespace Illuminate\Http\Resources\Json;
 
 use Illuminate\Support\Arr;
 
+use function is_array;
+use function is_object;
+
 class PaginatedResourceResponse extends ResourceResponse
 {
     /**

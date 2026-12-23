@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 
+use function in_array;
+use function is_null;
+
 class BlueprintState
 {
     /**
@@ -29,28 +32,28 @@ class BlueprintState
      *
      * @var \Illuminate\Database\Schema\ColumnDefinition[]
      */
-    private $columns;
+    private array $columns;
 
     /**
      * The primary key.
      *
-     * @var \Illuminate\Database\Schema\IndexDefinition|null
+     * @var \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent|null
      */
     private $primaryKey;
 
     /**
      * The indexes.
      *
-     * @var \Illuminate\Database\Schema\IndexDefinition[]
+     * @var array<int, \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent>
      */
-    private $indexes;
+    private array $indexes;
 
     /**
      * The foreign keys.
      *
      * @var \Illuminate\Database\Schema\ForeignKeyDefinition[]
      */
-    private $foreignKeys;
+    private array $foreignKeys;
 
     /**
      * Create a new blueprint state instance.
@@ -105,7 +108,7 @@ class BlueprintState
     /**
      * Get the primary key.
      *
-     * @return \Illuminate\Database\Schema\IndexDefinition|null
+     * @return \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent|null
      */
     public function getPrimaryKey()
     {
@@ -125,7 +128,7 @@ class BlueprintState
     /**
      * Get the indexes.
      *
-     * @return \Illuminate\Database\Schema\IndexDefinition[]
+     * @return array<int, \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent>
      */
     public function getIndexes()
     {

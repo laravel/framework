@@ -2,6 +2,8 @@
 
 namespace Illuminate\Support;
 
+use function function_exists;
+
 if (! function_exists('Illuminate\Support\enum_value')) {
     /**
      * Return a scalar value for the given value that might be an enum.
@@ -17,11 +19,14 @@ if (! function_exists('Illuminate\Support\enum_value')) {
      */
     function enum_value($value, $default = null)
     {
-        return match (true) {
-            $value instanceof \BackedEnum => $value->value,
-            $value instanceof \UnitEnum => $value->name,
+        if ($value instanceof \BackedEnum) {
+            return $value->value;
+        }
 
-            default => $value ?? value($default),
-        };
+        if ($value instanceof \UnitEnum) {
+            return $value->name;
+        }
+
+        return $value ?? ($default instanceof \Closure ? $default() : $default);
     }
 }

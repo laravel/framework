@@ -12,22 +12,22 @@ use PHPUnit\Framework\TestCase;
 
 class RouteBindingTest extends TestCase
 {
-    public function test_it_can_resolve_the_explicit_model_for_the_given_route()
+    public function test_it_can_resolve_the_explicit_model_for_the_given_route(): void
     {
         $container = Container::getInstance();
 
-        $route = new Route('GET', '/users/{user}', function () {
+        $route = new Route('GET', '/users/{user}', function (): void {
         });
 
         $callback = RouteBinding::forModel($container, ExplicitRouteBindingUser::class);
         $this->assertInstanceOf(ExplicitRouteBindingUser::class, $callback(1, $route));
     }
 
-    public function test_it_cannot_resolve_the_explicit_soft_deleted_model_for_the_given_route()
+    public function test_it_cannot_resolve_the_explicit_soft_deleted_model_for_the_given_route(): void
     {
         $container = Container::getInstance();
 
-        $route = new Route('GET', '/users/{user}', function () {
+        $route = new Route('GET', '/users/{user}', function (): void {
         });
 
         $callback = RouteBinding::forModel($container, ExplicitRouteBindingSoftDeletableUser::class);
@@ -36,11 +36,11 @@ class RouteBindingTest extends TestCase
         $callback(1, $route);
     }
 
-    public function test_it_can_resolve_the_explicit_soft_deleted_model_for_the_given_route_with_trashed()
+    public function test_it_can_resolve_the_explicit_soft_deleted_model_for_the_given_route_with_trashed(): void
     {
         $container = Container::getInstance();
 
-        $route = (new Route('GET', '/users/{user}', function () {
+        $route = (new Route('GET', '/users/{user}', function (): void {
         }))->withTrashed();
 
         $callback = RouteBinding::forModel($container, ExplicitRouteBindingSoftDeletableUser::class);
@@ -50,7 +50,7 @@ class RouteBindingTest extends TestCase
 
 class ExplicitRouteBindingUser extends Model
 {
-    public function resolveRouteBinding($value, $field = null)
+    public function resolveRouteBinding($value, $field = null): self
     {
         return new self();
     }
@@ -65,7 +65,7 @@ class ExplicitRouteBindingSoftDeletableUser extends Model
         return null;
     }
 
-    public function resolveSoftDeletableRouteBinding($value, $field = null)
+    public function resolveSoftDeletableRouteBinding($value, $field = null): self
     {
         return new self();
     }

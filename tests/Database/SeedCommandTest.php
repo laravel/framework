@@ -175,7 +175,7 @@ class UserWithoutModelEventsSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    public function run()
+    public function run(): void
     {
         Assert::assertInstanceOf(NullDispatcher::class, Model::getEventDispatcher());
     }
@@ -199,7 +199,7 @@ class SeedCommandTestConnectionResolver implements ConnectionResolverInterface
         return $this->default;
     }
 
-    public function setDefaultConnection($name)
+    public function setDefaultConnection($name): void
     {
         $this->log[] = $name;
 

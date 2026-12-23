@@ -8,15 +8,15 @@ use Illuminate\Support\Facades\Schema;
 
 class EloquentModelWithoutEventsTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('auto_filled_models', function (Blueprint $table) {
+        Schema::create('auto_filled_models', function (Blueprint $table): void {
             $table->increments('id');
             $table->text('project')->nullable();
         });
     }
 
-    public function testWithoutEventsRegistersBootedListenersForLater()
+    public function testWithoutEventsRegistersBootedListenersForLater(): void
     {
         $model = AutoFilledModel::withoutEvents(function () {
             return AutoFilledModel::create();
@@ -36,11 +36,11 @@ class AutoFilledModel extends Model
     public $timestamps = false;
     protected $guarded = [];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
-        static::saving(function ($model) {
+        static::saving(function ($model): void {
             $model->project = 'Laravel';
         });
     }

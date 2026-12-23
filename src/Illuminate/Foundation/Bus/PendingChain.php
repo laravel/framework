@@ -10,7 +10,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Conditionable;
 use Laravel\SerializableClosure\SerializableClosure;
 
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_string;
 
 class PendingChain
 {

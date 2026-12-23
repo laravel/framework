@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 
+use function sprintf;
+
 class HandleExceptionsTest extends TestCase
 {
     use VerifiesDoubles;
@@ -39,7 +41,7 @@ class HandleExceptionsTest extends TestCase
 
     protected function handleExceptions()
     {
-        return tap(new HandleExceptions(), function ($instance) {
+        return tap(new HandleExceptions(), function ($instance): void {
             (new ReflectionClass($instance))->getProperty('app')->setValue($instance, $this->app);
         });
     }
@@ -49,7 +51,7 @@ class HandleExceptionsTest extends TestCase
         $handler = new TestHandler;
 
         $manager = new LogManager($this->app);
-        $manager->extend('capture', fn () => new Logger(tap(new Monolog('testbench'), fn ($monolog) => $monolog->pushHandler($handler))));
+        $manager->extend('capture', fn (): Logger => new Logger(tap(new Monolog('testbench'), fn ($monolog) => $monolog->pushHandler($handler))));
 
         $this->config->set('logging.channels.null', ['driver' => 'capture']);
         $this->app->instance(LogManager::class, $manager);
@@ -302,7 +304,7 @@ class HandleExceptionsTest extends TestCase
 
     public function testIgnoreDeprecationIfLoggerUnresolvable()
     {
-        $this->app->bind(LogManager::class, function () {
+        $this->app->bind(LogManager::class, function (): never {
             throw new RuntimeException('unresolvable');
         });
 
@@ -319,7 +321,7 @@ class HandleExceptionsTest extends TestCase
     public function testIgnoreDeprecationIfLoggingFails()
     {
         $manager = new LogManager($this->app);
-        $manager->extend('capture', fn () => throw new Error('Class "Monolog\Logger" not found'));
+        $manager->extend('capture', fn (): never => throw new Error('Class "Monolog\Logger" not found'));
 
         $this->config->set('logging.channels.null', ['driver' => 'capture']);
         $this->app->instance(LogManager::class, $manager);
@@ -337,7 +339,7 @@ class HandleExceptionsTest extends TestCase
     public function testItIgnoreDeprecationLoggingWhenRunningUnitTests()
     {
         $resolved = false;
-        $this->app->bind(LogManager::class, function () use (&$resolved) {
+        $this->app->bind(LogManager::class, function () use (&$resolved): never {
             $resolved = true;
 
             throw new RuntimeException();
@@ -375,7 +377,7 @@ class HandleExceptionsTest extends TestCase
     {
         $instance = $this->handleExceptions();
 
-        $appResolver = fn () => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
+        $appResolver = fn (): mixed => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
 
         $this->assertNotNull($appResolver());
 
@@ -388,7 +390,7 @@ class HandleExceptionsTest extends TestCase
     {
         $instance = $this->handleExceptions();
 
-        $appResolver = fn () => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
+        $appResolver = fn (): mixed => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
 
         $this->assertSame($this->app, $appResolver());
 

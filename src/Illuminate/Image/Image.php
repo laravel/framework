@@ -29,6 +29,9 @@ use Illuminate\Support\Traits\Macroable;
 use Stringable;
 use Throwable;
 
+use function in_array;
+use function is_null;
+
 class Image implements Responsable, Stringable
 {
     use Conditionable, Macroable;

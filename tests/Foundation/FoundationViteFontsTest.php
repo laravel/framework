@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 use ReflectionMethod;
 
+use function count;
+use function dirname;
+
 class FoundationViteFontsTest extends TestCase
 {
     protected function setUp(): void
@@ -35,7 +38,7 @@ class FoundationViteFontsTest extends TestCase
         parent::tearDown();
     }
 
-    public function testFontsReturnsEmptyStringWhenNoManifestExists()
+    public function testFontsReturnsEmptyStringWhenNoManifestExists(): void
     {
         app()->usePublicPath(__DIR__);
 
@@ -44,7 +47,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('', $result->toHtml());
     }
 
-    public function testFontsReturnsEmptyStringWhenHotFileExistsButNoHotManifest()
+    public function testFontsReturnsEmptyStringWhenHotFileExistsButNoHotManifest(): void
     {
         $this->makeHotFile();
 
@@ -53,7 +56,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('', $result->toHtml());
     }
 
-    public function testFontsRendersPreloadsAndStyleInBuildMode()
+    public function testFontsRendersPreloadsAndStyleInBuildMode(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; src: url('../fonts/inter-400.woff2') format('woff2'); }");
@@ -70,7 +73,7 @@ class FoundationViteFontsTest extends TestCase
         );
     }
 
-    public function testFontsRendersPreloadsBeforeStyle()
+    public function testFontsRendersPreloadsBeforeStyle(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -85,7 +88,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertLessThan($stylePos, $preloadPos);
     }
 
-    public function testFontsRendersInHotMode()
+    public function testFontsRendersInHotMode(): void
     {
         $this->makeHotFile();
         $this->makeHotFontsManifest();
@@ -102,7 +105,7 @@ class FoundationViteFontsTest extends TestCase
         );
     }
 
-    public function testFontsRespectsCustomBuildDirectory()
+    public function testFontsRespectsCustomBuildDirectory(): void
     {
         $this->makeFontsManifest($this->defaultManifest(), 'custom-build');
         $this->makeFontsCssFile('custom-build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -117,12 +120,12 @@ class FoundationViteFontsTest extends TestCase
         );
     }
 
-    public function testFontsRespectsCreateAssetPathsUsing()
+    public function testFontsRespectsCreateAssetPathsUsing(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
-        ViteFacade::createAssetPathsUsing(fn ($path) => "https://cdn.example.com/{$path}");
+        ViteFacade::createAssetPathsUsing(fn ($path): string => "https://cdn.example.com/{$path}");
 
         $result = app(Vite::class)->fonts();
 
@@ -134,9 +137,9 @@ class FoundationViteFontsTest extends TestCase
         ViteFacade::createAssetPathsUsing(null);
     }
 
-    public function testFontsAppliesCspNonceToStyleAndPreloads()
+    public function testFontsAppliesCspNonceToStyleAndPreloads(): void
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
@@ -151,12 +154,12 @@ class FoundationViteFontsTest extends TestCase
         Str::createRandomStringsNormally();
     }
 
-    public function testFontsRespectsUsePreloadTagAttributes()
+    public function testFontsRespectsUsePreloadTagAttributes(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
-        ViteFacade::usePreloadTagAttributes(fn ($src, $url, $chunk, $manifest) => [
+        ViteFacade::usePreloadTagAttributes(fn ($src, $url, $chunk, $manifest): array => [
             'data-turbo-track' => 'reload',
         ]);
 
@@ -165,12 +168,12 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('data-turbo-track="reload"', $result);
     }
 
-    public function testFontsRespectsPreloadTagAttributesReturningFalse()
+    public function testFontsRespectsPreloadTagAttributesReturningFalse(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
-        ViteFacade::usePreloadTagAttributes(fn () => false);
+        ViteFacade::usePreloadTagAttributes(fn (): bool => false);
 
         $result = app(Vite::class)->fonts()->toHtml();
 
@@ -178,7 +181,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('<style>', $result);
     }
 
-    public function testFontsFiltersByAliasUsingManifestFamilyStyles()
+    public function testFontsFiltersByAliasUsingManifestFamilyStyles(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -235,7 +238,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('full-css-not-used-during-filtering', $result);
     }
 
-    public function testFontsFilteredByAliasDoesNotThrowForMalformedPreloadOfOtherAlias()
+    public function testFontsFilteredByAliasDoesNotThrowForMalformedPreloadOfOtherAlias(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -274,14 +277,14 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('inter-400.woff2', $result);
     }
 
-    public function testFontsPreloadCallbackReceivesStableSourceIdentifier()
+    public function testFontsPreloadCallbackReceivesStableSourceIdentifier(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
         $receivedSrc = null;
 
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use (&$receivedSrc) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use (&$receivedSrc): array {
             $receivedSrc = $src;
 
             return [];
@@ -292,7 +295,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('fonts', $receivedSrc);
     }
 
-    public function testFontsAcceptsStringAlias()
+    public function testFontsAcceptsStringAlias(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -314,7 +317,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString("font-family: 'Inter'", $result);
     }
 
-    public function testFontsRecordsPreloadedAssets()
+    public function testFontsRecordsPreloadedAssets(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -326,7 +329,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertArrayHasKey('https://example.com/build/assets/inter-400.woff2', $preloaded);
     }
 
-    public function testFontsDoesNotDuplicatePreloadedAssets()
+    public function testFontsDoesNotDuplicatePreloadedAssets(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -340,7 +343,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame(0, substr_count($second, '<link'));
     }
 
-    public function testMalformedManifestThrowsException()
+    public function testMalformedManifestThrowsException(): void
     {
         app()->usePublicPath(__DIR__);
 
@@ -357,7 +360,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testUnsupportedManifestVersionThrowsException()
+    public function testUnsupportedManifestVersionThrowsException(): void
     {
         $this->makeFontsManifest(['version' => 99, 'families' => []]);
 
@@ -366,7 +369,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testMissingManifestVersionThrowsException()
+    public function testMissingManifestVersionThrowsException(): void
     {
         $this->makeFontsManifest(['style' => ['inline' => ''], 'families' => []]);
 
@@ -375,7 +378,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testMissingFamiliesKeyThrowsException()
+    public function testMissingFamiliesKeyThrowsException(): void
     {
         $this->makeFontsManifest(['version' => 1]);
 
@@ -384,7 +387,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testMissingCssFileThrowsException()
+    public function testMissingCssFileThrowsException(): void
     {
         $this->makeFontsManifest();
 
@@ -393,7 +396,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testUnknownRequestedAliasThrowsException()
+    public function testUnknownRequestedAliasThrowsException(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -409,7 +412,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts(['display']);
     }
 
-    public function testMalformedPreloadEntryMissingAliasThrowsException()
+    public function testMalformedPreloadEntryMissingAliasThrowsException(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -427,7 +430,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testMalformedPreloadEntryMissingFileInBuildModeThrowsException()
+    public function testMalformedPreloadEntryMissingFileInBuildModeThrowsException(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -445,7 +448,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testMalformedPreloadEntryMissingUrlInHotModeThrowsException()
+    public function testMalformedPreloadEntryMissingUrlInHotModeThrowsException(): void
     {
         $this->makeHotFile();
         $this->makeHotFontsManifest([
@@ -464,7 +467,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts();
     }
 
-    public function testMultiplePreloadsRenderedForMultipleWeights()
+    public function testMultiplePreloadsRenderedForMultipleWeights(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -503,7 +506,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('inter-700.woff2', $result);
     }
 
-    public function testFontsRendersEachPreloadLinkOnItsOwnLine()
+    public function testFontsRendersEachPreloadLinkOnItsOwnLine(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -541,7 +544,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('/><link', $result);
     }
 
-    public function testFontsRendersStyleTagOnItsOwnLines()
+    public function testFontsRendersStyleTagOnItsOwnLines(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -551,7 +554,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertMatchesRegularExpression('/<style>\n@font-face \{ font-family: \'Inter\'; \}\n<\/style>/', $result);
     }
 
-    public function testFontsPutsANewlineBetweenTheLastPreloadAndTheStyleBlock()
+    public function testFontsPutsANewlineBetweenTheLastPreloadAndTheStyleBlock(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -561,7 +564,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertMatchesRegularExpression('/\/>\n<style>/', $result);
     }
 
-    public function testFontsThrowsContractExceptionWhenStyleVariablesIsAString()
+    public function testFontsThrowsContractExceptionWhenStyleVariablesIsAString(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -584,7 +587,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts(['sans']);
     }
 
-    public function testFontsThrowsContractExceptionWhenStyleFamilyStylesIsAString()
+    public function testFontsThrowsContractExceptionWhenStyleFamilyStylesIsAString(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -605,7 +608,7 @@ class FoundationViteFontsTest extends TestCase
         app(Vite::class)->fonts(['sans']);
     }
 
-    public function testFontsDoesNotCheckVariablesShapeWhenNoAliasFilterIsGiven()
+    public function testFontsDoesNotCheckVariablesShapeWhenNoAliasFilterIsGiven(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -628,7 +631,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString("@font-face { font-family: 'Inter'; }", $result);
     }
 
-    public function testFontsOutputIsDeterministic()
+    public function testFontsOutputIsDeterministic(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -642,7 +645,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function testFontsWithNoPreloadsStillRendersStyle()
+    public function testFontsWithNoPreloadsStillRendersStyle(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -659,7 +662,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString("<style>\n@font-face { font-family: 'Inter'; }\n</style>", $result);
     }
 
-    public function testFontsWithNoStyleStillRendersPreloads()
+    public function testFontsWithNoStyleStillRendersPreloads(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -686,7 +689,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('<style', $result);
     }
 
-    public function testFlushIsSafeWhenFontsWasNeverAccessed()
+    public function testFlushIsSafeWhenFontsWasNeverAccessed(): void
     {
         $vite = app(Vite::class);
 
@@ -695,7 +698,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertEmpty($vite->preloadedAssets());
     }
 
-    public function testFontsFlushClearsPreloadedAssetsButPreservesConfiguration()
+    public function testFontsFlushClearsPreloadedAssetsButPreservesConfiguration(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -714,7 +717,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('<link', $result);
     }
 
-    public function testHotManifestPathDerivesFromHotFile()
+    public function testHotManifestPathDerivesFromHotFile(): void
     {
         app()->usePublicPath(__DIR__);
 
@@ -746,7 +749,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString("font-family: 'Inter'", $result);
     }
 
-    public function testHotManifestNotFoundWithCustomHotFileReturnsEmpty()
+    public function testHotManifestNotFoundWithCustomHotFileReturnsEmpty(): void
     {
         app()->usePublicPath(__DIR__);
 
@@ -765,7 +768,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('', $result);
     }
 
-    public function testFontsRendersUtilityClassInBuildMode()
+    public function testFontsRendersUtilityClassInBuildMode(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -791,7 +794,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('font-family: var(--font-sans)', $result);
     }
 
-    public function testFontsRendersUtilityClassInHotMode()
+    public function testFontsRendersUtilityClassInHotMode(): void
     {
         $this->makeHotFile();
         $this->makeHotFontsManifest([
@@ -817,7 +820,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('font-family: var(--font-sans)', $result);
     }
 
-    public function testFontsFilteredByAliasIncludesUtilityClass()
+    public function testFontsFilteredByAliasIncludesUtilityClass(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -849,7 +852,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('.font-heading', $result);
     }
 
-    public function testFontsFiltersByMultipleAliases()
+    public function testFontsFiltersByMultipleAliases(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -892,7 +895,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('--font-heading:', $result);
     }
 
-    public function testFontsFiltersByAliasWithSingleLineVariables()
+    public function testFontsFiltersByAliasWithSingleLineVariables(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -924,7 +927,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('--font-mono:', $result);
     }
 
-    public function testFontsDuplicateFamilyWithDifferentAliasesRenderIndependently()
+    public function testFontsDuplicateFamilyWithDifferentAliasesRenderIndependently(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -958,7 +961,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('font-weight: 700', $result);
     }
 
-    public function testFontsRendersUtilityClassWithCustomAlias()
+    public function testFontsRendersUtilityClassWithCustomAlias(): void
     {
         $this->makeFontsManifest([
             'version' => 1,
@@ -984,7 +987,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('font-family: var(--font-sans)', $result);
     }
 
-    public function testFontsCallsIsRunningHotOnceInHotMode()
+    public function testFontsCallsIsRunningHotOnceInHotMode(): void
     {
         $this->makeHotFile();
         $this->makeHotFontsManifest();
@@ -1007,7 +1010,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('<link', $result->toHtml());
     }
 
-    public function testFilterVariablesSignatureIsNonNullable()
+    public function testFilterVariablesSignatureIsNonNullable(): void
     {
         $method = new ReflectionMethod(ViteFonts::class, 'filterVariables');
         $aliasesParam = $method->getParameters()[1];
@@ -1023,7 +1026,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('array', (string) $type);
     }
 
-    public function testFilterVariablesEmitsOnlyRequestedAlias()
+    public function testFilterVariablesEmitsOnlyRequestedAlias(): void
     {
         $fonts = new ViteFonts;
         $method = new ReflectionMethod(ViteFonts::class, 'filterVariables');
@@ -1037,7 +1040,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('--font-mono:', $result);
     }
 
-    public function testFilterVariablesPreservesAliasOrder()
+    public function testFilterVariablesPreservesAliasOrder(): void
     {
         $fonts = new ViteFonts;
         $method = new ReflectionMethod(ViteFonts::class, 'filterVariables');
@@ -1057,7 +1060,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('--font-mono:', $result);
     }
 
-    public function testFilterVariablesSkipsUnknownAlias()
+    public function testFilterVariablesSkipsUnknownAlias(): void
     {
         $fonts = new ViteFonts;
         $method = new ReflectionMethod(ViteFonts::class, 'filterVariables');
@@ -1070,7 +1073,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringNotContainsString('missing', $result);
     }
 
-    public function testFilterVariablesEmptyAliasListProducesNoBlock()
+    public function testFilterVariablesEmptyAliasListProducesNoBlock(): void
     {
         $fonts = new ViteFonts;
         $method = new ReflectionMethod(ViteFonts::class, 'filterVariables');
@@ -1082,7 +1085,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('', $result);
     }
 
-    public function testFontsCallsIsRunningHotOnceInBuildMode()
+    public function testFontsCallsIsRunningHotOnceInBuildMode(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -1105,7 +1108,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertStringContainsString('<link', $result->toHtml());
     }
 
-    public function testWithoutViteFontsRendersNothingWhenManifestExists()
+    public function testWithoutViteFontsRendersNothingWhenManifestExists(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -1118,7 +1121,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('', app(Vite::class)->fonts(['sans'])->toHtml());
     }
 
-    public function testWithoutViteFontsRendersNothingInHotMode()
+    public function testWithoutViteFontsRendersNothingInHotMode(): void
     {
         $this->makeHotFile();
         $this->makeHotFontsManifest();
@@ -1129,7 +1132,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('', app(Vite::class)->fonts('sans')->toHtml());
     }
 
-    public function testWithoutViteFontsDirectiveRendersNothing()
+    public function testWithoutViteFontsDirectiveRendersNothing(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
@@ -1139,7 +1142,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame('', Blade::render("@fonts('sans')"));
     }
 
-    public function testWithoutViteUseFontsManifestFilenameReturnsFakeInstance()
+    public function testWithoutViteUseFontsManifestFilenameReturnsFakeInstance(): void
     {
         $this->withoutVite();
 
@@ -1148,7 +1151,7 @@ class FoundationViteFontsTest extends TestCase
         $this->assertSame($vite, $vite->useFontsManifestFilename('custom-fonts-manifest.json'));
     }
 
-    public function testWithViteRestoresFontsRendering()
+    public function testWithViteRestoresFontsRendering(): void
     {
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");

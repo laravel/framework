@@ -79,7 +79,7 @@ class NotificationDatabaseChannelTest extends TestCase
 
 class NotificationDatabaseChannelTestNotification extends Notification
 {
-    public function toDatabase($notifiable)
+    public function toDatabase($notifiable): DatabaseMessage
     {
         return new DatabaseMessage(['invoice_id' => 1]);
     }
@@ -87,12 +87,12 @@ class NotificationDatabaseChannelTestNotification extends Notification
 
 class NotificationDatabaseChannelCustomizeTypeTestNotification extends Notification
 {
-    public function toDatabase($notifiable)
+    public function toDatabase($notifiable): DatabaseMessage
     {
         return new DatabaseMessage(['invoice_id' => 1]);
     }
 
-    public function databaseType()
+    public function databaseType(): string
     {
         return 'MONTHLY';
     }
@@ -105,7 +105,7 @@ class NotificationDatabaseChannelCustomizeTypeTestNotification extends Notificat
 
 class ExtendedDatabaseChannel extends DatabaseChannel
 {
-    protected function buildPayload($notifiable, Notification $notification)
+    protected function buildPayload($notifiable, Notification $notification): array
     {
         return array_merge(parent::buildPayload($notifiable, $notification), [
             'something' => 'else',

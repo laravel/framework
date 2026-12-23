@@ -4,6 +4,10 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Arr;
 
+use function array_slice;
+use function is_null;
+use function is_string;
+
 class RouteParameterBinder
 {
     /**

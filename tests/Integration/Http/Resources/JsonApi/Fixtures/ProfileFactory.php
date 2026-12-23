@@ -15,7 +15,7 @@ class ProfileFactory extends Factory
     }
 
     #[\Override]
-    public function modelName()
+    public function modelName(): string
     {
         return Profile::class;
     }

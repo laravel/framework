@@ -181,14 +181,14 @@ class MailManagerTest extends TestCase
     {
         $mailer = $this->app['mail.manager']->mailer('array');
 
-        $sentMessage = $mailer->raw('Hello World', function ($message) {
+        $sentMessage = $mailer->raw('Hello World', function ($message): void {
             $message->to('jack@laravel.com');
         });
 
         $this->assertStringContainsString('To: taylor@laravel.com', $sentMessage->toString());
     }
 
-    public static function emptyTransportConfigDataProvider()
+    public static function emptyTransportConfigDataProvider(): array
     {
         return [
             [null],

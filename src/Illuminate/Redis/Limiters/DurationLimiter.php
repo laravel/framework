@@ -6,6 +6,8 @@ use Illuminate\Contracts\Redis\LimiterTimeoutException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
 
+use function is_callable;
+
 class DurationLimiter
 {
     /**

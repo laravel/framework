@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function count;
+use function is_array;
+
 class SQLiteGrammar extends Grammar
 {
     /**
@@ -169,7 +172,7 @@ class SQLiteGrammar extends Grammar
             return '';
         }
 
-        $indexes = array_map('trim', explode(',', $indexHint->index));
+        $indexes = array_map(trim(...), explode(',', $indexHint->index));
 
         foreach ($indexes as $index) {
             if (! preg_match('/^[a-zA-Z0-9_$]+$/', $index)) {
@@ -277,6 +280,26 @@ class SQLiteGrammar extends Grammar
     public function compileInsertOrIgnore(Builder $query, array $values)
     {
         return Str::replaceFirst('insert', 'insert or ignore', $this->compileInsert($query, $values));
+    }
+
+    /**
+     * Compile an insert statement with a returning clause into SQL.
+     *
+     * @return string
+     */
+    public function compileInsertReturning(Builder $query, array $values, array $returning)
+    {
+        return $this->compileInsert($query, $values).' returning '.$this->columnize($returning);
+    }
+
+    /**
+     * Determine if the grammar supports insert statements with a returning clause.
+     *
+     * @return bool
+     */
+    public function supportsInsertReturning()
+    {
+        return true;
     }
 
     /**
@@ -397,8 +420,6 @@ class SQLiteGrammar extends Grammar
     /**
      * Prepare the bindings for an update statement.
      *
-     * @param  array  $bindings
-     * @param  array  $values
      * @return array
      */
     #[\Override]

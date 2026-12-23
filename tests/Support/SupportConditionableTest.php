@@ -5,15 +5,17 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Support\Traits\Conditionable;
 use PHPUnit\Framework\TestCase;
 
+use function in_array;
+
 class SupportConditionableTest extends TestCase
 {
-    public function testWhenConditionCallback()
+    public function testWhenConditionCallback(): void
     {
         // With static condition
         $logger = (new ConditionableLogger())
-            ->when(2, function ($logger, $condition) {
+            ->when(2, function ($logger, $condition): void {
                 $logger->log('when', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
@@ -23,22 +25,22 @@ class SupportConditionableTest extends TestCase
         $logger = (new ConditionableLogger())->log('init')
             ->when(function ($logger) {
                 return $logger->has('init');
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('when', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
         $this->assertSame(['init', 'when', true], $logger->values);
     }
 
-    public function testWhenDefaultCallback()
+    public function testWhenDefaultCallback(): void
     {
         // With static condition
         $logger = (new ConditionableLogger())
-            ->when(null, function ($logger, $condition) {
+            ->when(null, function ($logger, $condition): void {
                 $logger->log('when', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
@@ -48,22 +50,22 @@ class SupportConditionableTest extends TestCase
         $logger = (new ConditionableLogger())
             ->when(function ($logger) {
                 return $logger->has('missing');
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('when', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
         $this->assertSame(['default', false], $logger->values);
     }
 
-    public function testUnlessConditionCallback()
+    public function testUnlessConditionCallback(): void
     {
         // With static condition
         $logger = (new ConditionableLogger())
-            ->unless(null, function ($logger, $condition) {
+            ->unless(null, function ($logger, $condition): void {
                 $logger->log('unless', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
@@ -73,22 +75,22 @@ class SupportConditionableTest extends TestCase
         $logger = (new ConditionableLogger())
             ->unless(function ($logger) {
                 return $logger->has('missing');
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('unless', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
         $this->assertSame(['unless', false], $logger->values);
     }
 
-    public function testUnlessDefaultCallback()
+    public function testUnlessDefaultCallback(): void
     {
         // With static condition
         $logger = (new ConditionableLogger())
-            ->unless(2, function ($logger, $condition) {
+            ->unless(2, function ($logger, $condition): void {
                 $logger->log('unless', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
@@ -98,16 +100,16 @@ class SupportConditionableTest extends TestCase
         $logger = (new ConditionableLogger())->log('init')
             ->unless(function ($logger) {
                 return $logger->has('init');
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('unless', $condition);
-            }, function ($logger, $condition) {
+            }, function ($logger, $condition): void {
                 $logger->log('default', $condition);
             });
 
         $this->assertSame(['init', 'default', true], $logger->values);
     }
 
-    public function testWhenProxy()
+    public function testWhenProxy(): void
     {
         // With static condition
         $logger = (new ConditionableLogger())
@@ -135,7 +137,7 @@ class SupportConditionableTest extends TestCase
         $this->assertSame(['init', 'one', 'three', 'six'], $logger->values);
     }
 
-    public function testUnlessProxy()
+    public function testUnlessProxy(): void
     {
         // With static condition
         $logger = (new ConditionableLogger())
@@ -172,19 +174,19 @@ class ConditionableLogger
 
     public $toggle = false;
 
-    public function log(...$values)
+    public function log(...$values): static
     {
         array_push($this->values, ...$values);
 
         return $this;
     }
 
-    public function has($value)
+    public function has($value): bool
     {
         return in_array($value, $this->values);
     }
 
-    public function toggle()
+    public function toggle(): static
     {
         $this->toggle = ! $this->toggle;
 

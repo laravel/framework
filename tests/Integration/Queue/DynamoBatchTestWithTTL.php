@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 #[RequiresEnv('DYNAMODB_ENDPOINT')]
 class DynamoBatchTestWithTTL extends DynamoBatchTest
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('queue.batching', [
             'driver' => 'dynamodb',

@@ -17,7 +17,7 @@ class TeamFactory extends Factory
     }
 
     #[\Override]
-    public function modelName()
+    public function modelName(): string
     {
         return Team::class;
     }

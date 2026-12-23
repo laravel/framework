@@ -10,24 +10,24 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentLazyEagerLoadingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('one', function (Blueprint $table) {
+        Schema::create('one', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('two', function (Blueprint $table) {
+        Schema::create('two', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('one_id');
         });
 
-        Schema::create('three', function (Blueprint $table) {
+        Schema::create('three', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('one_id');
         });
     }
 
-    public function testItBasic()
+    public function testItBasic(): void
     {
         $one = Model1::create();
         $one->twos()->create();

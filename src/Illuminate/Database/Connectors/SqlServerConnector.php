@@ -5,6 +5,10 @@ namespace Illuminate\Database\Connectors;
 use Illuminate\Support\Arr;
 use PDO;
 
+use function in_array;
+use function is_string;
+use function sprintf;
+
 class SqlServerConnector extends Connector implements ConnectorInterface
 {
     /**

@@ -16,6 +16,10 @@ use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TagHeader;
 
+use function in_array;
+use function is_null;
+use function is_string;
+
 class MailChannel
 {
     /**
@@ -34,8 +38,6 @@ class MailChannel
 
     /**
      * Create a new mail channel instance.
-     *
-     * @param  \Illuminate\Contracts\Mail\Factory  $mailer
      */
     public function __construct(MailFactory $mailer, Markdown $markdown)
     {

@@ -9,10 +9,10 @@ use stdClass;
 
 class ViewEngineResolverTest extends TestCase
 {
-    public function testResolversMayBeResolved()
+    public function testResolversMayBeResolved(): void
     {
         $resolver = new EngineResolver;
-        $resolver->register('foo', function () {
+        $resolver->register('foo', function (): stdClass {
             return new stdClass;
         });
         $result = $resolver->resolve('foo');
@@ -20,7 +20,7 @@ class ViewEngineResolverTest extends TestCase
         $this->assertEquals(spl_object_id($result), spl_object_id($resolver->resolve('foo')));
     }
 
-    public function testResolverThrowsExceptionOnUnknownEngine()
+    public function testResolverThrowsExceptionOnUnknownEngine(): void
     {
         $this->expectException(InvalidArgumentException::class);
 

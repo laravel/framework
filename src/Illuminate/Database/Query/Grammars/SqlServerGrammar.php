@@ -9,6 +9,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function is_bool;
+use function is_null;
+use function is_string;
+
 class SqlServerGrammar extends Grammar
 {
     /**
@@ -505,8 +509,6 @@ class SqlServerGrammar extends Grammar
     /**
      * Prepare the bindings for an update statement.
      *
-     * @param  array  $bindings
-     * @param  array  $values
      * @return array
      */
     #[\Override]

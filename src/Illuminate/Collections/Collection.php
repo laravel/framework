@@ -14,6 +14,20 @@ use SortDirection;
 use stdClass;
 use Traversable;
 
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function func_get_args;
+use function func_num_args;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_callable;
+use function is_float;
+use function is_null;
+use function is_object;
+use function is_string;
+
 /**
  * @template TKey of array-key
  *
@@ -361,15 +375,16 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     {
         $items = $this->map($this->valueRetriever($callback));
 
-        $uniqueItems = $items->unique(null, $strict);
+        $uniqueItems = array_values($items->unique(null, $strict)->all());
+        $index = 0;
 
         $compare = $this->duplicateComparator($strict);
 
         $duplicates = $this->newInstance();
 
         foreach ($items as $key => $value) {
-            if ($uniqueItems->isNotEmpty() && $compare($value, $uniqueItems->first())) {
-                $uniqueItems->shift();
+            if (array_key_exists($index, $uniqueItems) && $compare($value, $uniqueItems[$index])) {
+                $index++;
             } else {
                 $duplicates[$key] = $value;
             }
@@ -1870,6 +1885,20 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     {
         if (is_null($key) && $strict === false) {
             return $this->newInstance(array_unique($this->items, SORT_REGULAR));
+        }
+
+        if ($key === null && $strict === true) {
+            $canUseFastPath = true;
+            foreach ($this->items as $item) {
+                if (! is_string($item)) {
+                    $canUseFastPath = false;
+                    break;
+                }
+            }
+
+            if ($canUseFastPath) {
+                return new static(array_unique($this->items, SORT_STRING));
+            }
         }
 
         $callback = $this->valueRetriever($key);
