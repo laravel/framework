@@ -5,6 +5,7 @@ namespace Illuminate\Notifications\Events;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Arr;
@@ -15,6 +16,13 @@ use function is_string;
 class BroadcastNotificationCreated implements ShouldBroadcast
 {
     use Queueable, SerializesModels;
+
+    /**
+     * Indicates if the job should be encrypted.
+     *
+     * @var bool
+     */
+    public $shouldBeEncrypted = false;
 
     /**
      * Create a new event instance.
@@ -28,6 +36,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
         public $notification,
         public $data = [],
     ) {
+        $this->shouldBeEncrypted = $notification instanceof ShouldBeEncrypted;
     }
 
     /**

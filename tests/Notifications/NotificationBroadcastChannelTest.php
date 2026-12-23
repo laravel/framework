@@ -103,6 +103,15 @@ final class NotificationBroadcastChannelTest extends TestCase
 
         $this->assertArrayHasKey('additional', $data);
     }
+
+    public function testNotificationIsNotEncryptedByDefault()
+    {
+        $event = new BroadcastNotificationCreated(
+            new stdClass, new NotificationBroadcastChannelTestNotification
+        );
+
+        $this->assertFalse($event->shouldBeEncrypted);
+    }
 }
 
 class NotificationBroadcastChannelTestNotification extends Notification
