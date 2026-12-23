@@ -1609,6 +1609,28 @@ final class SupportHelpersTest extends TestCase
         $this->assertSame('From $_SERVER', env('foo'));
     }
 
+    public function testGetFromENV(): void
+    {
+        $_ENV['foo'] = 'From $_ENV';
+        $this->assertSame('From $_ENV', env('foo'));
+    }
+
+    public function testGetFromPutenv(): void
+    {
+        putenv('foo=From putenv');
+
+        try {
+            $this->assertSame('From putenv', env('foo'));
+        } finally {
+            putenv('foo');
+        }
+    }
+
+    public function testEnvDefaultClosure(): void
+    {
+        $this->assertSame('default', env('foo', fn () => 'default'));
+    }
+
     public function testRequiredEnvVariableThrowsAnExceptionWhenNotFound(): void
     {
         $this->expectExceptionObject(new RuntimeException('[required-does-not-exist] has no value'));

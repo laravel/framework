@@ -107,6 +107,13 @@ class Env
      */
     public static function get($key, $default = null)
     {
+        if (static::$customAdapters === [] &&
+            ! isset($_SERVER[$key]) &&
+            ! isset($_ENV[$key]) &&
+            (! static::$putenv || getenv($key) === false)) {
+            return value($default);
+        }
+
         return self::getOption($key)->getOrCall(fn () => value($default));
     }
 
