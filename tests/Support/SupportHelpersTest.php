@@ -1617,6 +1617,9 @@ final class SupportHelpersTest extends TestCase
 
     public function testGetFromPutenv(): void
     {
+        // Testbench disables putenv and may not re-enable it.
+        Env::enablePutenv();
+
         putenv('foo=From putenv');
 
         try {
