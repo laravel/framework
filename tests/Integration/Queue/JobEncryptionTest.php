@@ -9,6 +9,8 @@ use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -86,6 +88,15 @@ final class JobEncryptionTest extends DatabaseTestCase
             decrypt(json_decode(DB::table('jobs')->first()->payload)->data->command)
         );
     }
+
+    public function testEncryptedBroadcastNotificationPayloadIsStoredEncrypted(): void
+    {
+        (new AnonymousNotifiable)->notify(new JobEncryptionTestEncryptedNotification);
+
+        $this->assertNotEmpty(
+            decrypt(json_decode(DB::table('jobs')->first()->payload)->data->command)
+        );
+    }
 }
 
 class JobEncryptionTestEncryptedJob implements ShouldQueue, ShouldBeEncrypted
@@ -115,6 +126,19 @@ class JobEncryptionTestNonEncryptedJob implements ShouldQueue
 class JobEncryptionTestEncryptedBroadcastEvent implements ShouldBroadcast, ShouldBeEncrypted
 {
     public function broadcastOn(): array
+    {
+        return [];
+    }
+}
+
+class JobEncryptionTestEncryptedNotification extends Notification implements ShouldBeEncrypted
+{
+    public function via(): array
+    {
+        return ['broadcast'];
+    }
+
+    public function toArray(): array
     {
         return [];
     }
