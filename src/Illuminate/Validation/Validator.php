@@ -118,6 +118,13 @@ class Validator implements ValidatorContract
     protected $distinctValues = [];
 
     /**
+     * The record counts already looked up for the "exists" and "unique" rules.
+     *
+     * @var array
+     */
+    protected $presenceCounts = [];
+
+    /**
      * All of the registered "after" callbacks.
      *
      * @var array
@@ -285,6 +292,17 @@ class Validator implements ValidatorContract
      * @var string[]
      */
     protected $excludeRules = ['Exclude', 'ExcludeIf', 'ExcludeUnless', 'ExcludeWith', 'ExcludeWithout'];
+
+    /**
+     * The validation rules that depend on nothing but the value being validated.
+     *
+     * @var string[]
+     */
+    protected $standaloneRules = [
+        'Alpha', 'AlphaDash', 'AlphaNum', 'Bail', 'Between', 'Date', 'DateFormat', 'Digits', 'DigitsBetween',
+        'Email', 'In', 'Integer', 'Max', 'Min', 'NotIn', 'Nullable', 'Numeric', 'Regex', 'Required', 'Size',
+        'Sometimes', 'String', 'Ulid', 'Uuid',
+    ];
 
     /**
      * The size related validation rules.
@@ -468,7 +486,7 @@ class Validator implements ValidatorContract
     {
         $this->messages = new MessageBag;
 
-        [$this->distinctValues, $this->failedRules] = [[], []];
+        [$this->distinctValues, $this->presenceCounts, $this->failedRules] = [[], [], []];
 
         // We'll spin through each rule, validating the attributes attached to that
         // rule. Any error messages will be added to the containers with each of

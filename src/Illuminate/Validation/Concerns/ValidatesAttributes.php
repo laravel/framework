@@ -22,10 +22,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Exceptions\MathException;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
+use Illuminate\Validation\DatabasePresenceVerifier;
 use Illuminate\Validation\FakeDnsGetRecordWrapper;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\ValidationData;
+use Illuminate\Validation\ValidationRuleParser;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -1054,7 +1056,7 @@ trait ValidatesAttributes
         }
 
         return $this->getExistCount(
-            $connection, $table, $column, $value, $parameters
+            $connection, $table, $column, $value, $parameters, $attribute
         ) >= $expected;
     }
 
@@ -1066,9 +1068,10 @@ trait ValidatesAttributes
      * @param  string  $column
      * @param  mixed  $value
      * @param  array<int, int|string>  $parameters
+     * @param  string  $attribute
      * @return int
      */
-    protected function getExistCount($connection, $table, $column, $value, $parameters)
+    protected function getExistCount($connection, $table, $column, $value, $parameters, $attribute)
     {
         $verifier = $this->getPresenceVerifier($connection);
 
@@ -1082,7 +1085,108 @@ trait ValidatesAttributes
 
         return is_array($value)
             ? $verifier->getMultiCount($table, $column, $value, $extra)
-            : $verifier->getCount($table, $column, $value, null, null, $extra);
+            : $this->getPresenceCount('Exists', $attribute, $value, $verifier, $table, $column, null, null, $extra);
+    }
+
+    /**
+     * Get the number of records having the value, looking up all rows of a wildcard attribute together.
+     *
+     * @param  string  $rule
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @param  \Illuminate\Validation\PresenceVerifierInterface  $verifier
+     * @param  string  $table
+     * @param  string  $column
+     * @param  int|string|null  $id
+     * @param  string|null  $idColumn
+     * @param  array  $extra
+     * @return int
+     */
+    protected function getPresenceCount($rule, $attribute, $value, $verifier, $table, $column, $id, $idColumn, array $extra)
+    {
+        $primary = $this->getPrimaryAttribute($attribute);
+
+        if ($primary === $attribute || $this->stopOnFirstFailure ||
+            (! is_string($value) && ! is_int($value)) ||
+            $verifier::class !== DatabasePresenceVerifier::class) {
+            return $verifier->getCount($table, $column, $value, $id, $idColumn, $extra);
+        }
+
+        $key = $primary.'|'.$column.'|'.(is_object($this->currentRule) ? spl_object_id($this->currentRule) : serialize($this->currentRule));
+
+        if (! isset($this->presenceCounts[$key])) {
+            $values = $this->getPresenceValues($rule, $primary, $attribute);
+
+            $this->presenceCounts[$key] = count($values) > 1 ? array_combine(
+                array_keys($values), $verifier->getExistence($table, $column, array_values($values), $id, $idColumn, $extra)
+            ) : [];
+        }
+
+        return $this->presenceCounts[$key][gettype($value).$value]
+            ?? $verifier->getCount($table, $column, $value, $id, $idColumn, $extra);
+    }
+
+    /**
+     * Get the values of the remaining rows that will reach the current "exists" or "unique" rule.
+     *
+     * A value that fails one of its earlier rules must never be sent to the database, as
+     * PostgreSQL fails the entire query when a value doesn't match the column's type.
+     *
+     * @param  string  $rule
+     * @param  string  $primary
+     * @param  string  $attribute
+     * @return array<string, int|string>
+     */
+    protected function getPresenceValues($rule, $primary, $attribute)
+    {
+        $attributes = $this->implicitAttributes[$primary];
+
+        $values = [];
+
+        foreach (array_slice($attributes, array_search($attribute, $attributes, true)) as $sibling) {
+            $value = $this->getValue($sibling);
+
+            if ((is_string($value) || is_int($value)) &&
+                ! $this->shouldBeExcluded($sibling) &&
+                $this->isValidatable($rule, $sibling, $value) &&
+                $this->passesRulesBeforeCurrentRule($sibling, $value)) {
+                $values[gettype($value).$value] = $value;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Determine if the attribute has the current rule and passes all of the rules before it.
+     *
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @return bool
+     */
+    protected function passesRulesBeforeCurrentRule($attribute, $value)
+    {
+        foreach ($this->rules[$attribute] ?? [] as $rule) {
+            if ($rule === $this->currentRule) {
+                return true;
+            }
+
+            [$rule, $parameters] = ValidationRuleParser::parse($rule);
+
+            // Only rules that depend on nothing but the value itself can be checked early...
+            if (! in_array($rule, $this->standaloneRules, true) || ($rule === 'Email' && $parameters !== [])) {
+                return false;
+            }
+
+            $this->numericRules = $this->defaultNumericRules;
+
+            if ($this->isValidatable($rule, $attribute, $value) &&
+                ! $this->{"validate{$rule}"}($attribute, $value, $parameters, $this)) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -1127,8 +1231,8 @@ trait ValidatesAttributes
             $extra = array_merge($extra, $this->currentRule->queryCallbacks());
         }
 
-        return $verifier->getCount(
-            $table, $column, $value, $id, $idColumn, $extra
+        return $this->getPresenceCount(
+            'Unique', $attribute, $value, $verifier, $table, $column, $id, $idColumn, $extra
         ) === 0;
     }
 

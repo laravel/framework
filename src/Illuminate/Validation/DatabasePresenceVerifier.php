@@ -4,6 +4,7 @@ namespace Illuminate\Validation;
 
 use Closure;
 use Illuminate\Database\ConnectionResolverInterface;
+use Illuminate\Support\Collection;
 
 class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
 {
@@ -44,13 +45,65 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
      */
     public function getCount($collection, $column, $value, $excludeId = null, $idColumn = null, array $extra = [])
     {
+        return $this->presenceQuery($collection, $column, $value, $excludeId, $idColumn, $extra)->count();
+    }
+
+    /**
+     * Determine which of the given values exist in a collection.
+     *
+     * The database compares every value on its own, exactly like "getCount" does, so
+     * its collation and type conversion rules still decide what counts as a match.
+     *
+     * @param  string  $collection
+     * @param  string  $column
+     * @param  array<int, int|string>  $values
+     * @param  int|string|null  $excludeId
+     * @param  string|null  $idColumn
+     * @param  array  $extra
+     * @return array<int, int>
+     */
+    public function getExistence($collection, $column, array $values, $excludeId = null, $idColumn = null, array $extra = [])
+    {
+        $query = $this->presenceQuery($collection, $column, $values[0], $excludeId, $idColumn, $extra)->selectRaw('1');
+
+        $sql = 'case when exists('.$query->toSql().') then 1 else 0 end as value_';
+
+        $bindings = array_slice($query->getBindings(), 1);
+
+        // SQL Server accepts at most 2,100 bindings in one query...
+        $size = max(1, min(200, intdiv(2000, count($bindings) + 1)));
+
+        return (new Collection($values))->chunk($size)->flatMap(function ($chunk) use ($query, $sql, $bindings) {
+            $chunk = $chunk->values();
+
+            return array_map(intval(...), array_values((array) $query->getConnection()->selectOne(
+                'select '.$chunk->keys()->map(fn ($key) => $sql.$key)->implode(', '),
+                $chunk->flatMap(fn ($value) => [$value, ...$bindings])->all(),
+                false
+            )));
+        })->all();
+    }
+
+    /**
+     * Get the query for the objects in a collection having the given value.
+     *
+     * @param  string  $collection
+     * @param  string  $column
+     * @param  string  $value
+     * @param  int|string|null  $excludeId
+     * @param  string|null  $idColumn
+     * @param  array  $extra
+     * @return \Illuminate\Database\Query\Builder
+     */
+    protected function presenceQuery($collection, $column, $value, $excludeId, $idColumn, array $extra)
+    {
         $query = $this->table($collection)->where($column, '=', $value);
 
         if (! is_null($excludeId) && $excludeId !== 'NULL') {
             $query->where($idColumn ?: 'id', '<>', $excludeId);
         }
 
-        return $this->addConditions($query, $extra)->count();
+        return $this->addConditions($query, $extra);
     }
 
     /**
