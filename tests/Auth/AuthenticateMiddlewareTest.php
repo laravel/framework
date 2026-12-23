@@ -16,11 +16,11 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class AuthenticateMiddlewareTest extends TestCase
+final class AuthenticateMiddlewareTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $auth;
+    private ?AuthManager $auth = null;
 
     protected function setUp(): void
     {
@@ -253,11 +253,10 @@ class AuthenticateMiddlewareTest extends TestCase
      * Call the authenticate middleware with the given guards.
      *
      * @param  string  ...$guards
-     * @return void
      *
      * @throws \Illuminate\Auth\AuthenticationException
      */
-    protected function authenticate(...$guards)
+    protected function authenticate(...$guards): void
     {
         $request = Request::create('/');
 

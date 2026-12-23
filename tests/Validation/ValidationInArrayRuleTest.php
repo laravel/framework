@@ -8,7 +8,7 @@ use Illuminate\Validation\Validator;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
-class ValidationInArrayRuleTest extends TestCase
+final class ValidationInArrayRuleTest extends TestCase
 {
     #[TestWith(['0e123456789', '0', false])]
     #[TestWith(['1e0', '1', false])]

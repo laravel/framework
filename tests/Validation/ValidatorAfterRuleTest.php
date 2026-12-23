@@ -7,7 +7,7 @@ use Illuminate\Translation\Translator;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidatorAfterRuleTest extends TestCase
+final class ValidatorAfterRuleTest extends TestCase
 {
     public function testAfterAcceptsArrayOfRules(): void
     {

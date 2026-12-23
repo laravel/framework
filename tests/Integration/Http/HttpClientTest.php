@@ -15,7 +15,7 @@ use RuntimeException;
 
 use function strlen;
 
-class HttpClientTest extends TestCase
+final class HttpClientTest extends TestCase
 {
     public function testGlobalMiddlewarePersistsBeforeWeDispatchEvent(): void
     {

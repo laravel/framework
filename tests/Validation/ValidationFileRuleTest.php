@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_object;
 
-class ValidationFileRuleTest extends TestCase
+final class ValidationFileRuleTest extends TestCase
 {
     public function testBasic(): void
     {

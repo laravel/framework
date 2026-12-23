@@ -20,12 +20,12 @@ use RuntimeException;
 use function count;
 use function in_array;
 
-class QueuePauseResumeTest extends TestCase
+final class QueuePauseResumeTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $manager;
-    protected $cache;
+    private $manager;
+    private Repository $cache;
 
     protected function setUp(): void
     {
@@ -247,6 +247,9 @@ class QueuePauseResumeTest extends TestCase
         {
             use ParsesQueue;
 
+            /**
+             * @var array<string, array<string, string>>
+             */
             private array $laravel = [
                 'config' => ['queue.default' => 'redis'],
             ];

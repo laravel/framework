@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeJsTest extends AbstractBladeTestCase
+final class BladeJsTest extends AbstractBladeTestCase
 {
     public function testStatementIsCompiledWithoutAnyOptions(): void
     {

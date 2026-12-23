@@ -12,7 +12,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class CacheFailoverStoreTest extends TestCase
+final class CacheFailoverStoreTest extends TestCase
 {
     use VerifiesDoubles;
 

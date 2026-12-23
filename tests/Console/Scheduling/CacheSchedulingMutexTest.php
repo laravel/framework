@@ -13,27 +13,15 @@ use Illuminate\Tests\Cache\Fixtures\ArrayFilesystem;
 use Illuminate\Tests\Console\Fixtures\FakeCacheFactory;
 use PHPUnit\Framework\TestCase;
 
-class CacheSchedulingMutexTest extends TestCase
+final class CacheSchedulingMutexTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Console\Scheduling\CacheSchedulingMutex
-     */
-    protected $cacheMutex;
+    private ?CacheSchedulingMutex $cacheMutex = null;
 
-    /**
-     * @var \Illuminate\Console\Scheduling\Event
-     */
-    protected $event;
+    private ?Event $event = null;
 
-    /**
-     * @var \Illuminate\Support\Carbon
-     */
-    protected $time;
+    private Carbon $time;
 
-    /**
-     * @var \Illuminate\Tests\Console\Fixtures\FakeCacheFactory
-     */
-    protected $cacheFactory;
+    private ?FakeCacheFactory $cacheFactory = null;
 
     protected function setUp(): void
     {

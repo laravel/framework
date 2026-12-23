@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Stringable;
 use Orchestra\Testbench\TestCase;
 
-class SendingMarkdownMailTest extends TestCase
+final class SendingMarkdownMailTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

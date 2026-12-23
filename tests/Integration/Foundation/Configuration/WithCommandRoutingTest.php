@@ -11,7 +11,7 @@ use ReflectionProperty;
 
 use function count;
 
-class WithCommandRoutingTest extends TestCase
+final class WithCommandRoutingTest extends TestCase
 {
     protected function resolveApplication()
     {

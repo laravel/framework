@@ -29,7 +29,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use function count;
 use function is_null;
 
-class QueueRetryCommandTest extends TestCase
+final class QueueRetryCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -743,6 +743,9 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch-1', 'batch-2']], $failer, ['database' => $queue]);
     }
 
+    /**
+     * @param  array<string, int>  $payload
+     */
     private function failedJob(
         string $id,
         string $connection,

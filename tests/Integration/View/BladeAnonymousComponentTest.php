@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\View;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 
-class BladeAnonymousComponentTest extends TestCase
+final class BladeAnonymousComponentTest extends TestCase
 {
     public function test_anonymous_components_with_custom_paths_can_be_rendered(): void
     {

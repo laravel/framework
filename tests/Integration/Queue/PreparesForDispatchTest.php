@@ -9,7 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 
-class PreparesForDispatchTest extends TestCase
+final class PreparesForDispatchTest extends TestCase
 {
     public function test_does_not_dispatch_when_prepare_returns_false(): void
     {

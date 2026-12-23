@@ -10,12 +10,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-class MailMessageTest extends TestCase
+final class MailMessageTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Mail\Message
-     */
-    protected $message;
+    private Message $message;
 
     protected function setUp(): void
     {

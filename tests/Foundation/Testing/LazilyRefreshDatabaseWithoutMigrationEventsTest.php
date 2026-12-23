@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 use function Orchestra\Testbench\package_path;
 
 #[WithoutMigrationEvents]
-class LazilyRefreshDatabaseWithoutMigrationEventsTest extends TestCase
+final class LazilyRefreshDatabaseWithoutMigrationEventsTest extends TestCase
 {
     use ApplicationTestingHooks;
     use InteractsWithConsole;
@@ -38,7 +38,7 @@ class LazilyRefreshDatabaseWithoutMigrationEventsTest extends TestCase
         RefreshDatabaseState::$migrated = false;
     }
 
-    protected function refreshApplication()
+    protected function refreshApplication(): void
     {
         $this->app = Testbench::create(
             basePath: package_path('vendor/orchestra/testbench-core/laravel'),

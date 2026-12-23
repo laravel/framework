@@ -21,12 +21,12 @@ use RuntimeException;
 
 use function sprintf;
 
-class HandleExceptionsTest extends TestCase
+final class HandleExceptionsTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $app;
-    protected $config;
+    private $app;
+    private ?Config $config = null;
 
     protected function setUp(): void
     {

@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class InterfaceMakeCommandTest extends TestCase
+final class InterfaceMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Gateway.php',

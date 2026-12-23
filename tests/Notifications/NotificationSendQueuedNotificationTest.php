@@ -16,7 +16,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
-class NotificationSendQueuedNotificationTest extends TestCase
+final class NotificationSendQueuedNotificationTest extends TestCase
 {
     use VerifiesDoubles;
 

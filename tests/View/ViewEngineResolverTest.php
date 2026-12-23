@@ -7,7 +7,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class ViewEngineResolverTest extends TestCase
+final class ViewEngineResolverTest extends TestCase
 {
     public function testResolversMayBeResolved(): void
     {

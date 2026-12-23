@@ -11,7 +11,7 @@ use Illuminate\Tests\Database\Fixtures\Enums\StringStatus;
 
 include_once __DIR__.'/../../Database/Fixtures/Enums/Enums.php';
 
-class QueryingWithEnumsTest extends DatabaseTestCase
+final class QueryingWithEnumsTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

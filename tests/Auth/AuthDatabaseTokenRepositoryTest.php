@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 use function strlen;
 
-class AuthDatabaseTokenRepositoryTest extends TestCase
+final class AuthDatabaseTokenRepositoryTest extends TestCase
 {
     public function testCreateInsertsNewRecordIntoTable(): void
     {

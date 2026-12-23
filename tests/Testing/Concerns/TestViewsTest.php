@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-class TestViewsTest extends TestCase
+final class TestViewsTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -197,7 +197,7 @@ class TestViewsTest extends TestCase
         $this->assertDirectoryDoesNotExist($path);
     }
 
-    protected function bootTestViewsUsingFilesystem($compiled, $token, Filesystem $files)
+    protected function bootTestViewsUsingFilesystem($compiled, $token, Filesystem $files): void
     {
         $container = Container::getInstance();
 
@@ -224,7 +224,7 @@ class TestViewsTest extends TestCase
         (new ReflectionMethod($instance, 'bootTestViews'))->invoke($instance);
     }
 
-    protected function withWarningsAsExceptions(callable $callback)
+    protected function withWarningsAsExceptions(callable $callback): void
     {
         $reporting = error_reporting();
 

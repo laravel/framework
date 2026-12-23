@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Tests\Cache\Fixtures\ArrayFilesystem;
 use PHPUnit\Framework\TestCase;
 
-class CacheStorageStoreTest extends TestCase
+final class CacheStorageStoreTest extends TestCase
 {
     public function testValuesCanBeStoredAndRetrieved(): void
     {

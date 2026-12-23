@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 use function in_array;
 
-class SupportConditionableTest extends TestCase
+final class SupportConditionableTest extends TestCase
 {
     public function testWhenConditionCallback(): void
     {

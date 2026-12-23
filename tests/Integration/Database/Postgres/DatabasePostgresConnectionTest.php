@@ -12,7 +12,7 @@ use RuntimeException;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_pgsql')]
-class DatabasePostgresConnectionTest extends PostgresTestCase
+final class DatabasePostgresConnectionTest extends PostgresTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

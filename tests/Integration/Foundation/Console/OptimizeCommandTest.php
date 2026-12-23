@@ -7,7 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Tests\Integration\Generators\TestCase;
 use Orchestra\Testbench\Concerns\InteractsWithPublishedFiles;
 
-class OptimizeCommandTest extends TestCase
+final class OptimizeCommandTest extends TestCase
 {
     use InteractsWithPublishedFiles;
 

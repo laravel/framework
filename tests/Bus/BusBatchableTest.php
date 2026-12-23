@@ -10,7 +10,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class BusBatchableTest extends TestCase
+final class BusBatchableTest extends TestCase
 {
     use VerifiesDoubles;
 

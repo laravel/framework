@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class HttpJsonResponseTest extends TestCase
+final class HttpJsonResponseTest extends TestCase
 {
     #[DataProvider('setAndRetrieveDataProvider')]
     public function testSetAndRetrieveData($data): void

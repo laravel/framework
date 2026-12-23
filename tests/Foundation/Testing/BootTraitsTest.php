@@ -62,7 +62,7 @@ class TestCaseWithBothTraits extends FoundationTestCase
     use TestTraitWithAttributes;
 }
 
-class BootTraitsTest extends TestCase
+final class BootTraitsTest extends TestCase
 {
     public function testSetUpAndTearDownTraits(): void
     {

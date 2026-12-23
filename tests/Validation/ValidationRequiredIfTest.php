@@ -10,7 +10,7 @@ use Illuminate\Validation\Validator;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class ValidationRequiredIfTest extends TestCase
+final class ValidationRequiredIfTest extends TestCase
 {
     public function testItClosureReturnsFormatsAStringVersionOfTheRule(): void
     {

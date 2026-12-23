@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class CacheRepositoryTest extends TestCase
+final class CacheRepositoryTest extends TestCase
 {
     use VerifiesDoubles;
 

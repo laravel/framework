@@ -6,7 +6,7 @@ use Illuminate\Support\Lottery;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class LotteryTest extends TestCase
+final class LotteryTest extends TestCase
 {
     public function testItCanWin(): void
     {

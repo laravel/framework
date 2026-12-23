@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class ThrottlesExceptionsTest extends TestCase
+final class ThrottlesExceptionsTest extends TestCase
 {
     public function testCircuitIsOpenedForJobErrors(): void
     {

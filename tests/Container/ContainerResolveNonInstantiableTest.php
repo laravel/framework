@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Container;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 
-class ContainerResolveNonInstantiableTest extends TestCase
+final class ContainerResolveNonInstantiableTest extends TestCase
 {
     public function testResolvingNonInstantiableWithDefaultRemovesWiths(): void
     {

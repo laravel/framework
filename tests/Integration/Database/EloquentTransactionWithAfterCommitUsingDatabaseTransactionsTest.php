@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Database;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Orchestra\Testbench\TestCase;
 
-class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest extends TestCase
+final class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest extends TestCase
 {
     use EloquentTransactionWithAfterCommitTests;
     use DatabaseTransactions;
@@ -15,7 +15,7 @@ class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest extends Te
      *
      * @var string
      */
-    protected $driver;
+    private $driver;
 
     protected function setUp(): void
     {
@@ -32,7 +32,7 @@ class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest extends Te
         }
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $connection = $app->make('config')->get('database.default');
 

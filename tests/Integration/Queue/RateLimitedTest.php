@@ -19,7 +19,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use Orchestra\Testbench\TestCase;
 
-class RateLimitedTest extends TestCase
+final class RateLimitedTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -224,7 +224,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobWasReleasedAfter(RateLimitedSerializedPropertyTestJob::class, 60);
     }
 
-    protected function assertJobRanSuccessfully($class)
+    protected function assertJobRanSuccessfully($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -240,7 +240,7 @@ class RateLimitedTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobWasReleased($class)
+    protected function assertJobWasReleased($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -256,7 +256,7 @@ class RateLimitedTest extends TestCase
         $this->assertFalse($class::$handled);
     }
 
-    protected function assertJobWasReleasedAfter($class, $releaseAfter)
+    protected function assertJobWasReleasedAfter($class, $releaseAfter): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -273,7 +273,7 @@ class RateLimitedTest extends TestCase
         $this->assertFalse($class::$handled);
     }
 
-    protected function assertJobWasSkipped($class)
+    protected function assertJobWasSkipped($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -389,6 +389,9 @@ class RateLimitedTestJob
         static::$handled = true;
     }
 
+    /**
+     * @return RateLimited[]
+     */
     public function middleware(): array
     {
         return [new RateLimited('test')];
@@ -470,6 +473,9 @@ class RateLimitedTestJobUsingBackedEnum
         static::$handled = true;
     }
 
+    /**
+     * @return RateLimited[]
+     */
     public function middleware(): array
     {
         return [new RateLimited(BackedEnumNamedRateLimited::FOO)];
@@ -487,6 +493,9 @@ class RateLimitedTestJobUsingUnitEnum
         static::$handled = true;
     }
 
+    /**
+     * @return RateLimited[]
+     */
     public function middleware(): array
     {
         return [new RateLimited(UnitEnumNamedRateLimited::LARAVEL)];

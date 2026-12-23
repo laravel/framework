@@ -12,7 +12,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class NotificationDatabaseChannelTest extends TestCase
+final class NotificationDatabaseChannelTest extends TestCase
 {
     use VerifiesDoubles;
 

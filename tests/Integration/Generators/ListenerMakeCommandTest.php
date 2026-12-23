@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 use Illuminate\Auth\Events\Login;
 
-class ListenerMakeCommandTest extends TestCase
+final class ListenerMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Listeners/FooListener.php',

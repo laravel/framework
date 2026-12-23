@@ -13,7 +13,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 #[WithMigration]
 #[WithMigration('cache')]
 #[WithMigration('queue')]
-class UniqueUntilProcessingJobTest extends QueueTestCase
+final class UniqueUntilProcessingJobTest extends QueueTestCase
 {
     protected function defineEnvironment($app): void
     {

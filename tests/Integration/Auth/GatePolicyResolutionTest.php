@@ -13,7 +13,7 @@ use Illuminate\Tests\Integration\Auth\Fixtures\Policies\AuthenticationTestUserPo
 use Illuminate\Tests\Integration\Auth\Fixtures\Policies\Nested\TopTestUserPolicy;
 use Orchestra\Testbench\TestCase;
 
-class GatePolicyResolutionTest extends TestCase
+final class GatePolicyResolutionTest extends TestCase
 {
     public function testGateEvaluationEventIsFired(): void
     {
@@ -37,7 +37,7 @@ class GatePolicyResolutionTest extends TestCase
         );
 
         $this->assertNull(
-            Gate::getPolicyFor(static::class)
+            Gate::getPolicyFor(self::class)
         );
     }
 

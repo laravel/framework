@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\TestCase;
 
-class SupportFacadesHttpTest extends TestCase
+final class SupportFacadesHttpTest extends TestCase
 {
-    protected $app;
+    private Container $app;
 
     protected function setUp(): void
     {

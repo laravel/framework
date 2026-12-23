@@ -17,7 +17,7 @@ use Symfony\Component\Mercure\ProtocolVersion;
 // presence changes how a "url"-less Mercure connection resolves.
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MercureFrankenPhpHubTest extends TestCase
+final class MercureFrankenPhpHubTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -193,6 +193,9 @@ class MercureFrankenPhpHubTest extends TestCase
         ], json_decode($GLOBALS['mercure_published'][0]['data'], true));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function decodeJwtClaims(string $jwt): array
     {
         $payload = explode('.', $jwt)[1];

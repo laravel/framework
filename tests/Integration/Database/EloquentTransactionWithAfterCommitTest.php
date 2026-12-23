@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Database;
 
-class EloquentTransactionWithAfterCommitTest extends DatabaseTestCase
+final class EloquentTransactionWithAfterCommitTest extends DatabaseTestCase
 {
     use EloquentTransactionWithAfterCommitTests;
 }

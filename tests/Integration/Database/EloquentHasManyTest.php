@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-class EloquentHasManyTest extends DatabaseTestCase
+final class EloquentHasManyTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 use function in_array;
 
-class ValidationRulesTest extends TestCase
+final class ValidationRulesTest extends TestCase
 {
     protected function setUp(): void
     {

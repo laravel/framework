@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Database\Query\Expression;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
+final class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
 {
     protected function setUp(): void
     {

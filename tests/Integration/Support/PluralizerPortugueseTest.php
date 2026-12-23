@@ -6,7 +6,7 @@ use Illuminate\Support\Pluralizer;
 use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 
-class PluralizerPortugueseTest extends TestCase
+final class PluralizerPortugueseTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -6,7 +6,7 @@ use Illuminate\Broadcasting\Mercure\CachingTokenProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mercure\Jwt\TokenProviderInterface;
 
-class CachingTokenProviderTest extends TestCase
+final class CachingTokenProviderTest extends TestCase
 {
     public function testItMintsOnceWhileTheTokenIsFresh(): void
     {

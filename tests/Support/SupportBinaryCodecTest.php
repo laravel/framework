@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\Uid\Ulid;
 
-class SupportBinaryCodecTest extends TestCase
+final class SupportBinaryCodecTest extends TestCase
 {
     protected function tearDown(): void
     {

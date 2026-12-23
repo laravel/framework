@@ -7,7 +7,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 use RuntimeException;
 
 #[RequiresDatabase('sqlite')]
-class EscapeTest extends DatabaseTestCase
+final class EscapeTest extends DatabaseTestCase
 {
     protected function defineEnvironment($app): void
     {

@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 
-class QueueDelayTest extends TestCase
+final class QueueDelayTest extends TestCase
 {
     public function test_queue_delay(): void
     {

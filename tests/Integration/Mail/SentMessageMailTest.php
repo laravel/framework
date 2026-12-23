@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Notifications\Fixtures\SentMessageMailNotification;
 use Orchestra\Testbench\TestCase;
 
-class SentMessageMailTest extends TestCase
+final class SentMessageMailTest extends TestCase
 {
     use LazilyRefreshDatabase;
 

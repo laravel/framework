@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 
-class SendingQueuedMailTest extends TestCase
+final class SendingQueuedMailTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {
@@ -78,6 +78,9 @@ class SendingQueuedMailTestMail extends Mailable
         return $this->view('view');
     }
 
+    /**
+     * @return RateLimited[]
+     */
     public function middleware(): array
     {
         return [new RateLimited('limiter')];

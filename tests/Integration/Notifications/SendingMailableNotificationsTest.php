@@ -14,7 +14,7 @@ use Orchestra\Testbench\TestCase;
 
 use function is_null;
 
-class SendingMailableNotificationsTest extends TestCase
+final class SendingMailableNotificationsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -108,6 +108,9 @@ class MarkdownNotification extends Notification
     ) {
     }
 
+    /**
+     * @return array<int, string>
+     */
     public function via($notifiable): array
     {
         return ['mail'];

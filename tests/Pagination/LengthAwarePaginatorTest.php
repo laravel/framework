@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Pagination;
 use Illuminate\Pagination\LengthAwarePaginator;
 use PHPUnit\Framework\TestCase;
 
-class LengthAwarePaginatorTest extends TestCase
+final class LengthAwarePaginatorTest extends TestCase
 {
     /**
      * @var \Illuminate\Pagination\LengthAwarePaginator

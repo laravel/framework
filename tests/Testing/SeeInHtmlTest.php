@@ -6,7 +6,7 @@ use Illuminate\Testing\Constraints\SeeInHtml;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SeeInHtmlTest extends TestCase
+final class SeeInHtmlTest extends TestCase
 {
     public function testCollapsesUnicodeWhitespaceFromHtmlEntities(): void
     {

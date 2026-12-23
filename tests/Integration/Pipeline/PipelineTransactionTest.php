@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Pipeline;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class PipelineTransactionTest extends TestCase
+final class PipelineTransactionTest extends TestCase
 {
     public function testPipelineTransaction(): void
     {

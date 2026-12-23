@@ -7,7 +7,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 
-class SchedulePauseCommandTest extends TestCase
+final class SchedulePauseCommandTest extends TestCase
 {
     public function testDispatchesEvent(): void
     {

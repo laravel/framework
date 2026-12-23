@@ -10,7 +10,7 @@ use Illuminate\Database\SQLiteConnection;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSoftDeletingScopeTest extends TestCase
+final class DatabaseSoftDeletingScopeTest extends TestCase
 {
     public function testApplyingScopeToABuilder(): void
     {

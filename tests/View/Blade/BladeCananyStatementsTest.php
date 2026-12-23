@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeCananyStatementsTest extends AbstractBladeTestCase
+final class BladeCananyStatementsTest extends AbstractBladeTestCase
 {
     public function testCananyStatementsAreCompiled(): void
     {

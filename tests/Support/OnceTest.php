@@ -8,7 +8,7 @@ use stdClass;
 
 use function count;
 
-class OnceTest extends TestCase
+final class OnceTest extends TestCase
 {
     protected function tearDown(): void
     {
@@ -130,7 +130,7 @@ class OnceTest extends TestCase
             }
         };
 
-        $names = array_map(fn ($i): string => "user {$i}", range(1, 10));
+        $names = array_map(fn (int $i): string => "user {$i}", range(1, 10));
 
         $results = [];
 

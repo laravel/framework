@@ -345,7 +345,7 @@ class Queue implements QueueContract, ClearableQueue
                     'receiptHandle' => $receiptHandle,
                     'status' => $status,
                     'delay' => $delay,
-                ], fn ($value): bool => $value !== null));
+                ], fn (string|int|null $value): bool => $value !== null));
         } catch (ConnectionException $e) {
             throw new AgentUnreachableException(
                 'The Laravel Cloud agent runtime socket is unreachable.', previous: $e

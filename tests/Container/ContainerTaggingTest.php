@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Container;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 
-class ContainerTaggingTest extends TestCase
+final class ContainerTaggingTest extends TestCase
 {
     public function testContainerTags(): void
     {

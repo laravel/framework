@@ -9,9 +9,9 @@ use Illuminate\Validation\Rules\ProhibitedUnless;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationProhibitedUnlessRuleTest extends TestCase
+final class ValidationProhibitedUnlessRuleTest extends TestCase
 {
-    protected Translator $translator;
+    private Translator $translator;
 
     protected function setUp(): void
     {

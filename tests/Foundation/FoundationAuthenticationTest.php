@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_null;
 
-class FoundationAuthenticationTest extends TestCase
+final class FoundationAuthenticationTest extends TestCase
 {
     use InteractsWithAuthentication;
     use VerifiesDoubles;
@@ -28,9 +28,9 @@ class FoundationAuthenticationTest extends TestCase
     protected $app;
 
     /**
-     * @var array
+     * @var array<string, string>
      */
-    protected $credentials = [
+    private array $credentials = [
         'email' => 'someone@laravel.com',
         'password' => 'secret_password',
     ];
@@ -139,7 +139,7 @@ class FoundationAuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    protected function setupProvider(array $credentials)
+    protected function setupProvider(array $credentials): void
     {
         $user = new GenericUser([]);
 

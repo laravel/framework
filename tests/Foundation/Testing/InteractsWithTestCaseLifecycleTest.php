@@ -12,7 +12,7 @@ use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class InteractsWithTestCaseLifecycleTest extends TestCase
+final class InteractsWithTestCaseLifecycleTest extends TestCase
 {
     public function testDatabaseConnectionsAreDisconnectedWhenTheTestEnvironmentIsTornDown(): void
     {

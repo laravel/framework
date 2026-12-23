@@ -15,7 +15,7 @@ use stdClass;
 
 use function gettype;
 
-class ValidationProhibitedIfTest extends TestCase
+final class ValidationProhibitedIfTest extends TestCase
 {
     public function testItReturnsStringVersionOfRuleWhenCast(): void
     {

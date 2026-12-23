@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeSectionTest extends AbstractBladeTestCase
+final class BladeSectionTest extends AbstractBladeTestCase
 {
     public function testSectionStartsAreCompiled(): void
     {

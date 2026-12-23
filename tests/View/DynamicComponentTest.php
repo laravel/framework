@@ -7,7 +7,7 @@ use Illuminate\View\DynamicComponent;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-class DynamicComponentTest extends TestCase
+final class DynamicComponentTest extends TestCase
 {
     public function testCompileSlotsExcludesDefaultSlot(): void
     {

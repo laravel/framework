@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/DatabaseEloquentIntegrationTest.php';
 
-class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
+final class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
 {
     /**
      * Bootstrap Eloquent.

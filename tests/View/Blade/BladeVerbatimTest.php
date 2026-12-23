@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeVerbatimTest extends AbstractBladeTestCase
+final class BladeVerbatimTest extends AbstractBladeTestCase
 {
     public function testVerbatimBlocksAreCompiled(): void
     {

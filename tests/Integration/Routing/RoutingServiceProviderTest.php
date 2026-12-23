@@ -6,7 +6,7 @@ use Orchestra\Testbench\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-class RoutingServiceProviderTest extends TestCase
+final class RoutingServiceProviderTest extends TestCase
 {
     public function testResolvingPsrRequest(): void
     {

@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Foundation\Testing;
 use Illuminate\Foundation\Testing\DatabaseTransactionsManager;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseTransactionsManagerTest extends TestCase
+final class DatabaseTransactionsManagerTest extends TestCase
 {
     public function testItExecutesCallbacksImmediatelyIfThereIsOnlyOneTransaction(): void
     {

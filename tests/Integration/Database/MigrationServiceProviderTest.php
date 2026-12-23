@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Database;
 
 use Illuminate\Database\Migrations\Migrator;
 
-class MigrationServiceProviderTest extends DatabaseTestCase
+final class MigrationServiceProviderTest extends DatabaseTestCase
 {
     public function testContainerCanBuildMigrator(): void
     {

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Stringable;
 
-class DatabaseCustomCastsTest extends DatabaseTestCase
+final class DatabaseCustomCastsTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

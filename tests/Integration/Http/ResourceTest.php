@@ -51,7 +51,7 @@ use Illuminate\Tests\Integration\Http\Fixtures\Subscription;
 use LogicException;
 use Orchestra\Testbench\TestCase;
 
-class ResourceTest extends TestCase
+final class ResourceTest extends TestCase
 {
     public function testResourceMayBeConvetedToArray(): void
     {
@@ -2068,6 +2068,9 @@ class ResourceTest extends TestCase
         ], $content);
     }
 
+    /**
+     * @param  array<int|string, MissingValue|int|string>  $data
+     */
     private function assertJsonResourceResponse(array $data, array $expectedJson): void
     {
         Route::get('/', function () use ($data): JsonResource {

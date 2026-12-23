@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class InsertOrIgnoreReturningTest extends MariaDbTestCase
+final class InsertOrIgnoreReturningTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

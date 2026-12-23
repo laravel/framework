@@ -22,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 use function sprintf;
 
-class FoundationHelpersTest extends TestCase
+final class FoundationHelpersTest extends TestCase
 {
     protected function setUp(): void
     {

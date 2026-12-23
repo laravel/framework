@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 use function array_slice;
 
-class TranslationFileLoaderTest extends TestCase
+final class TranslationFileLoaderTest extends TestCase
 {
     use VerifiesDoubles;
 

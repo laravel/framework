@@ -13,7 +13,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use function Laravel\Prompts\multiselect;
 use function Laravel\Prompts\select;
 
-class ConfiguresPromptsTest extends TestCase
+final class ConfiguresPromptsTest extends TestCase
 {
     #[DataProvider('selectDataProvider')]
     public function testSelectFallback($prompt, string $answer, string|int $expectedReturn): void

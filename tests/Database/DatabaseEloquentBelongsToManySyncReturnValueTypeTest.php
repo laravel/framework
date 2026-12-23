@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 use function gettype;
 
-class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
+final class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
 {
     protected function setUp(): void
     {

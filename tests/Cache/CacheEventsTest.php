@@ -26,7 +26,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class CacheEventsTest extends TestCase
+final class CacheEventsTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -307,9 +307,9 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    protected $dispatchedEvents = [];
+    private array $dispatchedEvents = [];
 
-    protected function assertEventDispatched($eventClass, $properties = [])
+    protected function assertEventDispatched($eventClass, $properties = []): void
     {
         $event = array_shift($this->dispatchedEvents);
 

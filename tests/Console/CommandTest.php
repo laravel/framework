@@ -25,7 +25,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class CommandTest extends TestCase
+final class CommandTest extends TestCase
 {
     use CreatesAnsweredOutputStyles;
     use VerifiesDoubles;
@@ -207,7 +207,7 @@ class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function parentIsHidden()
+            public function parentIsHidden(): bool
             {
                 return parent::isHidden();
             }
@@ -228,7 +228,7 @@ class CommandTest extends TestCase
         {
             protected $hidden = true;
 
-            public function parentIsHidden()
+            public function parentIsHidden(): bool
             {
                 return parent::isHidden();
             }

@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Cookie;
 
-class HttpRedirectResponseTest extends TestCase
+final class HttpRedirectResponseTest extends TestCase
 {
     use VerifiesDoubles;
 

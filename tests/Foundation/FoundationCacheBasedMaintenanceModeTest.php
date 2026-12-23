@@ -9,7 +9,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class FoundationCacheBasedMaintenanceModeTest extends TestCase
+final class FoundationCacheBasedMaintenanceModeTest extends TestCase
 {
     use VerifiesDoubles;
 

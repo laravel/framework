@@ -13,28 +13,28 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class QueueSqsJobTest extends TestCase
+final class QueueSqsJobTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $key;
-    protected $secret;
-    protected $service;
-    protected $region;
-    protected $account;
-    protected $queueName;
-    protected $baseUrl;
-    protected $releaseDelay;
-    protected $queueUrl;
-    protected $mockedSqsClient;
-    protected $handler;
-    protected $mockedContainer;
-    protected $mockedJob;
-    protected $mockedData;
-    protected $mockedPayload;
-    protected $mockedMessageId;
-    protected $mockedReceiptHandle;
-    protected $mockedJobData;
+    private string $key;
+    private string $secret;
+    private string $service;
+    private string $region;
+    private string $account;
+    private string $queueName;
+    private string $baseUrl;
+    private int $releaseDelay;
+    private ?string $queueUrl = null;
+    private ?SqsClient $mockedSqsClient = null;
+    private ?MockHandler $handler = null;
+    private $mockedContainer;
+    private ?string $mockedJob = null;
+    private ?array $mockedData = null;
+    private string|bool|null $mockedPayload = null;
+    private ?string $mockedMessageId = null;
+    private ?string $mockedReceiptHandle = null;
+    private ?array $mockedJobData = null;
 
     protected function setUp(): void
     {

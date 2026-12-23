@@ -8,7 +8,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Input\InputOption;
 
-class PromptsForMissingInputTest extends TestCase
+final class PromptsForMissingInputTest extends TestCase
 {
     public function testDidReceiveOptionsReturnsFalseWhenAllOptionsMatchTheirDefaults(): void
     {

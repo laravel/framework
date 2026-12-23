@@ -20,7 +20,7 @@ use ReflectionProperty;
 
 use function is_float;
 
-class ScheduleRunCommandTest extends TestCase
+final class ScheduleRunCommandTest extends TestCase
 {
     /**
      * @throws BindingResolutionException

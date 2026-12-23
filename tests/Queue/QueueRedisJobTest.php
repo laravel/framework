@@ -9,7 +9,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class QueueRedisJobTest extends TestCase
+final class QueueRedisJobTest extends TestCase
 {
     use VerifiesDoubles;
 

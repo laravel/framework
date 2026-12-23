@@ -12,29 +12,23 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
-class CacheCommandMutexTest extends TestCase
+final class CacheCommandMutexTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Console\CacheCommandMutex
-     */
-    protected $mutex;
+    private ?CacheCommandMutex $mutex = null;
 
-    /**
-     * @var \Illuminate\Console\Command
-     */
-    protected $command;
+    private ?Command $command = null;
 
     /**
      * @var \Illuminate\Contracts\Cache\Factory
      */
-    protected $cacheFactory;
+    private $cacheFactory;
 
     /**
      * @var \Illuminate\Contracts\Cache\Repository
      */
-    protected $cacheRepository;
+    private $cacheRepository;
 
     protected function setUp(): void
     {

@@ -30,7 +30,7 @@ use function sprintf;
 use function strlen;
 
 #[RequiresPhpExtension('imagick')]
-class ImagickDriverTest extends TestCase
+final class ImagickDriverTest extends TestCase
 {
     public function test_processes_cover(): void
     {

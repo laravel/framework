@@ -11,7 +11,7 @@ use PDO;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
-class DatabaseSqliteSchemaStateTest extends TestCase
+final class DatabaseSqliteSchemaStateTest extends TestCase
 {
     use VerifiesDoubles;
 

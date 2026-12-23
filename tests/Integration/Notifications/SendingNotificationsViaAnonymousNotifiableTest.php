@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Support\Testing\Fakes\NotificationFake;
 use Orchestra\Testbench\TestCase;
 
-class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
+final class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
 {
     public function testMailIsSent(): void
     {

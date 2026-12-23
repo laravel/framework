@@ -18,7 +18,7 @@ use RedisException;
 
 use function count;
 
-class CacheRedisTaggedCacheReadTest extends TestCase
+final class CacheRedisTaggedCacheReadTest extends TestCase
 {
     public function testManyReadsTaggedHitsAndMissesInOnePipeline(): void
     {

@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class CacheSessionStoreTest extends TestCase
+final class CacheSessionStoreTest extends TestCase
 {
     public function testItemsCanBeSetAndRetrieved(): void
     {

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
 
-class EloquentPrunableTest extends DatabaseTestCase
+final class EloquentPrunableTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

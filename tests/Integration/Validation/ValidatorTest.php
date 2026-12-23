@@ -14,7 +14,7 @@ use Illuminate\Validation\Validator;
 
 use function sprintf;
 
-class ValidatorTest extends DatabaseTestCase
+final class ValidatorTest extends DatabaseTestCase
 {
     protected function setUp(): void
     {

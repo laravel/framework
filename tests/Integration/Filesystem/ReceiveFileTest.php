@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 
 #[WithConfig('filesystems.disks.local.serve', true)]
-class ReceiveFileTest extends TestCase
+final class ReceiveFileTest extends TestCase
 {
     protected function setUp(): void
     {

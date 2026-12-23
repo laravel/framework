@@ -8,7 +8,7 @@ use Laravel\SerializableClosure\SerializableClosure;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 
-class RouteSignatureParametersTest extends TestCase
+final class RouteSignatureParametersTest extends TestCase
 {
     public function test_it_can_extract_the_route_action_signature_parameters(): void
     {

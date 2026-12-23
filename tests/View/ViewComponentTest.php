@@ -8,7 +8,7 @@ use Illuminate\View\ComponentSlot;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-class ViewComponentTest extends TestCase
+final class ViewComponentTest extends TestCase
 {
     public function testDataExposure(): void
     {

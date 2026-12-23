@@ -8,7 +8,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class CacheRedisStoreTest extends TestCase
+final class CacheRedisStoreTest extends TestCase
 {
     use VerifiesDoubles;
 

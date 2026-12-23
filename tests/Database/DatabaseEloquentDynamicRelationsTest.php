@@ -10,7 +10,7 @@ use Illuminate\Database\Query\Builder as Query;
 use Illuminate\Tests\Database\DynamicRelationModel2 as Related;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentDynamicRelationsTest extends TestCase
+final class DatabaseEloquentDynamicRelationsTest extends TestCase
 {
     public function testBasicDynamicRelations(): void
     {

@@ -16,7 +16,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
-class DatabaseConnectionsTest extends DatabaseTestCase
+final class DatabaseConnectionsTest extends DatabaseTestCase
 {
     public function testBuildDatabaseConnection(): void
     {

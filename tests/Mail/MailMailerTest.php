@@ -20,7 +20,7 @@ use Symfony\Component\Mime\Address;
 
 use function count;
 
-class MailMailerTest extends TestCase
+final class MailMailerTest extends TestCase
 {
     use VerifiesDoubles;
 

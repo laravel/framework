@@ -6,7 +6,7 @@ use BadMethodCallException;
 use Illuminate\Support\Traits\Macroable;
 use PHPUnit\Framework\TestCase;
 
-class SupportMacroableTest extends TestCase
+final class SupportMacroableTest extends TestCase
 {
     private ?EmptyMacroable $macroable = null;
 

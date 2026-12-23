@@ -26,7 +26,7 @@ use function array_slice;
 use function is_array;
 
 #[RequiresPhpExtension('redis')]
-class RedisStoreTest extends TestCase
+final class RedisStoreTest extends TestCase
 {
     use InteractsWithRedis;
     use VerifiesDoubles;

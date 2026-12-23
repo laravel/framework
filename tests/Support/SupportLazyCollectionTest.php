@@ -11,7 +11,7 @@ use Illuminate\Support\Sleep;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class SupportLazyCollectionTest extends TestCase
+final class SupportLazyCollectionTest extends TestCase
 {
     protected function tearDown(): void
     {

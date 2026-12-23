@@ -15,7 +15,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
 
 #[WithMigration('cache')]
-class RepositoryTest extends TestCase
+final class RepositoryTest extends TestCase
 {
     use LazilyRefreshDatabase;
 

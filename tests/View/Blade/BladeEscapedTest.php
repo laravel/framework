@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeEscapedTest extends AbstractBladeTestCase
+final class BladeEscapedTest extends AbstractBladeTestCase
 {
     public function testEscapedWithAtDirectivesAreCompiled(): void
     {

@@ -17,7 +17,7 @@ use PDOException;
 use PHPUnit\Framework\Attributes\TestWith;
 
 #[WithMigration('cache')]
-class DatabaseLockTest extends DatabaseTestCase
+final class DatabaseLockTest extends DatabaseTestCase
 {
     use VerifiesDoubles;
 

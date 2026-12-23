@@ -7,17 +7,11 @@ use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class RepositoryTest extends TestCase
+final class RepositoryTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Config\Repository
-     */
-    protected $repository;
+    private ?Repository $repository = null;
 
-    /**
-     * @var array
-     */
-    protected $config;
+    private ?array $config = null;
 
     protected function setUp(): void
     {

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Facade;
 use Orchestra\Testbench\TestCase;
 use ReflectionClass;
 
-class FacadesTest extends TestCase
+final class FacadesTest extends TestCase
 {
     protected function tearDown(): void
     {

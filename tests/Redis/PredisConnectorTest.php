@@ -14,7 +14,7 @@ use Predis\Retry\Strategy\EqualBackoff;
 use Predis\Retry\Strategy\ExponentialBackoff;
 use Predis\Retry\Strategy\NoBackoff;
 
-class PredisConnectorTest extends TestCase
+final class PredisConnectorTest extends TestCase
 {
     public function testFormatHostLeavesConfigUnchangedWhenHostIsMissing(): void
     {
@@ -329,7 +329,11 @@ class PredisConnectorTest extends TestCase
 
     public static function pipelineAndTransactionMethods(): array
     {
-        return [['pipeline'], ['transaction'], ['Pipeline']];
+        return [
+            ['pipeline'],
+            ['transaction'],
+            ['Pipeline'],
+        ];
     }
 
     public function testConnectPassesCommandRetriesToTheConnection(): void
@@ -376,7 +380,7 @@ class FailingPredisClient
     ) {
     }
 
-    public function __call($method, $parameters)
+    public function __call(string $method, array $parameters)
     {
         $this->calls[] = [$method, $parameters];
 

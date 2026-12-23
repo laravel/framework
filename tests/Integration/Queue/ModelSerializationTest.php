@@ -22,7 +22,7 @@ use Schema;
 
 use function is_array;
 
-class ModelSerializationTest extends TestCase
+final class ModelSerializationTest extends TestCase
 {
     use RefreshDatabase;
 

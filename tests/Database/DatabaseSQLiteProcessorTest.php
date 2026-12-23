@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Query\Processors\SQLiteProcessor;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSQLiteProcessorTest extends TestCase
+final class DatabaseSQLiteProcessorTest extends TestCase
 {
     public function testProcessColumns(): void
     {

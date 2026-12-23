@@ -25,11 +25,11 @@ use Orchestra\Testbench\TestCase;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-class SendingMailNotificationsTest extends TestCase
+final class SendingMailNotificationsTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.default', 'array');
         $app['config']->set('mail.mailers.array', ['transport' => 'array']);

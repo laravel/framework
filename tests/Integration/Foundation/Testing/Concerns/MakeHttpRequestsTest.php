@@ -8,7 +8,7 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 
 #[WithConfig('app.key', 'base64:IUHRqAQ99pZ0A1MPjbuv1D6ff3jxv0GIvS2qIW4JNU4=')]
-class MakeHttpRequestsTest extends TestCase
+final class MakeHttpRequestsTest extends TestCase
 {
     /** {@inheritDoc} */
     protected function defineWebRoutes($router): void

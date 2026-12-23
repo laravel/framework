@@ -18,7 +18,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 
 #[WithMigration]
 #[WithMigration('queue')]
-class JobEncryptionTest extends DatabaseTestCase
+final class JobEncryptionTest extends DatabaseTestCase
 {
     use DatabaseMigrations;
 

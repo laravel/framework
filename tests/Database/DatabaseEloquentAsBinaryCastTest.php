@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\Uid\Ulid;
 
-class DatabaseEloquentAsBinaryCastTest extends TestCase
+final class DatabaseEloquentAsBinaryCastTest extends TestCase
 {
     protected function tearDown(): void
     {

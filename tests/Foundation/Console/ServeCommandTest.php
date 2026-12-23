@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 
-class ServeCommandTest extends TestCase
+final class ServeCommandTest extends TestCase
 {
     #[DataProvider('hostAndPortProvider')]
     public function testHostAndPortParsing(string $host, string $expectedHost, ?string $expectedPort): void

@@ -351,7 +351,7 @@ class CronExpressionTimezoneConverter
     protected static function shiftWrapped(array $values, int $offset, int $mod, int $min = 0)
     {
         $shifted = array_values(array_unique(array_map(
-            fn ($value) => (($value + $offset - $min) % $mod + $mod) % $mod + $min, $values
+            fn (int $value) => (($value + $offset - $min) % $mod + $mod) % $mod + $min, $values
         )));
 
         sort($shifted);

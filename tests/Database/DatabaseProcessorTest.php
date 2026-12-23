@@ -10,7 +10,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseProcessorTest extends TestCase
+final class DatabaseProcessorTest extends TestCase
 {
     use VerifiesDoubles;
 

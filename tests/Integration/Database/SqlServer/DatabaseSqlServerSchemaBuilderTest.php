@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 use function count;
 
-class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
+final class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

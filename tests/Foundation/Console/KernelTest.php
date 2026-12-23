@@ -16,7 +16,7 @@ use ReflectionProperty;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\StringInput;
 
-class KernelTest extends TestCase
+final class KernelTest extends TestCase
 {
     protected function tearDown(): void
     {
@@ -215,7 +215,7 @@ class KernelTest extends TestCase
         (new ReflectionMethod($kernel, 'discoverCommands'))->invoke($kernel);
     }
 
-    protected function getArtisan(Kernel $kernel)
+    protected function getArtisan(Kernel $kernel): mixed
     {
         $method = (new ReflectionClass($kernel))->getMethod('getArtisan');
 

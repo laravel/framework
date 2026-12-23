@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-class BroadcasterTest extends TestCase
+final class BroadcasterTest extends TestCase
 {
     use VerifiesDoubles;
 

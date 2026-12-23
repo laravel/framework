@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class FactoryMakeCommandTest extends TestCase
+final class FactoryMakeCommandTest extends TestCase
 {
     protected $files = [
         'database/factories/FooFactory.php',

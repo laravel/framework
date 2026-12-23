@@ -15,24 +15,15 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class CacheEventMutexTest extends TestCase
+final class CacheEventMutexTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Console\Scheduling\CacheEventMutex
-     */
-    protected $cacheMutex;
+    private ?CacheEventMutex $cacheMutex = null;
 
-    /**
-     * @var \Illuminate\Console\Scheduling\Event
-     */
-    protected $event;
+    private ?Event $event = null;
 
-    /**
-     * @var \Illuminate\Tests\Console\Fixtures\FakeCacheFactory
-     */
-    protected $cacheFactory;
+    private ?FakeCacheFactory $cacheFactory = null;
 
     protected function setUp(): void
     {

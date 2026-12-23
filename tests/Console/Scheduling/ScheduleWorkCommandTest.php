@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Process\Process;
 
-class ScheduleWorkCommandTest extends TestCase
+final class ScheduleWorkCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -25,7 +25,7 @@ class ScheduleWorkCommandTest extends TestCase
      *
      * @var (callable(): bool)|null
      */
-    protected $originalAvailabilityResolver;
+    private $originalAvailabilityResolver;
 
     protected function setUp(): void
     {

@@ -9,9 +9,9 @@ use Orchestra\Testbench\TestCase;
 
 use function strlen;
 
-class EnvironmentEncryptCommandTest extends TestCase
+final class EnvironmentEncryptCommandTest extends TestCase
 {
-    protected $filesystem;
+    private ArrayFilesystem $filesystem;
 
     protected function setUp(): void
     {

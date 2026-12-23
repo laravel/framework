@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Mail;
 use Illuminate\Mail\Mailable;
 use PHPUnit\Framework\TestCase;
 
-class MailMailableDataTest extends TestCase
+final class MailMailableDataTest extends TestCase
 {
     public function testMailableDataIsNotLost(): void
     {

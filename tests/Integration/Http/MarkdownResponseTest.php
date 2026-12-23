@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class MarkdownResponseTest extends TestCase
+final class MarkdownResponseTest extends TestCase
 {
     public function testMarkdownResponse(): void
     {

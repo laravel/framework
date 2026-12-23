@@ -19,7 +19,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentMorphToTest extends TestCase
+final class DatabaseEloquentMorphToTest extends TestCase
 {
     use RestoresConnectionResolver;
     use VerifiesDoubles;
@@ -29,9 +29,9 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->useInMemoryConnection();
     }
 
-    protected $builder;
+    private $builder;
 
-    protected $related;
+    private $related;
 
     public function testLookupDictionaryIsProperlyConstructedForEnums()
     {

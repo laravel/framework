@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class DatabaseEloquentMySqlIntegrationTest extends MySqlTestCase
+final class DatabaseEloquentMySqlIntegrationTest extends MySqlTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

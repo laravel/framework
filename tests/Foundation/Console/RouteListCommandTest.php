@@ -8,9 +8,9 @@ use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Routing\Router;
 use PHPUnit\Framework\TestCase;
 
-class RouteListCommandTest extends TestCase
+final class RouteListCommandTest extends TestCase
 {
-    protected Application $app;
+    private Application $app;
 
     protected function setUp(): void
     {
@@ -305,8 +305,8 @@ class RouteListCommandTest extends TestCase
 
         RouteListCommand::resolveTerminalWidthUsing(null);
 
-        $asciiLine = array_values(array_filter($lines, fn ($line): bool => str_contains($line, 'contact.en')))[0];
-        $multibyteLine = array_values(array_filter($lines, fn ($line): bool => str_contains($line, 'contact.ja')))[0];
+        $asciiLine = array_values(array_filter($lines, fn (string $line): bool => str_contains($line, 'contact.en')))[0];
+        $multibyteLine = array_values(array_filter($lines, fn (string $line): bool => str_contains($line, 'contact.ja')))[0];
 
         $this->assertSame(mb_strwidth($asciiLine), mb_strwidth($multibyteLine));
     }

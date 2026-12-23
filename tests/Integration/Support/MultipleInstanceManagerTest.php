@@ -6,7 +6,7 @@ use Illuminate\Tests\Integration\Support\Fixtures\MultipleInstanceManager;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class MultipleInstanceManagerTest extends TestCase
+final class MultipleInstanceManagerTest extends TestCase
 {
     public function test_configurable_instances_can_be_resolved(): void
     {

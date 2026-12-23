@@ -8,16 +8,14 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\TestCase;
 
-class FileFailedJobProviderTest extends TestCase
+final class FileFailedJobProviderTest extends TestCase
 {
-    protected $path;
-
-    protected $provider;
+    private ?FileFailedJobProvider $provider = null;
 
     protected function setUp(): void
     {
-        $this->path = @tempnam('tmp', 'file_failed_job_provider_test');
-        $this->provider = new FileFailedJobProvider($this->path);
+        $path = @tempnam('tmp', 'file_failed_job_provider_test');
+        $this->provider = new FileFailedJobProvider($path);
     }
 
     public function testCanLogFailedJobs(): void

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentRelationNoConstraintsTest extends TestCase
+final class DatabaseEloquentRelationNoConstraintsTest extends TestCase
 {
     protected function setUp(): void
     {

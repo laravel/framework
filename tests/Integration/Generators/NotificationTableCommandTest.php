@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 use Illuminate\Notifications\Console\NotificationTableCommand;
 
-class NotificationTableCommandTest extends TestCase
+final class NotificationTableCommandTest extends TestCase
 {
     public function testCreateMakesMigration(): void
     {

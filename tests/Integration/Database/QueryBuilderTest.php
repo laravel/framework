@@ -16,7 +16,7 @@ use PDOException;
 
 use function in_array;
 
-class QueryBuilderTest extends DatabaseTestCase
+final class QueryBuilderTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

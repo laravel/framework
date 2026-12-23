@@ -52,11 +52,11 @@ use function in_array;
 
 include_once 'Fixtures/Enums/Enums.php';
 
-class DatabaseQueryBuilderTest extends TestCase
+final class DatabaseQueryBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $called;
+    private ?bool $called = null;
 
     public function testBasicSelect()
     {

@@ -6,7 +6,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest;
 use PHPUnit\Framework\TestCase;
 
-class FoundationPackageManifestTest extends TestCase
+final class FoundationPackageManifestTest extends TestCase
 {
     public function testAssetLoading(): void
     {

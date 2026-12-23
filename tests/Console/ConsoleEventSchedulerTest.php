@@ -13,7 +13,7 @@ use Illuminate\Container\Container;
 use Illuminate\Tests\Console\Fixtures\FakeCacheFactory;
 use PHPUnit\Framework\TestCase;
 
-class ConsoleEventSchedulerTest extends TestCase
+final class ConsoleEventSchedulerTest extends TestCase
 {
     private ?Schedule $schedule = null;
 

@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\DatabaseTransactionsManager;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseTransactionsManagerTest extends TestCase
+final class DatabaseTransactionsManagerTest extends TestCase
 {
     public function testBeginningTransactions(): void
     {

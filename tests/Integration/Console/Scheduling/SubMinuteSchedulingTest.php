@@ -10,9 +10,9 @@ use Illuminate\Support\Sleep;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class SubMinuteSchedulingTest extends TestCase
+final class SubMinuteSchedulingTest extends TestCase
 {
-    protected Schedule $schedule;
+    private Schedule $schedule;
 
     protected function setUp(): void
     {

@@ -8,7 +8,7 @@ use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentCursorPaginateTest extends DatabaseTestCase
+final class EloquentCursorPaginateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

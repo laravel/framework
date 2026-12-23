@@ -20,7 +20,7 @@ use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-class MailSesTransportTest extends TestCase
+final class MailSesTransportTest extends TestCase
 {
     public function testGetTransport(): void
     {

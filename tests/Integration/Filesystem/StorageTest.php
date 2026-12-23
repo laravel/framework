@@ -9,9 +9,9 @@ use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use Symfony\Component\Process\Process;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
-class StorageTest extends TestCase
+final class StorageTest extends TestCase
 {
-    protected $stubFile;
+    private $stubFile;
 
     protected function setUp(): void
     {

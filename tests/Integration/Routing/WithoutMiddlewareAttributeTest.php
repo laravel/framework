@@ -6,7 +6,7 @@ use Illuminate\Routing\Attributes\Controllers\WithoutMiddleware;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class WithoutMiddlewareAttributeTest extends TestCase
+final class WithoutMiddlewareAttributeTest extends TestCase
 {
     public function test_attribute_without_middleware_is_respected(): void
     {

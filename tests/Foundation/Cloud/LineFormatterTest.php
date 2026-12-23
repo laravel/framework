@@ -9,7 +9,7 @@ use Monolog\LogRecord;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class LineFormatterTest extends TestCase
+final class LineFormatterTest extends TestCase
 {
     public function test_it_formats_log_levels(): void
     {

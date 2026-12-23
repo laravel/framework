@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Integration\User;
 
-class EloquentCollectionFreshTest extends DatabaseTestCase
+final class EloquentCollectionFreshTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

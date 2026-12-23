@@ -6,7 +6,7 @@ use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\TestCase;
 
-class SupportViewErrorBagTest extends TestCase
+final class SupportViewErrorBagTest extends TestCase
 {
     public function testHasBagTrue(): void
     {

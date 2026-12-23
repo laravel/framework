@@ -6,7 +6,7 @@ use Illuminate\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use PHPUnit\Framework\TestCase;
 
-class ObjectTypeTest extends TestCase
+final class ObjectTypeTest extends TestCase
 {
     public function test_it_may_not_have_properties(): void
     {

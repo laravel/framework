@@ -43,7 +43,7 @@ use RuntimeException;
 use function func_num_args;
 use function is_string;
 
-class BusBatchTest extends TestCase
+final class BusBatchTest extends TestCase
 {
     use VerifiesDoubles;
 

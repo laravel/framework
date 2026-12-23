@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot as EloquentPivot;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
+final class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -34,7 +34,7 @@ use stdClass;
 use function array_key_exists;
 use function count;
 
-class DatabaseEloquentBuilderTest extends TestCase
+final class DatabaseEloquentBuilderTest extends TestCase
 {
     use RestoresConnectionResolver;
     use VerifiesDoubles;
@@ -3055,7 +3055,7 @@ class EloquentBuilderTestPluckStub
     {
     }
 
-    public function __get($key): string
+    public function __get(string $key): string
     {
         return 'foo_'.$this->attributes[$key];
     }

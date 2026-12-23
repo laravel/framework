@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class DatabaseMigrationMigrateCommandTest extends TestCase
+final class DatabaseMigrationMigrateCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

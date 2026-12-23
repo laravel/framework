@@ -8,6 +8,9 @@ use function PHPStan\Testing\assertType;
 /** @implements Arrayable<int, User> */
 class Users implements Arrayable
 {
+    /**
+     * @return \User[]
+     */
     public function toArray(): array
     {
         return [new User];

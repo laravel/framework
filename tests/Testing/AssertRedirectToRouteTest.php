@@ -8,7 +8,7 @@ use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Facades\Facade;
 use Orchestra\Testbench\TestCase;
 
-class AssertRedirectToRouteTest extends TestCase
+final class AssertRedirectToRouteTest extends TestCase
 {
     private Registrar $router;
 

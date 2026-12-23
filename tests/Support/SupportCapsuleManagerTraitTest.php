@@ -8,7 +8,7 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Traits\CapsuleManagerTrait;
 use PHPUnit\Framework\TestCase;
 
-class SupportCapsuleManagerTraitTest extends TestCase
+final class SupportCapsuleManagerTraitTest extends TestCase
 {
     use CapsuleManagerTrait;
 

@@ -284,6 +284,9 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame(ContextProvidingException::class, $exceptionData['class']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getFormattedJson(?TestHandler $handler = null): array
     {
         $handler ??= $this->app->make('log')->driver()->getLogger()->getHandlers()[0];
@@ -314,6 +317,9 @@ class AnotherContextProvidingException extends Exception
 
 class ObjectContextException extends Exception
 {
+    /**
+     * @return \stdClass[]
+     */
     public function context(): array
     {
         return [

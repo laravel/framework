@@ -15,7 +15,7 @@ use Illuminate\Tests\Integration\Foundation\Fixtures\EventDiscovery\UnionListene
 use Orchestra\Testbench\TestCase;
 use SplFileInfo;
 
-class DiscoverEventsTest extends TestCase
+final class DiscoverEventsTest extends TestCase
 {
     protected function tearDown(): void
     {

@@ -6,7 +6,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
 use PHPUnit\Framework\TestCase;
 
-class AuthAccessResponseTest extends TestCase
+final class AuthAccessResponseTest extends TestCase
 {
     public function testAllowMethod(): void
     {

@@ -82,7 +82,7 @@ use function is_string;
 
 include_once 'Fixtures/Enums/Enums.php';
 
-class DatabaseEloquentModelTest extends TestCase
+final class DatabaseEloquentModelTest extends TestCase
 {
     use RestoresConnectionResolver;
     use VerifiesDoubles;
@@ -94,7 +94,7 @@ class DatabaseEloquentModelTest extends TestCase
 
     use InteractsWithTime;
 
-    protected $encrypter;
+    private $encrypter;
 
     protected function tearDown(): void
     {
@@ -3018,7 +3018,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    protected function addMockConnection($model)
+    protected function addMockConnection($model): void
     {
         $resolver = Double::for(ConnectionResolverInterface::class);
         $model->setConnectionResolver($resolver);

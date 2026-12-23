@@ -12,12 +12,12 @@ use PHPUnit\Framework\TestCase;
 
 use function is_null;
 
-class SupportServiceProviderTest extends TestCase
+final class SupportServiceProviderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $app;
-    protected string $tempFile;
+    private $app;
+    private string $tempFile;
 
     protected function setUp(): void
     {

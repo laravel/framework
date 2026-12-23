@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 use function in_array;
 
-class DatabaseTruncationTest extends TestCase
+final class DatabaseTruncationTest extends TestCase
 {
     use DatabaseTruncation;
     use VerifiesDoubles;
@@ -179,7 +179,7 @@ class DatabaseTruncationTest extends TestCase
     public function testTruncateTablesInChunks()
     {
         $connection = $this->arrangeConnection($truncatedTables, array_map(
-            fn ($i): array => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)
+            fn (int $i): array => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)
         ), tablesWithRows: ['foo_1', 'foo_100', 'foo_101'], emptiedTables: ['foo_100']);
 
         $this->truncateTablesForConnection($connection, 'test');
@@ -188,6 +188,10 @@ class DatabaseTruncationTest extends TestCase
         $connection->received('query')->times(2);
     }
 
+    /**
+     * @param  string[]  $emptiedTables
+     * @param  mixed[][]  $allTables
+     */
     private function arrangeConnection(
         ?array &$actual, array $allTables, string $prefix = '', ?string $builder = null, ?array $schemas = [], ?array $tablesWithRows = null, array $emptiedTables = []
     ): Connection {
@@ -197,7 +201,7 @@ class DatabaseTruncationTest extends TestCase
         $schema = Double::for($builder ?? Builder::class);
         $schema->expects('getTables')->with($schemas)->returns(empty($schemas)
                 ? $allTables
-                : array_filter($allTables, fn ($table): bool => in_array($table['schema'], $schemas)));
+                : array_filter($allTables, fn (array $table): bool => in_array($table['schema'], $schemas)));
         $schema->expects('getCurrentSchemaListing')->returns($schemas);
 
         $connection = Double::for(Connection::class);

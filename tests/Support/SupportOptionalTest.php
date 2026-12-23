@@ -6,7 +6,7 @@ use Illuminate\Support\Optional;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class SupportOptionalTest extends TestCase
+final class SupportOptionalTest extends TestCase
 {
     public function testGetExistItemOnObject(): void
     {

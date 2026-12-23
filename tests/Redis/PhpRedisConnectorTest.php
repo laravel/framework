@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use RedisException;
 use ReflectionProperty;
 
-class PhpRedisConnectorTest extends TestCase
+final class PhpRedisConnectorTest extends TestCase
 {
     #[RequiresPhpExtension('redis')]
     public function testConnectionClosesItsClientBeforeRebuildingAfterReadOnlyFailure(): void

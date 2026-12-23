@@ -61,7 +61,7 @@ class ArrayFilesystem extends Filesystem
         return $this->files[$path];
     }
 
-    public function put($path, $contents, $lock = false)
+    public function put($path, $contents, $lock = false): bool|int
     {
         if ($this->failWrites) {
             return false;

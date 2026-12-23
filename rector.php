@@ -24,6 +24,7 @@ use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
@@ -34,6 +35,7 @@ use Rector\DeadCode\Rector\FunctionLike\NarrowWideUnionReturnTypeRector;
 use Rector\DeadCode\Rector\If_\RemoveUnusedNonEmptyArrayBeforeForeachRector;
 use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\DeadCode\Rector\Plus\RemoveDeadZeroAndOneOperationRector;
+use Rector\DeadCode\Rector\Property\RemoveUnusedPrivatePropertyRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRector;
 use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
@@ -46,48 +48,60 @@ use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
-use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddKeysExistsAssertForKeyUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsStringRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStubRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
-use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\Class_\ReturnTypeFromStrictTernaryRector;
 use Rector\TypeDeclaration\Rector\Class_\TypedPropertyFromDocblockSetUpDefinedRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddParamArrayDocblockBasedOnCallableNativeFuncCallRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\KnownMagicClassMethodTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNullableTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictConstantReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNativeCallRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedCallRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnUnionTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrayAnyAllClosureParamTypeRector;
+use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddReturnTypeDeclarationFromYieldsRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
+use Rector\TypeDeclarationDocblocks\Rector\Class_\DocblockVarArrayFromGetterReturnRector;
+use Rector\TypeDeclarationDocblocks\Rector\Class_\DocblockVarArrayFromPropertyDefaultsRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddParamArrayDocblockFromDimFetchAccessRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForJsonArrayRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockReturnArrayFromDirectArrayInstanceRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 $skipPHPUnitSetList = [
     AddKeysExistsAssertForKeyUseRector::class,
     AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
     DeclareStrictTypesTestsRector::class,
-    FinalizeTestCaseClassRector::class,
     StringCastAssertStringContainsStringRector::class,
-    YieldDataProviderRector::class,
 ];
 
 // closure and arrow function types, tests and types only for now
@@ -122,6 +136,24 @@ $testsOnlyRules = [
     TypedPropertyFromDocblockSetUpDefinedRector::class,
 ];
 
+// public and protected method signatures and docblocks, tests and types only, not to break code that extends the framework
+$testsAndTypesOnlyRules = [
+    AddParamArrayDocblockBasedOnCallableNativeFuncCallRector::class,
+    AddParamArrayDocblockFromDimFetchAccessRector::class,
+    AddReturnDocblockForJsonArrayRector::class,
+    DocblockReturnArrayFromDirectArrayInstanceRector::class,
+    DocblockVarArrayFromGetterReturnRector::class,
+    DocblockVarArrayFromPropertyDefaultsRector::class,
+    KnownMagicClassMethodTypeRector::class,
+    MergePhpstanDocTagIntoNativeRector::class,
+    NumericReturnTypeFromStrictReturnsRector::class,
+    ReturnNullableTypeRector::class,
+    ReturnTypeFromStrictConstantReturnRector::class,
+    ReturnTypeFromStrictTernaryRector::class,
+    ReturnTypeFromStrictTypedCallRector::class,
+    ReturnUnionTypeRector::class,
+];
+
 return RectorConfig::configure()
     ->withRootFiles()
     ->withPaths([
@@ -153,6 +185,7 @@ return RectorConfig::configure()
         ],
         // the closure is bound to the console kernel
         ClosureDelegatingCallToFirstClassCallableRector::class => [
+            __DIR__.'/src',
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
         ],
         // the mock gets its expectations in a helper method
@@ -173,6 +206,23 @@ return RectorConfig::configure()
             __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
             __DIR__.'/types',
         ],
+        // abort() never returns, as its @return tag says
+        AddFunctionVoidReturnTypeWhereNoReturnRector::class => [
+            __DIR__.'/src/Illuminate/Foundation/helpers.php',
+        ],
+        // the uploaded files can be null
+        AddArrayAnyAllClosureParamTypeRector::class => [
+            __DIR__.'/src/Illuminate/Http/Concerns/InteractsWithInput.php',
+        ],
+        // private members test that they are not exposed
+        RemoveUnusedPrivateMethodRector::class => [
+            __DIR__.'/tests/Integration/Database/EloquentModelScopeTest.php',
+            __DIR__.'/tests/View/ViewComponentTest.php',
+        ],
+        RemoveUnusedPrivatePropertyRector::class => [
+            __DIR__.'/tests/Broadcasting/BroadcastEventTest.php',
+            __DIR__.'/tests/View/ViewComponentTest.php',
+        ],
         // the test compares the closure source
         AddClosureVoidReturnTypeWhereNoReturnRector::class => [
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
@@ -182,6 +232,9 @@ return RectorConfig::configure()
             __DIR__.'/src',
             // the test compares the closure source
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
+        ]),
+        ...array_fill_keys($testsAndTypesOnlyRules, [
+            __DIR__.'/src',
         ]),
         ...array_fill_keys($testsOnlyRules, [
             __DIR__.'/config',
@@ -231,12 +284,12 @@ return RectorConfig::configure()
         UseIdenticalOverEqualWithSameTypeRector::class,
     ])
     ->withPreparedSets(
-        deadCode: false,
+        deadCode: true,
         codeQuality: false,
         codingStyle: false,
-        typeDeclarations: false,
-        typeDeclarationDocblocks: false,
-        privatization: false,
+        typeDeclarations: true,
+        typeDeclarationDocblocks: true,
+        privatization: true,
         naming: false,
         instanceOf: false,
         earlyReturn: false,

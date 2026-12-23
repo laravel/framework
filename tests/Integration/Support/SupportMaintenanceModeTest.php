@@ -6,7 +6,7 @@ use Illuminate\Contracts\Foundation\MaintenanceMode as MaintenanceModeContract;
 use Illuminate\Support\Facades\MaintenanceMode;
 use Orchestra\Testbench\TestCase;
 
-class SupportMaintenanceModeTest extends TestCase
+final class SupportMaintenanceModeTest extends TestCase
 {
     public function testExtends(): void
     {

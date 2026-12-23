@@ -12,7 +12,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMySqlQueryGrammarTest extends TestCase
+final class DatabaseMySqlQueryGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 

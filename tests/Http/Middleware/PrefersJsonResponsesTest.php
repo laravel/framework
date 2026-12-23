@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-class PrefersJsonResponsesTest extends TestCase
+final class PrefersJsonResponsesTest extends TestCase
 {
     public function testItRewritesMissingAcceptHeader(): void
     {

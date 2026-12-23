@@ -10,7 +10,7 @@ use Illuminate\Tests\Database\Fixtures\Models\LoadAggregate\Related1;
 use Illuminate\Tests\Database\Fixtures\Models\LoadAggregate\Related2;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentModelLoadMaxTest extends DatabaseTestCase
+final class EloquentModelLoadMaxTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

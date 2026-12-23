@@ -11,7 +11,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 #[WithMigration]
 #[WithMigration('cache')]
 #[WithMigration('queue')]
-class DebouncedListenerTest extends QueueTestCase
+final class DebouncedListenerTest extends QueueTestCase
 {
     protected function defineEnvironment($app): void
     {

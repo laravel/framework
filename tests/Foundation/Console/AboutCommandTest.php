@@ -6,11 +6,10 @@ use Illuminate\Foundation\Console\AboutCommand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class AboutCommandTest extends TestCase
+final class AboutCommandTest extends TestCase
 {
     /**
      * @param  \Closure(bool):mixed  $format
-     * @param  mixed  $expected
      */
     #[DataProvider('cliDataProvider')]
     public function testItCanFormatForCliInterface($format, string $expected): void
@@ -26,7 +25,6 @@ class AboutCommandTest extends TestCase
 
     /**
      * @param  \Closure(bool):mixed  $format
-     * @param  mixed  $expected
      */
     #[DataProvider('jsonDataProvider')]
     public function testItCanFormatForJsonInterface($format, string $expected): void

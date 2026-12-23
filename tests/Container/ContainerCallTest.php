@@ -12,7 +12,7 @@ use stdClass;
 
 use function func_get_args;
 
-class ContainerCallTest extends TestCase
+final class ContainerCallTest extends TestCase
 {
     public function testCallWithAtSignBasedClassReferencesWithoutMethodThrowsException(): void
     {
@@ -315,7 +315,7 @@ class ContainerCallFailingStub
     }
 }
 
-function containerTestInject(ContainerCallConcreteStub $stub, $default = 'taylor')
+function containerTestInject(ContainerCallConcreteStub $stub, $default = 'taylor'): array
 {
     return func_get_args();
 }
@@ -338,6 +338,9 @@ class ContainerCallCallableStub
 
 class ContainerCallCallableClassStringStub
 {
+    /**
+     * @var ContainerCallConcreteStub
+     */
     public $stub;
 
     public function __construct(ContainerCallConcreteStub $stub, public $default = 'jeffrey')

@@ -15,7 +15,7 @@ use stdClass;
 
 include_once 'Fixtures/Enums.php';
 
-class AuthAccessGateTest extends TestCase
+final class AuthAccessGateTest extends TestCase
 {
     public function testBasicClosuresCanBeDefined(): void
     {

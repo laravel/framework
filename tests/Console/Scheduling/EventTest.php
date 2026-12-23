@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Illuminate\Support\php_binary;
 
-class EventTest extends TestCase
+final class EventTest extends TestCase
 {
     use VerifiesDoubles;
 

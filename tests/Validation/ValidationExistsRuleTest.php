@@ -13,7 +13,7 @@ use Illuminate\Validation\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ValidationExistsRuleTest extends TestCase
+final class ValidationExistsRuleTest extends TestCase
 {
     /**
      * Setup the database schema.

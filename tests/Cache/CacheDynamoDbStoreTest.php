@@ -6,7 +6,7 @@ use Aws\DynamoDb\DynamoDbClient;
 use Illuminate\Cache\DynamoDbStore;
 use PHPUnit\Framework\TestCase;
 
-class CacheDynamoDbStoreTest extends TestCase
+final class CacheDynamoDbStoreTest extends TestCase
 {
     public function testTouchMethodCorrectlyCallsDynamoDb(): void
     {

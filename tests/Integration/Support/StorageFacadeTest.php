@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use League\Flysystem\UnableToReadFile;
 use Orchestra\Testbench\TestCase;
 
-class StorageFacadeTest extends TestCase
+final class StorageFacadeTest extends TestCase
 {
     public function testFake_whenDiskNotConfigured_doesNotThrowExceptionOnError(): void
     {

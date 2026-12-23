@@ -32,7 +32,7 @@ use function is_string;
 #[WithMigration]
 #[WithMigration('cache')]
 #[WithMigration('queue')]
-class UniqueJobTest extends QueueTestCase
+final class UniqueJobTest extends QueueTestCase
 {
     protected function defineEnvironment($app): void
     {

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
+final class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
 {
     protected function setUp(): void
     {

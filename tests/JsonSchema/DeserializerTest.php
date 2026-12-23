@@ -15,7 +15,7 @@ use Illuminate\JsonSchema\Types\UnionType;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class DeserializerTest extends TestCase
+final class DeserializerTest extends TestCase
 {
     public function test_it_round_trips_a_type_built_with_the_factory(): void
     {

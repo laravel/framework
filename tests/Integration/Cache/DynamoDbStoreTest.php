@@ -11,7 +11,7 @@ use Orchestra\Testbench\Attributes\RequiresEnv;
 use Orchestra\Testbench\TestCase;
 
 #[RequiresEnv('DYNAMODB_CACHE_TABLE')]
-class DynamoDbStoreTest extends TestCase
+final class DynamoDbStoreTest extends TestCase
 {
     public function testItemsCanBeStoredAndRetrieved(): void
     {

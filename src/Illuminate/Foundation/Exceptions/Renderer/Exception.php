@@ -138,7 +138,7 @@ class Exception
             }
 
             $trace = array_values(array_filter(
-                $trace, fn ($trace): bool => isset($trace['file']),
+                $trace, fn (array $trace): bool => isset($trace['file']),
             ));
 
             if (($trace[1]['class'] ?? '') === HandleExceptions::class) {

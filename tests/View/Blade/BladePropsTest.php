@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 use Illuminate\View\ComponentAttributeBag;
 
-class BladePropsTest extends AbstractBladeTestCase
+final class BladePropsTest extends AbstractBladeTestCase
 {
     public function testPropsAreCompiled(): void
     {

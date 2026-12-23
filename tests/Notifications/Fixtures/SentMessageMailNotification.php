@@ -9,6 +9,9 @@ use function dirname;
 
 class SentMessageMailNotification extends Notification
 {
+    /**
+     * @return array<int, string>
+     */
     public function via(): array
     {
         return ['mail'];

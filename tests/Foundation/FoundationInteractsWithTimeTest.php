@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\Concerns\InteractsWithTime;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class FoundationInteractsWithTimeTest extends TestCase
+final class FoundationInteractsWithTimeTest extends TestCase
 {
     use InteractsWithTime;
 

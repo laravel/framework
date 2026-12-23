@@ -9,7 +9,7 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\AssertionFailedError;
 use Throwable;
 
-class ArtisanCommandTest extends TestCase
+final class ArtisanCommandTest extends TestCase
 {
     protected function setUp(): void
     {

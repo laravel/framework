@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 
-class UrlSigningTest extends TestCase
+final class UrlSigningTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

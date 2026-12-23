@@ -9,7 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentModelLoadCountTest extends DatabaseTestCase
+final class EloquentModelLoadCountTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

@@ -8,7 +8,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('pdo_pgsql')]
-class DatabasePgsqlPooledConnectionTest extends PostgresTestCase
+final class DatabasePgsqlPooledConnectionTest extends PostgresTestCase
 {
     protected function defineEnvironment($app): void
     {

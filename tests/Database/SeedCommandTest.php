@@ -23,7 +23,7 @@ use RuntimeException;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class SeedCommandTest extends TestCase
+final class SeedCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

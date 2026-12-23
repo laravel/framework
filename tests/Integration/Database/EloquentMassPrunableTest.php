@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
 
-class EloquentMassPrunableTest extends DatabaseTestCase
+final class EloquentMassPrunableTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

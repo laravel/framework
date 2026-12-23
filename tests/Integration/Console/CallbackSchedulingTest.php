@@ -16,9 +16,9 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class CallbackSchedulingTest extends TestCase
+final class CallbackSchedulingTest extends TestCase
 {
-    protected $log = [];
+    private array $log = [];
 
     protected function setUp(): void
     {
@@ -26,6 +26,9 @@ class CallbackSchedulingTest extends TestCase
 
         $cache = new class implements Factory
         {
+            /**
+             * @var Repository
+             */
             public $store;
 
             public function __construct()

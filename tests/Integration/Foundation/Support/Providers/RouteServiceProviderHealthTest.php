@@ -13,7 +13,7 @@ use RuntimeException;
 
 #[WithConfig('app.debug', false)]
 #[WithConfig('filesystems.disks.local.serve', false)]
-class RouteServiceProviderHealthTest extends TestCase
+final class RouteServiceProviderHealthTest extends TestCase
 {
     /**
      * Resolve application implementation.

@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 use function Orchestra\Testbench\package_path;
 
-class ConfigPublishCommandTest extends TestCase
+final class ConfigPublishCommandTest extends TestCase
 {
     use InteractsWithPublishedFiles;
 
@@ -34,7 +34,7 @@ class ConfigPublishCommandTest extends TestCase
     }
 
     #[\Override]
-    protected function resolveApplicationConfiguration($app)
+    protected function resolveApplicationConfiguration($app): void
     {
         $app->instance(LoadConfiguration::class, new LoadConfiguration());
 

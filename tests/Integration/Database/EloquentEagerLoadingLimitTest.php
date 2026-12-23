@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Guarded\Post;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentEagerLoadingLimitTest extends DatabaseTestCase
+final class EloquentEagerLoadingLimitTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

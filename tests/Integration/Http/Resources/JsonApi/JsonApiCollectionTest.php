@@ -11,7 +11,7 @@ use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Team;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\User;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\UserWithLazyTeamAttributeResource;
 
-class JsonApiCollectionTest extends TestCase
+final class JsonApiCollectionTest extends TestCase
 {
     public function testItCanGenerateJsonApiResponse(): void
     {

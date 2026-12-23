@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Support\Traits\Tappable;
 use PHPUnit\Framework\TestCase;
 
-class SupportTappableTest extends TestCase
+final class SupportTappableTest extends TestCase
 {
     public function testTappableClassWithCallback(): void
     {

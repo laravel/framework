@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-class TestCachesTest extends TestCase
+final class TestCachesTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -143,7 +143,7 @@ class TestCachesTest extends TestCase
         $this->assertSame($driver, $container['cache']->driver());
     }
 
-    protected function getParallelSafeCachePrefix()
+    protected function getParallelSafeCachePrefix(): mixed
     {
         $instance = $this->makeTestCachesInstance();
 

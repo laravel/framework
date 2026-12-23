@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 
-class FoundationHelpersTest extends TestCase
+final class FoundationHelpersTest extends TestCase
 {
     public function testRescue(): void
     {

@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
 
-class TrimStringsTest extends TestCase
+final class TrimStringsTest extends TestCase
 {
     /**
      * Test no zero-width space character returns the same string.

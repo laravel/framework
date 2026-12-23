@@ -9,7 +9,7 @@ use Illuminate\Queue\Worker;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 
-class QueuePauseCommandTest extends TestCase
+final class QueuePauseCommandTest extends TestCase
 {
     public function testDispatchesEvent(): void
     {

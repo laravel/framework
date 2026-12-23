@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 use Illuminate\Cache\Console\CacheTableCommand;
 
-class CacheTableCommandTest extends TestCase
+final class CacheTableCommandTest extends TestCase
 {
     public function testCreateMakesMigration(): void
     {

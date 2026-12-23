@@ -6,7 +6,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\View\Engines\PhpEngine;
 use PHPUnit\Framework\TestCase;
 
-class ViewPhpEngineTest extends TestCase
+final class ViewPhpEngineTest extends TestCase
 {
     public function testViewsMayBeProperlyRendered(): void
     {

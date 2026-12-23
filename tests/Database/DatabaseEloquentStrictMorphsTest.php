@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentStrictMorphsTest extends TestCase
+final class DatabaseEloquentStrictMorphsTest extends TestCase
 {
     protected function setUp(): void
     {

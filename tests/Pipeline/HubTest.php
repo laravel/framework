@@ -8,7 +8,7 @@ use Illuminate\Pipeline\Pipeline;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class HubTest extends TestCase
+final class HubTest extends TestCase
 {
     private Hub $hub;
 

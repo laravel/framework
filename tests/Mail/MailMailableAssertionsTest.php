@@ -6,7 +6,7 @@ use Illuminate\Mail\Mailable;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
 
-class MailMailableAssertionsTest extends TestCase
+final class MailMailableAssertionsTest extends TestCase
 {
     public function testMailableAssertSeeInTextPassesWhenPresent(): void
     {

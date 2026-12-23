@@ -9,7 +9,7 @@ use Illuminate\Tests\Integration\Auth\Fixtures\AuthenticationTestUser;
 use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 
-class RedirectIfAuthenticatedTest extends TestCase
+final class RedirectIfAuthenticatedTest extends TestCase
 {
     protected function setUp(): void
     {

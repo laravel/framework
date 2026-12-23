@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentModelAttributesTest extends TestCase
+final class DatabaseEloquentModelAttributesTest extends TestCase
 {
     protected function setUp(): void
     {

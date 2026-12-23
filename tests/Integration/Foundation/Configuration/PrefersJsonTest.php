@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Orchestra\Testbench\TestCase;
 
-class PrefersJsonTest extends TestCase
+final class PrefersJsonTest extends TestCase
 {
     protected function resolveApplication()
     {

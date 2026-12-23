@@ -12,9 +12,9 @@ use function in_array;
 use function strlen;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
-class FilesystemTest extends TestCase
+final class FilesystemTest extends TestCase
 {
-    protected $stubFile;
+    private $stubFile;
 
     protected function setUp(): void
     {

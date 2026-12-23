@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class RequestDurationThresholdTest extends TestCase
+final class RequestDurationThresholdTest extends TestCase
 {
     public function testItCanHandleExceedingRequestDuration(): void
     {

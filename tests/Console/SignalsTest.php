@@ -6,13 +6,13 @@ use Illuminate\Console\Signals;
 use Illuminate\Tests\Console\Fixtures\FakeSignalsRegistry;
 use PHPUnit\Framework\TestCase;
 
-class SignalsTest extends TestCase
+final class SignalsTest extends TestCase
 {
-    protected $registry;
+    private FakeSignalsRegistry $registry;
 
-    protected $signals;
+    private ?Signals $signals = null;
 
-    protected $state;
+    private ?string $state = null;
 
     protected function setUp(): void
     {

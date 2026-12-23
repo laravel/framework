@@ -8,13 +8,14 @@ use Illuminate\Queue\RedisQueue;
 use Illuminate\Redis\Connections\PhpRedisClusterConnection;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\Connections\PredisClusterConnection;
+use Illuminate\Support\Collection;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-class QueueRedisQueueTest extends TestCase
+final class QueueRedisQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -177,7 +178,7 @@ class QueueRedisQueueTest extends TestCase
         $connection = Double::for(PhpRedisClusterConnection::class);
         $client = new class
         {
-            public function getOption($option)
+            public function getOption($option): ?int
             {
                 return $option === \Redis::OPT_SCAN ? \Redis::SCAN_PREFIX : null;
             }
@@ -205,7 +206,7 @@ class TestableRedisQueue extends RedisQueue
         return $this->isClusterConnection();
     }
 
-    public function testAllQueueNames()
+    public function testAllQueueNames(): Collection
     {
         return $this->allQueueNames();
     }

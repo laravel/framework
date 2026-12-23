@@ -22,7 +22,7 @@ use Pheanstalk\Values\TubeList;
 use Pheanstalk\Values\TubeName;
 use PHPUnit\Framework\TestCase;
 
-class QueueBeanstalkdQueueTest extends TestCase
+final class QueueBeanstalkdQueueTest extends TestCase
 {
     use VerifiesDoubles;
 

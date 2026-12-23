@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Query\Processors\PostgresProcessor;
 use PHPUnit\Framework\TestCase;
 
-class DatabasePostgresProcessorTest extends TestCase
+final class DatabasePostgresProcessorTest extends TestCase
 {
     public function testProcessColumns(): void
     {

@@ -10,7 +10,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 use Orchestra\Testbench\TestCase;
 
 #[RequiresDatabase('sqlite')]
-class DatabaseSchemaBuilderTest extends TestCase
+final class DatabaseSchemaBuilderTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

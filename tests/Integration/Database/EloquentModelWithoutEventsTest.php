@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentModelWithoutEventsTest extends DatabaseTestCase
+final class EloquentModelWithoutEventsTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

@@ -12,9 +12,9 @@ use Illuminate\Mail\Attachment;
 use Illuminate\Notifications\Messages\MailMessage;
 use PHPUnit\Framework\TestCase;
 
-class NotificationMailMessageTest extends TestCase
+final class NotificationMailMessageTest extends TestCase
 {
-    protected ?string $filesystemRoot = null;
+    private ?string $filesystemRoot = null;
 
     protected function tearDown(): void
     {

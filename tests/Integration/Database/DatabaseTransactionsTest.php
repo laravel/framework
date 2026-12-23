@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Database;
 
 use Illuminate\Support\Facades\DB;
 
-class DatabaseTransactionsTest extends DatabaseTestCase
+final class DatabaseTransactionsTest extends DatabaseTestCase
 {
     protected function defineEnvironment($app): void
     {

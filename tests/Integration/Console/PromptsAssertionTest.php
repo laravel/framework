@@ -28,7 +28,7 @@ use function Laravel\Prompts\textarea;
 use function Laravel\Prompts\warning;
 use function sprintf;
 
-class PromptsAssertionTest extends TestCase
+final class PromptsAssertionTest extends TestCase
 {
     public function testAssertionForTextPrompt(): void
     {

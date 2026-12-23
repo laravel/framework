@@ -6,7 +6,7 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 
-class EloquentModelScopeTest extends DatabaseTestCase
+final class EloquentModelScopeTest extends DatabaseTestCase
 {
     public function testModelHasScope(): void
     {

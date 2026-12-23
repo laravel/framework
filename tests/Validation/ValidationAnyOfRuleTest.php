@@ -17,7 +17,7 @@ enum TaggedUnionDiscriminatorType: string
     case URL = 'url';
 }
 
-class ValidationAnyOfRuleTest extends TestCase
+final class ValidationAnyOfRuleTest extends TestCase
 {
     private array $taggedUnionRules;
     private array $dotNotationNestedRules;

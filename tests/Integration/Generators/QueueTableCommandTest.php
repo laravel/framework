@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 use Illuminate\Queue\Console\TableCommand;
 
-class QueueTableCommandTest extends TestCase
+final class QueueTableCommandTest extends TestCase
 {
     public function testCreateMakesMigration(): void
     {

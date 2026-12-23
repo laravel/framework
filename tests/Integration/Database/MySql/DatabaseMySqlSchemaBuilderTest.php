@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class DatabaseMySqlSchemaBuilderTest extends MySqlTestCase
+final class DatabaseMySqlSchemaBuilderTest extends MySqlTestCase
 {
     public function testAddCommentToTable(): void
     {

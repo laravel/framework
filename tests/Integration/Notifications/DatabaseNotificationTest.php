@@ -15,7 +15,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
 
 #[WithMigration('laravel', 'notifications')]
-class DatabaseNotificationTest extends TestCase
+final class DatabaseNotificationTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -29,7 +29,7 @@ use Symfony\Component\Mailer\Exception\HttpTransportException;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
-class NotificationSenderTest extends TestCase
+final class NotificationSenderTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -415,7 +415,6 @@ class DummyQueuedNotificationWithStringVia extends Notification implements Shoul
      * Get the notification channels.
      *
      * @param  mixed  $notifiable
-     * @return array|string
      */
     public function via($notifiable): string
     {
@@ -453,7 +452,6 @@ class DummyNotificationWithEmptyStringVia extends Notification
      * Get the notification channels.
      *
      * @param  mixed  $notifiable
-     * @return array|string
      */
     public function via($notifiable): string
     {
@@ -469,7 +467,6 @@ class DummyNotificationWithDatabaseVia extends Notification
      * Get the notification channels.
      *
      * @param  mixed  $notifiable
-     * @return array|string
      */
     public function via($notifiable): string
     {
@@ -532,6 +529,9 @@ class DummyNotificationWithMiddleware extends Notification implements ShouldQueu
         return 'mail';
     }
 
+    /**
+     * @return TestNotificationMiddleware[]
+     */
     public function middleware(): array
     {
         return [

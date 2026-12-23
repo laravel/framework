@@ -8,7 +8,7 @@ use Illuminate\Tests\Integration\Cache\Fixtures\Unserializable;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class Psr6RedisTest extends TestCase
+final class Psr6RedisTest extends TestCase
 {
     use InteractsWithRedis;
 

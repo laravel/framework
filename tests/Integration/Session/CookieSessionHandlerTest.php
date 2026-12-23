@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 
-class CookieSessionHandlerTest extends TestCase
+final class CookieSessionHandlerTest extends TestCase
 {
     public function testCookieSessionDriverCookiesCanExpireOnClose(): void
     {

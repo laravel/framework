@@ -13,7 +13,7 @@ use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-class MailCloudflareTransportTest extends TestCase
+final class MailCloudflareTransportTest extends TestCase
 {
     public function testGetTransport(): void
     {

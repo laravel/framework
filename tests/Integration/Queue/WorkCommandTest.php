@@ -23,7 +23,7 @@ use RuntimeException;
 
 #[WithMigration]
 #[WithMigration('queue')]
-class WorkCommandTest extends QueueTestCase
+final class WorkCommandTest extends QueueTestCase
 {
     use DatabaseMigrations;
     use VerifiesDoubles;

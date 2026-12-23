@@ -13,11 +13,11 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 #[RequiresOperatingSystem('Linux')]
-class CloudOutputTest extends TestCase
+final class CloudOutputTest extends TestCase
 {
-    protected $socketPath;
+    private string $socketPath;
 
-    protected $server;
+    private $server;
 
     protected function setUp(): void
     {

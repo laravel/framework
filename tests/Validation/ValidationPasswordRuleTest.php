@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_object;
 
-class ValidationPasswordRuleTest extends TestCase
+final class ValidationPasswordRuleTest extends TestCase
 {
     public function testString(): void
     {

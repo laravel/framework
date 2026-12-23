@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Testing\ParallelTestingServiceProvider;
 use Orchestra\Testbench\TestCase;
 
-class TestWithoutDatabaseParallelTest extends TestCase
+final class TestWithoutDatabaseParallelTest extends TestCase
 {
     protected function getPackageProviders($app): array
     {

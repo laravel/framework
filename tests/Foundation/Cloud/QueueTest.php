@@ -55,7 +55,7 @@ use function strlen;
 
 #[WithMigration]
 #[WithMigration('laravel', 'queue')]
-class QueueTest extends TestCase
+final class QueueTest extends TestCase
 {
     use DatabaseMigrations;
 
@@ -1352,7 +1352,7 @@ class QueueTest extends TestCase
         [$queue] = $this->mockedQueue([
             ...array_fill(0, 5, new Result()),
             fn (CommandInterface $cmd): Result => new Result([
-                'Successful' => array_map(fn ($entry): array => ['Id' => $entry['Id'], 'MessageId' => 'id'], $cmd['Entries']),
+                'Successful' => array_map(fn (array $entry): array => ['Id' => $entry['Id'], 'MessageId' => 'id'], $cmd['Entries']),
             ]),
         ]);
 
@@ -1633,7 +1633,7 @@ class QueueTest extends TestCase
         [$queue] = $this->mockedQueue([
             ...array_fill(0, 5, new Result()),
             fn (CommandInterface $cmd): Result => new Result([
-                'Successful' => array_map(fn ($entry): array => ['Id' => $entry['Id'], 'MessageId' => 'id'], $cmd['Entries']),
+                'Successful' => array_map(fn (array $entry): array => ['Id' => $entry['Id'], 'MessageId' => 'id'], $cmd['Entries']),
             ]),
         ]);
 

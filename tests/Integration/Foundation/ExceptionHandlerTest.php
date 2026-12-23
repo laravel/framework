@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\PhpProcess;
 use Throwable;
 
-class ExceptionHandlerTest extends TestCase
+final class ExceptionHandlerTest extends TestCase
 {
     /**
      * Resolve application HTTP exception handler.

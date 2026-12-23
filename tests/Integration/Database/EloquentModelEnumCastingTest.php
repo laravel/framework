@@ -19,7 +19,7 @@ use function sprintf;
 
 include_once __DIR__.'/../../Database/Fixtures/Enums/Enums.php';
 
-class EloquentModelEnumCastingTest extends DatabaseTestCase
+final class EloquentModelEnumCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

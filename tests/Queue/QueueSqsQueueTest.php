@@ -43,32 +43,32 @@ use function is_array;
 use function is_callable;
 use function is_string;
 
-class QueueSqsQueueTest extends TestCase
+final class QueueSqsQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $sqs;
-    protected $account;
-    protected $queueName;
-    protected $fifoQueueName;
-    protected $baseUrl;
-    protected $prefix;
-    protected $queueUrl;
-    protected $fifoQueueUrl;
-    protected $mockedJob;
-    protected $mockedData;
-    protected $mockedPayload;
-    protected $mockedDelay;
-    protected $mockedMessageGroupId;
-    protected $mockedDeduplicationId;
-    protected $mockedMessageId;
-    protected $mockedReceiptHandle;
-    protected $handler;
+    private ?SqsClient $sqs = null;
+    private ?string $account = null;
+    private ?string $queueName = null;
+    private ?string $fifoQueueName = null;
+    private ?string $baseUrl = null;
+    private ?string $prefix = null;
+    private ?string $queueUrl = null;
+    private ?string $fifoQueueUrl = null;
+    private ?string $mockedJob = null;
+    private ?array $mockedData = null;
+    private string|bool|null $mockedPayload = null;
+    private ?int $mockedDelay = null;
+    private ?string $mockedMessageGroupId = null;
+    private ?string $mockedDeduplicationId = null;
+    private ?string $mockedMessageId = null;
+    private ?string $mockedReceiptHandle = null;
+    private MockHandler $handler;
 
-    protected $mockedSendMessageResponseModel;
-    protected $mockedReceiveMessageResponseModel;
-    protected $mockedReceiveEmptyMessageResponseModel;
-    protected $mockedQueueAttributesResponseModel;
+    private ?Result $mockedSendMessageResponseModel = null;
+    private ?Result $mockedReceiveMessageResponseModel = null;
+    private ?Result $mockedReceiveEmptyMessageResponseModel = null;
+    private ?Result $mockedQueueAttributesResponseModel = null;
 
     protected function setUp(): void
     {
@@ -514,7 +514,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobStringOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $container = Double::for(Container::class, override: true);
@@ -534,7 +534,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = (new FakeSqsJob())->onGroup($this->mockedMessageGroupId);
 
@@ -556,7 +556,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectWithoutMessageGroupOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = new FakeSqsJob;
 
@@ -578,7 +578,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectWithEmptyMessageGroupOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $calls = 0;
         FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () use (&$calls): string {
@@ -608,7 +608,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupMethod()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = new FakeSqsJobWithMessageGroup;
 
@@ -630,7 +630,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupPropertyOverridingMethod()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         // Ensure the messageGroup method is not called when a messageGroup property is provided.
         FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function (): void {
@@ -658,7 +658,7 @@ class QueueSqsQueueTest extends TestCase
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId()
     {
         $calls = [];
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue) use (&$calls) {
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue) use (&$calls): ?string {
             $calls[] = [$payload, $queue];
 
             return $this->mockedDeduplicationId;
@@ -714,7 +714,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $pendingDispatch = FakeSqsJob::dispatch()->onGroup($this->mockedMessageGroupId);
 
@@ -741,7 +741,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId()
     {
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(fn ($payload, $queue) => $this->mockedDeduplicationId);
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(fn ($payload, $queue): ?string => $this->mockedDeduplicationId);
 
         $pendingDispatch = FakeSqsJobWithDeduplication::dispatch()->onGroup($this->mockedMessageGroupId);
 
@@ -808,7 +808,7 @@ class QueueSqsQueueTest extends TestCase
         // Can't reference test case property in serialized closure.
         $deduplicationId = $this->mockedDeduplicationId;
 
-        $pendingDispatch = FakeSqsJobWithDeduplication::dispatch()->onGroup($this->mockedMessageGroupId)->withDeduplicator(function ($payload, $queue) use ($deduplicationId) {
+        $pendingDispatch = FakeSqsJobWithDeduplication::dispatch()->onGroup($this->mockedMessageGroupId)->withDeduplicator(function ($payload, $queue) use ($deduplicationId): ?string {
             return $deduplicationId;
         });
 
@@ -841,7 +841,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testDelayedPushProperlyPushesJobStringOntoSqsFifoQueueWithoutDelay()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $container = Double::for(Container::class, override: true);
@@ -861,7 +861,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testDelayedPushProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = (new FakeSqsJob())->onGroup($this->mockedMessageGroupId);
 
@@ -883,7 +883,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testDelayedPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $pendingDispatch = FakeSqsJob::dispatch()->onGroup($this->mockedMessageGroupId)->delay($this->mockedDelay);
 
@@ -1335,7 +1335,7 @@ class QueueSqsQueueTest extends TestCase
 
         $queue->bulk(range(1, 15), 'data', $this->fifoQueueName);
 
-        $this->assertSame([10, 5], array_map(fn ($args): int => count($args['Entries']), $captured));
+        $this->assertSame([10, 5], array_map(fn (array $args): int => count($args['Entries']), $captured));
         $this->assertSame($this->fifoQueueUrl, $captured[0]['QueueUrl']);
         $this->assertSame($this->fifoQueueName, $captured[0]['Entries'][0]['MessageGroupId']);
         $this->assertNotEmpty($captured[0]['Entries'][0]['MessageDeduplicationId']);

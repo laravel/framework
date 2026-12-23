@@ -15,7 +15,7 @@ use Illuminate\Tests\Notifications\Fixtures\NotificationStub;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-class SupportTestingNotificationFakeTest extends TestCase
+final class SupportTestingNotificationFakeTest extends TestCase
 {
     private NotificationFake $fake;
 
@@ -289,6 +289,9 @@ class SupportTestingNotificationFakeTest extends TestCase
 
 class NotificationWithFalsyShouldSendStub extends Notification
 {
+    /**
+     * @return array<int, string>
+     */
     public function via($notifiable): array
     {
         return ['mail'];

@@ -43,7 +43,7 @@ use RuntimeException;
 use function is_float;
 use function is_null;
 
-class QueueWorkerTest extends TestCase
+final class QueueWorkerTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -954,6 +954,9 @@ class QueueWorkerTest extends TestCase
         ];
     }
 
+    /**
+     * @param  array<string, int>  $overrides
+     */
     private function workerOptions(array $overrides = []): WorkerOptions
     {
         $options = new WorkerOptions;
@@ -1265,7 +1268,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->rawBody;
     }
 
-    public function timeout()
+    public function timeout(): int
     {
         return time() + 60;
     }

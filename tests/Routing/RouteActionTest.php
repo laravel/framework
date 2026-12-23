@@ -7,7 +7,7 @@ use Illuminate\Routing\RouteAction;
 use Laravel\SerializableClosure\SerializableClosure;
 use PHPUnit\Framework\TestCase;
 
-class RouteActionTest extends TestCase
+final class RouteActionTest extends TestCase
 {
     public function test_it_can_detect_a_serialized_closure(): void
     {

@@ -8,11 +8,11 @@ use Illuminate\Session\CacheBasedSessionHandler;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class CacheBasedSessionHandlerTest extends TestCase
+final class CacheBasedSessionHandlerTest extends TestCase
 {
-    protected $cache;
+    private Repository $cache;
 
-    protected $sessionHandler;
+    private ?CacheBasedSessionHandler $sessionHandler = null;
 
     protected function setUp(): void
     {
@@ -98,7 +98,7 @@ class CacheBasedSessionHandlerTest extends TestCase
     {
         $result = $this->sessionHandler->gc(lifetime: 120);
 
-        $this->assertEquals(0, $result);
+        $this->assertSame(0, $result);
     }
 
     public function test_get_cache_returns_cache_instance(): void

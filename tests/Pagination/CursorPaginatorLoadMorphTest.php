@@ -8,7 +8,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class CursorPaginatorLoadMorphTest extends TestCase
+final class CursorPaginatorLoadMorphTest extends TestCase
 {
     use VerifiesDoubles;
 

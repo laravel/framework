@@ -9,7 +9,7 @@ use Illuminate\Foundation\Console\EventListCommand;
 use Illuminate\Support\Facades\Artisan;
 use Orchestra\Testbench\TestCase;
 
-class EventListCommandTest extends TestCase
+final class EventListCommandTest extends TestCase
 {
     public $dispatcher;
 

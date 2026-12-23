@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 use function count;
 
-class InteractsWithIOTest extends TestCase
+final class InteractsWithIOTest extends TestCase
 {
     #[DataProvider('iterableDataProvider')]
     public function testWithProgressBarIterable(array $iterable): void

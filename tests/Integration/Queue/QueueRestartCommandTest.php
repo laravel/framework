@@ -6,7 +6,7 @@ use Illuminate\Queue\Worker;
 use Illuminate\Support\Facades\Cache;
 use Orchestra\Testbench\TestCase;
 
-class QueueRestartCommandTest extends TestCase
+final class QueueRestartCommandTest extends TestCase
 {
     public function testBroadcastsRestartSignal(): void
     {

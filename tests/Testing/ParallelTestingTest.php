@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 use function in_array;
 
-class ParallelTestingTest extends TestCase
+final class ParallelTestingTest extends TestCase
 {
     protected function setUp(): void
     {

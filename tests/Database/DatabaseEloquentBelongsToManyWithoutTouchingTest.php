@@ -13,7 +13,7 @@ use Illuminate\Tests\Database\Concerns\RestoresConnectionResolver;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyWithoutTouchingTest extends TestCase
+final class DatabaseEloquentBelongsToManyWithoutTouchingTest extends TestCase
 {
     use RestoresConnectionResolver;
 

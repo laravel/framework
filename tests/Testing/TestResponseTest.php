@@ -37,7 +37,7 @@ use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\StreamedJsonResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class TestResponseTest extends TestCase
+final class TestResponseTest extends TestCase
 {
     use VerifiesDoubles;
 

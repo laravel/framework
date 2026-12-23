@@ -16,7 +16,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
-class TranslationTranslatorTest extends TestCase
+final class TranslationTranslatorTest extends TestCase
 {
     use VerifiesDoubles;
 

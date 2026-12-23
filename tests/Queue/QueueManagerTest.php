@@ -14,7 +14,7 @@ use Illuminate\Queue\SyncQueue;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-class QueueManagerTest extends TestCase
+final class QueueManagerTest extends TestCase
 {
     protected function tearDown(): void
     {

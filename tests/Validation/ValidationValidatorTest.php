@@ -46,7 +46,7 @@ use function in_array;
 use function is_null;
 use function sprintf;
 
-class ValidationValidatorTest extends TestCase
+final class ValidationValidatorTest extends TestCase
 {
     use VerifiesDoubles;
 

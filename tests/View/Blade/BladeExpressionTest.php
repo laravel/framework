@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeExpressionTest extends AbstractBladeTestCase
+final class BladeExpressionTest extends AbstractBladeTestCase
 {
     public function testExpressionsOnTheSameLine(): void
     {

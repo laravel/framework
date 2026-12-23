@@ -7,7 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class PrefersJsonDisabledTest extends TestCase
+final class PrefersJsonDisabledTest extends TestCase
 {
     protected function resolveApplication()
     {

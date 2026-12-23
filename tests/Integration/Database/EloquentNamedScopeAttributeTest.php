@@ -7,9 +7,9 @@ use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[WithMigration]
-class EloquentNamedScopeAttributeTest extends TestCase
+final class EloquentNamedScopeAttributeTest extends TestCase
 {
-    protected $query = 'select * from "named_scope_users" where "email_verified_at" is not null';
+    private string $query = 'select * from "named_scope_users" where "email_verified_at" is not null';
 
     protected function setUp(): void
     {

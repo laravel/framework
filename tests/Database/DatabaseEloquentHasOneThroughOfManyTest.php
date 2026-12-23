@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
+final class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
 {
     protected function setUp(): void
     {

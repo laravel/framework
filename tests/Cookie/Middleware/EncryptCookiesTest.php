@@ -17,20 +17,14 @@ use Illuminate\Routing\Router;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Cookie;
 
-class EncryptCookiesTest extends TestCase
+final class EncryptCookiesTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Container\Container
-     */
-    protected $container;
+    private Container $container;
 
-    /**
-     * @var \Illuminate\Routing\Router
-     */
-    protected $router;
+    private ?Router $router = null;
 
-    protected $setCookiePath = 'cookie/set';
-    protected $queueCookiePath = 'cookie/queue';
+    private string $setCookiePath = 'cookie/set';
+    private string $queueCookiePath = 'cookie/queue';
 
     protected function setUp(): void
     {

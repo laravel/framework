@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class JsonSelectorTest extends MariaDbTestCase
+final class JsonSelectorTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladePhpStatementsTest extends AbstractBladeTestCase
+final class BladePhpStatementsTest extends AbstractBladeTestCase
 {
     public function testPhpStatementsWithExpressionAreCompiled(): void
     {

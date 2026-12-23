@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 use function dirname;
 
-class RouteViewTest extends TestCase
+final class RouteViewTest extends TestCase
 {
     public function testRouteView(): void
     {

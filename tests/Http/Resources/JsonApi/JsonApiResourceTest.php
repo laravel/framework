@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 use PHPUnit\Framework\TestCase;
 
-class JsonApiResourceTest extends TestCase
+final class JsonApiResourceTest extends TestCase
 {
     protected function tearDown(): void
     {

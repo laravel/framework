@@ -36,7 +36,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use function dirname;
 use function strlen;
 
-class FilesystemAdapterTest extends TestCase
+final class FilesystemAdapterTest extends TestCase
 {
     use VerifiesDoubles;
 

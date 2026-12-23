@@ -13,7 +13,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use Orchestra\Testbench\TestCase;
 
-class SkipIfBatchCancelledTest extends TestCase
+final class SkipIfBatchCancelledTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -28,17 +28,17 @@ class SkipIfBatchCancelledTest extends TestCase
         $this->assertJobWasSkipped($afterCancelled);
     }
 
-    protected function assertJobRanSuccessfully($class)
+    protected function assertJobRanSuccessfully($class): void
     {
         $this->assertJobHandled($class, true);
     }
 
-    protected function assertJobWasSkipped($class)
+    protected function assertJobWasSkipped($class): void
     {
         $this->assertJobHandled($class, false);
     }
 
-    protected function assertJobHandled($class, $expectedHandledValue)
+    protected function assertJobHandled($class, $expectedHandledValue): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -70,6 +70,9 @@ class SkipCancelledBatchableTestJob
         static::$handled = true;
     }
 
+    /**
+     * @return SkipIfBatchCancelled[]
+     */
     public function middleware(): array
     {
         return [new SkipIfBatchCancelled];

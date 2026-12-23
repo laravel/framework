@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 use function count;
 
-class RewindableGeneratorTest extends TestCase
+final class RewindableGeneratorTest extends TestCase
 {
     public function testCountUsesProvidedValue(): void
     {

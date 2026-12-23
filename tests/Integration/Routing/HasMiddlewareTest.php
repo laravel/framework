@@ -7,7 +7,7 @@ use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class HasMiddlewareTest extends TestCase
+final class HasMiddlewareTest extends TestCase
 {
     public function test_has_middleware_is_respected(): void
     {

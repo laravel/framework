@@ -17,7 +17,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 
 use function sprintf;
 
-class EventFakeTest extends TestCase
+final class EventFakeTest extends TestCase
 {
     use LazilyRefreshDatabase;
 

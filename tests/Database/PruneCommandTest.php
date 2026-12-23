@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class PruneCommandTest extends TestCase
+final class PruneCommandTest extends TestCase
 {
     use RestoresConnectionResolver;
     use VerifiesDoubles;

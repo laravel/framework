@@ -6,7 +6,7 @@ use Illuminate\Translation\MessageSelector;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class TranslationMessageSelectorTest extends TestCase
+final class TranslationMessageSelectorTest extends TestCase
 {
     #[DataProvider('chooseTestData')]
     public function testChoose(string $expected, string $id, int|float $number): void

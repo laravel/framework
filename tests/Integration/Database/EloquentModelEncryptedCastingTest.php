@@ -16,11 +16,11 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use stdClass;
 
-class EloquentModelEncryptedCastingTest extends DatabaseTestCase
+final class EloquentModelEncryptedCastingTest extends DatabaseTestCase
 {
     use VerifiesDoubles;
 
-    protected $encrypter;
+    private $encrypter;
 
     protected function setUp(): void
     {
@@ -32,7 +32,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         Model::$encrypter = null;
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('encrypted_casts', function (Blueprint $table): void {
             $table->increments('id');

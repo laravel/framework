@@ -22,7 +22,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 #[WithMigration]
 #[WithMigration('cache')]
 #[WithMigration('queue')]
-class DebouncedJobTest extends QueueTestCase
+final class DebouncedJobTest extends QueueTestCase
 {
     protected function defineEnvironment($app): void
     {
@@ -594,6 +594,9 @@ class DebouncedWithReleasingMiddlewareJob implements ShouldQueue
         return $this->entityId;
     }
 
+    /**
+     * @return ReleaseDebouncedJobMiddleware[]
+     */
     public function middleware(): array
     {
         return [new ReleaseDebouncedJobMiddleware];

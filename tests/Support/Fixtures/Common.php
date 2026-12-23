@@ -52,6 +52,9 @@ class TestTraversableAndJsonSerializableObject implements IteratorAggregate, Jso
         return new ArrayIterator($this->items);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return json_decode(json_encode($this->items), true);

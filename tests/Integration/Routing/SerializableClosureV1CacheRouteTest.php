@@ -15,7 +15,7 @@ use function Illuminate\Filesystem\join_paths;
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[WithConfig('app.key', 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF')]
 #[WithMigration]
-class SerializableClosureV1CacheRouteTest extends TestCase
+final class SerializableClosureV1CacheRouteTest extends TestCase
 {
     use RefreshDatabase;
 

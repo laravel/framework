@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-class TestDatabasesTest extends TestCase
+final class TestDatabasesTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -132,7 +132,7 @@ class TestDatabasesTestDatabases
     {
     }
 
-    protected function testDatabase($database)
+    protected function testDatabase($database): string
     {
         return $this->testDatabaseName;
     }

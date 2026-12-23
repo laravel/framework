@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class DatabaseMariaDbSchemaBuilderAlterTableWithEnumTest extends MariaDbTestCase
+final class DatabaseMariaDbSchemaBuilderAlterTableWithEnumTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

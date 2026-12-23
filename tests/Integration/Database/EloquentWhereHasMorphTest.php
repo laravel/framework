@@ -10,7 +10,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentWhereHasMorphTest extends DatabaseTestCase
+final class EloquentWhereHasMorphTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

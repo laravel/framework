@@ -14,7 +14,7 @@ use Orchestra\Testbench\Concerns\InteractsWithPublishedFiles;
 use Orchestra\Testbench\TestCase;
 
 #[WithConfig('app.key', 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF')]
-class ImplicitModelRouteBindingTest extends TestCase
+final class ImplicitModelRouteBindingTest extends TestCase
 {
     use InteractsWithPublishedFiles;
 

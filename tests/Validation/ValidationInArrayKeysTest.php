@@ -7,7 +7,7 @@ use Illuminate\Translation\Translator;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationInArrayKeysTest extends TestCase
+final class ValidationInArrayKeysTest extends TestCase
 {
     public function testInArrayKeysValidation(): void
     {

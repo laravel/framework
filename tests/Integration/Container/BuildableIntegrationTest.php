@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Orchestra\Testbench\TestCase;
 
-class BuildableIntegrationTest extends TestCase
+final class BuildableIntegrationTest extends TestCase
 {
     public function test_build_method_can_resolve_itself_via_container(): void
     {

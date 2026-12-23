@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyWithAttributesTest extends TestCase
+final class DatabaseEloquentBelongsToManyWithAttributesTest extends TestCase
 {
     protected function setUp(): void
     {

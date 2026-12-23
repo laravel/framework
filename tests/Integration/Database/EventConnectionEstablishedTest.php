@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 use function Orchestra\Testbench\artisan;
 
-class EventConnectionEstablishedTest extends TestCase
+final class EventConnectionEstablishedTest extends TestCase
 {
     use DatabaseMigrations;
 

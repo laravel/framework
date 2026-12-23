@@ -10,7 +10,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[RequiresDatabase('sqlite')]
-class DatabaseSqliteConnectionTest extends DatabaseTestCase
+final class DatabaseSqliteConnectionTest extends DatabaseTestCase
 {
     protected function defineEnvironment($app): void
     {

@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Foundation;
 use Illuminate\Support\ServiceProvider;
 use Orchestra\Testbench\TestCase;
 
-class FoundationServiceProvidersTest extends TestCase
+final class FoundationServiceProvidersTest extends TestCase
 {
     protected function getPackageProviders($app): array
     {

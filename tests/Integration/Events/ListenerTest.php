@@ -6,7 +6,7 @@ use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 
-class ListenerTest extends TestCase
+final class ListenerTest extends TestCase
 {
     protected function tearDown(): void
     {

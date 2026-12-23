@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_object;
 
-class ValidationImageFileRuleTest extends TestCase
+final class ValidationImageFileRuleTest extends TestCase
 {
     public function testDimensions(): void
     {

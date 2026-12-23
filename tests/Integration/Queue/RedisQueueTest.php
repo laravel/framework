@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('redis')]
-class RedisQueueTest extends TestCase
+final class RedisQueueTest extends TestCase
 {
     use InteractsWithRedis, InteractsWithTime;
     use VerifiesDoubles;
@@ -65,7 +65,7 @@ class RedisQueueTest extends TestCase
         $this->queue->setContainer($this->container->instance());
     }
 
-    private function getQueueRedisKey($queue = null)
+    private function getQueueRedisKey($queue = null): mixed
     {
         return (new \ReflectionMethod($this->queue, 'getQueueRedisKey'))->invoke($this->queue, $queue);
     }

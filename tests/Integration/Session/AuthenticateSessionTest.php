@@ -18,7 +18,7 @@ use function is_null;
 
 #[WithMigration]
 #[WithConfig('app.key', 'base64:IUHRqAQ99pZ0A1MPjbuv1D6ff3jxv0GIvS2qIW4JNU4=')]
-class AuthenticateSessionTest extends TestCase
+final class AuthenticateSessionTest extends TestCase
 {
     use RefreshDatabase;
 

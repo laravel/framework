@@ -18,7 +18,7 @@ use ValueError;
 use function chr;
 use function strlen;
 
-class SupportStrTest extends TestCase
+final class SupportStrTest extends TestCase
 {
     public function testStringCanBeLimitedByWords(): void
     {
@@ -828,6 +828,9 @@ class SupportStrTest extends TestCase
 
         $container->instance('translator', new class
         {
+            /**
+             * @param  array<string, mixed>  $replace
+             */
             public function get($key, array $replace = [], $locale = null): string
             {
                 return str_replace(':name', $replace['name'], $key).' '.$locale;

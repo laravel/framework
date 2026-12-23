@@ -6,7 +6,7 @@ use Illuminate\Mail\Attachment;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class AttachmentTest extends TestCase
+final class AttachmentTest extends TestCase
 {
     public function testFromUrlWithHttpScheme(): void
     {

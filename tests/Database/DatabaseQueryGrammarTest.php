@@ -10,7 +10,7 @@ use PDO;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-class DatabaseQueryGrammarTest extends TestCase
+final class DatabaseQueryGrammarTest extends TestCase
 {
     public function testWhereRawReturnsStringWhenExpressionPassed(): void
     {

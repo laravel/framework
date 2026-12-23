@@ -8,7 +8,7 @@ use Illuminate\JsonSchema\Types\UnionType;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class UnionTypeTest extends TestCase
+final class UnionTypeTest extends TestCase
 {
     public function test_serializes_as_a_type_array(): void
     {

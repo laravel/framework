@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresEnv('REDIS_CLIENT')]
 #[RequiresPhpExtension('redis')]
-class RateLimitedWithRedisTest extends TestCase
+final class RateLimitedWithRedisTest extends TestCase
 {
     use InteractsWithRedis;
 
@@ -238,6 +238,9 @@ class RedisRateLimitedTestJob
         static::$handled = true;
     }
 
+    /**
+     * @return RateLimitedWithRedis[]
+     */
     public function middleware(): array
     {
         return [new RateLimitedWithRedis($this->key)];

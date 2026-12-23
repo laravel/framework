@@ -11,7 +11,7 @@ use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 
 #[WithMigration]
-class OnceHelperTest extends TestCase
+final class OnceHelperTest extends TestCase
 {
     use RefreshDatabase;
 

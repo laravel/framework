@@ -229,7 +229,7 @@ class Events
 
         $meta = stream_get_meta_data($this->socket);
 
-        return $prefix.array_reduce(array_keys($meta), function ($carry, $key) use ($meta) {
+        return $prefix.array_reduce(array_keys($meta), function ($carry, int|string $key) use ($meta) {
             try {
                 return $carry.$key.': '.match ($meta[$key]) {
                     true => 'true',

@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentModelDateCastingTest extends DatabaseTestCase
+final class EloquentModelDateCastingTest extends DatabaseTestCase
 {
     /** {@inheritdoc} */
     protected function afterRefreshingDatabase(): void

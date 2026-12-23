@@ -7,7 +7,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class CacheArrayStoreTest extends TestCase
+final class CacheArrayStoreTest extends TestCase
 {
     public function testItemsCanBeSetAndRetrieved(): void
     {

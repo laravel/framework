@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentHasManyThroughTest extends DatabaseTestCase
+final class EloquentHasManyThroughTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

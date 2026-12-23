@@ -11,7 +11,7 @@ use Illuminate\Queue\Middleware\Skip;
 use Laravel\SerializableClosure\SerializableClosure;
 use Orchestra\Testbench\TestCase;
 
-class SkipMiddlewareTest extends TestCase
+final class SkipMiddlewareTest extends TestCase
 {
     public function testJobIsSkippedWhenConditionIsTrue(): void
     {

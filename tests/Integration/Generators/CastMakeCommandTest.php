@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class CastMakeCommandTest extends TestCase
+final class CastMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Casts/Foo.php',

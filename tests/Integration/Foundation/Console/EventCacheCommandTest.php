@@ -9,7 +9,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use Orchestra\Testbench\Concerns\InteractsWithPublishedFiles;
 
-class EventCacheCommandTest extends TestCase
+final class EventCacheCommandTest extends TestCase
 {
     use InteractsWithPublishedFiles;
     use VerifiesDoubles;

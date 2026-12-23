@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Auth;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use PHPUnit\Framework\TestCase;
 
-class RedirectIfAuthenticatedMiddlewareTest extends TestCase
+final class RedirectIfAuthenticatedMiddlewareTest extends TestCase
 {
     public function testItCanGenerateDefinitionViaStaticMethod(): void
     {

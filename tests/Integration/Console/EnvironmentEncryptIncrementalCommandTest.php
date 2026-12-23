@@ -10,11 +10,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function strlen;
 
-class EnvironmentEncryptIncrementalCommandTest extends TestCase
+final class EnvironmentEncryptIncrementalCommandTest extends TestCase
 {
-    protected string $key = 'ANvVbPbE0tWMHpUySh6liY4WaCmAYKXP';
+    private string $key = 'ANvVbPbE0tWMHpUySh6liY4WaCmAYKXP';
 
-    protected ArrayFilesystem $filesystem;
+    private ArrayFilesystem $filesystem;
 
     protected function seedFiles(?string $originalContent, ?string $encryptedContent, string $env = '.env'): void
     {

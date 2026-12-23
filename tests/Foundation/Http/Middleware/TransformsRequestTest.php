@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
-class TransformsRequestTest extends TestCase
+final class TransformsRequestTest extends TestCase
 {
     #[DataProvider('middlewareProvider')]
     public function testUnchangedNestedArraysAreNotCopied($middlewareClass): void

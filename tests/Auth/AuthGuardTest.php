@@ -29,7 +29,7 @@ use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
-class AuthGuardTest extends TestCase
+final class AuthGuardTest extends TestCase
 {
     use VerifiesDoubles;
 

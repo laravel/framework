@@ -9,7 +9,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class LoadEnvironmentVariablesTest extends TestCase
+final class LoadEnvironmentVariablesTest extends TestCase
 {
     use VerifiesDoubles;
 

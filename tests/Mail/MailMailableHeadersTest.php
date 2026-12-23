@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Mail;
 use Illuminate\Mail\Mailables\Headers;
 use PHPUnit\Framework\TestCase;
 
-class MailMailableHeadersTest extends TestCase
+final class MailMailableHeadersTest extends TestCase
 {
     public function test(): void
     {

@@ -10,7 +10,7 @@ use RuntimeException;
 
 use function strlen;
 
-class EncrypterTest extends TestCase
+final class EncrypterTest extends TestCase
 {
     public function testEncryption(): void
     {

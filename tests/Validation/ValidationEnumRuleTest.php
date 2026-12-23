@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 
 include_once 'Fixtures/Enums.php';
 
-class ValidationEnumRuleTest extends TestCase
+final class ValidationEnumRuleTest extends TestCase
 {
     public function testValidationPassesWhenPassingCorrectEnum(): void
     {

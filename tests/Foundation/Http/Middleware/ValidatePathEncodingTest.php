@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
-class ValidatePathEncodingTest extends TestCase
+final class ValidatePathEncodingTest extends TestCase
 {
     #[TestWith(['/'])]
     #[TestWith(['valid-path'])]

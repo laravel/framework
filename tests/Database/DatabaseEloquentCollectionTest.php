@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Orchestra\Testbench\phpunit_version_compare;
 
-class DatabaseEloquentCollectionTest extends TestCase
+final class DatabaseEloquentCollectionTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -38,7 +38,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema()->create('users', function ($table): void {
             $table->increments('id');
@@ -673,6 +673,9 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c = new Collection([
             new class
             {
+                /**
+                 * @return array<int, string>
+                 */
                 public function getQueueableRelations(): array
                 {
                     return ['user'];
@@ -680,6 +683,9 @@ class DatabaseEloquentCollectionTest extends TestCase
             },
             new class
             {
+                /**
+                 * @return array<int, string>
+                 */
                 public function getQueueableRelations(): array
                 {
                     return ['user', 'comments'];
@@ -796,7 +802,7 @@ class DatabaseEloquentCollectionTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         EloquentTestUserModel::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
 

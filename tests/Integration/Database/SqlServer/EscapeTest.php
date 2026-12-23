@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Database\SqlServer;
 
 use RuntimeException;
 
-class EscapeTest extends SqlServerTestCase
+final class EscapeTest extends SqlServerTestCase
 {
     public function testEscapeInt(): void
     {

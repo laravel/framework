@@ -7,7 +7,7 @@ use Illuminate\Tests\Routing\Fixtures\ApiResourceTaskController;
 use Illuminate\Tests\Routing\Fixtures\ApiResourceTestController;
 use Orchestra\Testbench\TestCase;
 
-class RouteApiResourceTest extends TestCase
+final class RouteApiResourceTest extends TestCase
 {
     public function testApiResource(): void
     {

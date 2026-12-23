@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
+final class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
 {
     public function testAddCommentToTable(): void
     {

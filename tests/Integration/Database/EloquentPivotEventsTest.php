@@ -9,7 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentPivotEventsTest extends DatabaseTestCase
+final class EloquentPivotEventsTest extends DatabaseTestCase
 {
     protected function setUp(): void
     {

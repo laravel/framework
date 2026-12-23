@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Database;
 
 use Illuminate\Support\Facades\DB;
 
-class ConnectionThreadsCountTest extends DatabaseTestCase
+final class ConnectionThreadsCountTest extends DatabaseTestCase
 {
     public function testGetThreadsCount(): void
     {

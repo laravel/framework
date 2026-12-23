@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 use stdClass;
 use Stringable;
 
-class TypeTest extends TestCase
+final class TypeTest extends TestCase
 {
     public function test_as_a_array_representation(): void
     {

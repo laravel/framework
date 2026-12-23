@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('pdo_mysql')]
 #[RequiresOperatingSystem('Linux|Darwin')]
-class JoinLateralTest extends MySqlTestCase
+final class JoinLateralTest extends MySqlTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

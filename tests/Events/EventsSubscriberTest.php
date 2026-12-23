@@ -7,7 +7,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class EventsSubscriberTest extends TestCase
+final class EventsSubscriberTest extends TestCase
 {
     use VerifiesDoubles;
 

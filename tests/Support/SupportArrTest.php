@@ -29,7 +29,7 @@ use function is_string;
 include_once 'Fixtures/Common.php';
 include_once 'Fixtures/Enums.php';
 
-class SupportArrTest extends TestCase
+final class SupportArrTest extends TestCase
 {
     use Concerns\CountsEnumerations;
 

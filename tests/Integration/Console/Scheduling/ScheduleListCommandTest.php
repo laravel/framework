@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function count;
 
-class ScheduleListCommandTest extends TestCase
+final class ScheduleListCommandTest extends TestCase
 {
     public $schedule;
 

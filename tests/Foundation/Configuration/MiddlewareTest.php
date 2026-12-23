@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
-class MiddlewareTest extends TestCase
+final class MiddlewareTest extends TestCase
 {
     protected function tearDown(): void
     {

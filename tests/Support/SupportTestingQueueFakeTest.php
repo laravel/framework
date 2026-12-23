@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 use function is_object;
 use function sprintf;
 
-class SupportTestingQueueFakeTest extends TestCase
+final class SupportTestingQueueFakeTest extends TestCase
 {
     private QueueFake $fake;
 
@@ -951,6 +951,9 @@ class JobWithSerialization
         return ['value' => $this->value.'-serialized'];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function __unserialize(array $data): void
     {
         $this->value = $data['value'].'-unserialized';

@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\Concerns\InteractsWithRedis;
 use Illuminate\Support\Facades\Cache;
 use Orchestra\Testbench\TestCase;
 
-class RedisCacheLockTest extends TestCase
+final class RedisCacheLockTest extends TestCase
 {
     use InteractsWithRedis;
 

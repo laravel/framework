@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HigherOrderWhenProxy;
 use PHPUnit\Framework\TestCase;
 
-class ConditionableTest extends TestCase
+final class ConditionableTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use function in_array;
 use function is_null;
 
-class SchemaBuilderTest extends DatabaseTestCase
+final class SchemaBuilderTest extends DatabaseTestCase
 {
     protected function destroyDatabaseMigrations(): void
     {
@@ -310,7 +310,7 @@ class SchemaBuilderTest extends DatabaseTestCase
         $this->assertEmpty(array_diff(['foo', 'bar', 'baz'], array_column($tables, 'name')));
 
         if (in_array($this->driver, ['mysql', 'mariadb', 'pgsql'])) {
-            $this->assertNotEmpty(array_filter($tables, function ($table): bool {
+            $this->assertNotEmpty(array_filter($tables, function (array $table): bool {
                 return $table['name'] === 'foo' && $table['comment'] === 'This is a comment';
             }));
         }

@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function sprintf;
 
-class CommandEventsTest extends TestCase
+final class CommandEventsTest extends TestCase
 {
     use WithConsoleEvents;
 
@@ -25,14 +25,14 @@ class CommandEventsTest extends TestCase
      *
      * @var string
      */
-    protected $logfile;
+    private $logfile;
 
     /**
      * The Filesystem instance for writing stubs and logs.
      *
      * @var \Illuminate\Filesystem\Filesystem
      */
-    protected $files;
+    private $files;
 
     protected function setUp(): void
     {

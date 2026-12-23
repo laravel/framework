@@ -1961,7 +1961,7 @@ class Builder implements BuilderContract
     protected function createSelectWithConstraint($name)
     {
         return [explode(':', $name)[0], static function ($query) use ($name): void {
-            $query->select(array_map(static function ($column) use ($query) {
+            $query->select(array_map(static function (string $column) use ($query) {
                 return $query instanceof BelongsToMany
                     || $query instanceof HasOneOrManyThrough
                     || ($query instanceof SupportsPartialRelations && $query->isOneOfMany())

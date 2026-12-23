@@ -13,7 +13,7 @@ use Illuminate\Testing\Assert;
 use Illuminate\Tests\Mail\Fixtures\TestMail;
 use Orchestra\Testbench\TestCase;
 
-class SendingMailWithLocaleTest extends TestCase
+final class SendingMailWithLocaleTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

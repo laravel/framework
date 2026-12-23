@@ -8,7 +8,7 @@ use RuntimeException;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_pgsql')]
-class EscapeTest extends PostgresTestCase
+final class EscapeTest extends PostgresTestCase
 {
     public function testEscapeInt(): void
     {

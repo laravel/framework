@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Database\Sqlite;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 
 #[RequiresDatabase('sqlite')]
-class SchemaBuilderSchemaNameTest extends \Illuminate\Tests\Integration\Database\SchemaBuilderSchemaNameTest
+final class SchemaBuilderSchemaNameTest extends \Illuminate\Tests\Integration\Database\SchemaBuilderSchemaNameTest
 {
     //
 }

@@ -14,7 +14,7 @@ use Resend\Email as ResendEmail;
 use Resend\Service\Email as EmailService;
 use Symfony\Component\Mime\Email;
 
-class MailResendTransportTest extends TestCase
+final class MailResendTransportTest extends TestCase
 {
     use VerifiesDoubles;
 

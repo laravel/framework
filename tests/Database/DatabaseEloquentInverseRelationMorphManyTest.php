@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentInverseRelationMorphManyTest extends TestCase
+final class DatabaseEloquentInverseRelationMorphManyTest extends TestCase
 {
     /**
      * Setup the database schema.

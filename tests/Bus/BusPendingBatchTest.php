@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
-class BusPendingBatchTest extends TestCase
+final class BusPendingBatchTest extends TestCase
 {
     use VerifiesDoubles;
 

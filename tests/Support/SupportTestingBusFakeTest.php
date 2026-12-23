@@ -18,12 +18,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-class SupportTestingBusFakeTest extends TestCase
+final class SupportTestingBusFakeTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /** @var \Illuminate\Support\Testing\Fakes\BusFake */
-    protected $fake;
+    private BusFake $fake;
 
     protected function setUp(): void
     {
@@ -1131,6 +1130,9 @@ class BusFakeJobWithSerialization
         return ['value' => $this->value.'-serialized'];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function __unserialize(array $data): void
     {
         $this->value = $data['value'].'-unserialized';

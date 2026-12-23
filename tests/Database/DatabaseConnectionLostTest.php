@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-class DatabaseConnectionLostTest extends TestCase
+final class DatabaseConnectionLostTest extends TestCase
 {
     #[DataProvider('shouldBeLostProvider')]
     public function test_lost_connection_detector_matches_exception_message(string $message): void

@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class DatabaseMySqlSchemaBuilderAlterTableWithEnumTest extends MySqlTestCase
+final class DatabaseMySqlSchemaBuilderAlterTableWithEnumTest extends MySqlTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

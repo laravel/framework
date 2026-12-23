@@ -8,7 +8,7 @@ use Illuminate\Tests\Queue\Fixtures\TestSyncJob;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 
-class DeferredCallbackTest extends TestCase
+final class DeferredCallbackTest extends TestCase
 {
     #[WithConfig('queue.default', 'sync')]
     public function test_deferred_callback_is_not_discarded_by_sync_job(): void

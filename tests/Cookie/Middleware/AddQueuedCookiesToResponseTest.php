@@ -9,7 +9,7 @@ use Illuminate\Http\Response;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
-class AddQueuedCookiesToResponseTest extends TestCase
+final class AddQueuedCookiesToResponseTest extends TestCase
 {
     public function testHandle(): void
     {

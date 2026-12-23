@@ -8,7 +8,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class PaginatorLoadMorphCountTest extends TestCase
+final class PaginatorLoadMorphCountTest extends TestCase
 {
     use VerifiesDoubles;
 

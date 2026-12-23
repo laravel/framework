@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use function Orchestra\Testbench\remote;
 
 #[RequiresDatabase('sqlite')]
-class SchemaStateTest extends TestCase
+final class SchemaStateTest extends TestCase
 {
     use InteractsWithPublishedFiles;
 

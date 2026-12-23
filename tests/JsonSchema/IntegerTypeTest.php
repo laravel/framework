@@ -5,7 +5,7 @@ namespace Illuminate\Tests\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema;
 use PHPUnit\Framework\TestCase;
 
-class IntegerTypeTest extends TestCase
+final class IntegerTypeTest extends TestCase
 {
     public function test_it_may_set_min_value(): void
     {

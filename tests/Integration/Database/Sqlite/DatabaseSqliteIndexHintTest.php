@@ -10,7 +10,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[RequiresDatabase('sqlite')]
-class DatabaseSqliteIndexHintTest extends DatabaseTestCase
+final class DatabaseSqliteIndexHintTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

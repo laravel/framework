@@ -9,7 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
+final class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

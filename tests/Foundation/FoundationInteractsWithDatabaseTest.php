@@ -18,19 +18,22 @@ use Orchestra\Testbench\Concerns\CreatesApplication;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-class FoundationInteractsWithDatabaseTest extends TestCase
+final class FoundationInteractsWithDatabaseTest extends TestCase
 {
     use InteractsWithDatabase;
     use VerifiesDoubles;
 
-    protected $table = 'products';
+    private string $table = 'products';
 
-    protected $data = [
+    /**
+     * @var array<string, string>
+     */
+    private array $data = [
         'title' => 'Spark',
         'name' => 'Laravel',
     ];
 
-    protected $connection;
+    private $connection;
 
     protected function setUp(): void
     {

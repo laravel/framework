@@ -15,17 +15,14 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class CommandMutexTest extends TestCase
+final class CommandMutexTest extends TestCase
 {
-    /**
-     * @var Command
-     */
-    protected $command;
+    private ?Command $command = null;
 
     /**
      * @var CommandMutex
      */
-    protected $commandMutex;
+    private ?CacheCommandMutex $commandMutex = null;
 
     protected function setUp(): void
     {

@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use function sprintf;
 
 #[IgnoreDeprecations]
-class Ably2BroadcasterTest extends TestCase
+final class Ably2BroadcasterTest extends TestCase
 {
     use VerifiesDoubles;
 

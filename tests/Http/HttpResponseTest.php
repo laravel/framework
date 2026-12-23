@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\HeaderBag;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
-class HttpResponseTest extends TestCase
+final class HttpResponseTest extends TestCase
 {
     use VerifiesDoubles;
 

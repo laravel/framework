@@ -9,7 +9,7 @@ use Monolog\LogRecord;
 use Orchestra\Testbench\TestCase;
 use Psr\Log\LoggerInterface;
 
-class ContextualAttributesBindingIntegrationTest extends TestCase
+final class ContextualAttributesBindingIntegrationTest extends TestCase
 {
     public function testLogAttributeCanSetName(): void
     {

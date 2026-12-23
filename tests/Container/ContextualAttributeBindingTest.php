@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionParameter;
 
-class ContextualAttributeBindingTest extends TestCase
+final class ContextualAttributeBindingTest extends TestCase
 {
     use VerifiesDoubles;
 

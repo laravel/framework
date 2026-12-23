@@ -6,7 +6,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use PHPUnit\Framework\TestCase;
 
-class AuthHandlesAuthorizationTest extends TestCase
+final class AuthHandlesAuthorizationTest extends TestCase
 {
     use HandlesAuthorization;
 

@@ -18,9 +18,9 @@ use ReflectionClass;
 
 require_once __DIR__.'/Fixtures/PailServiceProviderStub.php';
 
-class FoundationDevCommandsTest extends TestCase
+final class FoundationDevCommandsTest extends TestCase
 {
-    protected $temporaryBasePath;
+    private ?string $temporaryBasePath = null;
 
     protected function setUp(): void
     {

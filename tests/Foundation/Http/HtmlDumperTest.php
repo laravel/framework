@@ -11,9 +11,9 @@ use stdClass;
 use Symfony\Component\VarDumper\Caster\ReflectionCaster;
 use Symfony\Component\VarDumper\Cloner\VarCloner;
 
-class HtmlDumperTest extends TestCase
+final class HtmlDumperTest extends TestCase
 {
-    protected $app;
+    private $app;
 
     protected function setUp(): void
     {

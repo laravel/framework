@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentInverseRelationHasOneTest extends TestCase
+final class DatabaseEloquentInverseRelationHasOneTest extends TestCase
 {
     /**
      * Setup the database schema.

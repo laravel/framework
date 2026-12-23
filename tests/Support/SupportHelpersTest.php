@@ -31,7 +31,7 @@ use Traversable;
 use function array_key_exists;
 use function is_object;
 
-class SupportHelpersTest extends TestCase
+final class SupportHelpersTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -231,7 +231,7 @@ class SupportHelpersTest extends TestCase
     {
         $callable = new class
         {
-            public function __call($method, $arguments)
+            public function __call(string $method, array $arguments)
             {
                 return $arguments;
             }

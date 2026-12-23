@@ -28,7 +28,7 @@ use Throwable;
 use function Illuminate\Filesystem\join_paths;
 use function Orchestra\Testbench\default_skeleton_path;
 
-class ConsoleApplicationTest extends TestCase
+final class ConsoleApplicationTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -299,7 +299,7 @@ class ConsoleApplicationTest extends TestCase
         }
     }
 
-    protected $laravel;
+    private $laravel;
 
     protected function getMockConsole(array $methods)
     {

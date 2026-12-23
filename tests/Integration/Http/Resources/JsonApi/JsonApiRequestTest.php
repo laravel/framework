@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Http\Resources\JsonApi;
 use Illuminate\Http\Resources\JsonApi\JsonApiRequest;
 use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 
-class JsonApiRequestTest extends TestCase
+final class JsonApiRequestTest extends TestCase
 {
     public function testItCanResolveSparseFields(): void
     {

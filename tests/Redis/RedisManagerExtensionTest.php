@@ -10,14 +10,11 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
-class RedisManagerExtensionTest extends TestCase
+final class RedisManagerExtensionTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Redis\RedisManager
-     */
-    protected $redis;
+    private RedisManager $redis;
 
     protected function setUp(): void
     {
@@ -109,8 +106,6 @@ class FakeRedisConnector implements Connector
 {
     /**
      * Create a new clustered Predis connection.
-     *
-     * @return string
      */
     public function connect(array $config, array $options): string
     {
@@ -119,8 +114,6 @@ class FakeRedisConnector implements Connector
 
     /**
      * Create a new clustered Predis connection.
-     *
-     * @return string
      */
     public function connectToCluster(array $config, array $clusterOptions, array $options): string
     {

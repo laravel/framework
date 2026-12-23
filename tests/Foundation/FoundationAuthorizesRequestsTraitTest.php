@@ -10,7 +10,7 @@ use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use PHPUnit\Framework\TestCase;
 
-class FoundationAuthorizesRequestsTraitTest extends TestCase
+final class FoundationAuthorizesRequestsTraitTest extends TestCase
 {
     protected function tearDown(): void
     {

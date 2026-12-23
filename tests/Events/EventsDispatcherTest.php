@@ -9,7 +9,7 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Tests\Events\Fixtures\ExampleEvent;
 use PHPUnit\Framework\TestCase;
 
-class EventsDispatcherTest extends TestCase
+final class EventsDispatcherTest extends TestCase
 {
     public function testBasicEventExecution(): void
     {

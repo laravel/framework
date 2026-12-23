@@ -6,7 +6,7 @@ use Illuminate\Routing\RouteUri;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class RouteUriTest extends TestCase
+final class RouteUriTest extends TestCase
 {
     #[DataProvider('uriProvider')]
     public function testRouteUrisAreProperlyParsed(string $uri, string $expectedParsedUri, array $expectedBindingFields): void

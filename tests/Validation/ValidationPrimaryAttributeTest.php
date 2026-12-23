@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationPrimaryAttributeTest extends TestCase
+final class ValidationPrimaryAttributeTest extends TestCase
 {
     public function test_it_preserves_the_first_matching_wildcard(): void
     {

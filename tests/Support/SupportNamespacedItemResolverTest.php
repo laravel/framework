@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Support\NamespacedItemResolver;
 use PHPUnit\Framework\TestCase;
 
-class SupportNamespacedItemResolverTest extends TestCase
+final class SupportNamespacedItemResolverTest extends TestCase
 {
     public function testResolution(): void
     {

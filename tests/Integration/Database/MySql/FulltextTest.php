@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class FulltextTest extends MySqlTestCase
+final class FulltextTest extends MySqlTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

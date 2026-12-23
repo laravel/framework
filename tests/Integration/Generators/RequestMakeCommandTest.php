@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class RequestMakeCommandTest extends TestCase
+final class RequestMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Http/Requests/FooRequest.php',

@@ -19,7 +19,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 use function count;
 use function is_null;
 
-class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
+final class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

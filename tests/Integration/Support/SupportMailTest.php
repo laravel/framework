@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Tests\Mail\Fixtures\TestMail;
 use Orchestra\Testbench\TestCase;
 
-class SupportMailTest extends TestCase
+final class SupportMailTest extends TestCase
 {
     public function testItRegisterAndCallMacros(): void
     {

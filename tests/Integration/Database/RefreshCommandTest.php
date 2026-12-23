@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Database;
 use Illuminate\Support\Facades\DB;
 use Orchestra\Testbench\TestCase;
 
-class RefreshCommandTest extends TestCase
+final class RefreshCommandTest extends TestCase
 {
     public function testRefreshWithoutRealpath(): void
     {

@@ -13,17 +13,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 use function dirname;
 
-class CompiledRouteCollectionTest extends TestCase
+final class CompiledRouteCollectionTest extends TestCase
 {
     /**
      * @var \Illuminate\Routing\RouteCollection
      */
-    protected $routeCollection;
+    private $routeCollection;
 
     /**
      * @var \Illuminate\Routing\Router
      */
-    protected $router;
+    private $router;
 
     protected function setUp(): void
     {

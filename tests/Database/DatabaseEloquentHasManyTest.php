@@ -13,7 +13,7 @@ use Illuminate\Database\Query\Processors\Processor;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentHasManyTest extends TestCase
+final class DatabaseEloquentHasManyTest extends TestCase
 {
     public function testRelationIsProperlyInitialized(): void
     {

@@ -19,7 +19,7 @@ use Redis;
 use function defined;
 use function is_array;
 
-class RedisConnectionTest extends TestCase
+final class RedisConnectionTest extends TestCase
 {
     use InteractsWithRedis;
     use VerifiesDoubles;

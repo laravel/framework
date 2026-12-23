@@ -50,22 +50,22 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use function func_get_args;
 use function in_array;
 
-class FoundationExceptionsHandlerTest extends TestCase
+final class FoundationExceptionsHandlerTest extends TestCase
 {
     use InteractsWithExceptionHandling;
     use VerifiesDoubles;
 
-    protected $config;
+    private $config;
 
-    protected $viewFactory;
+    private $viewFactory;
 
-    protected $container;
+    private $container;
 
-    protected $handler;
+    private ?Handler $handler = null;
 
-    protected $request;
+    private $request;
 
-    protected $requestDouble;
+    private $requestDouble;
 
     protected function setUp(): void
     {

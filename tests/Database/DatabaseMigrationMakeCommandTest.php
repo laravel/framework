@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class DatabaseMigrationMakeCommandTest extends TestCase
+final class DatabaseMigrationMakeCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

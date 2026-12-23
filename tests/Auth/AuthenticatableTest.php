@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Auth;
 use Illuminate\Foundation\Auth\User;
 use PHPUnit\Framework\TestCase;
 
-class AuthenticatableTest extends TestCase
+final class AuthenticatableTest extends TestCase
 {
     public function testItReturnsSameRememberTokenForString(): void
     {

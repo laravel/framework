@@ -59,15 +59,15 @@ function testThrowIf(float|int $foo, ?DateTime $bar = null): void
     rescue(fn () => assertType('never', throw_if('foo', Exception::class)));
 }
 
-function testThrowUnless(float|int $foo, ?DateTime $bar = null): void
+function testThrowUnless(float|int $foo, int $baz, ?DateTime $bar = null): void
 {
     assertType('true', throw_unless(true, Exception::class));
     rescue(fn () => assertType('never', throw_unless(false, Exception::class)));
     assertType('true', throw_unless(empty($foo)));
     throw_unless(is_int($foo));
-    assertType('int', $foo);
-    throw_unless($foo == false);
     assertType('0', $foo);
+    throw_unless($baz == false);
+    assertType('0', $baz);
     throw_unless($bar instanceof DateTime);
     assertType('DateTime', $bar);
 

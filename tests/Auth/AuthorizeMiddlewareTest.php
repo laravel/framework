@@ -21,11 +21,11 @@ use stdClass;
 
 include_once 'Fixtures/Enums.php';
 
-class AuthorizeMiddlewareTest extends TestCase
+final class AuthorizeMiddlewareTest extends TestCase
 {
-    protected $container;
-    protected $user;
-    protected $router;
+    private ?Container $container = null;
+    private \stdClass $user;
+    private ?Router $router = null;
 
     protected function setUp(): void
     {
@@ -34,7 +34,7 @@ class AuthorizeMiddlewareTest extends TestCase
         Container::setInstance($this->container = new Container);
 
         $this->container->singleton(GateContract::class, function (): Gate {
-            return new Gate($this->container, function () {
+            return new Gate($this->container, function (): \stdClass {
                 return $this->user;
             });
         });

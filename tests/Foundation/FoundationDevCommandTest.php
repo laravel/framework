@@ -6,7 +6,7 @@ use Illuminate\Foundation\DevCommand;
 use Illuminate\Foundation\DevCommandColor;
 use PHPUnit\Framework\TestCase;
 
-class FoundationDevCommandTest extends TestCase
+final class FoundationDevCommandTest extends TestCase
 {
     public function testNameDefaultsToFirstWordOfCommand(): void
     {

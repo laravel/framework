@@ -18,13 +18,13 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class DatabaseFailedJobProviderTest extends TestCase
+final class DatabaseFailedJobProviderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $db;
+    private ?DB $db = null;
 
-    protected $provider;
+    private ?DatabaseFailedJobProvider $provider = null;
 
     protected function setUp(): void
     {

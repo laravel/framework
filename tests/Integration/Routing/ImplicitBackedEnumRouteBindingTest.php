@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Tests\Routing\Fixtures\Integration\CategoryBackedEnum;
 use Orchestra\Testbench\TestCase;
 
-class ImplicitBackedEnumRouteBindingTest extends TestCase
+final class ImplicitBackedEnumRouteBindingTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

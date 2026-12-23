@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Artisan;
 use Orchestra\Testbench\TestCase;
 use ReflectionClass;
 
-class FoundationDevListCommandTest extends TestCase
+final class FoundationDevListCommandTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -194,6 +194,9 @@ class FoundationDevListCommandTest extends TestCase
         $this->assertSame('server', $output[0]['name']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getJsonOutput(array $options = []): array
     {
         $options['--json'] = true;

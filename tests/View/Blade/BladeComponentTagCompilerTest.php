@@ -14,7 +14,7 @@ use Illuminate\View\ComponentAttributeBag;
 use InvalidArgumentException;
 use JMac\Testing\Double;
 
-class BladeComponentTagCompilerTest extends AbstractBladeTestCase
+final class BladeComponentTagCompilerTest extends AbstractBladeTestCase
 {
     public function testSlotsCanBeCompiled(): void
     {

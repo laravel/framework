@@ -13,7 +13,7 @@ use RuntimeException;
 use function count;
 
 #[WithMigration('cache')]
-class DatabaseCacheStoreTest extends DatabaseTestCase
+final class DatabaseCacheStoreTest extends DatabaseTestCase
 {
     public function testValueCanStoreNewCache(): void
     {

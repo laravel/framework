@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 use function is_null;
 
-class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
+final class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

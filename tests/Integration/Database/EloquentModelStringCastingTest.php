@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use stdClass;
 
-class EloquentModelStringCastingTest extends DatabaseTestCase
+final class EloquentModelStringCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

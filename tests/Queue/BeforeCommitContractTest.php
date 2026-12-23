@@ -8,7 +8,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use PHPUnit\Framework\TestCase;
 
-class BeforeCommitContractTest extends TestCase
+final class BeforeCommitContractTest extends TestCase
 {
     public function testJobWithoutContractRespectsBeforeCommit(): void
     {

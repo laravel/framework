@@ -7,13 +7,13 @@ use Illuminate\Console\Signals;
 use Illuminate\Tests\Console\Fixtures\FakeSignalsRegistry;
 use PHPUnit\Framework\TestCase;
 
-class CommandTrapTest extends TestCase
+final class CommandTrapTest extends TestCase
 {
-    protected $registry;
+    private ?FakeSignalsRegistry $registry = null;
 
-    protected $signals;
+    private ?Signals $signals = null;
 
-    protected $state;
+    private ?string $state = null;
 
     protected function setUp(): void
     {

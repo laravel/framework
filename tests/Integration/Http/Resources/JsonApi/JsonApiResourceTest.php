@@ -14,7 +14,7 @@ use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Profile;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Team;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\User;
 
-class JsonApiResourceTest extends TestCase
+final class JsonApiResourceTest extends TestCase
 {
     public function testItCanGenerateJsonApiResponse(): void
     {

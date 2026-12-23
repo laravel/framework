@@ -6,7 +6,7 @@ use Illuminate\Foundation\Console\ServeCommand;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class ServeCommandLogParserTest extends TestCase
+final class ServeCommandLogParserTest extends TestCase
 {
     public function testExtractRequestPortWithValidLogLine(): void
     {

@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class RuleMakeCommandTest extends TestCase
+final class RuleMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Rules/Foo.php',

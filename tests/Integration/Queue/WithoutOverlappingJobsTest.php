@@ -11,7 +11,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Jobs\FakeJob;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 
-class WithoutOverlappingJobsTest extends QueueTestCase
+final class WithoutOverlappingJobsTest extends QueueTestCase
 {
     public function testNonOverlappingJobsAreExecuted(): void
     {
@@ -192,6 +192,9 @@ class OverlappingTestJob
         static::$handled = true;
     }
 
+    /**
+     * @return WithoutOverlapping[]
+     */
     public function middleware(): array
     {
         return [new WithoutOverlapping];

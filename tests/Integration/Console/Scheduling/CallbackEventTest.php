@@ -9,7 +9,7 @@ use Illuminate\Support\Stringable;
 use Illuminate\Tests\Console\Fixtures\FakeEventMutex;
 use Orchestra\Testbench\TestCase;
 
-class CallbackEventTest extends TestCase
+final class CallbackEventTest extends TestCase
 {
     private EventMutex $mutex;
 

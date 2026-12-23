@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 use Symfony\Component\Console\Attribute\AsCommand;
 
-class ConsoleApplicationTest extends TestCase
+final class ConsoleApplicationTest extends TestCase
 {
     protected function setUp(): void
     {

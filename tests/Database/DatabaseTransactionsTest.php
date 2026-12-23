@@ -11,7 +11,7 @@ use PDOException;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-class DatabaseTransactionsTest extends TestCase
+final class DatabaseTransactionsTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -37,7 +37,7 @@ class DatabaseTransactionsTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         foreach (['default', 'second_connection'] as $connection) {
             $this->schema($connection)->create('users', function ($table): void {

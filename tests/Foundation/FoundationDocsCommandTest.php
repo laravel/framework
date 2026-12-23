@@ -12,21 +12,14 @@ use RuntimeException;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 
 #[WithConfig('cache.default', 'array')]
-class FoundationDocsCommandTest extends TestCase
+final class FoundationDocsCommandTest extends TestCase
 {
     /**
      * The URL opened by the command.
      *
      * @var string|null
      */
-    protected $openedUrl;
-
-    /**
-     * The command registered to the container.
-     *
-     * @var \Illuminate\Foundation\Console\DocsCommand
-     */
-    protected $command;
+    private $openedUrl;
 
     protected function setUp(): void
     {

@@ -7,7 +7,7 @@ use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\TestCase;
 
-class CursorPaginatorTest extends TestCase
+final class CursorPaginatorTest extends TestCase
 {
     public function testReturnsRelevantContextInformation(): void
     {

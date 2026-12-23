@@ -16,7 +16,7 @@ use Throwable;
 
 #[WithConfig('queue.default', 'sqs')]
 #[WithConfig('queue.connections.sqs.after_commit', true)]
-class QueueConnectionTest extends TestCase
+final class QueueConnectionTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -8,7 +8,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-class EloquentUpdateTest extends DatabaseTestCase
+final class EloquentUpdateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

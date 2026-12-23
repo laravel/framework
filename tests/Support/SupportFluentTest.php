@@ -9,7 +9,7 @@ use IteratorAggregate;
 use PHPUnit\Framework\TestCase;
 use ReflectionObject;
 
-class SupportFluentTest extends TestCase
+final class SupportFluentTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 

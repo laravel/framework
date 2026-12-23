@@ -20,7 +20,7 @@ use function Orchestra\Testbench\terminate;
 use function sprintf;
 use function strlen;
 
-class FilesystemTest extends TestCase
+final class FilesystemTest extends TestCase
 {
     use VerifiesDoubles;
 

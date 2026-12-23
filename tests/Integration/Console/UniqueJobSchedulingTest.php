@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class UniqueJobSchedulingTest extends TestCase
+final class UniqueJobSchedulingTest extends TestCase
 {
     public function testJobsPushedToQueue(): void
     {

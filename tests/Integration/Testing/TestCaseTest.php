@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Testing;
 use Illuminate\Support\Facades\Vite;
 use Orchestra\Testbench\TestCase;
 
-class TestCaseTest extends TestCase
+final class TestCaseTest extends TestCase
 {
     public function test_without_vite_clear_facade_resolved_instance(): void
     {

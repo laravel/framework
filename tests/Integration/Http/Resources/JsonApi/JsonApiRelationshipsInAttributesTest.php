@@ -8,7 +8,7 @@ use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\GuestPostResour
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Post;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\User;
 
-class JsonApiRelationshipsInAttributesTest extends TestCase
+final class JsonApiRelationshipsInAttributesTest extends TestCase
 {
     /** {@inheritdoc} */
     #[\Override]
@@ -114,10 +114,12 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
 
     /**
      * Assert that the included comments do not expose their commenter in their attributes.
+     *
+     * @param  mixed[][]  $included
      */
     protected function assertIncludedCommentsDoNotExposeCommenter(array $included): void
     {
-        $comments = array_values(array_filter($included, fn ($resource): bool => $resource['type'] === 'comments'));
+        $comments = array_values(array_filter($included, fn (array $resource): bool => $resource['type'] === 'comments'));
 
         $this->assertNotEmpty($comments);
 

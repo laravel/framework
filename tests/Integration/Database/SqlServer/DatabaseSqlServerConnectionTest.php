@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_sqlsrv')]
-class DatabaseSqlServerConnectionTest extends SqlServerTestCase
+final class DatabaseSqlServerConnectionTest extends SqlServerTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

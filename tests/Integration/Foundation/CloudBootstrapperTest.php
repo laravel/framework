@@ -15,7 +15,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
-class CloudBootstrapperTest extends TestCase
+final class CloudBootstrapperTest extends TestCase
 {
     public function test_it_configures_a_read_replica_connection_after_configuration_is_loaded(): void
     {

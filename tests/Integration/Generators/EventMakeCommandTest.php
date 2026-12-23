@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class EventMakeCommandTest extends TestCase
+final class EventMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Events/FooCreated.php',

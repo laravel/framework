@@ -5,7 +5,7 @@ namespace Illuminate\Tests\JsonSchema;
 use Illuminate\JsonSchema\Types\StringType;
 use PHPUnit\Framework\TestCase;
 
-class StringTypeTest extends TestCase
+final class StringTypeTest extends TestCase
 {
     public function test_it_sets_min_length(): void
     {

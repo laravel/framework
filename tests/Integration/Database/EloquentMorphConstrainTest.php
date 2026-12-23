@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Comment;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphConstrainTest extends DatabaseTestCase
+final class EloquentMorphConstrainTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class HasherTest extends TestCase
+final class HasherTest extends TestCase
 {
     public $hashManager;
 

@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 use function strlen;
 
-class HttpRequestTest extends TestCase
+final class HttpRequestTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 

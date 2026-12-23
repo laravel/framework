@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\TestCase;
 
-class SupportPluralizerTest extends TestCase
+final class SupportPluralizerTest extends TestCase
 {
     public function testBasicSingular(): void
     {

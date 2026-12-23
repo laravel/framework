@@ -23,7 +23,7 @@ use function ini_get;
 use function Orchestra\Testbench\artisan;
 use function Orchestra\Testbench\phpunit_version_compare;
 
-class BladeTest extends TestCase
+final class BladeTest extends TestCase
 {
     protected function tearDown(): void
     {
@@ -414,6 +414,9 @@ BLADE);
 
 class HelloComponent extends Component
 {
+    /**
+     * @var string
+     */
     public $name;
 
     public function __construct(string $name)

@@ -18,7 +18,7 @@ use function is_array;
 use function is_null;
 use function strlen;
 
-class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
+final class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {
@@ -553,6 +553,9 @@ class ValueObjectCaster implements CastsAttributes
 
 class ValueObject implements Castable
 {
+    /**
+     * @var string
+     */
     public $name;
 
     public function __construct(string $name)
@@ -615,6 +618,9 @@ class Settings
     ) {
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public static function from(array $data): Settings
     {
         return new self(

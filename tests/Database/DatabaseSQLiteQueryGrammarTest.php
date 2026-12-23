@@ -7,7 +7,7 @@ use Illuminate\Database\Query\Grammars\SQLiteGrammar;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSQLiteQueryGrammarTest extends TestCase
+final class DatabaseSQLiteQueryGrammarTest extends TestCase
 {
     public function testToRawSql(): void
     {

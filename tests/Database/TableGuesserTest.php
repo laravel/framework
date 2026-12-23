@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Console\Migrations\TableGuesser;
 use PHPUnit\Framework\TestCase;
 
-class TableGuesserTest extends TestCase
+final class TableGuesserTest extends TestCase
 {
     public function testMigrationIsProperlyParsed(): void
     {

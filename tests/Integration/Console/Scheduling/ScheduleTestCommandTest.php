@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 
 use function sprintf;
 
-class ScheduleTestCommandTest extends TestCase
+final class ScheduleTestCommandTest extends TestCase
 {
     public $schedule;
 

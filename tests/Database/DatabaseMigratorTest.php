@@ -13,7 +13,7 @@ use PDO;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-class DatabaseMigratorTest extends TestCase
+final class DatabaseMigratorTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * @link https://www.php.net/manual/en/function.gd-info.php
  */
 #[RequiresPhpExtension('gd')]
-class HttpTestingFileFactoryTest extends TestCase
+final class HttpTestingFileFactoryTest extends TestCase
 {
     public function testImagePng(): void
     {

@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Mail;
 use Orchestra\Testbench\TestCase;
 use Symfony\Component\Mailer\Transport\RoundRobinTransport;
 
-class MailRoundRobinTransportTest extends TestCase
+final class MailRoundRobinTransportTest extends TestCase
 {
     public function testGetRoundRobinTransportWithConfiguredTransports(): void
     {

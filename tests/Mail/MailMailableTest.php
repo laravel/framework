@@ -19,7 +19,7 @@ use WeakReference;
 
 use function is_string;
 
-class MailMailableTest extends TestCase
+final class MailMailableTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -1291,7 +1291,7 @@ class MailMailableTest extends TestCase
         });
     }
 
-    protected function stubMailer()
+    protected function stubMailer(): void
     {
         Container::getInstance()->instance('mailer', new class
         {

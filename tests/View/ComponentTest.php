@@ -19,13 +19,13 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class ComponentTest extends TestCase
+final class ComponentTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $viewFactory;
+    private $viewFactory;
 
-    protected $config;
+    private $config;
 
     protected function setUp(): void
     {
@@ -523,6 +523,9 @@ class TestViewNameOrRawTemplateComponent extends Component
 
 class TestInlineViewComponentWithContainerDependencies extends Component
 {
+    /**
+     * @var FactoryContract
+     */
     public $dependency;
 
     public function __construct(FactoryContract $dependency)
@@ -540,6 +543,9 @@ class TestInlineViewComponentWithContainerDependenciesAndProps extends Component
 {
     public $content;
 
+    /**
+     * @var FactoryContract
+     */
     public $dependency;
 
     public function __construct(FactoryContract $dependency, $content)

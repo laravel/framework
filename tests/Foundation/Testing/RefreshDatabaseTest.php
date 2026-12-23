@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Orchestra\Testbench\package_path;
 
-class RefreshDatabaseTest extends TestCase
+final class RefreshDatabaseTest extends TestCase
 {
     use ApplicationTestingHooks;
     use InteractsWithConsole;
@@ -39,7 +39,7 @@ class RefreshDatabaseTest extends TestCase
         RefreshDatabaseState::$inMemoryConnections = [];
     }
 
-    protected function refreshApplication()
+    protected function refreshApplication(): void
     {
         $this->app = Testbench::create(
             basePath: package_path('vendor/orchestra/testbench-core/laravel'),

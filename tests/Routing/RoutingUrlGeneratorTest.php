@@ -27,7 +27,7 @@ use function sprintf;
 
 include_once 'Fixtures/Enums.php';
 
-class RoutingUrlGeneratorTest extends TestCase
+final class RoutingUrlGeneratorTest extends TestCase
 {
     public function testBasicGeneration(): void
     {

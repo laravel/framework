@@ -19,7 +19,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use Orchestra\Testbench\TestCase;
 
-class CallQueuedHandlerTest extends TestCase
+final class CallQueuedHandlerTest extends TestCase
 {
     use VerifiesDoubles;
 

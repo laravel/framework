@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\CachedState;
 use Illuminate\Foundation\Testing\WithCachedEvents;
 use PHPUnit\Framework\TestCase;
 
-class WithCachedEventsTest extends TestCase
+final class WithCachedEventsTest extends TestCase
 {
     protected function tearDown(): void
     {
@@ -129,12 +129,12 @@ class WithCachedEventsTestProvider extends EventServiceProvider
         return $this->app;
     }
 
-    public function shouldDiscoverEvents()
+    public function shouldDiscoverEvents(): bool
     {
         return true;
     }
 
-    public function discoverEvents()
+    public function discoverEvents(): array
     {
         $this->discoveries++;
 

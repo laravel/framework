@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Routing;
 use Illuminate\Routing\SortedMiddleware;
 use PHPUnit\Framework\TestCase;
 
-class RoutingSortedMiddlewareTest extends TestCase
+final class RoutingSortedMiddlewareTest extends TestCase
 {
     public function testMiddlewareCanBeSortedByPriority(): void
     {

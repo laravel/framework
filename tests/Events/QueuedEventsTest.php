@@ -39,7 +39,7 @@ use function count;
 use function is_callable;
 use function is_string;
 
-class QueuedEventsTest extends TestCase
+final class QueuedEventsTest extends TestCase
 {
     use VerifiesDoubles;
 
@@ -983,6 +983,9 @@ class TestDispatcherWithDeduplicatorMethod implements ShouldQueue
 
 class TestDispatcherMiddleware implements ShouldQueue
 {
+    /**
+     * @return TestMiddleware[]
+     */
     public function middleware($a, $b): array
     {
         return [new TestMiddleware($a, $b)];

@@ -35,14 +35,14 @@ use PHPUnit\Framework\TestCase;
 use function count;
 use function in_array;
 
-class DatabaseEloquentIntegrationTest extends TestCase
+final class DatabaseEloquentIntegrationTest extends TestCase
 {
     /**
      * Setup the database schema.
      *
      * @return void
      */
-    protected DB $db;
+    private DB $db;
 
     protected function setUp(): void
     {

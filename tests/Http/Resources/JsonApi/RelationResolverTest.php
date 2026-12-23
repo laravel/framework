@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 use Illuminate\Http\Resources\JsonApi\RelationResolver;
 use PHPUnit\Framework\TestCase;
 
-class RelationResolverTest extends TestCase
+final class RelationResolverTest extends TestCase
 {
     public function testResolvesClosureReturningResourceCollection(): void
     {

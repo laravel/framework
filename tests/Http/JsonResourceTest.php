@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\MissingValue;
 use PHPUnit\Framework\TestCase;
 
-class JsonResourceTest extends TestCase
+final class JsonResourceTest extends TestCase
 {
     public function testJsonResourceNullAttributes(): void
     {

@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class DatabaseTruncationTest extends DatabaseTestCase
+final class DatabaseTruncationTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

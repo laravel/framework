@@ -10,7 +10,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentWhereTest extends DatabaseTestCase
+final class EloquentWhereTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

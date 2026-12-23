@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Testing\Fakes\QueueFake;
 use PHPUnit\Framework\TestCase;
 
-class QueueRetryForAttributeTest extends TestCase
+final class QueueRetryForAttributeTest extends TestCase
 {
     protected function setUp(): void
     {

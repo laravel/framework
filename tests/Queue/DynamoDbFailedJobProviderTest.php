@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\TestCase;
 
-class DynamoDbFailedJobProviderTest extends TestCase
+final class DynamoDbFailedJobProviderTest extends TestCase
 {
     public function testCanProperlyLogFailedJob(): void
     {

@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Query\Processors\MySqlProcessor;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMySqlProcessorTest extends TestCase
+final class DatabaseMySqlProcessorTest extends TestCase
 {
     public function testProcessColumns(): void
     {

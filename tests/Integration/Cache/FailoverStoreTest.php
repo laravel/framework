@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 #[WithConfig('cache.default', 'failover')]
 #[WithConfig('cache.stores.array.serialize', false)]
-class FailoverStoreTest extends TestCase
+final class FailoverStoreTest extends TestCase
 {
     protected function setUp(): void
     {

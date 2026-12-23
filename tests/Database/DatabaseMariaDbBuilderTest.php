@@ -9,7 +9,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMariaDbBuilderTest extends TestCase
+final class DatabaseMariaDbBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 

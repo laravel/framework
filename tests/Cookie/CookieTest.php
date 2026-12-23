@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionObject;
 use Symfony\Component\HttpFoundation\Cookie;
 
-class CookieTest extends TestCase
+final class CookieTest extends TestCase
 {
     public function testCookiesAreCreatedWithProperOptions(): void
     {
@@ -330,7 +330,7 @@ class CookieTest extends TestCase
         return new CookieJar;
     }
 
-    private function getQueuedPropertyValue(CookieJar $cookieJar)
+    private function getQueuedPropertyValue(CookieJar $cookieJar): mixed
     {
         $property = (new ReflectionObject($cookieJar))->getProperty('queued');
 

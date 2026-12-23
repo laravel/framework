@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentPolymorphicRelationsIntegrationTest extends TestCase
+final class DatabaseEloquentPolymorphicRelationsIntegrationTest extends TestCase
 {
     /**
      * Bootstrap Eloquent.

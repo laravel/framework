@@ -8,7 +8,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class SupportTimeboxTest extends TestCase
+final class SupportTimeboxTest extends TestCase
 {
     use VerifiesDoubles;
 

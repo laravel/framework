@@ -12,7 +12,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMySqlBuilderTest extends TestCase
+final class DatabaseMySqlBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 

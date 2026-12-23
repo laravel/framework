@@ -7,7 +7,7 @@ use Illuminate\Support\ValidatedInput;
 use Illuminate\Tests\Support\Concerns\TestsInteractsWithDataContract;
 use PHPUnit\Framework\TestCase;
 
-class ValidatedInputTest extends TestCase
+final class ValidatedInputTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 

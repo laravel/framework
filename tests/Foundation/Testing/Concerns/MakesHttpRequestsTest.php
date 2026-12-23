@@ -14,7 +14,7 @@ use SensitiveParameter;
 
 use function call_user_func;
 
-class MakesHttpRequestsTest extends TestCase
+final class MakesHttpRequestsTest extends TestCase
 {
     public function testFromSetsHeaderAndSession(): void
     {

@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 use function sprintf;
 
-class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
+final class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -324,7 +324,7 @@ class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
 
         DB::connection('replicated')->getReadPdo()->exec(sprintf(
             'insert into "child_table" (%s) values (%s)',
-            implode(', ', array_map(fn ($column): string => "\"{$column}\"", array_keys($attributes))),
+            implode(', ', array_map(fn (int|string $column): string => "\"{$column}\"", array_keys($attributes))),
             implode(', ', array_map(fn ($value): string => "'{$value}'", $attributes))
         ));
     }

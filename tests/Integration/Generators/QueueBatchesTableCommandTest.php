@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 use Illuminate\Queue\Console\BatchesTableCommand;
 
-class QueueBatchesTableCommandTest extends TestCase
+final class QueueBatchesTableCommandTest extends TestCase
 {
     public function testCreateMakesMigration(): void
     {

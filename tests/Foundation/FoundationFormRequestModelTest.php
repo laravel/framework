@@ -17,11 +17,11 @@ use Illuminate\Tests\Foundation\Fixtures\Models\BlogPost;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class FoundationFormRequestModelTest extends TestCase
+final class FoundationFormRequestModelTest extends TestCase
 {
-    protected $db;
+    private DB $db;
 
-    protected $app;
+    private ?Application $app = null;
 
     protected function setUp(): void
     {

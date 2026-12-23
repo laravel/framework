@@ -6,7 +6,7 @@ use Illuminate\Foundation\Console\ClosureCommand;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Tests\Integration\Generators\TestCase;
 
-class OptimizeClearCommandTest extends TestCase
+final class OptimizeClearCommandTest extends TestCase
 {
     protected function getPackageProviders($app): array
     {

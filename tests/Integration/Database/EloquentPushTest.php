@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentPushTest extends DatabaseTestCase
+final class EloquentPushTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

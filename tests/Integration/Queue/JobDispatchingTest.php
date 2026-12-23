@@ -17,7 +17,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 
 #[WithMigration]
 #[WithMigration('queue')]
-class JobDispatchingTest extends QueueTestCase
+final class JobDispatchingTest extends QueueTestCase
 {
     protected function setUp(): void
     {

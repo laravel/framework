@@ -7,7 +7,7 @@ use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class SupportReflectsClosuresTest extends TestCase
+final class SupportReflectsClosuresTest extends TestCase
 {
     public function testReflectsClosures(): void
     {
@@ -163,6 +163,9 @@ class SupportReflectsClosuresTest extends TestCase
         );
     }
 
+    /**
+     * @param  array<string|null>  $expected
+     */
     private function assertParameterTypes(array $expected, $closure): void
     {
         $types = ReflectsClosuresClass::reflect($closure);

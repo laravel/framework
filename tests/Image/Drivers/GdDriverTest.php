@@ -28,7 +28,7 @@ use function array_slice;
 use function strlen;
 
 #[RequiresPhpExtension('gd')]
-class GdDriverTest extends TestCase
+final class GdDriverTest extends TestCase
 {
     public function test_processes_cover(): void
     {

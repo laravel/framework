@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Database;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase;
 
-class MigrateWithRealpathTest extends TestCase
+final class MigrateWithRealpathTest extends TestCase
 {
     protected function setUp(): void
     {

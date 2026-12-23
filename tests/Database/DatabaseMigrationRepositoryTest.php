@@ -14,7 +14,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMigrationRepositoryTest extends TestCase
+final class DatabaseMigrationRepositoryTest extends TestCase
 {
     use VerifiesDoubles;
 

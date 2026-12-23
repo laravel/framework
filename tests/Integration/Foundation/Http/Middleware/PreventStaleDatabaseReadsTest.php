@@ -7,7 +7,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\DB;
 use Orchestra\Testbench\TestCase;
 
-class PreventStaleDatabaseReadsTest extends TestCase
+final class PreventStaleDatabaseReadsTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

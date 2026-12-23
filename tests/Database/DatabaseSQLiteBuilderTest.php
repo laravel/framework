@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\File;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSQLiteBuilderTest extends TestCase
+final class DatabaseSQLiteBuilderTest extends TestCase
 {
     protected function setUp(): void
     {

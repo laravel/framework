@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function is_null;
 
-class TranslatorTest extends TestCase
+final class TranslatorTest extends TestCase
 {
     /**
      * Define environment setup.

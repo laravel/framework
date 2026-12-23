@@ -11,7 +11,7 @@ use Illuminate\Support\LazyCollection;
 use Illuminate\Tests\Database\Fixtures\Enums\Bar;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
+final class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
 {
     protected function setUp(): void
     {

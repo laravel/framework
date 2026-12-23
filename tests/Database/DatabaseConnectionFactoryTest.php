@@ -21,11 +21,11 @@ use ReflectionProperty;
 
 use function is_null;
 
-class DatabaseConnectionFactoryTest extends TestCase
+final class DatabaseConnectionFactoryTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $db;
+    private DB $db;
 
     protected function setUp(): void
     {

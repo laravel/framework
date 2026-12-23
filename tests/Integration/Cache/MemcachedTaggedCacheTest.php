@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('memcached')]
-class MemcachedTaggedCacheTest extends MemcachedIntegrationTestCase
+final class MemcachedTaggedCacheTest extends MemcachedIntegrationTestCase
 {
     public function testMemcachedCanStoreAndRetrieveTaggedCacheItems(): void
     {

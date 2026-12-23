@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use SessionHandlerInterface;
 
-class EncryptedSessionStoreTest extends TestCase
+final class EncryptedSessionStoreTest extends TestCase
 {
     use VerifiesDoubles;
 

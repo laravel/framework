@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class MailMakeCommandTest extends TestCase
+final class MailMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Mail/*.php',

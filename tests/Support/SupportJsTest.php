@@ -11,7 +11,7 @@ use Illuminate\Tests\Support\Fixtures\StringBackedEnum;
 use JsonSerializable;
 use PHPUnit\Framework\TestCase;
 
-class SupportJsTest extends TestCase
+final class SupportJsTest extends TestCase
 {
     public function testScalars(): void
     {

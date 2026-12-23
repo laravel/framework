@@ -12,7 +12,7 @@ use Orchestra\Testbench\TestCase;
 
 use function sprintf;
 
-class FoundationViteTest extends TestCase
+final class FoundationViteTest extends TestCase
 {
     protected function setUp(): void
     {

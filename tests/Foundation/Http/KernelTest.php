@@ -11,7 +11,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Router;
 use PHPUnit\Framework\TestCase;
 
-class KernelTest extends TestCase
+final class KernelTest extends TestCase
 {
     public function testGetMiddlewareGroups(): void
     {

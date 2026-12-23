@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Console\Input\ArrayInput;
 
-class DevCommandTest extends TestCase
+final class DevCommandTest extends TestCase
 {
     protected function setUp(): void
     {

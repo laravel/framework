@@ -17,7 +17,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 use RuntimeException;
 use Throwable;
 
-class ExceptionsFacadeTest extends TestCase
+final class ExceptionsFacadeTest extends TestCase
 {
     public function testFakeAssertReported(): void
     {

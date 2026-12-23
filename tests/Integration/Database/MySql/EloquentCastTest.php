@@ -9,7 +9,7 @@ use Illuminate\Tests\Database\Fixtures\Models\IntTimestampCasts\UserWithIntTimes
 use Illuminate\Tests\Database\Fixtures\Models\IntTimestampCasts\UserWithIntTimestampsViaMutator;
 use Illuminate\Tests\Database\Fixtures\Models\IntTimestampCasts\UserWithUpdatedAtViaMutator;
 
-class EloquentCastTest extends MySqlTestCase
+final class EloquentCastTest extends MySqlTestCase
 {
     protected $driver = 'mysql';
 

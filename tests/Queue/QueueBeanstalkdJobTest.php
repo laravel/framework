@@ -19,7 +19,7 @@ use Pheanstalk\Values\Job as PheanstalkJob;
 use Pheanstalk\Values\JobId;
 use PHPUnit\Framework\TestCase;
 
-class QueueBeanstalkdJobTest extends TestCase
+final class QueueBeanstalkdJobTest extends TestCase
 {
     use VerifiesDoubles;
 

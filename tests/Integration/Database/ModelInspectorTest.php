@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Http\Fixtures\ModelInspectorTestModelResource;
 
-class ModelInspectorTest extends DatabaseTestCase
+final class ModelInspectorTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {
@@ -174,6 +174,9 @@ class ModelInspectorTest extends DatabaseTestCase
         $this->assertEquals(ModelInspectorTestModelBuilder::class, $modelInfo['builder']);
     }
 
+    /**
+     * @param  array<string, bool|string|null>  $expectedAttributes
+     */
     private function assertAttributes(array $expectedAttributes, array $actualAttributes): void
     {
         foreach (['name', 'increments', 'nullable', 'unique', 'fillable', 'hidden', 'appended', 'cast'] as $key) {

@@ -31,22 +31,16 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class QueueDatabaseQueueIntegrationTest extends TestCase
+final class QueueDatabaseQueueIntegrationTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Queue\DatabaseQueue
-     */
-    protected $queue;
+    private ?DatabaseQueue $queue = null;
 
     /**
      * @var string The jobs table name.
      */
-    protected $table;
+    private ?string $table = null;
 
-    /**
-     * @var \Illuminate\Container\Container
-     */
-    protected $container;
+    private ?Container $container = null;
 
     protected function setUp(): void
     {

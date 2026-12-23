@@ -6,7 +6,7 @@ use Illuminate\Console\CommandInput;
 use Illuminate\Tests\Support\Concerns\TestsInteractsWithDataContract;
 use PHPUnit\Framework\TestCase;
 
-class CommandInputTest extends TestCase
+final class CommandInputTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 

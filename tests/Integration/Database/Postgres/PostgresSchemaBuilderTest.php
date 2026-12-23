@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_pgsql')]
-class PostgresSchemaBuilderTest extends PostgresTestCase
+final class PostgresSchemaBuilderTest extends PostgresTestCase
 {
     protected function defineEnvironment($app): void
     {
@@ -180,10 +180,10 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
         $tables = Schema::getTables();
 
-        $this->assertNotEmpty(array_filter($tables, function ($table): bool {
+        $this->assertNotEmpty(array_filter($tables, function (array $table): bool {
             return $table['name'] === 'table' && $table['schema'] === 'public';
         }));
-        $this->assertNotEmpty(array_filter($tables, function ($table): bool {
+        $this->assertNotEmpty(array_filter($tables, function (array $table): bool {
             return $table['name'] === 'table' && $table['schema'] === 'private';
         }));
     }
@@ -195,10 +195,10 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
         $views = Schema::getViews();
 
-        $this->assertNotEmpty(array_filter($views, function ($view): bool {
+        $this->assertNotEmpty(array_filter($views, function (array $view): bool {
             return $view['name'] === 'foo' && $view['schema'] === 'public';
         }));
-        $this->assertNotEmpty(array_filter($views, function ($view): bool {
+        $this->assertNotEmpty(array_filter($views, function (array $view): bool {
             return $view['name'] === 'foo' && $view['schema'] === 'private';
         }));
     }

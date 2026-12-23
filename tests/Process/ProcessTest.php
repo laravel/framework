@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Process\Process as SymfonyProcess;
 
-class ProcessTest extends TestCase
+final class ProcessTest extends TestCase
 {
     public function testSuccessfulProcess(): void
     {

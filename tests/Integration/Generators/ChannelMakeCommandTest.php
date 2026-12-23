@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ChannelMakeCommandTest extends TestCase
+final class ChannelMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Broadcasting/FooChannel.php',

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentCollectionLoadCountTest extends DatabaseTestCase
+final class EloquentCollectionLoadCountTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

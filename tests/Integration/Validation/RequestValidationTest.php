@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 use Orchestra\Testbench\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 
-class RequestValidationTest extends TestCase
+final class RequestValidationTest extends TestCase
 {
     public function testValidateMacro(): void
     {

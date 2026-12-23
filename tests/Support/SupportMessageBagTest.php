@@ -6,7 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\MessageBag;
 use PHPUnit\Framework\TestCase;
 
-class SupportMessageBagTest extends TestCase
+final class SupportMessageBagTest extends TestCase
 {
     public function testUniqueness(): void
     {

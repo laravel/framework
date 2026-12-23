@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeUnsetStatementsTest extends AbstractBladeTestCase
+final class BladeUnsetStatementsTest extends AbstractBladeTestCase
 {
     public function testUnsetStatementsAreCompiled(): void
     {

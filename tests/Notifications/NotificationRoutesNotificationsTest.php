@@ -12,7 +12,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class NotificationRoutesNotificationsTest extends TestCase
+final class NotificationRoutesNotificationsTest extends TestCase
 {
     use VerifiesDoubles;
 

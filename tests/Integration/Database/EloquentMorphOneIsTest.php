@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Attachment;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphOneIsTest extends DatabaseTestCase
+final class EloquentMorphOneIsTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

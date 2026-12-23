@@ -9,7 +9,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class AuthTokenGuardTest extends TestCase
+final class AuthTokenGuardTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -6,7 +6,7 @@ use Illuminate\Support\ConfigurationUrlParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ConfigurationUrlParserTest extends TestCase
+final class ConfigurationUrlParserTest extends TestCase
 {
     #[DataProvider('databaseUrls')]
     public function testDatabaseUrlsAreParsed(string|array $config, array $expectedOutput): void

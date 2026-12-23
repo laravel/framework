@@ -13,7 +13,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
 
 #[WithMigration]
-class InteractsWithAuthenticationTest extends TestCase
+final class InteractsWithAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 

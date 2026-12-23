@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 
 use function sprintf;
 
-class PasswordValidationTest extends TestCase
+final class PasswordValidationTest extends TestCase
 {
     #[TestWith(['0'])]
     #[TestWith(['.'])]

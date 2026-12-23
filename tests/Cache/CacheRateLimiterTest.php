@@ -8,11 +8,11 @@ use Illuminate\Cache\Repository;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class CacheRateLimiterTest extends TestCase
+final class CacheRateLimiterTest extends TestCase
 {
-    protected Repository $cache;
+    private Repository $cache;
 
-    protected RateLimiter $rateLimiter;
+    private RateLimiter $rateLimiter;
 
     protected function setUp(): void
     {

@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class ListFailedCommandTest extends TestCase
+final class ListFailedCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
