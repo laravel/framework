@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Integration\Queue;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -76,6 +77,15 @@ class JobEncryptionTest extends DatabaseTestCase
 
         $this->assertTrue(JobEncryptionTestNonEncryptedJob::$ran);
     }
+
+    public function testEncryptedBroadcastEventPayloadIsStoredEncrypted(): void
+    {
+        event(new JobEncryptionTestEncryptedBroadcastEvent);
+
+        $this->assertNotEmpty(
+            decrypt(json_decode(DB::table('jobs')->first()->payload)->data->command)
+        );
+    }
 }
 
 class JobEncryptionTestEncryptedJob implements ShouldQueue, ShouldBeEncrypted
@@ -99,5 +109,13 @@ class JobEncryptionTestNonEncryptedJob implements ShouldQueue
     public function handle(): void
     {
         static::$ran = true;
+    }
+}
+
+class JobEncryptionTestEncryptedBroadcastEvent implements ShouldBroadcast, ShouldBeEncrypted
+{
+    public function broadcastOn(): array
+    {
+        return [];
     }
 }

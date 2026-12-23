@@ -8,6 +8,7 @@ use Illuminate\Broadcasting\InteractsWithBroadcasting;
 use Illuminate\Broadcasting\UniqueBroadcastEvent;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Contracts\Broadcasting\Factory as BroadcastingFactory;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Queue\Attributes\UniqueFor;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
@@ -183,6 +184,24 @@ class BroadcastEventTest extends TestCase
         $job = new BroadcastEvent($event);
 
         $this->assertFalse($job->deleteWhenMissingModels);
+    }
+
+    public function testIsNotEncryptedByDefault()
+    {
+        $job = new BroadcastEvent(new TestBroadcastEvent);
+
+        $this->assertFalse($job->shouldBeEncrypted);
+    }
+
+    public function testCanBeEncrypted()
+    {
+        $event = new class implements ShouldBeEncrypted
+        {
+        };
+
+        $job = new BroadcastEvent($event);
+
+        $this->assertTrue($job->shouldBeEncrypted);
     }
 
     public function testMiddlewareProxiesFailedHandlerFromUnderlyingEvent()
