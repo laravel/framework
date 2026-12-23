@@ -329,6 +329,47 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([], $user->getDirty());
     }
 
+    public function testConfiguredAttributesAreReturnedFromUpdate(): void
+    {
+        $user = EloquentTestGeneratedUser::create([
+            'first_name' => 'Taylor',
+            'last_name' => 'Otwell',
+        ]);
+
+        $connection = EloquentTestGeneratedUser::resolveConnection();
+        $connection->enableQueryLog();
+
+        $user->update(['first_name' => 'Abigail']);
+
+        $this->assertSame(
+            ['update "generated_users" set "first_name" = ? where "id" = ? returning "name"'],
+            array_column($connection->getQueryLog(), 'query'),
+        );
+        $this->assertSame([
+            'first_name' => 'Abigail',
+            'last_name' => 'Otwell',
+            'id' => 1,
+            'name' => 'Abigail Otwell',
+        ], $user->getAttributes());
+        $this->assertSame('Abigail Otwell', EloquentTestGeneratedUser::$updatedName);
+        $this->assertSame(['first_name' => 'Abigail', 'name' => 'Abigail Otwell'], $user->getChanges());
+        $this->assertSame([], $user->getDirty());
+    }
+
+    public function testUpdatingMissingModelWithConfiguredAttributesThrows(): void
+    {
+        $user = EloquentTestGeneratedUser::create([
+            'first_name' => 'Taylor',
+            'last_name' => 'Otwell',
+        ]);
+
+        EloquentTestGeneratedUser::query()->delete();
+
+        $this->expectException(ModelNotFoundException::class);
+
+        $user->update(['first_name' => 'Abigail']);
+    }
+
     public function testConfiguredAttributesAreRefreshedAfterIncrementAndDecrement(): void
     {
         $user = EloquentTestGeneratedUser::create([

@@ -48,10 +48,23 @@ class EloquentRefreshesReturningTest extends PostgresTestCase
             'votes' => 5,
         ], $user->getAttributes());
         $this->assertSame([], $user->getDirty());
+    }
+
+    public function testRefreshedAttributesAreReturnedFromUpdate(): void
+    {
+        $user = RefreshesReturningUser::create(['first_name' => 'Taylor', 'last_name' => 'Otwell']);
+
+        DB::enableQueryLog();
 
         $user->update(['first_name' => 'Abigail']);
 
+        $this->assertSame(
+            ['update "refreshes_returning_users" set "first_name" = ? where "id" = ? returning "name", "votes"'],
+            array_column(DB::getQueryLog(), 'query'),
+        );
         $this->assertSame('Abigail Otwell', $user->name);
+        $this->assertSame(5, $user->votes);
+        $this->assertSame(['first_name' => 'Abigail', 'name' => 'Abigail Otwell'], $user->getChanges());
         $this->assertSame([], $user->getDirty());
     }
 }

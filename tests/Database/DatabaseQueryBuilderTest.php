@@ -5347,6 +5347,72 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
+    public function testUpdateReturningMethod()
+    {
+        $this->expectExceptionObject(new RuntimeException('does not support'));
+        $builder = $this->getBuilder();
+        $this->assertFalse($builder->getGrammar()->supportsUpdateReturning());
+        $builder->from('users')->where('id', '=', 1)->updateReturning(['email' => 'foo']);
+    }
+
+    public function testUpdateReturningWithEmptyReturningColumns()
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('The returning columns must not be empty.'));
+        $builder = $this->getPostgresBuilder();
+        $builder->from('users')->where('id', '=', 1)->updateReturning(['email' => 'foo'], []);
+    }
+
+    public function testPostgresUpdateReturningMethod()
+    {
+        $builder = $this->getPostgresBuilder();
+        $this->assertTrue($builder->getGrammar()->supportsUpdateReturning());
+        $builder->getConnection()->expects('recordsHaveBeenModified')->with(true);
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('update "users" set "email" = ?, "votes" = votes + 1 where "id" = ? returning "id", "name"',
+            ['foo', 1])->returns([['id' => 1, 'name' => 'Foo']]);
+        $result = $builder->from('users')->where('id', '=', 1)->updateReturning(['email' => 'foo', 'votes' => new Raw('votes + 1')], ['id', 'name']);
+        $this->assertInstanceOf(Collection::class, $result);
+        $this->assertEquals([['id' => 1, 'name' => 'Foo']], $result->all());
+    }
+
+    public function testPostgresUpdateReturningMethodWithJoins()
+    {
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('recordsHaveBeenModified')->with(true);
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('update "users" set "email" = ? where "ctid" in (select "users"."ctid" from "users" inner join "orders" on "users"."id" = "orders"."user_id" where "users"."id" = ?) returning *',
+            ['foo', 1])->returns([['id' => 1, 'email' => 'foo']]);
+        $result = $builder->from('users')->join('orders', 'users.id', '=', 'orders.user_id')->where('users.id', '=', 1)->updateReturning(['email' => 'foo']);
+        $this->assertEquals([['id' => 1, 'email' => 'foo']], $result->all());
+    }
+
+    public function testPostgresUpdateReturningMethodWithoutMatchingRecords()
+    {
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('recordsHaveBeenModified')->with(false);
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('update "users" set "email" = ? where "id" = ? returning "id"',
+            ['foo', 1])->returns([]);
+        $result = $builder->from('users')->where('id', '=', 1)->updateReturning(['email' => 'foo'], ['id']);
+        $this->assertTrue($result->isEmpty());
+    }
+
+    public function testSqliteUpdateReturningMethod()
+    {
+        $builder = $this->getSQLiteBuilder();
+        $this->assertTrue($builder->getGrammar()->supportsUpdateReturning());
+        $builder->getConnection()->expects('recordsHaveBeenModified')->with(true);
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('update "users" set "email" = ? where "id" = ? returning "id"',
+            ['foo', 1])->returns([['id' => 1]]);
+        $result = $builder->from('users')->where('id', '=', 1)->updateReturning(['email' => 'foo'], ['id']);
+        $this->assertEquals([['id' => 1]], $result->all());
+    }
+
+    public function testMySqlUpdateReturningMethod()
+    {
+        $this->expectExceptionObject(new RuntimeException('does not support'));
+        $builder = $this->getMySqlBuilder();
+        $this->assertFalse($builder->getGrammar()->supportsUpdateReturning());
+        $builder->from('users')->where('id', '=', 1)->updateReturning(['email' => 'foo']);
+    }
+
     public function testUpdateOrInsertMethod()
     {
         $connection = new Connection(new PDO('sqlite::memory:'));

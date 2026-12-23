@@ -273,6 +273,26 @@ class SQLiteGrammar extends Grammar
     }
 
     /**
+     * Compile an update statement with a returning clause into SQL.
+     *
+     * @return string
+     */
+    public function compileUpdateReturning(Builder $query, array $values, array $returning)
+    {
+        return $this->compileUpdate($query, $values).' returning '.$this->columnize($returning);
+    }
+
+    /**
+     * Determine if the grammar supports update statements with a returning clause.
+     *
+     * @return bool
+     */
+    public function supportsUpdateReturning()
+    {
+        return true;
+    }
+
+    /**
      * Compile an insert ignore statement into SQL.
      *
      * @return string

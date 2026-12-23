@@ -1330,6 +1330,18 @@ class Builder implements BuilderContract
     }
 
     /**
+     * Update records in the database and return the specified columns of the updated records.
+     *
+     * @param  array<model-property<TModel>, mixed>  $values
+     * @param  non-empty-array<non-empty-string>  $returning
+     * @return \Illuminate\Support\Collection
+     */
+    public function updateReturning(array $values, array $returning = ['*'])
+    {
+        return $this->toBase()->updateReturning($this->addUpdatedAtColumn($values), $returning);
+    }
+
+    /**
      * Insert new records or update the existing ones.
      *
      * @param  array|string  $uniqueBy
