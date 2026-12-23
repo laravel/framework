@@ -72,11 +72,15 @@ class CliDumper extends BaseCliDumper
      */
     public static function register($basePath, $compiledViewPath)
     {
-        $cloner = tap(new VarCloner())->addCasters(ReflectionCaster::UNSET_CLOSURE_FILE_INFO);
+        VarDumper::setHandler(function ($value) use ($basePath, $compiledViewPath) {
+            static $cloner, $dumper;
 
-        $dumper = new static(new ConsoleOutput(), $basePath, $compiledViewPath);
+            $cloner ??= tap(new VarCloner())->addCasters(ReflectionCaster::UNSET_CLOSURE_FILE_INFO);
 
-        VarDumper::setHandler(fn ($value) => $dumper->dumpWithSource($cloner->cloneVar($value)));
+            $dumper ??= new static(new ConsoleOutput(), $basePath, $compiledViewPath);
+
+            $dumper->dumpWithSource($cloner->cloneVar($value));
+        });
     }
 
     /**

@@ -74,11 +74,15 @@ class HtmlDumper extends BaseHtmlDumper
      */
     public static function register($basePath, $compiledViewPath)
     {
-        $cloner = tap(new VarCloner())->addCasters(ReflectionCaster::UNSET_CLOSURE_FILE_INFO);
+        VarDumper::setHandler(function ($value) use ($basePath, $compiledViewPath) {
+            static $cloner, $dumper;
 
-        $dumper = new static($basePath, $compiledViewPath);
+            $cloner ??= tap(new VarCloner())->addCasters(ReflectionCaster::UNSET_CLOSURE_FILE_INFO);
 
-        VarDumper::setHandler(fn ($value) => $dumper->dumpWithSource($cloner->cloneVar($value)));
+            $dumper ??= new static($basePath, $compiledViewPath);
+
+            $dumper->dumpWithSource($cloner->cloneVar($value));
+        });
     }
 
     /**

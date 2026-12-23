@@ -10,6 +10,7 @@ use ReflectionClass;
 use stdClass;
 use Symfony\Component\VarDumper\Caster\ReflectionCaster;
 use Symfony\Component\VarDumper\Cloner\VarCloner;
+use Symfony\Component\VarDumper\VarDumper;
 
 final class HtmlDumperTest extends TestCase
 {
@@ -265,6 +266,25 @@ final class HtmlDumperTest extends TestCase
             'vscode://file//my-docker-work-directory/storage/my-work-directory/my-file:10',
             $href,
         );
+    }
+
+    public function testRegister(): void
+    {
+        HtmlDumper::register('/my-work-directory', '/my-work-directory/storage/framework/views');
+
+        ob_start();
+
+        try {
+            VarDumper::dump('string');
+            VarDumper::dump(1);
+        } finally {
+            $output = ob_get_clean();
+
+            VarDumper::setHandler(null);
+        }
+
+        $this->assertStringContainsString("string</span>\"<span style=\"color: #A0A0A0;\"> // app/routes/console.php:18</span>\n</pre>", $output);
+        $this->assertStringContainsString("1</span><span style=\"color: #A0A0A0;\"> // app/routes/console.php:18</span>\n</pre>", $output);
     }
 
     protected function dump($value)
