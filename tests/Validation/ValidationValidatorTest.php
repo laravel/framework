@@ -4762,6 +4762,29 @@ final class ValidationValidatorTest extends TestCase
         $this->assertSame('There is a duplication!', $v->messages()->first('1'));
     }
 
+    public function testRootWildcardRulesApplyToIntegerKeys()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+
+        $v = new Validator($trans, ['foo', 'bar'], ['*' => 'required|string']);
+        $this->assertSame([0, 1], array_keys($v->getRules()));
+        $this->assertTrue($v->passes());
+        $this->assertSame(['foo', 'bar'], $v->validated());
+
+        $v = new Validator($trans, [5 => 'foo', 9 => 1], ['*' => 'integer']);
+        $this->assertSame([5, 9], array_keys($v->getRules()));
+        $this->assertFalse($v->passes());
+        $this->assertSame([5], $v->errors()->keys());
+
+        $v = new Validator($trans, [5 => 1, 'foo' => 2, -3 => 3], ['*' => 'required|integer']);
+        $this->assertTrue($v->passes());
+        $this->assertSame([5 => 1, 'foo' => 2, -3 => 3], $v->validated());
+
+        $v = new Validator($trans, [5 => ['foo' => 1], 9 => 'bar'], ['*' => 'required|array']);
+        $this->assertFalse($v->passes());
+        $this->assertSame([9], $v->errors()->keys());
+    }
+
     public function testValidateUnique()
     {
         $trans = $this->getIlluminateArrayTranslator();
