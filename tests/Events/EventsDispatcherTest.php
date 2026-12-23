@@ -255,6 +255,25 @@ class EventsDispatcherTest extends TestCase
         $this->assertEquals(['baz'], $response);
     }
 
+    public function testListenersAreResolvedFromTheGivenContainer(): void
+    {
+        $dispatcher = new Dispatcher(new Container);
+        $dispatcher->listen('foo', TestEventListener::class);
+
+        $container = new Container;
+        $container->instance(TestEventListener::class, new class extends TestEventListener
+        {
+            public function handle($foo, $bar): string
+            {
+                return 'from the given container';
+            }
+        });
+
+        $this->assertSame($dispatcher, $dispatcher->setContainer($container));
+        $this->assertSame($container, $dispatcher->getContainer());
+        $this->assertSame(['from the given container'], $dispatcher->dispatch('foo', ['foo', 'bar']));
+    }
+
     public function testQueuedEventsAreFired(): void
     {
         unset($_SERVER['__event.test']);
