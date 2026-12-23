@@ -195,8 +195,7 @@ class BroadcastEventTest extends TestCase
 
     public function testCanBeEncrypted()
     {
-        $event = new class implements ShouldBeEncrypted
-        {
+        $event = new class implements ShouldBeEncrypted {
         };
 
         $job = new BroadcastEvent($event);
