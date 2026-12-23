@@ -65,6 +65,7 @@ abstract class Connection
         'randomkey',
         'scard',
         'sdiff',
+        'setex',
         'sinter',
         'sismember',
         'smembers',
