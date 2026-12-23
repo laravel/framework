@@ -272,6 +272,7 @@ class Validator implements ValidatorContract
         'Before',
         'BeforeOrEqual',
         'Confirmed',
+        'DateEquals',
         'Different',
         'ExcludeIf',
         'ExcludeUnless',

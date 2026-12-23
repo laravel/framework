@@ -8604,6 +8604,41 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->fails());
     }
 
+    public function testDateEqualsWithWildcardAndEscapedDotFields()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.date_equals' => 'The :attribute must be a date equal to :date.'], 'en');
+
+        $v = new Validator($trans, [
+            'events' => [['start' => '2025-01-01', 'end' => '2025-01-01']],
+        ], ['events.*.end' => ['date_equals:events.*.start']]);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, [
+            'events' => [['start' => '2025-01-01', 'end' => '2025-01-02']],
+        ], ['events.*.end' => ['date_equals:events.*.start']]);
+        $this->assertTrue($v->fails());
+        $this->assertSame(['The events.0.end must be a date equal to events.0.start.'], $v->errors()->all());
+
+        $v = new Validator($trans, [
+            'events' => [['start' => '2025-01-01', 'end' => '2099-12-31']],
+        ], ['events.*.end' => ['date_format:Y-m-d', 'date_equals:events.*.start']]);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, [
+            'start.date' => '2025-01-01',
+            'end' => '2025-01-01',
+        ], ['end' => ['date_equals:start\.date']]);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, [
+            'start.date' => '2025-01-01',
+            'end' => '2025-01-02',
+        ], ['end' => ['date_equals:start\.date']]);
+        $this->assertTrue($v->fails());
+        $this->assertSame(['The end must be a date equal to start.date.'], $v->errors()->all());
+    }
+
     public function testGetLeadingExplicitAttributePath()
     {
         $this->assertNull(ValidationData::getLeadingExplicitAttributePath('*.email'));
