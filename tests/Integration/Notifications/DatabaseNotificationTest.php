@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Tests\Notifications\Fixtures\NotificationStub;
 use Orchestra\Testbench\Attributes\DefineDatabase;
 use Orchestra\Testbench\Attributes\WithMigration;
@@ -33,6 +34,26 @@ class DatabaseNotificationTest extends TestCase
         });
     }
 
+    public function testReadAndUnreadNotificationsCanBeQueried()
+    {
+        $user = NotifiableUserStub::forceCreate([
+            'name' => 'Taylor',
+            'email' => 'taylor@laravel.com',
+            'password' => 'secret',
+        ]);
+
+        $user->notifications()->create(['id' => (string) Str::uuid(), 'type' => 'read', 'data' => [], 'read_at' => now()]);
+        $user->notifications()->create(['id' => (string) Str::uuid(), 'type' => 'unread', 'data' => []]);
+
+        $this->assertSame(['read'], $user->readNotifications->pluck('type')->all());
+        $this->assertSame(['unread'], $user->unreadNotifications->pluck('type')->all());
+        $this->assertSame(['read'], $user->notifications()->read()->pluck('type')->all());
+        $this->assertSame(['unread'], $user->notifications()->unread()->pluck('type')->all());
+
+        $this->assertTrue($user->readNotifications->first()->read());
+        $this->assertTrue($user->unreadNotifications->first()->unread());
+    }
+
     /**
      * Define database and convert User's ID to UUID.
      *
@@ -45,6 +66,13 @@ class DatabaseNotificationTest extends TestCase
             $table->uuid('id')->change();
         });
     }
+}
+
+class NotifiableUserStub extends \Illuminate\Foundation\Auth\User
+{
+    use Notifiable;
+
+    protected $table = 'users';
 }
 
 class UuidUserFactoryStub extends \Orchestra\Testbench\Factories\UserFactory

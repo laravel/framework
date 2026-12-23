@@ -223,17 +223,20 @@ class EloquentClosureGlobalScopesTestModel extends Model
         parent::boot();
     }
 
-    public function scopeApproved($query)
+    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    protected function approved($query)
     {
         return $query->where('approved', 1)->orWhere('should_approve', 0);
     }
 
-    public function scopeNotApproved($query)
+    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    protected function notApproved($query)
     {
         return $query->where('approved', 0)->orWhere('should_approve', 1)->withoutGlobalScope('active_scope');
     }
 
-    public function scopeOrApproved($query)
+    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    protected function orApproved($query)
     {
         return $query->orWhere('approved', 1)->orWhere('should_approve', 0);
     }

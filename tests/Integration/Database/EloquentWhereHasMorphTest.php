@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Database\EloquentWhereHasMorphTest;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -348,7 +349,8 @@ class Post extends Model
 
     protected $guarded = [];
 
-    public function scopeSomeSharedModelScope($query)
+    #[Scope]
+    protected function someSharedModelScope($query)
     {
         $query->where('title', '=', 'foo');
     }
@@ -360,7 +362,8 @@ class Video extends Model
 
     protected $guarded = [];
 
-    public function scopeSomeSharedModelScope($query)
+    #[Scope]
+    protected function someSharedModelScope($query)
     {
         $query->where('title', '=', 'foo');
     }

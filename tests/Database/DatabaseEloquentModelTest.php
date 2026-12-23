@@ -17,6 +17,7 @@ use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Eloquent\Attributes\CollectedBy;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
@@ -3622,22 +3623,26 @@ class EloquentModelStub extends Model
         return 'appended';
     }
 
-    public function scopePublished(Builder $builder)
+    #[Scope]
+    protected function published(Builder $builder)
     {
         $this->scopesCalled[] = 'published';
     }
 
-    public function scopeCategory(Builder $builder, $category)
+    #[Scope]
+    protected function category(Builder $builder, $category)
     {
         $this->scopesCalled['category'] = $category;
     }
 
-    public function scopeFramework(Builder $builder, $framework, $version)
+    #[Scope]
+    protected function framework(Builder $builder, $framework, $version)
     {
         $this->scopesCalled['framework'] = [$framework, $version];
     }
 
-    public function scopeDate(Builder $builder, Carbon $date)
+    #[Scope]
+    protected function date(Builder $builder, Carbon $date)
     {
         $this->scopesCalled['date'] = $date;
     }

@@ -2041,8 +2041,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function hasNamedScope($scope)
     {
-        return method_exists($this, 'scope'.ucfirst($scope)) ||
-            static::isScopeMethodWithAttribute($scope);
+        return static::isScopeMethodWithAttribute($scope);
     }
 
     /**
@@ -2054,11 +2053,11 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function callNamedScope($scope, array $parameters = [])
     {
-        if ($this->isScopeMethodWithAttribute($scope)) {
-            return $this->{$scope}(...$parameters);
+        if (! static::isScopeMethodWithAttribute($scope)) {
+            static::throwBadMethodCallException($scope);
         }
 
-        return $this->{'scope'.ucfirst($scope)}(...$parameters);
+        return $this->{$scope}(...$parameters);
     }
 
     /**
