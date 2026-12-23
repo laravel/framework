@@ -704,11 +704,7 @@ class Repository implements ArrayAccess, CacheContract
         }
 
         $refresh = function () use ($key, $ttl, $callback, $lock, $created): void {
-            $this->store->lock(
-                "illuminate:cache:flexible:lock:{$this->itemKey($key)}",
-                $lock['seconds'] ?? 0,
-                $lock['owner'] ?? null,
-            )->get(function () use ($key, $callback, $created, $ttl): void {
+            $update = function () use ($key, $callback, $created, $ttl): void {
                 if ($created !== $this->get(self::FLEXIBLE_CREATED_KEY_PREFIX.$key)) {
                     return;
                 }
@@ -717,7 +713,19 @@ class Repository implements ArrayAccess, CacheContract
                     $key => value($callback),
                     self::FLEXIBLE_CREATED_KEY_PREFIX.$key => Carbon::now()->getTimestamp(),
                 ], $ttl[1]);
-            });
+            };
+
+            if (! $this->store instanceof LockProvider) {
+                $update();
+
+                return;
+            }
+
+            $this->store->lock(
+                "illuminate:cache:flexible:lock:{$this->itemKey($key)}",
+                $lock['seconds'] ?? 0,
+                $lock['owner'] ?? null,
+            )->get($update);
         };
 
         defer($refresh, "illuminate:cache:flexible:{$this->itemKey($key)}", $alwaysDefer);
