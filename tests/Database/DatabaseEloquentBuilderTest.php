@@ -6,6 +6,7 @@ use BadMethodCallException;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionResolver;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsBinary;
 use Illuminate\Database\Eloquent\Collection;
@@ -3057,17 +3058,20 @@ class EloquentBuilderTestHigherOrderWhereScopeStub extends Model
 {
     protected $table = 'table';
 
-    public function scopeOne($query)
+    #[Scope]
+    protected function one($query)
     {
         $query->where('one', 'foo');
     }
 
-    public function scopeTwo($query)
+    #[Scope]
+    protected function two($query)
     {
         $query->where('two', 'bar');
     }
 
-    public function scopeThree($query)
+    #[Scope]
+    protected function three($query)
     {
         $query->where('three', 'baz');
     }
@@ -3077,7 +3081,8 @@ class EloquentBuilderTestDynamicScopeStub extends Model
 {
     protected $table = 'table';
 
-    public function scopeDynamic($query, $foo = 'foo', $bar = 'bar')
+    #[Scope]
+    protected function dynamic($query, $foo = 'foo', $bar = 'bar')
     {
         $query->where($foo, $bar);
     }
@@ -3088,7 +3093,8 @@ class EloquentBuilderTestNestedStub extends Model
     protected $table = 'table';
     use SoftDeletes;
 
-    public function scopeEmpty($query)
+    #[Scope]
+    protected function empty($query)
     {
         return $query;
     }

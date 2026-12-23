@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Database;
 
 use Illuminate\Database\Capsule\Manager as DB;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\TestCase;
 
@@ -89,12 +90,14 @@ class EloquentLocalScopesTestModel extends Model
 {
     protected $table = 'table';
 
-    public function scopeActive($query)
+    #[Scope]
+    protected function active($query)
     {
         $query->where('active', true);
     }
 
-    public function scopeType($query, $type)
+    #[Scope]
+    protected function type($query, $type)
     {
         $query->where('type', $type);
     }

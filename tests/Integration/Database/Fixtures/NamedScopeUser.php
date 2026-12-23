@@ -33,13 +33,4 @@ class NamedScopeUser extends User
     {
         $this->verified($builder, $email);
     }
-
-    public function scopeVerifiedUser(Builder $builder, bool $email = true)
-    {
-        return $builder->when(
-            $email === true,
-            fn ($query) => $query->whereNotNull('email_verified_at'),
-            fn ($query) => $query->whereNull('email_verified_at'),
-        );
-    }
 }

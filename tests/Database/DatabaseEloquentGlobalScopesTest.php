@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Database;
 
 use Illuminate\Database\Capsule\Manager as DB;
+use Illuminate\Database\Eloquent\Attributes\Scope as LocalScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -223,17 +224,20 @@ class EloquentClosureGlobalScopesTestModel extends Model
         parent::boot();
     }
 
-    public function scopeApproved($query)
+    #[LocalScope]
+    protected function approved($query)
     {
         return $query->where('approved', 1)->orWhere('should_approve', 0);
     }
 
-    public function scopeNotApproved($query)
+    #[LocalScope]
+    protected function notApproved($query)
     {
         return $query->where('approved', 0)->orWhere('should_approve', 1)->withoutGlobalScope('active_scope');
     }
 
-    public function scopeOrApproved($query)
+    #[LocalScope]
+    protected function orApproved($query)
     {
         return $query->orWhere('approved', 1)->orWhere('should_approve', 0);
     }

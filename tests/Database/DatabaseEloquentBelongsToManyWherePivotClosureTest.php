@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Database;
 
 use Illuminate\Database\Capsule\Manager as DB;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
@@ -216,12 +217,14 @@ class WherePivotClosureSubscription extends Pivot
 {
     protected $table = 'project_user';
 
-    public function scopeActive($query)
+    #[Scope]
+    protected function active($query)
     {
         return $query->where('muted', false);
     }
 
-    public function scopeAdmins($query)
+    #[Scope]
+    protected function admins($query)
     {
         return $query->where('role', 'admin');
     }

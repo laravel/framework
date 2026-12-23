@@ -2,7 +2,6 @@
 
 namespace Illuminate\Notifications;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 
@@ -53,6 +52,11 @@ class DatabaseNotification extends Model
      * The type of collection that should be used for the model.
      */
     protected static string $collectionClass = DatabaseNotificationCollection::class;
+
+    /**
+     * The Eloquent query builder class to use for the model.
+     */
+    protected static string $builder = DatabaseNotificationBuilder::class;
 
     /**
      * Get the notifiable entity that the notification belongs to.
@@ -106,27 +110,5 @@ class DatabaseNotification extends Model
     public function unread()
     {
         return $this->read_at === null;
-    }
-
-    /**
-     * Scope a query to only include read notifications.
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<static>
-     */
-    public function scopeRead(Builder $query)
-    {
-        return $query->whereNotNull('read_at');
-    }
-
-    /**
-     * Scope a query to only include unread notifications.
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<static>
-     */
-    public function scopeUnread(Builder $query)
-    {
-        return $query->whereNull('read_at');
     }
 }
