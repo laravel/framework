@@ -25,6 +25,8 @@ use function in_array;
  * @method static \Illuminate\Events\Dispatcher setTransactionManagerResolver(callable $resolver)
  * @method static mixed defer(callable $callback, string[]|null $events = null)
  * @method static array getRawListeners()
+ * @method static \Illuminate\Contracts\Container\Container getContainer()
+ * @method static \Illuminate\Events\Dispatcher setContainer(\Illuminate\Contracts\Container\Container $container)
  * @method static void macro(string $name, object|callable $macro)
  * @method static void mixin(object $mixin, bool $replace = true)
  * @method static bool hasMacro(string $name)
