@@ -175,6 +175,16 @@ class KernelTest extends TestCase
         $this->assertNotSame($firstClosure, $secondClosure);
     }
 
+    public function testCommandsRunInTheGivenApplication(): void
+    {
+        $kernel = $this->makeKernel();
+        $app = new Application;
+
+        $this->assertSame($kernel, $kernel->setApplication($app));
+        $this->assertSame($app, $kernel->getApplication());
+        $this->assertSame($app, $this->getArtisan($kernel)->getLaravel());
+    }
+
     protected function makeKernel(): Kernel
     {
         $app = new Application;

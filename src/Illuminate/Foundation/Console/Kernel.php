@@ -727,4 +727,24 @@ class Kernel implements KernelContract
     {
         $this->app[ExceptionHandler::class]->renderForConsole($output, $e);
     }
+
+    /**
+     * Get the Laravel application instance.
+     */
+    public function getApplication(): Application
+    {
+        return $this->app;
+    }
+
+    /**
+     * Set the Laravel application instance.
+     *
+     * @return $this
+     */
+    public function setApplication(Application $app): static
+    {
+        $this->app = $app;
+
+        return $this;
+    }
 }

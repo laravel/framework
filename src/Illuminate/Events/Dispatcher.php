@@ -944,4 +944,24 @@ class Dispatcher implements DispatcherContract
     {
         return $this->listeners;
     }
+
+    /**
+     * Get the container instance used by the dispatcher.
+     */
+    public function getContainer(): ContainerContract
+    {
+        return $this->container;
+    }
+
+    /**
+     * Set the container instance used by the dispatcher.
+     *
+     * @return $this
+     */
+    public function setContainer(ContainerContract $container): static
+    {
+        $this->container = $container;
+
+        return $this;
+    }
 }

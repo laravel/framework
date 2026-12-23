@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Support;
 
+use Illuminate\Config\Repository;
 use Illuminate\Support\Manager;
 use Illuminate\Tests\Integration\Support\Fixtures\NullableManager;
 use InvalidArgumentException;
@@ -113,6 +114,18 @@ class ManagerTest extends TestCase
         $manager = $this->managerWithDefault(ManagerDriverName::MyDriver);
 
         $this->assertSame('created', $manager->driver());
+    }
+
+    public function testSettingTheContainerUsesItsConfiguration(): void
+    {
+        $manager = $this->app->make('session');
+
+        $container = clone $this->app;
+        $container->instance('config', new Repository(['session' => ['driver' => 'null', 'lifetime' => 120]]));
+
+        $this->assertSame($manager, $manager->setContainer($container));
+        $this->assertSame($container, $manager->getContainer());
+        $this->assertSame('null', $manager->getDefaultDriver());
     }
 
     protected function managerWithDefault($default)

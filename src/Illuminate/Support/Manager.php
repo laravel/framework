@@ -170,6 +170,7 @@ abstract class Manager
     public function setContainer(Container $container)
     {
         $this->container = $container;
+        $this->config = $container->make('config');
 
         return $this;
     }
