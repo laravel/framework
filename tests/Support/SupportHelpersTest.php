@@ -2,11 +2,11 @@
 
 namespace Illuminate\Tests\Support;
 
-use Dotenv\Dotenv;
 use ArrayAccess;
 use ArrayIterator;
 use Carbon\CarbonInterval;
 use Countable;
+use Dotenv\Dotenv;
 use Error;
 use Exception;
 use Illuminate\Contracts\Support\Htmlable;
