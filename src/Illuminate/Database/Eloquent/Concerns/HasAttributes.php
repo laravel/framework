@@ -177,6 +177,20 @@ trait HasAttributes
     protected static $mutatorCache = [];
 
     /**
+     * The cache of the attributes with a "get" mutator method for each class.
+     *
+     * @var array
+     */
+    protected static $getMutatorCache = [];
+
+    /**
+     * The cache of the attributes with a "set" mutator method for each class.
+     *
+     * @var array
+     */
+    protected static $setMutatorCache = [];
+
+    /**
      * The cache of the "Attribute" return type marked mutated attributes for each class.
      *
      * @var array
@@ -692,7 +706,7 @@ trait HasAttributes
      */
     public function hasGetMutator($key)
     {
-        return method_exists($this, 'get'.Str::studly($key).'Attribute');
+        return static::$getMutatorCache[$this::class][$key] ??= method_exists($this, 'get'.Str::studly($key).'Attribute');
     }
 
     /**
@@ -1174,7 +1188,7 @@ trait HasAttributes
      */
     public function hasSetMutator($key)
     {
-        return method_exists($this, 'set'.Str::studly($key).'Attribute');
+        return static::$setMutatorCache[$this::class][$key] ??= method_exists($this, 'set'.Str::studly($key).'Attribute');
     }
 
     /**
