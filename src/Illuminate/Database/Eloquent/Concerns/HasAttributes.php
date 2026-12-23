@@ -1763,6 +1763,10 @@ trait HasAttributes
         $keyName = $this->getKeyName();
         $keyType = $this->getKeyType();
 
+        if ($this->casts === []) {
+            return [$keyName => $keyType];
+        }
+
         $cached = (static::$mergedCastsCache ??= new WeakMap)[$this] ?? null;
 
         if ($cached !== null && $cached[0] === $this->casts && $cached[1] === $keyName && $cached[2] === $keyType) {

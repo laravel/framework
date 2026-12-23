@@ -2671,6 +2671,21 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals($model, unserialize(serialize($model)));
     }
 
+    public function testGetCastsOnModelWithoutCasts()
+    {
+        $model = new EloquentModelWithoutCastsStub;
+        $this->assertSame(['id' => 'int'], $model->getCasts());
+
+        $model->setKeyName('uuid')->setKeyType('string');
+        $this->assertSame(['uuid' => 'string'], $model->getCasts());
+
+        $model->mergeCasts(['foo' => 'date']);
+        $this->assertSame(['uuid' => 'string', 'foo' => 'date'], $model->getCasts());
+
+        $model = (new EloquentModelWithoutCastsStub)->setIncrementing(false);
+        $this->assertSame([], $model->getCasts());
+    }
+
     public function testMergeCastsMergesCastsUsingArrays()
     {
         $model = new EloquentModelCastingStub;
@@ -3636,6 +3651,11 @@ class EloquentTestThirdObserverStub
     {
         //
     }
+}
+
+class EloquentModelWithoutCastsStub extends Model
+{
+    protected $table = 'stub';
 }
 
 class EloquentModelStub extends Model
