@@ -2,12 +2,18 @@
 
 namespace Illuminate\Foundation;
 
+use Closure;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
+use InvalidArgumentException;
 
 use function array_key_exists;
 use function in_array;
@@ -105,6 +111,13 @@ class Vite implements Htmlable
     protected static $manifests = [];
 
     /**
+     * The cached manifest file hashes.
+     *
+     * @var array<string, string>
+     */
+    protected static $manifestHashes = [];
+
+    /**
      * The ViteFonts instance.
      *
      * @var \Illuminate\Foundation\ViteFonts|null
@@ -138,6 +151,27 @@ class Vite implements Htmlable
      * @var string
      */
     protected $prefetchEvent = 'load';
+
+    /**
+     * The URI that serves the assets to prefetch, instead of writing them to the HTML.
+     *
+     * @var string|null
+     */
+    protected $prefetchRoute;
+
+    /**
+     * The name of the route that serves the assets to prefetch.
+     *
+     * @var string
+     */
+    protected $prefetchRouteName = 'vite.prefetch';
+
+    /**
+     * The callback that resolves the entrypoints whose assets the prefetch route serves.
+     *
+     * @var (\Closure(\Illuminate\Http\Request, string[]): (string|string[]))|null
+     */
+    protected $prefetchRouteEntrypoints;
 
     /**
      * Get the preloaded assets.
@@ -380,6 +414,56 @@ class Vite implements Htmlable
     }
 
     /**
+     * Fetch the assets to prefetch for the given entrypoints from a route instead of writing them to the HTML.
+     *
+     * @param  string|string[]|(\Closure(\Illuminate\Http\Request, string[]): (string|string[]))  $entrypoints
+     * @param  string  $uri
+     * @param  string  $name
+     * @return $this
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function usePrefetchRoute(string|array|Closure $entrypoints, string $uri = '_vite/prefetch', string $name = 'vite.prefetch')
+    {
+        if ($entrypoints === []) {
+            throw new InvalidArgumentException('At least one entrypoint must be given to prefetch from the route.');
+        }
+
+        $this->prefetchRouteEntrypoints = $entrypoints instanceof Closure
+            ? $entrypoints
+            : fn () => $entrypoints;
+
+        $this->prefetchRoute = $uri;
+        $this->prefetchRouteName = $name;
+
+        return $this;
+    }
+
+    /**
+     * Get the URI that serves the assets to prefetch.
+     *
+     * @return string|null
+     *
+     * @internal
+     */
+    public function prefetchRoute()
+    {
+        return $this->prefetchRoute;
+    }
+
+    /**
+     * Get the name of the route that serves the assets to prefetch.
+     *
+     * @return string
+     *
+     * @internal
+     */
+    public function prefetchRouteName()
+    {
+        return $this->prefetchRouteName;
+    }
+
+    /**
      * Generate Vite tags for an entrypoint.
      *
      * @param  string|string[]  $entrypoints
@@ -482,6 +566,33 @@ class Vite implements Htmlable
             return new HtmlString($base);
         }
 
+        if ($this->prefetchRoute !== null) {
+            return new HtmlString($base.$this->makePrefetchRouteScript(
+                (array) ($this->prefetchRouteEntrypoints)(request(), $entrypoints->all()),
+                $buildDirectory,
+            ));
+        }
+
+        return $this->makePrefetchScript((new Collection($this->prefetchAssets($entrypoints->all(), $buildDirectory)))
+            ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']]))
+            ->values()
+            ->all(), $base);
+    }
+
+    /**
+     * Get the attributes of the assets to prefetch for the given entrypoints.
+     *
+     * @param  string[]  $entrypoints
+     * @param  string|null  $buildDirectory
+     * @return array<int, array<string, string>>
+     *
+     * @internal
+     */
+    public function prefetchAssets($entrypoints, $buildDirectory = null)
+    {
+        $buildDirectory ??= $this->buildDirectory;
+        $manifest = $this->manifest($buildDirectory);
+
         $discoveredImports = [];
 
         return (new Collection($entrypoints))
@@ -523,10 +634,22 @@ class Vite implements Htmlable
                     )->mapWithKeys(fn ($value, $key): array => [
                         $key = (is_int($key) ? $value : $key) => $value === true ? $key : $value,
                     ])->all();
-                })
-                ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']])))
+                }))
             ->unique('href')
             ->values()
+            ->all();
+    }
+
+    /**
+     * Make the script that prefetches the given assets.
+     *
+     * @param  array<int, array<string, string>>  $assets
+     * @param  string  $base
+     * @return \Illuminate\Support\HtmlString
+     */
+    protected function makePrefetchScript($assets, $base)
+    {
+        return (new Collection($assets))
             ->pipe(fn ($assets) => with(Js::from($assets), fn ($assets) => match ($this->prefetchStrategy) {
                 'waterfall' => new HtmlString($base.<<<HTML
 
@@ -592,6 +715,103 @@ class Vite implements Htmlable
                     </script>
                     HTML),
             }));
+    }
+
+    /**
+     * Respond with the assets to prefetch for a signed prefetch route request.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     *
+     * @internal
+     */
+    public function handlePrefetchRequest(Request $request)
+    {
+        abort_unless($request->hasValidSignature(), 403);
+
+        if ($request->query('v') !== $this->manifestHash($request->query('build'))) {
+            return new JsonResponse([], 404, ['Cache-Control' => 'no-store']);
+        }
+
+        return new JsonResponse(array_map(fn ($asset) => Arr::except($asset, 'nonce'), $this->prefetchAssets(
+            (array) $request->query('entrypoints', []),
+            $request->query('build'),
+        )), 200, ['Cache-Control' => 'public, max-age=31536000, immutable']);
+    }
+
+    /**
+     * Make the script that fetches the assets to prefetch from the prefetch route.
+     *
+     * @param  string[]  $entrypoints
+     * @param  string  $buildDirectory
+     * @return string
+     */
+    protected function makePrefetchRouteScript($entrypoints, $buildDirectory)
+    {
+        $url = Js::from(URL::signedRoute($this->prefetchRouteName, [
+            'entrypoints' => $entrypoints,
+            'build' => $buildDirectory,
+            'v' => $this->manifestHash($buildDirectory),
+        ]));
+
+        $concurrency = $this->prefetchStrategy === 'waterfall' ? $this->prefetchConcurrently : 'Infinity';
+
+        $nonce = Js::from($this->cspNonce());
+
+        return <<<HTML
+
+            <script{$this->nonceAttribute()}>
+                 window.addEventListener('{$this->prefetchEvent}', () => window.setTimeout(() => {
+                    const nonce = {$nonce}
+
+                    const makeLink = (asset) => {
+                        const link = document.createElement('link')
+
+                        Object.keys(asset).forEach((attribute) => {
+                            link.setAttribute(attribute, asset[attribute])
+                        })
+
+                        if (nonce !== null) {
+                            link.setAttribute('nonce', nonce)
+                        }
+
+                        return link
+                    }
+
+                    const isntAlreadyLoaded = (asset) => document.querySelector(`link[href="\${CSS.escape(asset.href)}"]`) === null
+
+                    const loadNext = (assets, count) => window.setTimeout(() => {
+                        if (count > assets.length) {
+                            count = assets.length
+
+                            if (count === 0) {
+                                return
+                            }
+                        }
+
+                        const fragment = new DocumentFragment
+
+                        while (count > 0) {
+                            const link = makeLink(assets.shift())
+                            fragment.append(link)
+                            count--
+
+                            if (assets.length) {
+                                link.onload = () => loadNext(assets, 1)
+                                link.onerror = () => loadNext(assets, 1)
+                            }
+                        }
+
+                        document.head.append(fragment)
+                    })
+
+                    fetch({$url}, { priority: 'low' })
+                        .then((response) => response.json())
+                        .then((assets) => loadNext(assets.filter(isntAlreadyLoaded), {$concurrency}))
+                        .catch(() => {})
+                }))
+            </script>
+            HTML;
     }
 
     /**
@@ -1012,11 +1232,17 @@ class Vite implements Htmlable
             return null;
         }
 
-        if (! is_file($path = $this->manifestPath($buildDirectory))) {
+        $path = $this->manifestPath($buildDirectory);
+
+        if (isset(static::$manifestHashes[$path])) {
+            return static::$manifestHashes[$path];
+        }
+
+        if (! is_file($path) || ! $hash = hash_file('xxh128', $path)) {
             return null;
         }
 
-        return md5_file($path) ?: null;
+        return static::$manifestHashes[$path] = $hash;
     }
 
     /**

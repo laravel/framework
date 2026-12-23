@@ -5,9 +5,12 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\Vite;
 use Illuminate\Foundation\ViteException;
 use Illuminate\Foundation\ViteManifestNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\Js;
 use Illuminate\Support\Str;
+use Orchestra\Testbench\Attributes\DefineEnvironment;
 use Orchestra\Testbench\TestCase;
 
 use function sprintf;
@@ -666,7 +669,7 @@ final class FoundationViteTest extends TestCase
     {
         $this->makeViteManifest(['a.js' => ['src' => 'a.js']]);
 
-        $this->assertSame('98ca5a789544599b562c9978f3147a0f', ViteFacade::manifestHash());
+        $this->assertSame('4f73e7c072a5410b92846df2052c7839', ViteFacade::manifestHash());
 
         $this->cleanViteManifest();
     }
@@ -676,8 +679,8 @@ final class FoundationViteTest extends TestCase
         $this->makeViteManifest(['a.js' => ['src' => 'a.js']]);
         $this->makeViteManifest(['b.js' => ['src' => 'b.js']], 'admin');
 
-        $this->assertSame('98ca5a789544599b562c9978f3147a0f', ViteFacade::manifestHash());
-        $this->assertSame('928a60835978bae84e5381fbb08a38b2', ViteFacade::manifestHash('admin'));
+        $this->assertSame('4f73e7c072a5410b92846df2052c7839', ViteFacade::manifestHash());
+        $this->assertSame('fe4db42397a18ffd2e0638cca3a85567', ViteFacade::manifestHash('admin'));
 
         $this->cleanViteManifest();
         $this->cleanViteManifest('admin');
@@ -1451,6 +1454,66 @@ final class FoundationViteTest extends TestCase
         HTML, $html);
 
         $this->cleanViteManifest($buildDir);
+    }
+
+    #[DefineEnvironment('usePrefetchRoute')]
+    public function testItCanFetchPrefetchAssetsFromRoute(): void
+    {
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
+        $buildDir = Str::random();
+        $this->makeViteManifest($manifest, $buildDir);
+        app()->usePublicPath(__DIR__);
+
+        $html = (string) ViteFacade::withEntryPoints(['resources/js/app.js'])->useBuildDirectory($buildDir)->prefetch(concurrency: 3)->toHtml();
+
+        $this->assertStringNotContainsString('ConfirmPassword', $html);
+        $this->assertStringContainsString(', 3))', $html);
+        $this->assertSame(1, preg_match("/fetch\('([^']+)', \{ priority: 'low' \}\)/", $html, $matches));
+
+        $url = json_decode('"'.$matches[1].'"');
+        $this->assertStringContainsString('v='.hash_file('xxh128', public_path("{$buildDir}/manifest.json")), urldecode($url));
+
+        $response = $this->get($url);
+
+        $response->assertOk();
+        $response->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
+        $this->assertCount(20, $response->json());
+        $this->assertSame(
+            ['rel' => 'prefetch', 'as' => 'script', 'href' => "https://example.com/{$buildDir}/assets/ConfirmPassword-CDwcgU8E.js", 'fetchpriority' => 'low'],
+            $response->json(0),
+        );
+        $this->assertSame($response->json(), ViteFacade::prefetchAssets(['resources/js/app.js'], $buildDir));
+
+        $this->get(str_replace('signature=', 'signature=tampered', $url))->assertForbidden();
+
+        $this->get(URL::signedRoute('vite.prefetch', ['entrypoints' => ['resources/js/app.js'], 'build' => $buildDir, 'v' => 'stale']))
+            ->assertNotFound()
+            ->assertHeader('Cache-Control', 'no-store, private');
+
+        ViteFacade::useCspNonce('expected-nonce');
+        $this->assertStringNotContainsString('nonce', $this->get($url)->getContent());
+        $this->assertStringContainsString("const nonce = 'expected-nonce'", (string) ViteFacade::withEntryPoints(['resources/js/app.js'])->toHtml());
+
+        $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
+        $this->assertStringContainsString("fetch('{$matches[1]}'", $withPage);
+
+        ViteFacade::usePrefetchRoute(fn (Request $request, array $entrypoints) => array_values(array_filter(
+            $entrypoints, fn ($entrypoint) => ! str_contains($entrypoint, '/Pages/')
+        )));
+        $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
+        $this->assertStringContainsString("fetch('{$matches[1]}'", $withPage);
+
+        ViteFacade::usePrefetchRoute(fn () => 'resources/js/admin.js');
+        $admin = (string) ViteFacade::withEntryPoints(['resources/js/app.js'])->toHtml();
+        $this->assertSame(1, preg_match("/fetch\('([^']+)', \{ priority: 'low' \}\)/", $admin, $adminMatches));
+        $this->assertStringContainsString('entrypoints[0]=resources/js/admin.js', urldecode(json_decode('"'.$adminMatches[1].'"')));
+
+        $this->cleanViteManifest($buildDir);
+    }
+
+    protected function usePrefetchRoute($app): void
+    {
+        $app->make(Vite::class)->usePrefetchRoute('resources/js/app.js');
     }
 
     public function testItHandlesSpecifyingPageWithAppJs(): void
