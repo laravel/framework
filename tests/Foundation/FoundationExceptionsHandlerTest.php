@@ -14,12 +14,14 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Routing\ResponseFactory as ResponseFactoryContract;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\MultipleRecordsFoundException;
 use Illuminate\Database\RecordsNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Testing\Concerns\InteractsWithExceptionHandling;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\BackedEnumCaseNotFoundException;
 use Illuminate\Routing\Redirector;
 use Illuminate\Routing\ResponseFactory;
 use Illuminate\Support\Carbon;
@@ -486,6 +488,38 @@ class FoundationExceptionsHandlerTest extends TestCase
         $logger->expects('log')->never();
 
         $this->handler->report(new RecordsNotFoundException);
+    }
+
+    public function testRouteBindingNotFoundDoesNotLeakClassNamesWhenDebugIsDisabled()
+    {
+        $this->config->allows('get')->with('app.debug', null)->returns(false);
+        $this->requestDouble->allows('expectsJson')->returns(true);
+
+        foreach ([
+            (new ModelNotFoundException)->setModel('App\Models\User', [1]),
+            new BackedEnumCaseNotFoundException('App\Enums\Status', 'archived'),
+        ] as $exception) {
+            $response = $this->handler->render($this->request, $exception);
+
+            $this->assertSame(404, $response->getStatusCode());
+            $this->assertSame(['message' => 'Not Found'], json_decode($response->getContent(), true));
+        }
+    }
+
+    public function testRouteBindingNotFoundKeepsMessageWhenDebugIsEnabled()
+    {
+        $this->config->allows('get')->with('app.debug', null)->returns(true);
+        $this->requestDouble->allows('expectsJson')->returns(true);
+
+        foreach ([
+            (new ModelNotFoundException)->setModel('App\Models\User', [1]),
+            new BackedEnumCaseNotFoundException('App\Enums\Status', 'archived'),
+        ] as $exception) {
+            $response = $this->handler->render($this->request, $exception);
+
+            $this->assertSame(404, $response->getStatusCode());
+            $this->assertSame($exception->getMessage(), json_decode($response->getContent(), true)['message']);
+        }
     }
 
     public function testMultipleRecordsFoundIsReported()
