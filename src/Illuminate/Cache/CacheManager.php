@@ -87,18 +87,18 @@ class CacheManager implements FactoryContract
 
         $bindingKey = "cache.__memoized:{$driver}";
 
-        $cache = isset($this->app['cache']) ? $this->app['cache'] : null;
+        $isSpy = isset($this->app['cache']) && $this->app['cache'] instanceof LegacyMockInterface;
 
-        $this->app->scopedIf($bindingKey, function () use ($driver, $cache) {
+        $this->app->scopedIf($bindingKey, function () use ($driver, $isSpy) {
             $repository = $this->repository(
                 new MemoizedStore($driver, $this->store($driver)), ['events' => false]
             );
 
-            return match (true) {
-                $cache instanceof DoubleInterface => Double::for($repository)->passthru(),
-                $cache instanceof LegacyMockInterface => Mockery::spy($repository),
-                default => $repository,
-            };
+            if (isset($this->app['cache']) && $this->app['cache'] instanceof DoubleInterface) {
+                return Double::for($repository)->passthru();
+            }
+
+            return $isSpy ? Mockery::spy($repository) : $repository;
         });
 
         return $this->app->make($bindingKey);
