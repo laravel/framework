@@ -295,7 +295,7 @@ trait EnumeratesValues
     /**
      * Execute a callback over each nested chunk of items.
      *
-     * @param  callable(...mixed): mixed  $callback
+     * @param  callable  $callback
      * @return static
      */
     public function eachSpread(callable $callback)
