@@ -10,6 +10,8 @@ use Illuminate\Contracts\Events\Dispatcher as DispatcherContract;
 use Illuminate\Support\Arr;
 use Illuminate\Support\RebindsCallbacksToSelf;
 use InvalidArgumentException;
+use JMac\Testing\Double;
+use JMac\Testing\DoubleInterface;
 use Mockery;
 use Mockery\LegacyMockInterface;
 use ReflectionException;
@@ -91,6 +93,10 @@ class CacheManager implements FactoryContract
             $repository = $this->repository(
                 new MemoizedStore($driver, $this->store($driver)), ['events' => false]
             );
+
+            if (isset($this->app['cache']) && $this->app['cache'] instanceof DoubleInterface) {
+                return Double::for($repository)->passthru();
+            }
 
             return $isSpy ? Mockery::spy($repository) : $repository;
         });
