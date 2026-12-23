@@ -181,7 +181,7 @@ class Env
         $prefix = explode('_', $key)[0].'_';
         $lastPrefixIndex = -1;
 
-        $shouldQuote = preg_match('/^[a-zA-Z0-9]+$/', $value) === 0;
+        $shouldQuote = preg_match('/^[a-zA-Z0-9]+\z/', $value) === 0;
 
         $lineToAddVariations = [
             $key.'='.(is_string($value) ? self::prepareQuotedValue($value) : $value),
@@ -277,9 +277,12 @@ class Env
      */
     protected static function prepareQuotedValue(string $input)
     {
-        return str_contains($input, '"')
-            ? "'".self::addSlashesExceptFor($input, ['"'])."'"
-            : '"'.self::addSlashesExceptFor($input, ["'"]).'"';
+        // Single-quoted values are read literally, so they cannot contain a single quote or a newline...
+        if (str_contains($input, '"') && ! preg_match('/[\'\r\n]/', $input)) {
+            return "'".$input."'";
+        }
+
+        return '"'.str_replace(['\\', '"', "\r", "\n"], ['\\\\', '\\"', '\\r', '\\n'], $input).'"';
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Support;
 
+use Dotenv\Dotenv;
 use ArrayAccess;
 use ArrayIterator;
 use Carbon\CarbonInterval;
@@ -1590,6 +1591,33 @@ class SupportHelpersTest extends TestCase
         $this->assertStringContainsString('APP_BRACKET="pass[word"', $contents);
         $this->assertStringContainsString('APP_CARET="foo^bar"', $contents);
         $this->assertStringContainsString('APP_BACKTICK="foo`bar"', $contents);
+    }
+
+    #[DataProvider('providesEnvValuesToRoundTrip')]
+    public function testWrittenVariableIsReadBackUnchanged(string $value): void
+    {
+        $filesystem = new Filesystem;
+        $path = __DIR__.'/tmp/env-test-file';
+        $filesystem->put($path, 'APP_NAME=Laravel'.PHP_EOL);
+
+        Env::writeVariable('APP_NAME', $value, $path, true);
+
+        $this->assertSame(['APP_NAME' => $value], Dotenv::parse($filesystem->get($path)));
+    }
+
+    public static function providesEnvValuesToRoundTrip(): array
+    {
+        return [
+            'single quote' => ["O'Reilly"],
+            'double quote' => ['say "hi"'],
+            'both quotes' => ['O\'Reilly "Books"'],
+            'backslash' => ['C:\\data'],
+            'backslash and double quote' => ['C:\\data "x"'],
+            'newline' => ["foo\nbar"],
+            'trailing newline' => ["foo\n"],
+            'carriage return' => ["foo\r\nbar"],
+            'quotes and newlines' => ["a\"'\nAPP_DEBUG=true\nZZ='"],
+        ];
     }
 
     public function testWillThrowAnExceptionIfFileIsMissingWhenTryingToWriteVariables(): void
