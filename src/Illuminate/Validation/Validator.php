@@ -99,6 +99,13 @@ class Validator implements ValidatorContract
     protected $rules;
 
     /**
+     * The parsed rules for each attribute.
+     *
+     * @var array
+     */
+    protected $parsedRules = [];
+
+    /**
      * The current rule that is validating.
      *
      * @var string
@@ -1217,9 +1224,9 @@ class Validator implements ValidatorContract
 
         $rules = (array) $rules;
 
-        foreach ($this->rules[$attribute] as $rule) {
-            [$rule, $parameters] = ValidationRuleParser::parse($rule);
+        $this->parsedRules[$attribute] ??= array_map(ValidationRuleParser::parse(...), $this->rules[$attribute]);
 
+        foreach ($this->parsedRules[$attribute] as [$rule, $parameters]) {
             if (in_array($rule, $rules)) {
                 return [$rule, $parameters];
             }
@@ -1363,6 +1370,8 @@ class Validator implements ValidatorContract
 
         foreach ($response->rules as $key => $rule) {
             $this->rules[$key] = array_merge($this->rules[$key] ?? [], $rule);
+
+            unset($this->parsedRules[$key]);
         }
 
         $this->implicitAttributes = array_merge(
