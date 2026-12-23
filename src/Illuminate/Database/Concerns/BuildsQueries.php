@@ -21,6 +21,7 @@ use InvalidArgumentException;
 use RuntimeException;
 use SortDirection;
 
+use function array_slice;
 use function is_null;
 use function is_string;
 
@@ -553,6 +554,10 @@ trait BuildsQueries
                 });
             };
 
+            $this->getUnionBuilders()->prepend($this)->each(function ($builder): void {
+                $this->groupOrWheresForCursorPagination($builder);
+            });
+
             $addCursorConditions($this, null, null, 0);
 
             // The cursor constraints were added to the union queries, so their bindings need to be collected again...
@@ -570,6 +575,28 @@ trait BuildsQueries
             'cursorName' => $cursorName,
             'parameters' => $orders->pluck('column')->toArray(),
         ]);
+    }
+
+    /**
+     * Group the existing "where" clauses if they contain an "or" so the cursor conditions apply to all of them.
+     *
+     * @param  \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<*>  $builder
+     * @return void
+     */
+    protected function groupOrWheresForCursorPagination($builder)
+    {
+        $query = $builder instanceof Builder ? $builder->getQuery() : $builder;
+
+        // The boolean of the first clause is never compiled, so only the ones after it matter...
+        if (! array_any(array_slice($query->wheres, 1), fn ($where): bool => str_starts_with($where['boolean'], 'or'))) {
+            return;
+        }
+
+        $group = $query->forNestedWhere();
+
+        $group->wheres = $query->wheres;
+
+        $query->wheres = [['type' => 'Nested', 'query' => $group, 'boolean' => 'and']];
     }
 
     /**
