@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Tests\Cache\Fixtures\ArrayFilesystem;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
@@ -403,20 +404,23 @@ class RepositoryTest extends TestCase
 
     public function testFlexibleRefreshesStaleValueWhenStoreDoesNotSupportLocks(): void
     {
+        Exceptions::fake();
+
         $this->freezeTime();
 
         $cache = new Repository(new StorageStore(new ArrayFilesystem, 'cache'));
 
-        $cache->flexible('foo', [10, 20], fn () => 'original');
+        $cache->flexible('foo', [10, 20], fn (): string => 'original');
 
         // Advance past the "fresh" TTL so the entry is stale...
         $this->travel(11)->seconds();
 
-        $this->assertSame('original', $cache->flexible('foo', [10, 20], fn () => 'refreshed'));
+        $this->assertSame('original', $cache->flexible('foo', [10, 20], fn (): string => 'refreshed'));
         $this->assertCount(1, defer());
 
         defer()->invoke();
 
+        Exceptions::assertNothingReported();
         $this->assertSame('refreshed', $cache->get('foo'));
     }
 }
