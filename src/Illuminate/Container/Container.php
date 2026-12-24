@@ -154,11 +154,18 @@ class Container implements ArrayAccess, ContainerContract
     protected $checkedForAttributeBindings = [];
 
     /**
+     * The classes that are known to have no Bind or BindWhen attributes.
+     *
+     * @var array<class-string, true>
+     */
+    protected static $withoutBindingAttributes = [];
+
+    /**
      * Whether a class has already been checked for Singleton or Scoped attributes.
      *
      * @var array<class-string, "scoped"|"singleton"|null>
      */
-    protected $checkedForSingletonOrScopedAttributes = [];
+    protected static $checkedForSingletonOrScopedAttributes = [];
 
     /**
      * All of the registered rebound callbacks.
@@ -346,8 +353,8 @@ class Container implements ArrayAccess, ContainerContract
             ? $reflection->getName()
             : $reflection;
 
-        if (array_key_exists($className, $this->checkedForSingletonOrScopedAttributes)) {
-            return $this->checkedForSingletonOrScopedAttributes[$className];
+        if (array_key_exists($className, static::$checkedForSingletonOrScopedAttributes)) {
+            return static::$checkedForSingletonOrScopedAttributes[$className];
         }
 
         try {
@@ -355,7 +362,7 @@ class Container implements ArrayAccess, ContainerContract
                 ? $reflection
                 : new ReflectionClass($reflection);
         } catch (ReflectionException) {
-            return $this->checkedForSingletonOrScopedAttributes[$className] = null;
+            return null;
         }
 
         $type = null;
@@ -366,7 +373,7 @@ class Container implements ArrayAccess, ContainerContract
             $type = 'scoped';
         }
 
-        return $this->checkedForSingletonOrScopedAttributes[$className] = $type;
+        return static::$checkedForSingletonOrScopedAttributes[$className] = $type;
     }
 
     /**
@@ -1030,6 +1037,10 @@ class Container implements ArrayAccess, ContainerContract
     {
         $this->checkedForAttributeBindings[$abstract] = true;
 
+        if (isset(static::$withoutBindingAttributes[$abstract])) {
+            return $abstract;
+        }
+
         try {
             $reflected = new ReflectionClass($abstract);
         } catch (ReflectionException) {
@@ -1039,9 +1050,15 @@ class Container implements ArrayAccess, ContainerContract
         $concrete = $this->resolveConcreteFromAttributes($reflected);
 
         if ($concrete === null) {
-            if ($reflected->getAttributes(BindWhen::class) !== [] ||
-                ($this->environmentResolver === null && $reflected->getAttributes(Bind::class) !== [])) {
+            $conditional = $reflected->getAttributes(BindWhen::class) !== [];
+            $hasBindings = $reflected->getAttributes(Bind::class) !== [];
+
+            if ($conditional || ($this->environmentResolver === null && $hasBindings)) {
                 unset($this->checkedForAttributeBindings[$abstract]);
+            }
+
+            if (! $conditional && ! $hasBindings) {
+                static::$withoutBindingAttributes[$abstract] = true;
             }
 
             return $abstract;
@@ -1899,7 +1916,6 @@ class Container implements ArrayAccess, ContainerContract
         $this->abstractAliases = [];
         $this->scopedInstances = [];
         $this->checkedForAttributeBindings = [];
-        $this->checkedForSingletonOrScopedAttributes = [];
         $this->beforeResolvingTypes = [];
     }
 

@@ -29,6 +29,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
+use ReflectionClass;
 use ReflectionProperty;
 use stdClass;
 use TypeError;
@@ -861,6 +862,22 @@ final class ContainerTest extends TestCase
         $this->assertNotSame($firstInstantiation, $thirdInstantiation);
     }
 
+    public function testSingletonAndScopedAttributesApplyToEachContainer(): void
+    {
+        $container = new Container;
+        $clone = clone $container;
+
+        foreach ([ContainerSingletonAttribute::class, ContainerScopedAttribute::class] as $class) {
+            $this->assertSame($container->make($class), $container->make($class));
+            $this->assertSame($clone->make($class), $clone->make($class));
+            $this->assertNotSame($container->make($class), $clone->make($class));
+        }
+
+        $scoped = $clone->make(ContainerScopedAttribute::class);
+        $clone->forgetScopedInstances();
+        $this->assertNotSame($scoped, $clone->make(ContainerScopedAttribute::class));
+    }
+
     public function testBindInterfaceToSingleton(): void
     {
         $container = new Container;
@@ -914,6 +931,38 @@ final class ContainerTest extends TestCase
         $container->resolveEnvironmentUsing(fn (): bool => true);
 
         $this->assertInstanceOf(WildcardConcrete::class, $container->make(WildcardOnlyInterface::class));
+    }
+
+    public function testClassesWithoutBindingAttributesAreNotInspectedAgainByOtherContainers(): void
+    {
+        ContainerRecordingAttributeInspections::forgetBindingAttributeCheck(ContainerWithoutAttributesStub::class);
+
+        $container = new ContainerRecordingAttributeInspections;
+        $container->make(ContainerWithoutAttributesStub::class);
+        $this->assertSame([ContainerWithoutAttributesStub::class], $container->inspected);
+
+        $container = new ContainerRecordingAttributeInspections;
+        $this->assertInstanceOf(ContainerWithoutAttributesStub::class, $container->make(ContainerWithoutAttributesStub::class));
+        $this->assertSame([], $container->inspected);
+    }
+
+    public function testUnmatchedBindAttributeIsRecheckedByOtherContainers(): void
+    {
+        $container = new Container;
+        $container->resolveEnvironmentUsing(fn (): bool => false);
+
+        try {
+            $container->make(ProdEnvOnlyInterface::class);
+
+            $this->fail('Expected binding resolution to fail when no environment matches.');
+        } catch (BindingResolutionException) {
+            // Continue after the expected resolution failure.
+        }
+
+        $container = new Container;
+        $container->resolveEnvironmentUsing(fn (): bool => true);
+
+        $this->assertInstanceOf(ProdConcrete::class, $container->make(ProdEnvOnlyInterface::class));
     }
 
     public function testChecksForMoreSpecificEnvironmentBeforeFallingBackToDefault(): void
@@ -1272,6 +1321,27 @@ class ContainerCurrentResolvingConcrete
         string $currentlyResolving
     ) {
         $this->currentlyResolving = $currentlyResolving;
+    }
+}
+
+class ContainerWithoutAttributesStub
+{
+}
+
+class ContainerRecordingAttributeInspections extends Container
+{
+    public array $inspected = [];
+
+    public static function forgetBindingAttributeCheck(string $class): void
+    {
+        unset(static::$withoutBindingAttributes[$class]);
+    }
+
+    protected function resolveConcreteFromAttributes(ReflectionClass $reflected)
+    {
+        $this->inspected[] = $reflected->getName();
+
+        return parent::resolveConcreteFromAttributes($reflected);
     }
 }
 
