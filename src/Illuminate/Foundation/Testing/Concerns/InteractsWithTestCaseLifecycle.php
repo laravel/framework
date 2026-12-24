@@ -46,7 +46,6 @@ use Illuminate\View\Component;
 use Laravel\Prompts\Prompt;
 use Mockery;
 use Mockery\Exception\InvalidCountException;
-use PHPUnit\Metadata\Annotation\Parser\Registry as PHPUnitRegistry;
 use ReflectionClass;
 use Throwable;
 
@@ -278,23 +277,6 @@ trait InteractsWithTestCaseLifecycle
         }
 
         return $uses;
-    }
-
-    /**
-     * Clean up the testing environment before the next test case.
-     *
-     * @internal
-     *
-     * @return void
-     */
-    public static function tearDownAfterClassUsingTestCase()
-    {
-        if (class_exists(PHPUnitRegistry::class)) {
-            (function () {
-                $this->classDocBlocks = [];
-                $this->methodDocBlocks = [];
-            })->call(PHPUnitRegistry::getInstance());
-        }
     }
 
     /**

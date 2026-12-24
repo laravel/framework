@@ -2557,10 +2557,7 @@ class ExceptionReportingTest extends TestCase
             $this->assertSame([
                 'file' => 'src/Illuminate/Container/BoundMethod.php',
                 'line' => 36,
-                // PHP only names the file and line of a closure from 8.4.
-                'function' => PHP_VERSION_ID < 80400
-                    ? '{closure}'
-                    : "{closure:laravel-serializable-closure://function (\$foo = null) {\n            throw new \\RuntimeException('Whoops from a queued closure!');\n        }:2}",
+                'function' => "{closure:laravel-serializable-closure://function (\$foo = null) {\n            throw new \\RuntimeException('Whoops from a queued closure!');\n        }:2}",
                 'class' => 'Illuminate\Tests\Foundation\Cloud\ExceptionReportingTest',
                 'type' => '::',
                 'args' => ['types' => ['null', 'Illuminate\Queue\CallQueuedClosure']],
