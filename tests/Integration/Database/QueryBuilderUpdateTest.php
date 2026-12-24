@@ -84,6 +84,72 @@ final class QueryBuilderUpdateTest extends DatabaseTestCase
         );
     }
 
+    #[RequiresDatabase(['sqlite', 'mysql', 'mariadb', 'pgsql'])]
+    public function testUpdateJsonPathInRootArray(): void
+    {
+        DB::table('example')->insert(['payload' => '[{"qty":1},{"qty":2}]']);
+
+        DB::table('example')->where('payload->[1]->qty', 2)->update(['payload->[1]->qty' => 3]);
+
+        $payload = json_decode(DB::table('example')->value('payload'), true);
+
+        $this->assertSame([['qty' => 1], ['qty' => 3]], $payload);
+    }
+
+    #[RequiresDatabase(['sqlite', 'mysql', 'mariadb', 'pgsql'])]
+    public function testUpdateJsonPathInNestedArray(): void
+    {
+        DB::table('example')->insert(['payload' => '{"tags":[["a","b"]],"tags[0][1]":"keep"}']);
+
+        DB::table('example')->update(['payload->tags[0][1]' => 'c']);
+
+        $payload = json_decode(DB::table('example')->value('payload'), true);
+
+        $this->assertSame([['a', 'c']], $payload['tags']);
+        $this->assertSame('keep', $payload['tags[0][1]']);
+    }
+
+    #[RequiresDatabase('sqlite')]
+    public function testUpdateJsonArrayIndexesInAssignmentOrder(): void
+    {
+        $id = DB::table('example')->insertGetId(['payload' => '{"tags":["a","b"],"obsolete":true}']);
+
+        DB::table('example')->where('id', $id)->update([
+            'payload->tags' => ['c', 'd'],
+            'payload->tags[0]' => false,
+            'status' => 'active',
+            'payload->tags[1]' => null,
+            'payload->obsolete' => null,
+        ]);
+
+        $row = DB::table('example')->find($id);
+        $this->assertSame('active', $row->status);
+        $this->assertSame(['tags' => [false, null]], json_decode($row->payload, true));
+
+        DB::table('example')->where('id', $id)->update([
+            'payload->tags[0]' => 'ignored',
+            'payload->tags' => ['x', 'y'],
+        ]);
+
+        $this->assertSame(['tags' => ['x', 'y']], json_decode(DB::table('example')->value('payload'), true));
+    }
+
+    #[RequiresDatabase('sqlite')]
+    public function testUpdateManyJsonArrayIndexes(): void
+    {
+        DB::table('example')->insert(['payload' => json_encode(range(0, 63))]);
+
+        $updates = [];
+
+        foreach (range(0, 63) as $index) {
+            $updates["payload->[$index]"] = $index + 1;
+        }
+
+        DB::table('example')->update($updates);
+
+        $this->assertSame(range(1, 64), json_decode(DB::table('example')->value('payload'), true));
+    }
+
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb'])]
     public function testSubqueryUpdate(): void
     {
