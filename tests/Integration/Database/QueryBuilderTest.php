@@ -596,6 +596,37 @@ final class QueryBuilderTest extends DatabaseTestCase
         $this->assertSame(3, $query->getCountForPagination());
     }
 
+    public function testPaginationKeepsTheLimitOnTheFirstGroupedUnionQuery(): void
+    {
+        DB::table('posts')->insert([
+            'title' => 'Baz Post', 'content' => 'Lorem Ipsum.', 'created_at' => new Carbon('2018-01-03'),
+        ]);
+
+        $query = DB::table('posts')->select('title')->groupBy('title')->orderBy('title')->limit(1)
+            ->unionAll(DB::table('posts')->select('title')->where('title', 'Foo Post'))
+            ->orderBy('title');
+
+        $this->assertSame(['Bar Post', 'Foo Post'], (clone $query)->pluck('title')->all());
+
+        $page = $query->paginate(1, ['*'], 'page', 2);
+
+        $this->assertSame(['Foo Post'], $page->pluck('title')->all());
+        $this->assertSame(2, $page->total());
+        $this->assertSame(2, $page->lastPage());
+        $this->assertFalse($page->hasMorePages());
+    }
+
+    public function testGroupedUnionCountKeepsTheFirstQueryOffsetAndOrderBindings(): void
+    {
+        $query = DB::table('posts')->select('title')->groupBy('title')
+            ->orderByRaw('case when title = ? then 0 else 1 end', ['Foo Post'])
+            ->limit(1)->offset(1)
+            ->union(DB::table('posts')->select('title')->where('title', 'Bar Post'));
+
+        $this->assertSame(['Bar Post'], (clone $query)->pluck('title')->all());
+        $this->assertSame(1, $query->getCountForPagination());
+    }
+
     public function testChunkMap(): void
     {
         DB::enableQueryLog();
