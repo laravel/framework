@@ -204,8 +204,8 @@ final class DatabaseTransactionsTest extends TestCase
                     $rolledBack = true;
                 });
 
-                // End the transaction behind the connection's back so COMMIT fails.
-                $this->connection()->getPdo()->exec('ROLLBACK');
+                // Bypass Laravel so commit fails, but keep PDO's transaction state in sync on PHP 8.3.
+                $this->connection()->getPdo()->rollBack();
             });
 
             $this->fail('The failed commit should have thrown.');
