@@ -178,6 +178,47 @@ class ComponentTest extends TestCase
         $this->assertSame('foo', $component->render());
     }
 
+    public function testResolveUsesDefaultsWithoutContainer()
+    {
+        $resolved = 0;
+
+        Container::getInstance()->resolving(TestInlineViewComponentWithDefaults::class, function () use (&$resolved) {
+            $resolved++;
+        });
+
+        $component = TestInlineViewComponentWithDefaults::resolve(['content' => 'foo']);
+
+        $this->assertSame('foo', $component->content);
+        $this->assertSame('info', $component->type);
+        $this->assertSame(0, $component->count);
+        $this->assertSame(0, $resolved);
+
+        $component = TestInlineViewComponentWithDefaults::resolve(['content' => 'foo', 'count' => 3]);
+
+        $this->assertSame('info', $component->type);
+        $this->assertSame(3, $component->count);
+    }
+
+    public function testResolveUsesContainerForDependenciesWithDefaults()
+    {
+        $component = TestInlineViewComponentWithOptionalContainerDependency::resolve([]);
+
+        $this->assertSame($this->viewFactory, $component->dependency);
+        $this->assertSame('foo', $component->content);
+    }
+
+    public function testResolveUsesContainerWhenContextualBindingsExist()
+    {
+        Container::getInstance()
+            ->when(TestInlineViewComponentWithDefaults::class)
+            ->needs('$type')
+            ->give('warning');
+
+        $component = TestInlineViewComponentWithDefaults::resolve(['content' => 'foo']);
+
+        $this->assertSame('warning', $component->type);
+    }
+
     public function testResolveComponentsUsing()
     {
         $component = new TestInlineViewComponent;
@@ -430,6 +471,30 @@ class TestInlineViewComponentWithContainerDependenciesAndProps extends Component
     {
         $this->content = $content;
         $this->dependency = $dependency;
+    }
+
+    public function render()
+    {
+        return $this->content;
+    }
+}
+
+class TestInlineViewComponentWithDefaults extends Component
+{
+    public function __construct(public $content, public string $type = 'info', public int $count = 0)
+    {
+    }
+
+    public function render()
+    {
+        return $this->content;
+    }
+}
+
+class TestInlineViewComponentWithOptionalContainerDependency extends Component
+{
+    public function __construct(public ?FactoryContract $dependency = null, public $content = 'foo')
+    {
     }
 
     public function render()
