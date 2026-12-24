@@ -608,6 +608,31 @@ class QueryBuilderTest extends DatabaseTestCase
         $this->assertCount(3, DB::getQueryLog());
     }
 
+    public function testChunkByIdGroupsOrWheres()
+    {
+        DB::table('posts')->insert([
+            ['title' => 'Baz Post', 'content' => 'Lorem Ipsum.', 'created_at' => new Carbon('2018-01-03 03:04:05')],
+            ['title' => 'Foo Post', 'content' => 'Lorem Ipsum.', 'created_at' => new Carbon('2018-01-04 03:04:05')],
+            ['title' => 'Bar Post', 'content' => 'Lorem Ipsum.', 'created_at' => new Carbon('2018-01-05 03:04:05')],
+        ]);
+
+        $query = DB::table('posts')->where('title', 'Foo Post')->orWhere('title', 'Bar Post');
+        $sql = $query->toRawSql();
+
+        $ids = [];
+
+        $query->chunkById(1, function ($posts) use (&$ids) {
+            $ids[] = (int) $posts->sole()->id;
+
+            // Stop early instead of looping forever if the same rows are returned again...
+            return count($ids) < 10;
+        });
+
+        $this->assertSame([1, 2, 4, 5], $ids);
+        $this->assertSame([1, 2, 4, 5], $query->lazyById(1)->take(10)->map(fn ($post) => (int) $post->id)->all());
+        $this->assertSame($sql, $query->toRawSql());
+    }
+
     public function testPluck()
     {
         // Test SELECT override, since pluck will take the first column.
