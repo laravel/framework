@@ -3853,8 +3853,8 @@ class Builder implements BuilderContract
 
             return $this->newQuery()
                 ->from(new Expression('('.$clone->toSql().') as '.$this->grammar->wrap('aggregate_table')))
-                ->mergeBindings($clone)
                 ->setAggregate('count', $this->withoutSelectAliases($columns))
+                ->mergeBindings($clone)
                 ->get()->all();
         }
 
@@ -3873,6 +3873,12 @@ class Builder implements BuilderContract
      */
     protected function cloneForPaginationCount()
     {
+        // A limit or offset set before union() belongs to its first query.
+        if ($this->unions && (isset($this->limit) || isset($this->offset))) {
+            return $this->cloneWithout(['unionOrders', 'unionLimit', 'unionOffset'])
+                ->cloneWithoutBindings(['unionOrder']);
+        }
+
         return $this->cloneWithout(['orders', 'limit', 'offset', 'unionOrders', 'unionLimit', 'unionOffset'])
             ->cloneWithoutBindings(['order', 'unionOrder']);
     }
