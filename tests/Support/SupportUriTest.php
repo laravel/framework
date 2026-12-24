@@ -203,6 +203,14 @@ final class SupportUriTest extends TestCase
         $this->assertSame('foo[bar]=zab', $uri->replaceQuery(['foo.bar' => 'zab'])->query()->decode());
     }
 
+    public function test_without_query_preserves_remaining_keys_containing_dots(): void
+    {
+        $uri = Uri::of('https://dot.test/?foo=1&foo.bar=2&page=3');
+
+        $this->assertSame('foo=1&foo.bar=2', $uri->withoutQuery('page')->query()->value());
+        $this->assertSame('foo=1&page=3', $uri->withoutQuery('foo.bar')->query()->value());
+    }
+
     public function test_query_strings_with_asterisks_are_treated_as_literal_keys(): void
     {
         $uri = Uri::of('https://laravel.com/?role=user&tenant=10');
