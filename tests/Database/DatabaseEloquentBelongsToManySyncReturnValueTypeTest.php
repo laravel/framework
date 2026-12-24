@@ -110,6 +110,25 @@ final class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCas
         });
     }
 
+    public function testSyncExistingRecordsWithMixedKeyTypesReturnsNoChanges(): void
+    {
+        $this->seedData();
+
+        $user = BelongsToManySyncTestTestUser::query()->first();
+        $articleIDs = BelongsToManySyncTestTestArticle::all()->pluck('id')->toArray();
+
+        $user->articles()->sync($articleIDs);
+
+        $changes = $user->articles()->sync($articleIDs);
+
+        $this->assertSame([
+            'attached' => [],
+            'detached' => [],
+            'updated' => [],
+        ], $changes);
+        $this->assertSame(3, $user->articles()->count());
+    }
+
     /**
      * Get a database connection instance.
      *
