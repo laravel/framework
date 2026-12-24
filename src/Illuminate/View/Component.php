@@ -4,6 +4,7 @@ namespace Illuminate\View;
 
 use Closure;
 use Illuminate\Container\Container;
+use Illuminate\Container\Util;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Filesystem\Filesystem;
@@ -78,6 +79,13 @@ abstract class Component
     protected static $constructorParametersCache = [];
 
     /**
+     * The cache of constructor parameters the container would have to resolve, keyed by class.
+     *
+     * @var array<class-string, array<int, string>>
+     */
+    protected static $requiredConstructorParametersCache = [];
+
+    /**
      * The cache of ignored parameter names.
      *
      * @var array
@@ -111,7 +119,14 @@ abstract class Component
             return new static(...array_intersect_key($data, array_flip($parameters)));
         }
 
-        return Container::getInstance()->make(static::class, $data);
+        $container = Container::getInstance();
+
+        if (empty($container->contextual[static::class]) &&
+            empty(array_diff(static::extractRequiredConstructorParameters(), $dataKeys))) {
+            return new static(...array_intersect_key($data, array_flip($parameters)));
+        }
+
+        return $container->make(static::class, $data);
     }
 
     /**
@@ -132,6 +147,30 @@ abstract class Component
         }
 
         return static::$constructorParametersCache[static::class];
+    }
+
+    /**
+     * Extract the constructor parameters the container would have to resolve.
+     *
+     * @return array
+     */
+    protected static function extractRequiredConstructorParameters()
+    {
+        if (! isset(static::$requiredConstructorParametersCache[static::class])) {
+            $constructor = (new ReflectionClass(static::class))->getConstructor();
+
+            static::$requiredConstructorParametersCache[static::class] = $constructor
+                ? (new Collection($constructor->getParameters()))
+                    ->reject(fn ($parameter) => $parameter->isDefaultValueAvailable() &&
+                        empty($parameter->getAttributes()) &&
+                        is_null(Util::getParameterClassName($parameter)))
+                    ->map->getName()
+                    ->values()
+                    ->all()
+                : [];
+        }
+
+        return static::$requiredConstructorParametersCache[static::class];
     }
 
     /**
@@ -452,6 +491,7 @@ abstract class Component
     {
         static::$bladeViewCache = [];
         static::$constructorParametersCache = [];
+        static::$requiredConstructorParametersCache = [];
         static::$methodCache = [];
         static::$propertyCache = [];
     }
