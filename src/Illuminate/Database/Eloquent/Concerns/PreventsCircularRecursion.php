@@ -2,7 +2,6 @@
 
 namespace Illuminate\Database\Eloquent\Concerns;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Onceable;
 use WeakMap;
 
@@ -25,13 +24,14 @@ trait PreventsCircularRecursion
      *
      * @param  callable  $callback
      * @param  mixed  $default
+     * @param  string|null  $hash
      * @return mixed
      */
-    protected function withoutRecursion($callback, $default = null)
+    protected function withoutRecursion($callback, $default = null, $hash = null)
     {
-        $trace = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 2);
-
-        $onceable = Onceable::tryFromTrace($trace, $callback);
+        $onceable = is_null($hash)
+            ? Onceable::tryFromTrace(debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 2), $callback)
+            : new Onceable($hash, $this, $callback);
 
         if (is_null($onceable)) {
             return call_user_func($callback);
@@ -61,9 +61,13 @@ trait PreventsCircularRecursion
      */
     protected static function clearRecursiveCallValue($object, string $hash)
     {
-        if ($stack = Arr::except(static::getRecursiveCallStack($object), $hash)) {
+        $stack = static::getRecursiveCallStack($object);
+
+        unset($stack[$hash]);
+
+        if ($stack) {
             static::getRecursionCache()->offsetSet($object, $stack);
-        } elseif (static::getRecursionCache()->offsetExists($object)) {
+        } else {
             static::getRecursionCache()->offsetUnset($object);
         }
     }
@@ -75,9 +79,7 @@ trait PreventsCircularRecursion
      */
     protected static function getRecursiveCallStack($object): array
     {
-        return static::getRecursionCache()->offsetExists($object)
-            ? static::getRecursionCache()->offsetGet($object)
-            : [];
+        return static::getRecursionCache()[$object] ?? [];
     }
 
     /**
@@ -99,11 +101,12 @@ trait PreventsCircularRecursion
      */
     protected static function setRecursiveCallValue($object, string $hash, $value)
     {
-        static::getRecursionCache()->offsetSet(
-            $object,
-            tap(static::getRecursiveCallStack($object), fn (&$stack) => $stack[$hash] = $value),
-        );
+        $stack = static::getRecursiveCallStack($object);
 
-        return static::getRecursiveCallStack($object)[$hash];
+        $stack[$hash] = $value;
+
+        static::getRecursionCache()->offsetSet($object, $stack);
+
+        return $value;
     }
 }
