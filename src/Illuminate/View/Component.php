@@ -366,6 +366,7 @@ abstract class Component
             'forgetFactory',
             'forgetComponentsResolver',
             'resolveComponentsUsing',
+            'ignoredParameterNames',
         ], $this->except);
     }
 
