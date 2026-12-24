@@ -2344,6 +2344,60 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->is($replicatedWith));
     }
 
+    public function testRetrievedEventIsFiredWhenRetrievingModel()
+    {
+        $model = new EloquentModelStub;
+
+        $events = new EventDispatcher;
+        $retrievedWith = null;
+        $events->listen('eloquent.retrieved: '.get_class($model), function ($retrieved) use (&$retrievedWith) {
+            $retrievedWith = $retrieved;
+        });
+        $model::setEventDispatcher($events);
+
+        $retrieved = $model->newFromBuilder(['id' => 1]);
+
+        $this->assertSame($retrieved, $retrievedWith);
+    }
+
+    public function testRetrievedEventIsFiredWithCustomEventObject()
+    {
+        $model = new EloquentModelRetrievedEventObjectStub;
+
+        $events = new EventDispatcher;
+        $retrievedWith = null;
+        $events->listen(EloquentModelRetrievedEventStub::class, function ($event) use (&$retrievedWith) {
+            $retrievedWith = $event->model;
+        });
+        $model::setEventDispatcher($events);
+
+        $retrieved = $model->newFromBuilder(['id' => 1]);
+
+        $this->assertSame($retrieved, $retrievedWith);
+    }
+
+    public function testRetrievedEventIsNotDispatchedWithoutListeners()
+    {
+        $model = new EloquentModelStub;
+
+        $events = new class extends EventDispatcher
+        {
+            public $dispatched = [];
+
+            public function dispatch($event, $payload = [], $halt = false)
+            {
+                $this->dispatched[] = $event;
+
+                return parent::dispatch($event, $payload, $halt);
+            }
+        };
+        $model::setEventDispatcher($events);
+
+        $model->newFromBuilder(['id' => 1]);
+
+        $this->assertSame([], $events->dispatched);
+    }
+
     public function testReplicateQuietlyCreatesANewModelInstanceWithSameAttributeValuesAndIsQuiet()
     {
         $model = new EloquentModelStub;
@@ -4039,6 +4093,20 @@ class EloquentModelEventObjectStub extends Model
     protected $dispatchesEvents = [
         'saving' => EloquentModelSavingEventStub::class,
     ];
+}
+
+class EloquentModelRetrievedEventObjectStub extends Model
+{
+    protected $dispatchesEvents = [
+        'retrieved' => EloquentModelRetrievedEventStub::class,
+    ];
+}
+
+class EloquentModelRetrievedEventStub
+{
+    public function __construct(public $model)
+    {
+    }
 }
 
 class EloquentModelWithoutTimestamps extends Model
