@@ -116,8 +116,12 @@ trait InteractsWithPivotTable
         // First we need to attach any of the associated models that are not currently
         // in this joining table. We'll spin through the given IDs, checking to see
         // if they exist in the array of current ones, and if not we will insert.
-        $current = $this->getCurrentlyAttachedPivots()
-            ->pluck($this->relatedPivotKey)->all();
+        if (is_null($this->using) && static::class === self::class) {
+            $current = $this->newPivotQuery()->pluck($this->relatedPivotKey)->all();
+        } else {
+            $current = $this->getCurrentlyAttachedPivots()
+                ->pluck($this->relatedPivotKey)->all();
+        }
 
         // Next, we will take the differences of the currents and given IDs and detach
         // all of the entities that exist in the "current" array but are not in the
@@ -231,12 +235,13 @@ trait InteractsWithPivotTable
     protected function attachNew(array $records, array $current, $touch = true)
     {
         $changes = ['attached' => [], 'updated' => []];
+        $current = array_fill_keys($current, true);
 
         foreach ($records as $id => $attributes) {
             // If the ID is not in the list of existing pivot IDs, we will insert a new pivot
             // record, otherwise, we will just update this existing record on this joining
             // table, so that the developers will easily update these records pain free.
-            if (! in_array($id, $current)) {
+            if (! isset($current[$id])) {
                 $this->attach($id, $attributes, $touch);
 
                 $changes['attached'][] = $this->castKey($id);
