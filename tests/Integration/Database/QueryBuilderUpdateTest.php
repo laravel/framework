@@ -84,6 +84,23 @@ final class QueryBuilderUpdateTest extends DatabaseTestCase
         );
     }
 
+    #[RequiresDatabase(['sqlite', 'mysql', 'mariadb', 'pgsql'])]
+    public function testUpdateJsonPathWithFloat(): void
+    {
+        DB::table('example')->insert([
+            ['name' => 'Taylor Otwell', 'payload' => json_encode(['price' => 10, 'active' => true])],
+        ]);
+
+        DB::table('example')->update([
+            'payload->price' => 19.99,
+        ]);
+
+        $this->assertSame(
+            ['price' => 19.99, 'active' => true],
+            json_decode(DB::table('example')->value('payload'), true)
+        );
+    }
+
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb'])]
     public function testSubqueryUpdate(): void
     {
