@@ -5884,6 +5884,10 @@ final class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->where('id', '=', 0)->update(['options->size' => 45, 'updated_at' => '2015-05-26 22:02:06']);
 
         $builder = $this->getMySqlBuilder();
+        $builder->getConnection()->expects('update')->with('update `users` set `options` = json_set(`options`, \'$."price"\', ? + 0e0), `weight` = ?', [19.99, 1.5]);
+        $builder->from('users')->update(['options->price' => 19.99, 'weight' => 1.5]);
+
+        $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('update')->with('update `users` set `options` = json_set(`options`, \'$."size"\', ?)', [null]);
         $builder->from('users')->update(['options->size' => null]);
 

@@ -10,6 +10,7 @@ use InvalidArgumentException;
 
 use function is_array;
 use function is_bool;
+use function is_float;
 use function is_string;
 
 class MySqlGrammar extends Grammar
@@ -460,6 +461,9 @@ class MySqlGrammar extends Grammar
             $value = $value ? 'true' : 'false';
         } elseif (is_array($value)) {
             $value = $this->compileJsonValueCast('?');
+        } elseif (is_float($value)) {
+            // Floats are bound as strings, so we add zero to have a number stored...
+            $value = '? + 0e0';
         } else {
             $value = $this->parameter($value);
         }
