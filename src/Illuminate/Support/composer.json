@@ -30,6 +30,7 @@
     },
     "replace": {
         "spatie/once": "*"
+    },
     "conflict": {
         "tightenco/collect": "<5.5.33"
     },
