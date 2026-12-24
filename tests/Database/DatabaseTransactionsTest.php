@@ -5,8 +5,10 @@ namespace Illuminate\Tests\Database;
 use Exception;
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\DatabaseTransactionsManager;
+use Illuminate\Database\SQLiteConnection;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use PDO;
 use PDOException;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -214,6 +216,93 @@ final class DatabaseTransactionsTest extends TestCase
         $this->assertCount(0, $manager->getPendingTransactions());
         $this->assertFalse($afterCommitRan);
         $this->assertTrue($rolledBack);
+    }
+
+    public function testFailedSqliteCommitRollsBackBeforeRunningRollbackCallbacks(): void
+    {
+        $connection = $this->connection();
+        $connection->setTransactionManager(new DatabaseTransactionsManager);
+        $activeDuringRollback = null;
+
+        $this->failDeferredCommit(function () use ($connection, &$activeDuringRollback): void {
+            $activeDuringRollback = $connection->getPdo()->inTransaction();
+        });
+
+        $this->assertSame(0, $connection->transactionLevel());
+        $this->assertFalse($activeDuringRollback);
+        $this->assertSame(0, $connection->table('posts')->count());
+    }
+
+    public function testSqliteConnectionCanStartAnotherTransactionAfterAFailedCommit(): void
+    {
+        $connection = $this->connection();
+        $pdo = $connection->getPdo();
+
+        $this->failDeferredCommit();
+
+        $connection->transaction(function () use ($connection): void {
+            $connection->table('users')->insert(['id' => 1]);
+        });
+
+        $this->assertSame($pdo, $connection->getPdo());
+        $this->assertSame(1, $connection->table('users')->count());
+        $this->assertSame(0, $connection->table('posts')->count());
+    }
+
+    public function testSqlitePreservesTheCommitExceptionWhenRollbackAlsoFails(): void
+    {
+        $failure = new PDOException('database is locked');
+        $pdo = $this->getMockBuilder(PDO::class)
+            ->setConstructorArgs(['sqlite::memory:'])
+            ->onlyMethods(['commit', 'rollBack'])
+            ->getMock();
+        $pdo->expects($this->once())->method('commit')->willThrowException($failure);
+        $pdo->expects($this->once())->method('rollBack')->willThrowException(new PDOException('Rollback failed'));
+
+        $connection = new SQLiteConnection($pdo, config: ['name' => 'sqlite']);
+        $connection->setTransactionManager($manager = new DatabaseTransactionsManager);
+        $rollbacks = 0;
+
+        try {
+            $connection->transaction(function () use ($connection, &$rollbacks): void {
+                $connection->afterRollBack(function () use (&$rollbacks): void {
+                    $rollbacks++;
+                });
+            }, 2);
+
+            $this->fail('The failed commit should have thrown.');
+        } catch (PDOException $e) {
+            $this->assertSame($failure, $e);
+        }
+
+        $this->assertNull($connection->getRawPdo());
+        $this->assertSame(0, $connection->transactionLevel());
+        $this->assertCount(0, $manager->getPendingTransactions());
+        $this->assertSame(1, $rollbacks);
+    }
+
+    private function failDeferredCommit(?callable $onRollback = null): void
+    {
+        $connection = $this->connection();
+        $connection->statement('PRAGMA foreign_keys = ON');
+        $connection->statement('CREATE TABLE posts (user_id INTEGER REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED)');
+
+        $inserted = false;
+
+        try {
+            $connection->transaction(function () use ($connection, $onRollback, &$inserted): void {
+                $inserted = $connection->table('posts')->insert(['user_id' => 1]);
+
+                if ($onRollback !== null) {
+                    $connection->afterRollBack($onRollback);
+                }
+            });
+
+            $this->fail('The deferred foreign key should have rejected the commit.');
+        } catch (PDOException $e) {
+            $this->assertTrue($inserted);
+            $this->assertSame('23000', $e->getCode());
+        }
     }
 
     public function testTransactionIsRolledBackUsingSeparateMethods()
