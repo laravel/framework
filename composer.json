@@ -136,13 +136,7 @@
         "illuminate/translation": "self.version",
         "illuminate/validation": "self.version",
         "illuminate/view": "self.version",
-        "spatie/once": "*",
-        "symfony/polyfill-ctype": "*",
-        "symfony/polyfill-mbstring": "*",
-        "symfony/polyfill-php80": "*",
-        "symfony/polyfill-php81": "*",
-        "symfony/polyfill-php82": "*",
-        "symfony/polyfill-php83": "*"
+        "spatie/once": "*"
     },
     "conflict": {
         "laravel/horizon": "<5.47.0",
