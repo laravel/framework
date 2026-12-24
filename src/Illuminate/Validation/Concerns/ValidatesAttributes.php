@@ -739,11 +739,13 @@ trait ValidatesAttributes
 
         $matches = [];
 
-        if (preg_match('/^[+-]?\d*+\.?+(\d*+)$/', (string) $value, $matches) !== 1) {
+        if (is_float($value) && preg_match('/^-?\d\.(\d+)E-(\d+)$/', (string) $value, $matches) === 1) {
+            $decimals = strlen(rtrim($matches[1], '0')) + (int) $matches[2];
+        } elseif (preg_match('/^[+-]?\d*+\.?+(\d*+)$/', (string) $value, $matches) === 1) {
+            $decimals = strlen(end($matches));
+        } else {
             return false;
         }
-
-        $decimals = strlen(end($matches));
 
         if (! isset($parameters[1])) {
             return $decimals == $parameters[0];

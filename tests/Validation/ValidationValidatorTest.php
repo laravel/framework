@@ -3951,6 +3951,18 @@ final class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['foo' => '1.5e3'], ['foo' => 'Decimal:0,3']);
         $this->assertFalse($v->passes());
+
+        $v = new Validator($trans, ['foo' => 0.00000001], ['foo' => 'Decimal:8']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['foo' => 0.00000001], ['foo' => 'Decimal:0,7']);
+        $this->assertFalse($v->passes());
+
+        $v = new Validator($trans, ['foo' => -0.000012345678], ['foo' => 'Decimal:0,12']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['foo' => '1.0E-8'], ['foo' => 'Decimal:8']);
+        $this->assertFalse($v->passes());
     }
 
     public function testValidateInt()
