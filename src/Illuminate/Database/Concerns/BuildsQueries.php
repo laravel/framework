@@ -3,6 +3,7 @@
 namespace Illuminate\Database\Concerns;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Database\Query\Expression as ExpressionContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\MultipleRecordsFoundException;
@@ -15,7 +16,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
-use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
 use InvalidArgumentException;
 use RuntimeException;
@@ -504,7 +504,7 @@ trait BuildsQueries
                     $originalColumn ??= $this->getOriginalColumnNameForCursorPagination($source, $previousColumn);
 
                     $builder->where(
-                        $originalColumn !== $previousColumn && Str::contains($originalColumn, ['(', ')']) ? new Expression($originalColumn) : $originalColumn,
+                        $originalColumn,
                         '=',
                         $cursor->parameter($previousColumn)
                     );
@@ -524,7 +524,7 @@ trait BuildsQueries
                     $originalColumn = $this->getOriginalColumnNameForCursorPagination($source, $column);
 
                     $secondBuilder->where(
-                        $originalColumn !== $column && Str::contains($originalColumn, ['(', ')']) ? new Expression($originalColumn) : $originalColumn,
+                        $originalColumn,
                         $direction === 'asc' ? '>' : '<',
                         $cursor->parameter($column)
                     );
@@ -539,7 +539,7 @@ trait BuildsQueries
                         $originalColumn = $this->getOriginalColumnNameForCursorPagination($union, $column);
                         $union->where(function ($unionBuilder) use ($column, $direction, $cursor, $i, $orders, $addCursorConditions, $originalColumn, $union): void {
                             $unionBuilder->where(
-                                $originalColumn !== $column && Str::contains($originalColumn, ['(', ')']) ? new Expression($originalColumn) : $originalColumn,
+                                $originalColumn,
                                 $direction === 'asc' ? '>' : '<',
                                 $cursor->parameter($column)
                             );
@@ -603,22 +603,22 @@ trait BuildsQueries
      * Get the original column name of the given column, without any aliasing.
      *
      * @param  \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<*>  $builder
-     * @return string
+     * @return \Illuminate\Contracts\Database\Query\Expression|string
      */
     protected function getOriginalColumnNameForCursorPagination($builder, string $parameter)
     {
-        $columns = $builder instanceof Builder ? $builder->getQuery()->getColumns() : $builder->getColumns();
+        $columns = $builder instanceof Builder ? $builder->getQuery()->columns : $builder->columns;
 
-        if (! is_null($columns)) {
-            foreach ($columns as $column) {
-                if (($position = strripos($column, ' as ')) !== false) {
-                    $original = substr($column, 0, $position);
+        foreach ($columns ?? [] as $column) {
+            $value = $builder->getGrammar()->getValue($column);
 
-                    $alias = substr($column, $position + 4);
+            if (($position = strripos($value, ' as ')) !== false) {
+                $original = substr($value, 0, $position);
 
-                    if ($parameter === $alias || $builder->getGrammar()->wrap($parameter) === $alias) {
-                        return $original;
-                    }
+                $alias = substr($value, $position + 4);
+
+                if ($parameter === $alias || $builder->getGrammar()->wrap($parameter) === $alias) {
+                    return $column instanceof ExpressionContract ? new Expression($original) : $original;
                 }
             }
         }

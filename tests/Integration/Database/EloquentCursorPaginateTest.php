@@ -299,6 +299,34 @@ final class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertEquals(2, current($result->items())->rank);
     }
 
+    public function testPaginationOrderedByRawColumnWithoutParentheses(): void
+    {
+        TestPost::fillAndInsert([
+            ['title' => 'a', 'user_id' => 5],
+            ['title' => 'b', 'user_id' => 1],
+            ['title' => 'c', 'user_id' => 9],
+            ['title' => 'd', 'user_id' => 2],
+            ['title' => 'e', 'user_id' => 2],
+        ]);
+
+        foreach (['asc' => ['b', 'd', 'e', 'a', 'c'], 'desc' => ['c', 'a', 'd', 'e', 'b']] as $direction => $expected) {
+            $query = fn () => TestPost::select('id', 'title')->selectRaw('user_id * 10 as score')
+                ->orderBy('score', $direction)
+                ->orderBy('id');
+
+            $first = $query()->cursorPaginate(2);
+            $second = $query()->cursorPaginate(2, ['*'], 'cursor', $first->nextCursor());
+            $third = $query()->cursorPaginate(2, ['*'], 'cursor', $second->nextCursor());
+
+            $this->assertSame($expected, collect([$first, $second, $third])->flatMap->items()->pluck('title')->all());
+            $this->assertFalse($third->hasMorePages());
+
+            $previous = $query()->cursorPaginate(2, ['*'], 'cursor', $third->previousCursor());
+
+            $this->assertSame(array_slice($expected, 2, 2), collect($previous->items())->pluck('title')->all());
+        }
+    }
+
     public function testPaginationWithUnionAndAliasedExpressions(): void
     {
         TestUser::fillAndInsert([['name' => 'alpha'], ['name' => 'bravo']]);
