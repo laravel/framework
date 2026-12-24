@@ -120,23 +120,27 @@ class ScheduleRunCommand extends Command
                 continue;
             }
 
-            if (! $event->filtersPass($this->laravel)) {
-                $this->dispatcher->dispatch(new ScheduledTaskSkipped($event, ScheduledTaskSkipReason::ConditionNotMet));
+            try {
+                if (! $event->filtersPass($this->laravel)) {
+                    $this->dispatcher->dispatch(new ScheduledTaskSkipped($event, ScheduledTaskSkipReason::ConditionNotMet));
 
-                continue;
+                    continue;
+                }
+
+                if (! $this->eventsRan) {
+                    $this->newLine();
+                }
+
+                if ($event->onOneServer) {
+                    $this->runSingleServerEvent($event);
+                } else {
+                    $this->runEvent($event);
+                }
+
+                $this->eventsRan = true;
+            } catch (Throwable $e) {
+                $this->handler->report($e);
             }
-
-            if (! $this->eventsRan) {
-                $this->newLine();
-            }
-
-            if ($event->onOneServer) {
-                $this->runSingleServerEvent($event);
-            } else {
-                $this->runEvent($event);
-            }
-
-            $this->eventsRan = true;
         }
 
         if ($events->contains->isRepeatable()) {
