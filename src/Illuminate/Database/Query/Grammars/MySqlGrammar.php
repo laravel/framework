@@ -489,6 +489,10 @@ class MySqlGrammar extends Grammar
             $sql .= ' '.$this->compileLimit($query, $query->limit);
         }
 
+        if ($query->offset > 0) {
+            $sql .= ' '.$this->compileOffset($query, $query->offset);
+        }
+
         return $sql;
     }
 
@@ -529,6 +533,10 @@ class MySqlGrammar extends Grammar
             $sql .= ' '.$this->compileLimit($query, $query->limit);
         }
 
+        if ($query->offset > 0) {
+            $sql .= ' '.$this->compileOffset($query, $query->offset);
+        }
+
         return $sql;
     }
 
@@ -553,6 +561,10 @@ class MySqlGrammar extends Grammar
 
         if (isset($query->limit)) {
             $sql .= ' '.$this->compileLimit($query, $query->limit);
+        }
+
+        if ($query->offset > 0) {
+            $sql .= ' '.$this->compileOffset($query, $query->offset);
         }
 
         return $sql;

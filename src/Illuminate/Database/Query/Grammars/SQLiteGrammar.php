@@ -265,7 +265,7 @@ class SQLiteGrammar extends Grammar
      */
     public function compileUpdate(Builder $query, array $values)
     {
-        if (isset($query->joins) || isset($query->limit)) {
+        if (isset($query->joins) || isset($query->limit) || $query->offset > 0) {
             return $this->compileUpdateWithJoinsOrLimit($query, $values);
         }
 
@@ -469,7 +469,7 @@ class SQLiteGrammar extends Grammar
      */
     public function compileDelete(Builder $query)
     {
-        if (isset($query->joins) || isset($query->limit)) {
+        if (isset($query->joins) || isset($query->limit) || $query->offset > 0) {
             return $this->compileDeleteWithJoinsOrLimit($query);
         }
 

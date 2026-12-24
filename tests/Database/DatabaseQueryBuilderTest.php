@@ -5452,6 +5452,39 @@ final class DatabaseQueryBuilderTest extends TestCase
         $builder->received('update')->never();
     }
 
+    public function testOffsetIsNotIgnoredWhenDeletingOrUpdating()
+    {
+        $builder = $this->getSqliteBuilder();
+        $builder->getConnection()->expects('delete')->with('delete from "users" where "rowid" in (select "users"."rowid" from "users" order by "id" desc limit 100 offset 5)', [])->returns(1);
+        $builder->from('users')->orderByDesc('id')->offset(5)->limit(100)->delete();
+
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('delete')->with('delete from "users" where "ctid" in (select "users"."ctid" from "users" order by "id" desc offset 5)', [])->returns(1);
+        $builder->from('users')->orderByDesc('id')->offset(5)->delete();
+
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('update')->with('update "users" set "name" = ? where "ctid" in (select "users"."ctid" from "users" order by "id" desc offset 5)', ['foo'])->returns(1);
+        $builder->from('users')->orderByDesc('id')->offset(5)->update(['name' => 'foo']);
+
+        // MySQL rejects these, which is better than deleting or updating the wrong rows...
+        $builder = $this->getMySqlBuilder();
+        $builder->getConnection()->expects('delete')->with('delete from `users`  order by `id` desc limit 100 offset 5', [])->returns(1);
+        $builder->from('users')->orderByDesc('id')->offset(5)->limit(100)->delete();
+
+        $builder = $this->getMySqlBuilder();
+        $builder->getConnection()->expects('update')->with('update `users` set `name` = ?  order by `id` desc offset 5', ['foo'])->returns(1);
+        $builder->from('users')->orderByDesc('id')->offset(5)->update(['name' => 'foo']);
+
+        // An offset of zero skips nothing...
+        $builder = $this->getMySqlBuilder();
+        $builder->getConnection()->expects('delete')->with('delete from `users`  order by `id` desc limit 100', [])->returns(1);
+        $builder->from('users')->orderByDesc('id')->forPage(1, 100)->delete();
+
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('delete')->with('delete from "users"', [])->returns(1);
+        $builder->from('users')->offset(0)->delete();
+    }
+
     public function testDeleteMethod()
     {
         $builder = $this->getBuilder();

@@ -51,6 +51,27 @@ final class EloquentDeleteTest extends DatabaseTestCase
         $this->assertEquals($totalPosts - $deleteLimit, Post::query()->count());
     }
 
+    public function testDeleteNeverIgnoresOffset(): void
+    {
+        if ($this->driver === 'sqlsrv') {
+            $this->markTestSkipped('SQL Server still ignores OFFSET on DELETE statements.');
+        }
+
+        for ($i = 1; $i <= 6; $i++) {
+            Post::query()->forceCreate(['title' => "Post {$i}"]);
+        }
+
+        try {
+            Post::query()->latest('id')->offset(4)->limit(10)->delete();
+
+            $this->assertSame(['Post 3', 'Post 4', 'Post 5', 'Post 6'], Post::query()->oldest('id')->pluck('title')->all());
+        } catch (QueryException) {
+            // MySQL and MariaDB don't support an offset here, and must leave every row alone...
+            $this->assertContains($this->driver, ['mysql', 'mariadb']);
+            $this->assertSame(6, Post::query()->count());
+        }
+    }
+
     public function testDeleteUseLimitWithJoins(): void
     {
         $ignoredDrivers = ['sqlsrv', 'mysql', 'mariadb'];
