@@ -28,6 +28,23 @@ final class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
         $this->assertEquals(2, $instance->instanceStack);
     }
 
+    public function testRecursiveCallsArePreventedWithAnExplicitHash(): void
+    {
+        $instance = new PreventsCircularRecursionWithRecursiveMethod();
+
+        $this->assertEquals(0, $instance->callStackWithHash());
+        $this->assertEquals(1, PreventsCircularRecursionWithRecursiveMethod::$globalStack);
+        $this->assertEquals(1, $instance->instanceStack);
+
+        $this->assertEquals(1, $instance->callStackWithHash());
+        $this->assertEquals(2, PreventsCircularRecursionWithRecursiveMethod::$globalStack);
+        $this->assertEquals(2, $instance->instanceStack);
+
+        $this->assertEquals(0, $instance->other->callStackWithHash());
+        $this->assertEquals(3, PreventsCircularRecursionWithRecursiveMethod::$globalStack);
+        $this->assertEquals(1, $instance->other->instanceStack);
+    }
+
     public function testRecursiveDefaultCallbackIsCalledOnlyOnRecursion(): void
     {
         $instance = new PreventsCircularRecursionWithRecursiveMethod();
@@ -196,6 +213,20 @@ class PreventsCircularRecursionWithRecursiveMethod
                 return $this->callStack();
             },
             $this->instanceStack,
+        );
+    }
+
+    public function callStackWithHash(): int
+    {
+        return $this->withoutRecursion(
+            function () {
+                static::$globalStack++;
+                $this->instanceStack++;
+
+                return $this->callStackWithHash();
+            },
+            $this->instanceStack,
+            __FUNCTION__,
         );
     }
 
