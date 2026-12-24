@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Date;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -268,9 +267,7 @@ class StartSession
     {
         return $this->manager->getSessionConfig()['expire_on_close']
             ? 0
-            : Date::instance(
-                Carbon::now()->addSeconds($this->getSessionLifetimeInSeconds())
-            );
+            : Carbon::now()->getTimestamp() + $this->getSessionLifetimeInSeconds();
     }
 
     /**
