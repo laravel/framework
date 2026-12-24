@@ -615,6 +615,14 @@ final class SupportArrTest extends TestCase
 
         $array = [['#foo', ['#bar', ['#baz']]], '#zap'];
         $this->assertEquals(['#foo', '#bar', ['#baz'], '#zap'], Arr::flatten($array, 2));
+
+        // A depth of zero flattens no levels
+        $array = [['#foo', ['#bar', ['#baz']]], '#zap'];
+        $this->assertEquals([['#foo', ['#bar', ['#baz']]], '#zap'], Arr::flatten($array, 0));
+
+        // A negative depth flattens no levels
+        $array = [['#foo', ['#bar', ['#baz']]], '#zap'];
+        $this->assertEquals([['#foo', ['#bar', ['#baz']]], '#zap'], Arr::flatten($array, -1));
     }
 
     public function testGet(): void

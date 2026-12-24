@@ -392,6 +392,16 @@ class Arr
      */
     public static function flatten($array, $depth = INF)
     {
+        if ($depth <= 0) {
+            $result = [];
+
+            foreach ($array as $item) {
+                $result[] = $item;
+            }
+
+            return $result;
+        }
+
         $result = [];
 
         foreach ($array as $item) {
