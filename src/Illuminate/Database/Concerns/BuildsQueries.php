@@ -176,6 +176,8 @@ trait BuildsQueries
         do {
             $clone = clone $this;
 
+            $this->groupOrWheres($clone);
+
             if ($skip && $page > 1) {
                 $clone->offset(0);
             }
@@ -364,6 +366,8 @@ trait BuildsQueries
             while (true) {
                 $clone = clone $this;
 
+                $this->groupOrWheres($clone);
+
                 if ($skip && $page > 1) {
                     $clone->offset(0);
                 }
@@ -418,6 +422,28 @@ trait BuildsQueries
         return $result instanceof Model
             ? $result->getRawOriginal($alias)
             : data_get($result, $alias);
+    }
+
+    /**
+     * Group the existing "where" clauses if they contain an "or" so conditions added afterwards apply to all of them.
+     *
+     * @param  \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<*>  $builder
+     * @return void
+     */
+    protected function groupOrWheres($builder)
+    {
+        $query = $builder instanceof Builder ? $builder->getQuery() : $builder;
+
+        // The boolean of the first clause is never compiled, so only the ones after it matter...
+        if (! array_any(array_slice($query->wheres ?? [], 1), fn ($where) => str_starts_with($where['boolean'], 'or'))) {
+            return;
+        }
+
+        $group = $query->forNestedWhere();
+
+        $group->wheres = $query->wheres;
+
+        $query->wheres = [['type' => 'Nested', 'query' => $group, 'boolean' => 'and']];
     }
 
     /**

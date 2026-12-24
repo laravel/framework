@@ -1768,6 +1768,49 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([[' First', 0], [' Second', 1], [' Third', 2]], $users);
     }
 
+    public function testChunkByIdWithOrWhere()
+    {
+        $this->insertUsersNamedFirstSecondAndThird();
+
+        $query = EloquentTestUser::query()->where('name', 'First')->orWhere('name', 'Second');
+
+        foreach (['chunkById' => [1, 2, 4, 5, 7], 'chunkByIdDesc' => [7, 5, 4, 2, 1]] as $method => $expected) {
+            $ids = [];
+
+            $query->$method(2, function (Collection $users) use (&$ids) {
+                array_push($ids, ...$users->modelKeys());
+
+                // Stop early instead of looping forever if the same rows are returned again...
+                return count($ids) < 10;
+            });
+
+            $this->assertSame($expected, $ids);
+        }
+    }
+
+    public function testLazyByIdWithOrWhere()
+    {
+        $this->insertUsersNamedFirstSecondAndThird();
+
+        $query = EloquentTestUser::query()->where('name', 'First')->orWhere('name', 'Second');
+
+        $this->assertSame([1, 2, 4, 5, 7], $query->lazyById(2)->take(10)->pluck('id')->all());
+        $this->assertSame([7, 5, 4, 2, 1], $query->lazyByIdDesc(2)->take(10)->pluck('id')->all());
+    }
+
+    protected function insertUsersNamedFirstSecondAndThird()
+    {
+        EloquentTestUser::insert([
+            ['id' => 1, 'name' => 'First', 'email' => 'one@example.com'],
+            ['id' => 2, 'name' => 'Second', 'email' => 'two@example.com'],
+            ['id' => 3, 'name' => 'Third', 'email' => 'three@example.com'],
+            ['id' => 4, 'name' => 'First', 'email' => 'four@example.com'],
+            ['id' => 5, 'name' => 'Second', 'email' => 'five@example.com'],
+            ['id' => 6, 'name' => 'Third', 'email' => 'six@example.com'],
+            ['id' => 7, 'name' => 'First', 'email' => 'seven@example.com'],
+        ]);
+    }
+
     public function testPluck()
     {
         EloquentTestUser::insert([
