@@ -115,9 +115,23 @@ final class FrequencyTest extends TestCase
 
     public function testLastDayOfMonth(): void
     {
-        Carbon::setTestNow('2020-10-10 10:10:10');
+        $this->assertSame('0 0 L * *', $this->event->lastDayOfMonth()->getExpression());
+        $this->assertSame('30 20 L * *', $this->event->lastDayOfMonth('20:30')->getExpression());
+    }
 
-        $this->assertSame('0 0 31 * *', $this->event->lastDayOfMonth()->getExpression());
+    public function testLastDayOfMonthUsesTheEventTimezone(): void
+    {
+        // 8 PM on January 31st in New York is already February in UTC...
+        Carbon::setTestNow('2027-02-01 01:00:00');
+
+        $event = $this->event->lastDayOfMonth('20:00')->timezone('America/New_York');
+
+        $this->assertSame(
+            '2027-01-31 20:00:00',
+            $event->nextRunDate(Carbon::now(), allowCurrentDate: true)->toDateTimeString()
+        );
+
+        Carbon::setTestNow();
     }
 
     public function testTwiceMonthly(): void
