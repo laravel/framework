@@ -348,7 +348,9 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function withoutQuery(array|string $keys): static
     {
-        return $this->replaceQuery(Arr::except($this->query()->all(), $keys));
+        $query = Arr::except($this->query()->all(), $keys);
+
+        return new static($this->uri->withQuery(Arr::query($query) ?: null));
     }
 
     /**
