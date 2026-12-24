@@ -5977,9 +5977,9 @@ final class DatabaseQueryBuilderTest extends TestCase
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('update')
-            ->with('update "users" set "options" = json_patch(ifnull("options", json(\'{}\')), json(?)), "meta" = json_patch(ifnull("meta", json(\'{}\')), json(?)) where json_extract("options", \'$[1]."2fa"\') = true', [
-                '{"[1]":{"2fa":false}}',
-                '{"tags[0][2]":"large"}',
+            ->with('update "users" set "options" = json_set("options", \'$[1]."2fa"\', json(?)), "meta" = json_set("meta", \'$."tags"[0][2]\', json(?)) where json_extract("options", \'$[1]."2fa"\') = true', [
+                'false',
+                '"large"',
             ]);
 
         $builder->from('users')->where('options->[1]->2fa', true)->update([

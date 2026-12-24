@@ -2,7 +2,9 @@
 
 namespace Illuminate\Database\Query\Grammars;
 
+use Closure;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -362,7 +364,7 @@ class SQLiteGrammar extends Grammar
             ->map(function ($value, $key) use ($jsonGroups): string {
                 $column = last(explode('.', $key));
 
-                $value = isset($jsonGroups[$key]) ? $this->compileJsonPatch($column, $value) : $this->parameter($value);
+                $value = isset($jsonGroups[$key]) ? $this->compileJsonUpdates($column, $value) : $this->parameter($value);
 
                 return $this->wrap($column).' = '.$value;
             })
@@ -390,7 +392,7 @@ class SQLiteGrammar extends Grammar
     }
 
     /**
-     * Group the nested JSON columns.
+     * Group adjacent JSON updates by column and operation to preserve assignment order.
      *
      * @return array
      */
@@ -399,8 +401,31 @@ class SQLiteGrammar extends Grammar
         $groups = [];
 
         foreach ($values as $key => $value) {
-            if ($this->isJsonSelector($key)) {
-                Arr::set($groups, str_replace('->', '.', Str::after($key, '.')), $value);
+            if (! $this->isJsonSelector($key)) {
+                continue;
+            }
+
+            [$column, $path] = explode('->', $key, 2);
+
+            if (preg_match('/\[[0-9]+\](?:->|$)/', $path)) {
+                $column = Str::after($column, '.');
+                $type = 'paths';
+            } else {
+                $selector = str_replace('->', '.', Str::after($key, '.'));
+                [$column, $path] = array_pad(explode('.', $selector, 2), 2, null);
+                $type = 'patch';
+            }
+
+            $index = count($groups[$column] ?? []) - 1;
+
+            if (! isset($groups[$column][$index][$type])) {
+                $index++;
+            }
+
+            if ($type === 'paths') {
+                $groups[$column][$index]['paths'][$path] = $value;
+            } else {
+                Arr::set($groups[$column][$index]['patch'], $path, $value);
             }
         }
 
@@ -408,9 +433,43 @@ class SQLiteGrammar extends Grammar
     }
 
     /**
-     * Compile a "JSON" patch statement into SQL.
+     * Compile JSON updates into a single assignment for the column.
      *
      * @param  string  $column
+     * @param  array  $operations
+     * @return string
+     */
+    protected function compileJsonUpdates($column, array $operations)
+    {
+        $sql = $this->wrap($column);
+
+        foreach ($operations as $operation) {
+            if (! isset($operation['paths'])) {
+                $sql = $this->compileJsonPatch(new Expression($sql), $operation['patch']);
+
+                continue;
+            }
+
+            // Each path adds two arguments to json_set, which older SQLite builds limit to 127.
+            foreach (array_chunk($operation['paths'], 32, true) as $paths) {
+                $arguments = [$sql];
+
+                foreach ($paths as $path => $value) {
+                    $arguments[] = $this->wrapJsonPath($path);
+                    $arguments[] = $this->isExpression($value) ? $this->getValue($value) : 'json(?)';
+                }
+
+                $sql = 'json_set('.implode(', ', $arguments).')';
+            }
+        }
+
+        return $sql;
+    }
+
+    /**
+     * Compile a "JSON" patch statement into SQL.
+     *
+     * @param  string|Expression  $column
      * @param  mixed  $value
      * @return string
      */
@@ -449,9 +508,23 @@ class SQLiteGrammar extends Grammar
 
         $values = (new Collection($values))
             ->reject(fn ($value, $key) => $this->isJsonSelector($key))
-            ->merge($groups)
             ->map(fn ($value) => is_array($value) ? json_encode($value) : $value)
             ->all();
+
+        foreach ($groups as $column => $operations) {
+            $values[$column] = [];
+
+            foreach ($operations as $operation) {
+                foreach ($operation['paths'] ?? [$operation['patch']] as $value) {
+                    $values[$column][] = match (true) {
+                        $value instanceof Closure => $value(),
+                        $this->isExpression($value) => $value,
+                        isset($operation['paths']), is_array($value) => json_encode($value),
+                        default => $value,
+                    };
+                }
+            }
+        }
 
         $cleanBindings = Arr::except($bindings, 'select');
 
