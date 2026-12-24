@@ -185,6 +185,34 @@ final class DatabaseCustomCastsTest extends DatabaseTestCase
         );
     }
 
+    public function test_default_array_object_replaces_existing_sql_null_with_json_null(): void
+    {
+        $model = TestEloquentModelWithCustomCastsNullable::create()->fresh();
+        $this->assertNull($model->getRawOriginal('array_object_json'));
+
+        $model->array_object_json = null;
+        $this->assertTrue($model->save());
+
+        $this->assertSame('null', $model->fresh()->getRawOriginal('array_object_json'));
+        $this->assertFalse($model->newQuery()->whereNull('array_object_json')->exists());
+    }
+
+    public function test_default_collection_replaces_existing_sql_null_with_json_null(): void
+    {
+        $model = TestEloquentModelWithCustomCastsNullable::create()->fresh();
+        $model->mergeCasts(['array_object_json' => AsCollection::class]);
+        $this->assertNull($model->getRawOriginal('array_object_json'));
+
+        $model->array_object_json = null;
+        $model->stringable = 'updated';
+        $this->assertTrue($model->save());
+
+        $fresh = $model->fresh();
+        $this->assertSame('updated', $fresh->getRawOriginal('stringable'));
+        $this->assertSame('null', $fresh->getRawOriginal('array_object_json'));
+        $this->assertNull($fresh->getRawOriginal('collection'));
+    }
+
     public function test_nullable_class_casts_persist_real_null(): void
     {
         $model = new TestEloquentModelWithNullableCustomCasts();
