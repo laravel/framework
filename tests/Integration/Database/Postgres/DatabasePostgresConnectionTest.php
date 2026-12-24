@@ -89,6 +89,23 @@ final class DatabasePostgresConnectionTest extends PostgresTestCase
         $this->assertSame(1, $updatedCount);
     }
 
+    public function testUpdatingMultiplePathsOfSameJsonColumn(): void
+    {
+        DB::table('json_table')->insert(['json_col' => '{"foo":["bar"],"size":{"width":1,"height":2}}']);
+
+        $updatedCount = DB::table('json_table')->where('json_col->size->width', 1)->update([
+            'json_col->foo[0]' => 'baz',
+            'json_col->size->width' => 3,
+            'json_col->tags' => ['a', 'b'],
+        ]);
+
+        $this->assertSame(1, $updatedCount);
+        $this->assertEquals(
+            ['foo' => ['baz'], 'size' => ['width' => 3, 'height' => 2], 'tags' => ['a', 'b']],
+            json_decode(DB::table('json_table')->value('json_col'), true)
+        );
+    }
+
     #[DataProvider('jsonContainsKeyDataProvider')]
     public function testWhereJsonContainsKey($count, $column): void
     {

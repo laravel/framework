@@ -5905,6 +5905,29 @@ final class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->update(['options->language' => new Raw("'null'")]);
     }
 
+    public function testPostgresUpdateWithMultiplePathsOfSameJsonColumn()
+    {
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('update')
+            ->with('update "users" set "options" = jsonb_set(jsonb_set(jsonb_set("options"::jsonb, \'{"size"}\', ?), \'{"name","first"}\', ?), \'{"language"}\', \'null\'), "name" = ?, "meta" = jsonb_set("meta"::jsonb, \'{"tags"}\', ?) where "id" = ?', ['45', '"John"', 'Taylor', '["a","b"]', 1]);
+        $builder->from('users')->where('id', 1)->update([
+            'options->size' => 45,
+            'name' => 'Taylor',
+            'users.options->name->first' => 'John',
+            'meta->tags' => ['a', 'b'],
+            'options->language' => new Raw("'null'"),
+        ]);
+
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('update')
+            ->with('update "users" set "options" = jsonb_set(jsonb_set("options"::jsonb, \'{"size"}\', ?), \'{"language"}\', ?), "name" = ? from "orders" where "users"."id" = ? and "users"."id" = "orders"."user_id"', ['45', '"en"', 'Taylor', 1]);
+        $builder->from('users')->join('orders', 'users.id', '=', 'orders.user_id')->where('users.id', 1)->updateFrom([
+            'options->size' => 45,
+            'name' => 'Taylor',
+            'options->language' => 'en',
+        ]);
+    }
+
     public function testPostgresUpdateWrappingJsonArray()
     {
         $builder = $this->getPostgresBuilder();
