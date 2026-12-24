@@ -824,7 +824,10 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
 
         $model->setConnection($connection ?? $this->getConnectionName());
 
-        $model->fireModelEvent('retrieved', false);
+        if (isset($model->dispatchesEvents['retrieved']) ||
+            static::$dispatcher?->hasListeners('eloquent.retrieved: '.static::class)) {
+            $model->fireModelEvent('retrieved', false);
+        }
 
         return $model;
     }
