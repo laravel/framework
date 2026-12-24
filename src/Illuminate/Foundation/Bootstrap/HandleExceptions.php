@@ -12,7 +12,6 @@ use Illuminate\Support\Env;
 use Monolog\Handler\NullHandler;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Runner\ErrorHandler;
-use PHPUnit\Runner\Version;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\ErrorHandler\Error\FatalError;
 use Throwable;
@@ -339,11 +338,7 @@ class HandleExceptions
             if ((fn () => $this->enabled ?? false)->call($instance)) {
                 $instance->disable();
 
-                if (version_compare(Version::id(), '12.3.4', '>=')) {
-                    $instance->enable($testCase);
-                } else {
-                    $instance->enable();
-                }
+                $instance->enable($testCase);
             }
         }
     }
