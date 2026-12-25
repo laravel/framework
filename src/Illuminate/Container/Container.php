@@ -1901,6 +1901,7 @@ class Container implements ArrayAccess, ContainerContract
         $this->checkedForAttributeBindings = [];
         $this->checkedForSingletonOrScopedAttributes = [];
         $this->beforeResolvingTypes = [];
+        $this->callbacksForTypeCache = [];
     }
 
     /**
