@@ -63,6 +63,7 @@ class OptimizeClearCommand extends Command
             'cache' => 'cache:clear',
             'compiled' => 'clear-compiled',
             'events' => 'event:clear',
+            'preload' => 'preload:clear',
             'routes' => 'route:clear',
             'views' => 'view:clear',
             ...ServiceProvider::$optimizeClearCommands,
