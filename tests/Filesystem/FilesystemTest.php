@@ -299,6 +299,47 @@ final class FilesystemTest extends TestCase
         Assert::assertFileDoesNotExist(self::$tempDir.'/baz/file.txt');
     }
 
+    public function testLinksToDirectoriesAreDeletedWithoutDeletingTheirTarget()
+    {
+        $files = new Filesystem;
+
+        mkdir(self::$tempDir.'/linked');
+        file_put_contents(self::$tempDir.'/linked/file.txt', 'Hello World');
+
+        $files->link(realpath(self::$tempDir.'/linked'), self::$tempDir.'/link');
+        $this->assertStringEqualsFile(self::$tempDir.'/link/file.txt', 'Hello World');
+        $this->assertTrue($files->delete(self::$tempDir.'/link'));
+        $this->assertDirectoryDoesNotExist(self::$tempDir.'/link');
+
+        mkdir(self::$tempDir.'/links');
+        $files->link(realpath(self::$tempDir.'/linked'), self::$tempDir.'/links/link');
+        $this->assertStringEqualsFile(self::$tempDir.'/links/link/file.txt', 'Hello World');
+        $this->assertTrue($files->deleteDirectory(self::$tempDir.'/links'));
+        $this->assertDirectoryDoesNotExist(self::$tempDir.'/links');
+
+        $this->assertStringEqualsFile(self::$tempDir.'/linked/file.txt', 'Hello World');
+    }
+
+    public function testIsLink()
+    {
+        $files = new Filesystem;
+
+        mkdir(self::$tempDir.'/directory');
+        file_put_contents(self::$tempDir.'/directory/file.txt', 'Hello World');
+        $files->link(realpath(self::$tempDir.'/directory'), self::$tempDir.'/directory-link');
+
+        $this->assertTrue($files->isLink(self::$tempDir.'/directory-link'));
+        $this->assertTrue($files->isDirectory(self::$tempDir.'/directory-link'));
+        $this->assertFalse($files->isLink(self::$tempDir.'/directory'));
+        $this->assertFalse($files->isLink(self::$tempDir.'/directory/file.txt'));
+        $this->assertFalse($files->isLink(self::$tempDir.'/directory-link/file.txt'));
+        $this->assertFalse($files->isLink(self::$tempDir.'/missing'));
+
+        rename(self::$tempDir.'/directory', self::$tempDir.'/moved-directory');
+        $this->assertTrue($files->isLink(self::$tempDir.'/directory-link'));
+        $this->assertFalse($files->isDirectory(self::$tempDir.'/directory-link'));
+    }
+
     public function testMacro()
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'Hello World');

@@ -38,6 +38,7 @@ namespace Illuminate\Support\Facades;
  * @method static bool isWritable(string $path)
  * @method static bool hasSameHash(string $firstFile, string $secondFile)
  * @method static bool isFile(string $file)
+ * @method static bool isLink(string $path)
  * @method static array glob(string $pattern, int $flags = 0)
  * @method static \Symfony\Component\Finder\SplFileInfo[] files(string $directory, bool $hidden = false, array|string|int $depth = 0)
  * @method static \Symfony\Component\Finder\SplFileInfo[] allFiles(string $directory, bool $hidden = false)

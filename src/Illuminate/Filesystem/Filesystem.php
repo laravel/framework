@@ -314,7 +314,8 @@ class Filesystem
 
         foreach ($paths as $path) {
             try {
-                if (@unlink($path)) {
+                // Windows only allows links to directories to be removed using "rmdir"...
+                if (@unlink($path) || (windows_os() && $this->isLink($path) && @rmdir($path))) {
                     clearstatcache(false, $path);
                 } else {
                     $success = false;
@@ -577,6 +578,32 @@ class Filesystem
     }
 
     /**
+     * Determine if the given path is a symbolic link or a Windows junction.
+     *
+     * @param  string  $path
+     * @return bool
+     */
+    public function isLink($path)
+    {
+        if (is_link($path)) {
+            return true;
+        }
+
+        if (! windows_os()) {
+            return false;
+        }
+
+        // PHP does not consider junctions to be links, but "lstat" does not return a
+        // file type for them, while it always does for real files and directories.
+        $stat = @lstat($path);
+
+        // PHP would reuse this result for "is_dir", which would then return false.
+        clearstatcache(false, $path);
+
+        return $stat !== false && ($stat['mode'] & 0170000) === 0;
+    }
+
+    /**
      * Determine if the given path uses a stream wrapper that could trigger PHP object deserialization.
      *
      * @param  string  $path
@@ -778,7 +805,7 @@ class Filesystem
             // If the item is a directory, we can just recurse into the function and
             // delete that sub-directory otherwise we'll just delete the file and
             // keep iterating through each file until the directory is cleaned.
-            if ($item->isDir() && ! $item->isLink()) {
+            if ($item->isDir() && ! $this->isLink($item->getPathname())) {
                 $this->deleteDirectory($item->getPathname());
             }
 

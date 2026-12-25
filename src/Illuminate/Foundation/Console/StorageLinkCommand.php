@@ -39,7 +39,7 @@ class StorageLinkCommand extends Command
                 continue;
             }
 
-            if (is_link($link)) {
+            if ($this->laravel->make('files')->isLink($link)) {
                 $this->laravel->make('files')->delete($link);
             }
 
@@ -69,6 +69,6 @@ class StorageLinkCommand extends Command
      */
     protected function isRemovableSymlink(string $link, bool $force): bool
     {
-        return is_link($link) && $force;
+        return $force && $this->laravel->make('files')->isLink($link);
     }
 }
