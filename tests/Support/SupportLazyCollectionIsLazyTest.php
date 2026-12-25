@@ -223,6 +223,14 @@ final class SupportLazyCollectionIsLazyTest extends TestCase
         $this->assertEnumeratesOnce(function ($collection): void {
             $collection->crossJoin([1], [2])->all();
         });
+
+        $this->assertDoesNotEnumerate(function ($collection): void {
+            $this->assertSame([], LazyCollection::make([1])->crossJoin([], $collection)->all());
+        });
+
+        $this->assertDoesNotEnumerate(function ($collection): void {
+            $this->assertSame([], LazyCollection::empty()->crossJoin($collection)->all());
+        });
     }
 
     public function testDiffIsLazy(): void

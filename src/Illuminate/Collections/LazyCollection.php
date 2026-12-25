@@ -339,7 +339,28 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
     #[\Override]
     public function crossJoin(...$arrays)
     {
-        return $this->passthru(__FUNCTION__, func_get_args());
+        return new static(function () use ($arrays) {
+            $products = [[]];
+
+            foreach ([$this, ...$arrays] as $list) {
+                $items = $this->getArrayableItems($list);
+
+                if ($items === []) {
+                    return;
+                }
+
+                // Cache each input once, but only build the combinations as they are requested.
+                $products = (static function () use ($products, $items) {
+                    foreach ($products as $product) {
+                        foreach ($items as $item) {
+                            yield [...$product, $item];
+                        }
+                    }
+                })();
+            }
+
+            yield from $products;
+        });
     }
 
     /**
