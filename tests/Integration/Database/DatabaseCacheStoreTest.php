@@ -221,6 +221,17 @@ final class DatabaseCacheStoreTest extends DatabaseTestCase
         ], $result);
     }
 
+    public function testManyDoesNotMixUpNumericLookingKeys(): void
+    {
+        $store = $this->getStore();
+        $store->getStore()->setPrefix('');
+
+        $store->put('10', 'a', 60);
+        $store->put('1e1', 'b', 60);
+
+        $this->assertSame(['10' => 'a', '1e1' => 'b'], $store->many(['10', '1e1']));
+    }
+
     public function testPutMany(): void
     {
         $store = $this->getStore();
