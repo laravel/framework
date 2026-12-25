@@ -502,6 +502,10 @@ final class SupportLazyCollectionIsLazyTest extends TestCase
 
     public function testHasIsLazy(): void
     {
+        $this->assertDoesNotEnumerate(function ($collection): void {
+            $collection->has([]);
+        });
+
         $this->assertEnumerates(5, function ($collection): void {
             $collection->has(4);
         });
@@ -513,6 +517,10 @@ final class SupportLazyCollectionIsLazyTest extends TestCase
 
     public function testHasAnyIsLazy(): void
     {
+        $this->assertDoesNotEnumerate(function ($collection): void {
+            $collection->hasAny([]);
+        });
+
         $this->assertEnumerates(5, function ($collection): void {
             $collection->hasAny(4);
         });
