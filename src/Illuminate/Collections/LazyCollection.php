@@ -604,6 +604,10 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
      */
     public function has($key)
     {
+        if ($key === []) {
+            return true;
+        }
+
         $keys = array_flip(is_array($key) ? $key : func_get_args());
 
         foreach ($this as $key => $value) {
@@ -625,6 +629,10 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
      */
     public function hasAny($key)
     {
+        if ($key === []) {
+            return false;
+        }
+
         $keys = array_flip(is_array($key) ? $key : func_get_args());
 
         foreach ($this as $key => $value) {

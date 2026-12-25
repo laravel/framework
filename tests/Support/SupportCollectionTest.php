@@ -2807,6 +2807,8 @@ final class SupportCollectionTest extends TestCase
         $this->assertTrue($data->has(['first', 'second']));
         $this->assertFalse($data->has(['third', 'first']));
         $this->assertTrue($data->has('first', 'second'));
+        $this->assertTrue($data->has([]));
+        $this->assertTrue((new $collection([]))->has([]));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -2821,6 +2823,7 @@ final class SupportCollectionTest extends TestCase
         $this->assertFalse($data->hasAny(['third', 'fourth']));
         $this->assertFalse($data->hasAny('third', 'fourth'));
         $this->assertFalse($data->hasAny([]));
+        $this->assertFalse((new $collection([]))->hasAny([]));
     }
 
     #[DataProvider('collectionClassProvider')]
