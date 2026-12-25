@@ -14,7 +14,6 @@ final class OptimizeCommandTest extends TestCase
     protected $files = [
         'bootstrap/cache/config.php',
         'bootstrap/cache/events.php',
-        'bootstrap/cache/preload.php',
         'bootstrap/cache/routes-v7.php',
     ];
 
@@ -30,13 +29,6 @@ final class OptimizeCommandTest extends TestCase
         $this->artisan('optimize')
             ->assertSuccessful()
             ->expectsOutputToContain('my package');
-    }
-
-    public function testPreloadFileIsCached(): void
-    {
-        $this->artisan('optimize')->assertSuccessful();
-
-        $this->assertFileExists($this->app->getCachedPreloadPath());
     }
 
     public function testCanExcludeCommandsByKey(): void

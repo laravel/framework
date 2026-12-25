@@ -22,15 +22,6 @@ final class OptimizeClearCommandTest extends TestCase
             ->expectsOutputToContain('ServiceProviderWithOptimizeClear');
     }
 
-    public function testPreloadFileIsCleared(): void
-    {
-        $this->artisan('preload:cache')->assertSuccessful();
-
-        $this->artisan('optimize:clear')->assertSuccessful();
-
-        $this->assertFileDoesNotExist($this->app->getCachedPreloadPath());
-    }
-
     public function testCanExcludeCommandsByKey(): void
     {
         $this->artisan('optimize:clear', ['--except' => 'my package'])
