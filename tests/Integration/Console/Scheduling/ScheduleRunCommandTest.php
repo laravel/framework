@@ -11,6 +11,7 @@ use Illuminate\Console\Scheduling\EventMutex;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Console\Scheduling\ScheduledTaskSkipReason;
 use Illuminate\Console\Scheduling\ScheduleRunCommand;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
@@ -265,6 +266,60 @@ final class ScheduleRunCommandTest extends TestCase
             return $event->task === $task &&
                    $event->reason === ScheduledTaskSkipReason::ConditionNotMet;
         });
+    }
+
+    public function test_one_server_option_uses_task_mutexes_and_respects_opt_outs(): void
+    {
+        Event::fake([ScheduledTaskStarting::class, ScheduledTaskSkipped::class]);
+
+        Carbon::setTestNow(Carbon::now()->startOfMinute());
+
+        $schedule = $this->app->make(Schedule::class);
+        $command = $schedule->exec(PHP_OS_FAMILY === 'Windows' ? 'cmd /c exit 0' : 'true');
+        $callback = $schedule->call(fn (): null => null)->name('named-callback');
+        $unnamedCallback = $schedule->call(fn (): null => null);
+        $optedOut = $schedule->call(fn (): null => null)->name('opted-out')->onOneServer()->onMultipleServers();
+
+        $mutex = $this->app->make(CacheSchedulingMutex::class);
+
+        foreach ([$command, $callback, $unnamedCallback, $optedOut] as $task) {
+            $this->assertTrue($mutex->create($task, Carbon::now()));
+        }
+
+        $this->artisan('schedule:run', ['--one-server' => true])->assertSuccessful()->run();
+
+        foreach ([$command, $callback] as $task) {
+            Event::assertDispatched(ScheduledTaskSkipped::class, [
+                'task' => $task,
+                'reason' => ScheduledTaskSkipReason::RanOnAnotherServer,
+            ]);
+            Event::assertNotDispatched(ScheduledTaskStarting::class, ['task' => $task]);
+        }
+
+        foreach ([$unnamedCallback, $optedOut] as $task) {
+            Event::assertDispatched(ScheduledTaskStarting::class, ['task' => $task]);
+        }
+
+        $this->artisan('schedule:run')->assertSuccessful()->run();
+
+        Event::assertDispatched(ScheduledTaskStarting::class, ['task' => $command]);
+        Event::assertDispatched(ScheduledTaskStarting::class, ['task' => $callback]);
+    }
+
+    public function test_schedule_runs_with_a_custom_signature_without_the_one_server_option(): void
+    {
+        Event::fake([ScheduledTaskFinished::class]);
+
+        $this->app[Kernel::class]->registerCommand(new class extends ScheduleRunCommand
+        {
+            protected $signature = 'schedule:run {--whisper}';
+        });
+
+        $task = $this->app->make(Schedule::class)->call(fn (): null => null)->name('custom-signature');
+
+        $this->artisan('schedule:run')->assertSuccessful()->run();
+
+        Event::assertDispatched(ScheduledTaskFinished::class, ['task' => $task]);
     }
 
     /**

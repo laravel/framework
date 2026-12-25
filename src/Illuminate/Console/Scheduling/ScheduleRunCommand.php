@@ -28,7 +28,9 @@ class ScheduleRunCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'schedule:run {--whisper : Do not output message indicating that no jobs were ready to run}';
+    protected $signature = 'schedule:run
+        {--whisper : Do not output message indicating that no jobs were ready to run}
+        {--one-server : Run scheduled tasks on one server by default. Scheduled callbacks require a name.}';
 
     /**
      * The console command description.
@@ -130,7 +132,7 @@ class ScheduleRunCommand extends Command
                 $this->newLine();
             }
 
-            if ($event->onOneServer) {
+            if ($this->shouldRunOnOneServer($event)) {
                 $this->runSingleServerEvent($event);
             } else {
                 $this->runEvent($event);
@@ -150,6 +152,16 @@ class ScheduleRunCommand extends Command
         } else {
             $this->newLine();
         }
+    }
+
+    /**
+     * Determine if the event should run on one server.
+     */
+    private function shouldRunOnOneServer(Event $event): bool
+    {
+        return $event->onOneServer || ($this->hasOption('one-server')
+            && $this->option('one-server')
+            && $this->schedule->canRunOnOneServer($event));
     }
 
     /**
@@ -276,7 +288,7 @@ class ScheduleRunCommand extends Command
                     continue;
                 }
 
-                if ($event->onOneServer) {
+                if ($this->shouldRunOnOneServer($event)) {
                     $this->runSingleServerEvent($event);
                 } else {
                     $this->runEvent($event);

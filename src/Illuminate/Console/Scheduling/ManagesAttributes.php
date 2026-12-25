@@ -81,6 +81,13 @@ trait ManagesAttributes
     public $onOneServer = false;
 
     /**
+     * Indicates if the event should run on multiple servers when one-server scheduling is enabled.
+     *
+     * @var bool
+     */
+    public $onMultipleServers = false;
+
+    /**
      * The number of minutes the mutex should be valid.
      *
      * @var int
@@ -204,6 +211,20 @@ trait ManagesAttributes
     public function onOneServer()
     {
         $this->onOneServer = true;
+        $this->onMultipleServers = false;
+
+        return $this;
+    }
+
+    /**
+     * Allow the event to run on multiple servers when one-server scheduling is enabled.
+     *
+     * @return $this
+     */
+    public function onMultipleServers()
+    {
+        $this->onOneServer = false;
+        $this->onMultipleServers = true;
 
         return $this;
     }

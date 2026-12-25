@@ -117,6 +117,8 @@ class PendingEventAttributes
 
         if ($this->onOneServer) {
             $event->onOneServer();
+        } elseif ($this->onMultipleServers) {
+            $event->onMultipleServers();
         }
 
         if ($this->runInBackground) {

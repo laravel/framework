@@ -273,6 +273,38 @@ final class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(60, $runs);
     }
 
+    public function test_sub_minute_scheduling_respects_one_server_option(): void
+    {
+        $startedAt = Carbon::now()->startOfMinute()->addSeconds(57);
+        Carbon::setTestNow($startedAt);
+        Sleep::fake();
+        Sleep::whenFakingSleep(fn ($duration) => Carbon::setTestNow(Carbon::now()->add($duration)));
+
+        $singleServerRuns = 0;
+        $this->schedule->call(function () use (&$singleServerRuns): void {
+            $singleServerRuns++;
+        })->name('single-server')->everySecond();
+
+        $multiServerRuns = 0;
+        $this->schedule->call(function () use (&$multiServerRuns): void {
+            $multiServerRuns++;
+        })->name('multiple-servers')->everySecond()->onMultipleServers();
+
+        $this->app->instance(Schedule::class, clone $this->schedule);
+        $this->artisan('schedule:run', ['--one-server' => true])->assertSuccessful()->run();
+
+        $this->assertSame(3, $singleServerRuns);
+        $this->assertSame(3, $multiServerRuns);
+
+        Carbon::setTestNow($startedAt);
+
+        $this->app->instance(Schedule::class, clone $this->schedule);
+        $this->artisan('schedule:run', ['--one-server' => true])->assertSuccessful()->run();
+
+        $this->assertSame(3, $singleServerRuns);
+        $this->assertSame(6, $multiServerRuns);
+    }
+
     public static function frequencyProvider(): array
     {
         return [

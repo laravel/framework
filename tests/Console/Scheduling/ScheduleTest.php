@@ -143,13 +143,15 @@ final class ScheduleTest extends TestCase
             $schedule->job(JobToTestWithSchedule::class)->daily();
             $schedule->call(fn (): null => null)->name('prune')->hourly();
             $schedule->call(fn (): null => null)->hourly();
+            $schedule->command('queue:work')->onMultipleServers();
 
-            [$command, $job, $closure, $unnamedClosure] = $schedule->events();
+            [$command, $job, $closure, $unnamedClosure, $multiServerCommand] = $schedule->events();
 
             $this->assertTrue($command->onOneServer);
             $this->assertTrue($job->onOneServer);
             $this->assertTrue($closure->onOneServer);
             $this->assertFalse($unnamedClosure->onOneServer);
+            $this->assertFalse($multiServerCommand->onOneServer);
         } finally {
             Schedule::alwaysOnOneServer(false);
         }

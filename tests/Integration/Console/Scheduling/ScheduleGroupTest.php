@@ -150,6 +150,7 @@ final class ScheduleGroupTest extends TestCase
             'user' => ['user', fake()->userName()],
             'timezone' => ['timezone', fake()->timezone()],
             'onOneServer' => ['onOneServer', true],
+            'onMultipleServers' => ['onMultipleServers', true],
             'environments' => [
                 'environments',
                 fake()->randomElements(['local', 'production', 'testing', 'staging'], 2),
