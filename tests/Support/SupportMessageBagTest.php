@@ -225,6 +225,14 @@ final class SupportMessageBagTest extends TestCase
         $this->assertSame('foo bar', $container->first('foo'));
     }
 
+    public function testFormattingOnlyReplacesPlaceholdersInTheFormat(): void
+    {
+        $container = new MessageBag(['query' => ['Missing the :key parameter.']]);
+
+        $this->assertSame('<p>Missing the :key parameter.</p>', $container->first('query', '<p>:message</p>'));
+        $this->assertSame(['query: Missing the :key parameter.'], $container->all(':key: :message'));
+    }
+
     public function testUnique(): void
     {
         $container = new MessageBag;
