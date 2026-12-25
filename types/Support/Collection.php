@@ -118,6 +118,7 @@ assertType('bool', $collection->containsStrict(function ($user): bool {
     return true;
 }));
 assertType('bool', $collection::make(['string'])->containsStrict('string', 'string'));
+assertType('bool', $collection::make([['id' => 1]])->containsStrict('id', 1));
 assertType('bool', $collection::make([[1]])->containsStrict(0));
 
 assertType('Illuminate\Support\LazyCollection<int, User>', $collection->lazy());
