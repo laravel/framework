@@ -112,8 +112,10 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
             $this->forgetManyIfExpired($expired->pluck('key')->all(), prefixed: true);
         }
 
+        $values = $values->keyBy('key');
+
         return Arr::map($results, function ($value, $key) use ($values) {
-            if ($cache = $values->firstWhere('key', $this->prefix.$key)) {
+            if ($cache = $values->get($this->prefix.$key)) {
                 return $this->unserialize($cache->value);
             }
 
