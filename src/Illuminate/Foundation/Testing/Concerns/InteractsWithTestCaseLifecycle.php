@@ -23,6 +23,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\WithCachedConnections;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\WithoutMiddleware;
 use Illuminate\Http\Client\Response;
@@ -245,6 +246,10 @@ trait InteractsWithTestCaseLifecycle
     protected function setUpTraits()
     {
         $uses = $this->traitsUsedByTest ?? class_uses_recursive(static::class);
+
+        if (isset($uses[WithCachedConnections::class])) {
+            $this->restoreCachedConnections();
+        }
 
         if (isset($uses[RefreshDatabase::class])) {
             $this->refreshDatabase();
