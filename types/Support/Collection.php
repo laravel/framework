@@ -149,6 +149,7 @@ assertType('Illuminate\Support\Collection<int, array<int, string|User>>', $colle
 assertType('Illuminate\Support\Collection<int, array<int, int|User>>', $collection->crossJoin([1, 2]));
 
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diff([1, 2]));
+assertType('Illuminate\Support\Collection<int, User>', $collection->diffAssoc($arrayable));
 assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diff(['string-2']));
 
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffUsing([1, 2], function ($intA, $intB) {
@@ -655,6 +656,7 @@ assertType('Illuminate\Support\Collection<int, string>', $collection::make(['str
 assertType('Illuminate\Support\Collection<string, int>', $collection::make(['string' => 'string'])->combine([2]));
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([1])->combine([1]));
 assertType('Illuminate\Support\Collection<string, string>', $collection::make(['string'])->combine(['string']));
+assertType('Illuminate\Support\Collection<int, User>', $collection::make([1])->combine($arrayable));
 
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([1])->union([1]));
 assertType('Illuminate\Support\Collection<string, string>', $collection::make(['string' => 'string'])->union(['string' => 'string']));
