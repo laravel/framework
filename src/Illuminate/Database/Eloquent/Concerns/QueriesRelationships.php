@@ -84,7 +84,7 @@ trait QueriesRelationships
     /**
      * Add nested relationship count / exists conditions to the query.
      *
-     * Sets up recursive call to whereHas until we finish the nested relation.
+     * Sets up recursive call to has until we finish the nested relation.
      *
      * @param  string  $relations
      * @param  string  $operator
@@ -95,34 +95,20 @@ trait QueriesRelationships
      */
     protected function hasNested($relations, $operator = '>=', $count = 1, $boolean = 'and', $callback = null)
     {
-        $relations = explode('.', $relations);
-
-        $initialRelations = [...$relations];
+        [$relation, $nestedRelations] = explode('.', $relations, 2);
 
         $doesntHave = $operator === '<' && $count === 1;
 
         if ($doesntHave) {
             $operator = '>=';
-            $count = 1;
         }
 
-        $closure = function ($q) use (&$closure, &$relations, $operator, $count, $callback, $initialRelations): void {
-            // If the same closure is called multiple times, reset the relation array to loop through them again...
-            if ($count === 1 && empty($relations)) {
-                $relations = [...$initialRelations];
+        // For a "morph to" relation, this closure is called once per morph type, so it
+        // can't keep state between calls. The rest of the path is passed to "has",
+        // which calls this method again if there is more than one relation left.
+        $closure = static fn ($query) => $query->has($nestedRelations, $operator, $count, 'and', $callback);
 
-                array_shift($relations);
-            }
-
-            // In order to nest "has", we need to add count relation constraints on the
-            // callback Closure. We'll do this by simply passing the Closure its own
-            // reference to itself so it calls itself recursively on each segment.
-            count($relations) > 1
-                ? $q->whereHas(array_shift($relations), $closure)
-                : $q->has(array_shift($relations), $operator, $count, 'and', $callback);
-        };
-
-        return $this->has(array_shift($relations), $doesntHave ? '<' : '>=', 1, $boolean, $closure);
+        return $this->has($relation, $doesntHave ? '<' : '>=', 1, $boolean, $closure);
     }
 
     /**
