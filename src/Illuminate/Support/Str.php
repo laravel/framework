@@ -1562,7 +1562,7 @@ class Str
      */
     public static function headline($value)
     {
-        $parts = preg_split('/\s+/u', $value, -1, PREG_SPLIT_NO_EMPTY);
+        $parts = preg_split('/\s+/u', mb_scrub($value, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
 
         $parts = count($parts) > 1
             ? array_map(static::title(...), $parts)
@@ -1582,7 +1582,7 @@ class Str
      */
     public static function initials($value, $capitalize = false)
     {
-        $parts = preg_split('/\s+/u', $value, -1, PREG_SPLIT_NO_EMPTY);
+        $parts = preg_split('/\s+/u', mb_scrub($value, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
 
         $parts = array_map(fn ($part) => mb_substr($part, 0, 1), $parts);
 
@@ -1613,7 +1613,7 @@ class Str
 
         $endPunctuation = ['.', '!', '?', ':', '—', ','];
 
-        $words = preg_split('/\s+/u', $value, -1, PREG_SPLIT_NO_EMPTY);
+        $words = preg_split('/\s+/u', mb_scrub($value, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
         $wordCount = count($words);
 
         for ($i = 0; $i < $wordCount; $i++) {
@@ -1704,7 +1704,7 @@ class Str
         }
 
         if (! ctype_lower($value)) {
-            $value = preg_replace('/\s+/u', '', ucwords($value));
+            $value = preg_replace('/\s+/u', '', ucwords(mb_scrub($value, 'UTF-8')));
 
             $value = static::lower(preg_replace('/(.)(?=[A-Z])/u', '$1'.$delimiter, $value));
         }
@@ -1838,7 +1838,7 @@ class Str
             $value = preg_replace_callback(
                 '/(^|[-_ \s])([A-Z]+)(?=[-_ \s]|$)/u',
                 fn ($m): string => $m[1].static::lower($m[2]),
-                $value
+                mb_scrub($value, 'UTF-8')
             );
         }
 
@@ -1848,7 +1848,7 @@ class Str
             return static::$studlyCache[$key];
         }
 
-        $words = preg_split('/\s+/u', static::replace(['-', '_'], ' ', $value), -1, PREG_SPLIT_NO_EMPTY);
+        $words = preg_split('/\s+/u', static::replace(['-', '_'], ' ', mb_scrub($value, 'UTF-8')), -1, PREG_SPLIT_NO_EMPTY);
 
         $studlyWords = array_map(static::ucfirst(...), $words);
 
