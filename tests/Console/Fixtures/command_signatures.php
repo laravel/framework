@@ -207,6 +207,17 @@ return [
                 'default' => false,
                 'description' => 'Do not output message indicating that no jobs were ready to run',
             ],
+            [
+                'name' => 'one-server',
+                'shortcut' => null,
+                'negatable' => false,
+                'valueRequired' => false,
+                'valueOptional' => false,
+                'isArray' => false,
+                'acceptValue' => false,
+                'default' => false,
+                'description' => 'Run scheduled tasks on one server by default. Scheduled callbacks require a name.',
+            ],
         ],
     ],
     \Illuminate\Console\Scheduling\ScheduleTestCommand::class => [

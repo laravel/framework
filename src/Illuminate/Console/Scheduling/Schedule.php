@@ -448,6 +448,17 @@ class Schedule
     }
 
     /**
+     * Determine if the event is eligible for the single-server scheduling default.
+     *
+     * @internal
+     */
+    public function canRunOnOneServer(Event $event): bool
+    {
+        return ! $event->onMultipleServers
+            && (! $event instanceof CallbackEvent || isset($event->description));
+    }
+
+    /**
      * Get all of the events on the schedule that are due.
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
@@ -467,11 +478,9 @@ class Schedule
     {
         if (static::$alwaysOnOneServer) {
             foreach ($this->events as $event) {
-                if ($event instanceof CallbackEvent && is_null($event->description)) {
-                    continue;
+                if ($this->canRunOnOneServer($event)) {
+                    $event->onOneServer();
                 }
-
-                $event->onOneServer();
             }
         }
 
