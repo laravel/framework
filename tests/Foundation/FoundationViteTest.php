@@ -1715,6 +1715,66 @@ final class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
+    public function testItSkipsPrefetchingAssetsWhenPreloadTagAttributesResolverReturnsFalse(): void
+    {
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
+        $buildDir = Str::random();
+        $this->makeViteManifest($manifest, $buildDir);
+        app()->usePublicPath(__DIR__);
+
+        $vite = tap(ViteFacade::withEntryPoints(['resources/js/app.js']))
+            ->useBuildDirectory($buildDir)
+            ->prefetch(concurrency: 3)
+            ->usePreloadTagAttributes(function ($src, $url): false|array {
+                if ($src === 'resources/js/Pages/Auth/ConfirmPassword.vue' || str_contains($url, 'Login-')) {
+                    return false;
+                }
+
+                return ['data-custom' => 'yes'];
+            });
+
+        $assets = $vite->prefetchAssets(['resources/js/app.js'], $buildDir);
+
+        $this->assertCount(18, $assets);
+        $this->assertNotContains("https://example.com/{$buildDir}/assets/ConfirmPassword-CDwcgU8E.js", array_column($assets, 'href'));
+        $this->assertNotContains("https://example.com/{$buildDir}/assets/Login-DAFSdGSW.js", array_column($assets, 'href'));
+        $this->assertContains(
+            ['rel' => 'prefetch', 'as' => 'script', 'href' => "https://example.com/{$buildDir}/assets/GuestLayout-BY3LC-73.js", 'data-custom' => 'yes', 'fetchpriority' => 'low'],
+            $assets,
+        );
+
+        $html = (string) $vite->toHtml();
+
+        $this->assertStringNotContainsString('ConfirmPassword-CDwcgU8E.js', $html);
+        $this->assertStringNotContainsString('Login-DAFSdGSW.js', $html);
+        $this->assertStringContainsString('GuestLayout-BY3LC-73.js', $html);
+
+        $this->cleanViteManifest($buildDir);
+    }
+
+    public function testItDoesNotFailPrefetchingWhenPreloadTagAttributesAreDisabled(): void
+    {
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
+        $buildDir = Str::random();
+        $this->makeViteManifest($manifest, $buildDir);
+        app()->usePublicPath(__DIR__);
+
+        $vite = tap(ViteFacade::withEntryPoints(['resources/js/app.js']))
+            ->useBuildDirectory($buildDir)
+            ->prefetch(concurrency: 3)
+            ->usePreloadTagAttributes(false);
+
+        $this->assertSame([], $vite->prefetchAssets(['resources/js/app.js'], $buildDir));
+
+        $html = (string) $vite->toHtml();
+
+        $this->assertStringNotContainsString('<link rel="preload"', $html);
+        $this->assertStringNotContainsString('<link rel="modulepreload"', $html);
+        $this->assertStringContainsString('loadNext([], 3)', $html);
+
+        $this->cleanViteManifest($buildDir);
+    }
+
     public function testItPrefetchesCss(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
