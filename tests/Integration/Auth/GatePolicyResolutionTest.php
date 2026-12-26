@@ -47,6 +47,11 @@ final class GatePolicyResolutionTest extends TestCase
             TopTestUserPolicy::class,
             Gate::getPolicyFor(Fixtures\Models\Nested\TopTestUser::class)
         );
+    }
+
+    public function testModelPolicyTakesPrecedenceOverParallelPolicy(): void
+    {
+        $this->assertTrue(class_exists(Fixtures\Policies\Nested\SubTestUserPolicy::class));
 
         $this->assertInstanceOf(
             SubTestUserPolicy::class,
