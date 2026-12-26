@@ -533,6 +533,20 @@ final class SupportLazyCollectionTest extends TestCase
         ], LazyCollection::make([1, 2])->crossJoin($values)->all());
     }
 
+    public function testCrossJoinMatchesCollectionForRepeatedGeneratorKeys(): void
+    {
+        $values = static function () {
+            yield 'a' => 1;
+            yield 'b' => 2;
+            yield 'a' => 3;
+        };
+
+        $this->assertSame(
+            Collection::make(['x', 'y'])->crossJoin($values())->all(),
+            LazyCollection::make(['x', 'y'])->crossJoin($values())->all()
+        );
+    }
+
     public function testCrossJoinWithoutListsPreservesLastValueForRepeatedSourceKeys(): void
     {
         $collection = LazyCollection::make(function () {
