@@ -92,22 +92,14 @@ class RouteListCommand extends Command
     ];
 
     /**
-     * Create a new route command instance.
-     */
-    public function __construct(Router $router)
-    {
-        parent::__construct();
-
-        $this->router = $router;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Router $router)
     {
+        $this->router = $router;
+
         if (! $this->output->isVeryVerbose()) {
             $this->router->flushMiddlewareGroups();
         }

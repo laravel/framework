@@ -25,9 +25,11 @@ final class DatabaseMigrationMigrateCommandTest extends TestCase
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
-        $command = new MigrateCommand($migrator, $dispatcher);
+        $command = new MigrateCommand;
         $app = new ApplicationDatabaseMigrationStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
+        $app->instance(\Illuminate\Contracts\Events\Dispatcher::class, $dispatcher);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('hasRunAnyMigrations')->returns(true);
@@ -45,9 +47,11 @@ final class DatabaseMigrationMigrateCommandTest extends TestCase
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventFake(new EventsDispatcher);
-        $command = new MigrateCommand($migrator, $dispatcher);
+        $command = new MigrateCommand;
         $app = new ApplicationDatabaseMigrationStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
+        $app->instance(\Illuminate\Contracts\Events\Dispatcher::class, $dispatcher);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('hasRunAnyMigrations')->returns(false);
@@ -75,10 +79,11 @@ final class DatabaseMigrationMigrateCommandTest extends TestCase
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
-        $params = [$migrator, $dispatcher];
-        $command = $this->getMockBuilder(MigrateCommand::class)->onlyMethods(['callSilent'])->setConstructorArgs($params)->getMock();
+        $command = $this->getMockBuilder(MigrateCommand::class)->onlyMethods(['callSilent'])->getMock();
         $app = new ApplicationDatabaseMigrationStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
+        $app->instance(\Illuminate\Contracts\Events\Dispatcher::class, $dispatcher);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('hasRunAnyMigrations')->returns(true);
@@ -97,9 +102,11 @@ final class DatabaseMigrationMigrateCommandTest extends TestCase
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
-        $command = new MigrateCommand($migrator, $dispatcher);
+        $command = new MigrateCommand;
         $app = new ApplicationDatabaseMigrationStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
+        $app->instance(\Illuminate\Contracts\Events\Dispatcher::class, $dispatcher);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('hasRunAnyMigrations')->returns(true);
@@ -117,9 +124,11 @@ final class DatabaseMigrationMigrateCommandTest extends TestCase
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
-        $command = new MigrateCommand($migrator, $dispatcher);
+        $command = new MigrateCommand;
         $app = new ApplicationDatabaseMigrationStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
+        $app->instance(\Illuminate\Contracts\Events\Dispatcher::class, $dispatcher);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('hasRunAnyMigrations')->returns(true);
@@ -137,9 +146,11 @@ final class DatabaseMigrationMigrateCommandTest extends TestCase
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
-        $command = new MigrateCommand($migrator, $dispatcher);
+        $command = new MigrateCommand;
         $app = new ApplicationDatabaseMigrationStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
+        $app->instance(\Illuminate\Contracts\Events\Dispatcher::class, $dispatcher);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('hasRunAnyMigrations')->returns(true);
@@ -157,9 +168,11 @@ final class DatabaseMigrationMigrateCommandTest extends TestCase
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
-        $command = new MigrateCommand($migrator, $dispatcher);
+        $command = new MigrateCommand;
         $app = new ApplicationDatabaseMigrationStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
+        $app->instance(\Illuminate\Contracts\Events\Dispatcher::class, $dispatcher);
         $command->setLaravel($app);
         $migrator->expects('hasRunAnyMigrations')->returns(true);
         $migrator->expects('usingConnection')->resolves(function ($name, $callback) {

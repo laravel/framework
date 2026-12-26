@@ -4,7 +4,6 @@ namespace Illuminate\Database\Console\Migrations;
 
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use Illuminate\Database\Migrations\MigrationCreator;
-use Illuminate\Support\Composer;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
 
@@ -42,32 +41,14 @@ class MigrateMakeCommand extends BaseCommand implements PromptsForMissingInput
     protected $creator;
 
     /**
-     * The Composer instance.
-     *
-     * @var \Illuminate\Support\Composer
-     *
-     * @deprecated Will be removed in a future Laravel version.
-     */
-    protected $composer;
-
-    /**
-     * Create a new migration install command instance.
-     */
-    public function __construct(MigrationCreator $creator, Composer $composer)
-    {
-        parent::__construct();
-
-        $this->creator = $creator;
-        $this->composer = $composer;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(MigrationCreator $creator)
     {
+        $this->creator = $creator;
+
         // It's possible for the developer to specify the tables to modify in this
         // schema operation. The developer may also specify if this table needs
         // to be freshly created so we can create the appropriate migrations.

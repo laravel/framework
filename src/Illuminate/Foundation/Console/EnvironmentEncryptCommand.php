@@ -44,22 +44,14 @@ class EnvironmentEncryptCommand extends Command
     protected $files;
 
     /**
-     * Create a new command instance.
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
+        $this->files = $files;
+
         $cipher = $this->option('cipher') ?: 'AES-256-CBC';
 
         $environmentFile = $this->option('env')

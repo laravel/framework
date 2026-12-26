@@ -35,24 +35,16 @@ class ConfigCacheCommand extends Command
     protected $files;
 
     /**
-     * Create a new config cache command instance.
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      *
      * @throws \LogicException
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
+        $this->files = $files;
+
         $this->callSilent('config:clear');
 
         $config = $this->getFreshConfiguration();

@@ -24,30 +24,13 @@ class ConfigClearCommand extends Command
     protected $description = 'Remove the configuration cache file';
 
     /**
-     * The filesystem instance.
-     *
-     * @var \Illuminate\Filesystem\Filesystem
-     */
-    protected $files;
-
-    /**
-     * Create a new config clear command instance.
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
-        $this->files->delete($this->laravel->getCachedConfigPath());
+        $files->delete($this->laravel->getCachedConfigPath());
 
         $this->components->info('Configuration cache cleared successfully.');
     }

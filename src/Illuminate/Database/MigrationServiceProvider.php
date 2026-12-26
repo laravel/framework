@@ -2,7 +2,6 @@
 
 namespace Illuminate\Database;
 
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Database\Console\Migrations\FreshCommand;
 use Illuminate\Database\Console\Migrations\InstallCommand;
@@ -121,9 +120,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
      */
     protected function registerMigrateCommand()
     {
-        $this->app->singleton(MigrateCommand::class, function ($app): MigrateCommand {
-            return new MigrateCommand($app['migrator'], $app[Dispatcher::class]);
-        });
+        $this->app->singleton(MigrateCommand::class);
     }
 
     /**
@@ -133,9 +130,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
      */
     protected function registerMigrateFreshCommand()
     {
-        $this->app->singleton(FreshCommand::class, function ($app): FreshCommand {
-            return new FreshCommand($app['migrator']);
-        });
+        $this->app->singleton(FreshCommand::class);
     }
 
     /**
@@ -145,9 +140,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
      */
     protected function registerMigrateInstallCommand()
     {
-        $this->app->singleton(InstallCommand::class, function ($app): InstallCommand {
-            return new InstallCommand($app['migration.repository']);
-        });
+        $this->app->singleton(InstallCommand::class);
     }
 
     /**
@@ -157,16 +150,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
      */
     protected function registerMigrateMakeCommand()
     {
-        $this->app->singleton(MigrateMakeCommand::class, function ($app): MigrateMakeCommand {
-            // Once we have the migration creator registered, we will create the command
-            // and inject the creator. The creator is responsible for the actual file
-            // creation of the migrations, and may be extended by these developers.
-            $creator = $app['migration.creator'];
-
-            $composer = $app['composer'];
-
-            return new MigrateMakeCommand($creator, $composer);
-        });
+        $this->app->singleton(MigrateMakeCommand::class);
     }
 
     /**
@@ -186,9 +170,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
      */
     protected function registerMigrateResetCommand()
     {
-        $this->app->singleton(ResetCommand::class, function ($app): ResetCommand {
-            return new ResetCommand($app['migrator']);
-        });
+        $this->app->singleton(ResetCommand::class);
     }
 
     /**
@@ -198,9 +180,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
      */
     protected function registerMigrateRollbackCommand()
     {
-        $this->app->singleton(RollbackCommand::class, function ($app): RollbackCommand {
-            return new RollbackCommand($app['migrator']);
-        });
+        $this->app->singleton(RollbackCommand::class);
     }
 
     /**
@@ -210,9 +190,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
      */
     protected function registerMigrateStatusCommand()
     {
-        $this->app->singleton(StatusCommand::class, function ($app): StatusCommand {
-            return new StatusCommand($app['migrator']);
-        });
+        $this->app->singleton(StatusCommand::class);
     }
 
     /**

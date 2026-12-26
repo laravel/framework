@@ -62,7 +62,9 @@ final class RouteCacheCommandTest extends TestCase
     {
         $files = Double::for(Filesystem::class)->passthru(new Filesystem);
 
-        $this->app->instance(RouteCacheCommand::class, new class($files) extends RouteCacheCommand
+        $this->app->instance('files', $files);
+
+        $this->app->instance(RouteCacheCommand::class, new class extends RouteCacheCommand
         {
             protected function getFreshApplicationRoutes()
             {
@@ -84,7 +86,7 @@ final class RouteCacheCommandTest extends TestCase
 
     public function testCommandsExtendingRouteCacheCommandCanStillBuildTheCacheFile(): void
     {
-        $this->app->instance(RouteCacheCommand::class, new class(new Filesystem) extends RouteCacheCommand
+        $this->app->instance(RouteCacheCommand::class, new class extends RouteCacheCommand
         {
             protected function buildRouteCacheFile(RouteCollection $routes)
             {
@@ -97,7 +99,7 @@ final class RouteCacheCommandTest extends TestCase
 
     public function testCompiledRoutesCanBeCached(): void
     {
-        $this->app->instance(RouteCacheCommand::class, new class(new Filesystem) extends RouteCacheCommand
+        $this->app->instance(RouteCacheCommand::class, new class extends RouteCacheCommand
         {
             protected function getFreshApplicationRoutes()
             {

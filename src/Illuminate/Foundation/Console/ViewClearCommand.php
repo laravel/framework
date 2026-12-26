@@ -25,30 +25,13 @@ class ViewClearCommand extends Command
     protected $description = 'Clear all compiled view files';
 
     /**
-     * The filesystem instance.
-     *
-     * @var \Illuminate\Filesystem\Filesystem
-     */
-    protected $files;
-
-    /**
-     * Create a new config clear command instance.
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      *
      * @throws \RuntimeException
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
         $path = $this->laravel['config']['view.compiled'];
 
@@ -60,11 +43,11 @@ class ViewClearCommand extends Command
             ->resolve('blade')
             ->forgetCompiledOrNotExpired();
 
-        foreach ($this->files->glob("{$path}/*") as $view) {
-            if ($this->files->isDirectory($view)) {
-                $this->files->deleteDirectory($view);
+        foreach ($files->glob("{$path}/*") as $view) {
+            if ($files->isDirectory($view)) {
+                $files->deleteDirectory($view);
             } else {
-                $this->files->delete($view);
+                $files->delete($view);
             }
         }
 

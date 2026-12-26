@@ -130,15 +130,13 @@ abstract class GeneratorCommand extends Command implements PromptsForMissingInpu
     /**
      * Create a new generator command instance.
      */
-    public function __construct(Filesystem $files)
+    public function __construct()
     {
         parent::__construct();
 
         if (isset(class_uses_recursive($this)[CreatesMatchingTest::class])) {
             $this->addTestOptions();
         }
-
-        $this->files = $files;
     }
 
     /**
@@ -155,8 +153,10 @@ abstract class GeneratorCommand extends Command implements PromptsForMissingInpu
      *
      * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
+        $this->files = $files;
+
         // First we need to ensure that the given name is not a reserved word within the PHP
         // language and that the class name will actually be valid. If it is not valid we
         // can error now and prevent from polluting the filesystem using invalid files.

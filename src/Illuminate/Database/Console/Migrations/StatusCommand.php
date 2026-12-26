@@ -38,16 +38,6 @@ class StatusCommand extends BaseCommand
      */
     protected $migrator;
 
-    /**
-     * Create a new migration rollback command instance.
-     */
-    public function __construct(Migrator $migrator)
-    {
-        parent::__construct();
-
-        $this->migrator = $migrator;
-    }
-
     #[\Override]
     protected function configureDefaults(): void
     {
@@ -62,8 +52,10 @@ class StatusCommand extends BaseCommand
      *
      * @return int|null
      */
-    public function handle()
+    public function handle(Migrator $migrator)
     {
+        $this->migrator = $migrator;
+
         return $this->migrator->usingConnection($this->option('database'), function () {
             if (! $this->migrator->repositoryExists()) {
                 $this->components->error('Migration table not found.');

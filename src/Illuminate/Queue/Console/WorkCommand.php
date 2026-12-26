@@ -89,23 +89,15 @@ class WorkCommand extends Command
     private static bool $hasRegisteredListeners = false;
 
     /**
-     * Create a new queue work command.
-     */
-    public function __construct(Worker $worker, Cache $cache)
-    {
-        parent::__construct();
-
-        $this->cache = $cache;
-        $this->worker = $worker;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return int|null
      */
-    public function handle()
+    public function handle(Worker $worker, Cache $cache)
     {
+        $this->worker = $worker;
+        $this->cache = $cache;
+
         if ($this->downForMaintenance() && $this->option('once')) {
             return $this->worker->sleep($this->option('sleep'));
         }

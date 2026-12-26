@@ -18,8 +18,10 @@ final class DatabaseMigrationInstallCommandTest extends TestCase
     public function testFireCallsRepositoryToInstall()
     {
         $repo = Double::for(MigrationRepositoryInterface::class);
-        $command = new InstallCommand($repo);
-        $command->setLaravel(new Application);
+        $command = new InstallCommand;
+        $app = new Application;
+        $app->instance(MigrationRepositoryInterface::class, $repo);
+        $command->setLaravel($app);
         $repo->expects('setSource')->with('foo');
         $repo->expects('createRepository');
         $repo->expects('repositoryExists')->returns(false);
@@ -30,8 +32,10 @@ final class DatabaseMigrationInstallCommandTest extends TestCase
     public function testFireCallsRepositoryToInstallExists()
     {
         $repo = Double::for(MigrationRepositoryInterface::class);
-        $command = new InstallCommand($repo);
-        $command->setLaravel(new Application);
+        $command = new InstallCommand;
+        $app = new Application;
+        $app->instance(MigrationRepositoryInterface::class, $repo);
+        $command->setLaravel($app);
         $repo->expects('setSource')->with('foo');
         $repo->expects('repositoryExists')->returns(true);
 

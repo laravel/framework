@@ -42,22 +42,14 @@ class SeedCommand extends Command
     protected $resolver;
 
     /**
-     * Create a new database seed command instance.
-     */
-    public function __construct(Resolver $resolver)
-    {
-        parent::__construct();
-
-        $this->resolver = $resolver;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return int
      */
-    public function handle()
+    public function handle(Resolver $resolver)
     {
+        $this->resolver = $resolver;
+
         if ($this->isProhibited() || ! $this->confirmToProceed()) {
             return self::FAILURE;
         }

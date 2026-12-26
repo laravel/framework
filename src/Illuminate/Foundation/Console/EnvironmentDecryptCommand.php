@@ -44,22 +44,14 @@ class EnvironmentDecryptCommand extends Command
     protected $files;
 
     /**
-     * Create a new command instance.
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
+        $this->files = $files;
+
         $key = $this->option('key') ?: Env::get('LARAVEL_ENV_ENCRYPTION_KEY');
 
         if (! $key && $this->input->isInteractive()) {

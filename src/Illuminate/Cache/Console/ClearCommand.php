@@ -46,23 +46,15 @@ class ClearCommand extends Command
     protected $files;
 
     /**
-     * Create a new cache clear command instance.
-     */
-    public function __construct(CacheManager $cache, Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->cache = $cache;
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return int
      */
-    public function handle()
+    public function handle(CacheManager $cache, Filesystem $files)
     {
+        $this->cache = $cache;
+        $this->files = $files;
+
         if ($this->isProhibited()) {
             return self::FAILURE;
         }

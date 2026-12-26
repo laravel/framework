@@ -17,16 +17,6 @@ abstract class MigrationGeneratorCommand extends Command
     protected $files;
 
     /**
-     * Create a new migration generator command instance.
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Get the migration table name.
      *
      * @return string
@@ -45,8 +35,10 @@ abstract class MigrationGeneratorCommand extends Command
      *
      * @return int
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
+        $this->files = $files;
+
         $table = $this->migrationTableName();
 
         if ($this->migrationExists($table)) {

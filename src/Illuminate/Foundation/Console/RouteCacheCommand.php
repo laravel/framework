@@ -38,22 +38,14 @@ class RouteCacheCommand extends Command
     protected $files;
 
     /**
-     * Create a new route command instance.
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
+        $this->files = $files;
+
         $this->callSilent('route:clear');
 
         $routes = $this->getFreshApplicationRoutes();
