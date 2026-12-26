@@ -3,11 +3,19 @@
 namespace Illuminate\Database\Eloquent\Concerns;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use ReflectionMethod;
 
 use function in_array;
 
 trait HasUniqueStringIds
 {
+    /**
+     * Whether each model class uses the "uniqueIds" method below, which always includes the primary key.
+     *
+     * @var array<class-string, bool>
+     */
+    protected static $usesDefaultUniqueIds = [];
+
     /**
      * Generate a new unique key for the model.
      *
@@ -86,6 +94,13 @@ trait HasUniqueStringIds
      */
     public function getIncrementing()
     {
+        $usesDefaultUniqueIds = static::$usesDefaultUniqueIds[static::class]
+            ??= (new ReflectionMethod($this, 'uniqueIds'))->getFileName() === __FILE__;
+
+        if ($usesDefaultUniqueIds && $this->usesUniqueIds()) {
+            return false;
+        }
+
         if (in_array($this->getKeyName(), $this->uniqueIds())) {
             return false;
         }

@@ -2686,6 +2686,24 @@ final class DatabaseEloquentModelTest extends TestCase
         $this->assertSame([], $model->getCasts());
     }
 
+    public function testGetIncrementingFollowsUniqueIdChanges()
+    {
+        $model = new EloquentDefaultUniqueIdsModelStub;
+        $this->assertFalse($model->getIncrementing());
+
+        $model->setKeyName('uuid');
+        $this->assertFalse($model->getIncrementing());
+
+        $model->usesUniqueIds = false;
+        $this->assertTrue($model->getIncrementing());
+
+        $model = new EloquentCustomUniqueIdsModelStub;
+        $this->assertTrue($model->getIncrementing());
+
+        $model->setKeyName('uuid');
+        $this->assertFalse($model->getIncrementing());
+    }
+
     public function testMergeCastsMergesCastsUsingArrays()
     {
         $model = new EloquentModelCastingStub;
@@ -4089,6 +4107,19 @@ class EloquentNonPrimaryUuidModelStub extends EloquentModelStub
         return 'id';
     }
 
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+}
+
+class EloquentDefaultUniqueIdsModelStub extends Model
+{
+    use HasUuids;
+}
+
+class EloquentCustomUniqueIdsModelStub extends EloquentDefaultUniqueIdsModelStub
+{
     public function uniqueIds(): array
     {
         return ['uuid'];
