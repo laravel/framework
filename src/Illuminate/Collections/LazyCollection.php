@@ -342,6 +342,8 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
     #[\Override]
     public function crossJoin(...$arrays)
     {
+        $arrays = func_get_args();
+
         return new static(function () use ($arrays) {
             $products = [[]];
 

@@ -521,6 +521,14 @@ final class SupportLazyCollectionTest extends TestCase
         ], $products->all());
     }
 
+    public function testCrossJoinOnlyUsesPositionalLists(): void
+    {
+        $this->assertSame(
+            [[1, 'x'], [1, 'y']],
+            LazyCollection::make([1])->crossJoin(['x', 'y'], colors: ['red'])->all()
+        );
+    }
+
     public function testCrossJoinReadsGeneratorInputOnlyOnce(): void
     {
         $values = (function () {
