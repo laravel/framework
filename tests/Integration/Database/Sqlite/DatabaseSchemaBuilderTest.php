@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Integration\Database\Sqlite;
 
 use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
@@ -159,5 +160,26 @@ final class DatabaseSchemaBuilderTest extends TestCase
         ));
 
         $this->assertTrue(collect($columns)->contains(fn ($column): bool => $column['name'] === 'item_id' && $column['nullable']));
+    }
+
+    public function testAlteringTablePreservesNestedGeneratedColumnExpressions(): void
+    {
+        Schema::create('products', function (Blueprint $table): void {
+            $table->string('name');
+            $table->string('code');
+            $table->string('normalized_code')->storedAs("upper(nullif(trim(code), ''))")->unique();
+        });
+
+        Schema::table('products', function (Blueprint $table): void {
+            $table->string('name')->nullable()->change();
+        });
+
+        DB::table('products')->insert(['code' => 'abc ']);
+
+        $this->assertSame('ABC', DB::table('products')->value('normalized_code'));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        DB::table('products')->insert(['code' => ' ABC']);
     }
 }
