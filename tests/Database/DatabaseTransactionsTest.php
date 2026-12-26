@@ -249,6 +249,47 @@ final class DatabaseTransactionsTest extends TestCase
         $this->assertSame(0, $connection->table('posts')->count());
     }
 
+    public function testSqliteRetriesALockedCommitAfterRollingBackTheFirstAttempt(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'sqlite');
+
+        try {
+            $pdo = new PDO('sqlite:'.$path);
+            $pdo->exec('PRAGMA journal_mode = DELETE');
+            $pdo->exec('PRAGMA busy_timeout = 0');
+            $pdo->exec('CREATE TABLE attempts (id INTEGER PRIMARY KEY)');
+
+            // A shared read lock allows the insert but prevents the first commit.
+            $reader = new PDO('sqlite:'.$path);
+            $reader->beginTransaction();
+            $reader->query('SELECT COUNT(*) FROM attempts')->fetchColumn();
+
+            $connection = new SQLiteConnection($pdo, config: ['name' => 'sqlite']);
+            $connection->setTransactionManager(new DatabaseTransactionsManager);
+            $attempt = 0;
+            $activeDuringRollback = [];
+
+            $connection->transaction(function () use ($connection, $reader, &$attempt, &$activeDuringRollback): void {
+                $connection->table('attempts')->insert(['id' => ++$attempt]);
+
+                $connection->afterRollBack(function () use ($connection, $reader, &$activeDuringRollback): void {
+                    $activeDuringRollback[] = $connection->getPdo()->inTransaction();
+                    $reader->rollBack();
+                });
+            }, 2);
+
+            $this->assertSame(2, $attempt);
+            $this->assertSame($pdo, $connection->getPdo());
+            $this->assertFalse($pdo->inTransaction());
+            $this->assertSame(0, $connection->transactionLevel());
+            $this->assertSame([2], $connection->table('attempts')->pluck('id')->all());
+            $this->assertSame([false], $activeDuringRollback);
+        } finally {
+            unset($connection, $reader, $pdo);
+            unlink($path);
+        }
+    }
+
     public function testSqlitePreservesTheCommitExceptionWhenRollbackAlsoFails(): void
     {
         $failure = new PDOException('database is locked');
