@@ -38,6 +38,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Session Lazy Writes
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, a session that has not changed is written to storage at
+    | most once per minute instead of on every request. You may disable
+    | this if your session handler relies on a write for each request.
+    |
+    */
+
+    'lazy_write' => env('SESSION_LAZY_WRITE', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Session Encryption
     |--------------------------------------------------------------------------
     |

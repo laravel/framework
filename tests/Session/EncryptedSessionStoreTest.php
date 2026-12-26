@@ -42,6 +42,26 @@ class EncryptedSessionStoreTest extends TestCase
         $this->assertFalse($session->isStarted());
     }
 
+    public function testUnchangedSessionIsNotEncryptedOrWrittenWithinTheWriteInterval()
+    {
+        $serialized = serialize([
+            '_token' => 'token',
+            '_flash' => ['new' => [], 'old' => []],
+            '_saved_at' => time(),
+        ]);
+
+        $session = new EncryptedStore($this->getSessionName(), Double::for(SessionHandlerInterface::class), Double::for(Encrypter::class), $this->getSessionId(), 'php', 60);
+        $session->getHandler()->expects('read')->returns('encrypted');
+        $session->getEncrypter()->expects('decrypt')->with('encrypted')->returns($serialized);
+        $session->getEncrypter()->expects('encrypt')->never();
+        $session->getHandler()->expects('write')->never();
+        $session->start();
+
+        $session->save();
+
+        $this->assertFalse($session->isStarted());
+    }
+
     public function getSession()
     {
         $reflection = new ReflectionClass(EncryptedStore::class);

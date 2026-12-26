@@ -75,19 +75,35 @@ class Store implements Session
     protected $started = false;
 
     /**
+     * The number of seconds an unchanged session may go without being written.
+     *
+     * @var int
+     */
+    protected $writeInterval = 0;
+
+    /**
+     * The session ID and payload last read from or written to the handler.
+     *
+     * @var array|null
+     */
+    protected $persisted;
+
+    /**
      * Create a new session instance.
      *
      * @param  string  $name
      * @param  \SessionHandlerInterface  $handler
      * @param  string|null  $id
      * @param  string  $serialization
+     * @param  int  $writeInterval
      */
-    public function __construct($name, SessionHandlerInterface $handler, $id = null, $serialization = 'php')
+    public function __construct($name, SessionHandlerInterface $handler, $id = null, $serialization = 'php', $writeInterval = 0)
     {
         $this->setId($id);
         $this->name = $name;
         $this->handler = $handler;
         $this->serialization = $serialization;
+        $this->writeInterval = $writeInterval;
     }
 
     /**
@@ -125,11 +141,17 @@ class Store implements Session
      */
     protected function readFromHandler()
     {
+        $this->persisted = null;
+
         if ($data = $this->handler->read($this->getId())) {
+            $data = $this->prepareForUnserialize($data);
+
+            $this->persisted = [$this->getId(), $data];
+
             if ($this->serialization === 'json') {
-                $data = json_decode($this->prepareForUnserialize($data), true);
+                $data = json_decode($data, true);
             } else {
-                $data = @unserialize($this->prepareForUnserialize($data));
+                $data = @unserialize($data);
             }
 
             if ($data !== false && is_array($data)) {
@@ -184,11 +206,47 @@ class Store implements Session
 
         $this->prepareErrorBagForSerialization();
 
-        $this->handler->write($this->getId(), $this->prepareForStorage(
-            $this->serialization === 'json' ? json_encode($this->attributes) : serialize($this->attributes)
-        ));
+        if (! $this->savedRecently()) {
+            if ($this->writeInterval > 0) {
+                $this->attributes['_saved_at'] = Date::now()->unix();
+            }
+
+            $this->handler->write($this->getId(), $this->prepareForStorage(
+                $payload = $this->serializeAttributes()
+            ));
+
+            $this->persisted = [$this->getId(), $payload];
+        }
 
         $this->started = false;
+    }
+
+    /**
+     * Determine if the session is unchanged since it was recently written to storage.
+     *
+     * @return bool
+     */
+    protected function savedRecently()
+    {
+        if ($this->writeInterval <= 0 || is_null($this->persisted)) {
+            return false;
+        }
+
+        $age = Date::now()->unix() - (int) ($this->attributes['_saved_at'] ?? 0);
+
+        return $age >= 0 &&
+            $age < $this->writeInterval &&
+            $this->persisted === [$this->getId(), $this->serializeAttributes()];
+    }
+
+    /**
+     * Serialize the session attributes.
+     *
+     * @return string
+     */
+    protected function serializeAttributes()
+    {
+        return $this->serialization === 'json' ? json_encode($this->attributes) : serialize($this->attributes);
     }
 
     /**
