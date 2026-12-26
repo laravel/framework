@@ -5,8 +5,10 @@ namespace Illuminate\Tests\Database;
 use Exception;
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\DatabaseTransactionsManager;
+use Illuminate\Database\SQLiteConnection;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use PDO;
 use PDOException;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -202,8 +204,8 @@ final class DatabaseTransactionsTest extends TestCase
                     $rolledBack = true;
                 });
 
-                // End the transaction behind the connection's back so COMMIT fails.
-                $this->connection()->getPdo()->exec('ROLLBACK');
+                // Bypass Laravel so commit fails, but keep PDO's transaction state in sync on PHP 8.3.
+                $this->connection()->getPdo()->rollBack();
             });
 
             $this->fail('The failed commit should have thrown.');
@@ -214,6 +216,134 @@ final class DatabaseTransactionsTest extends TestCase
         $this->assertCount(0, $manager->getPendingTransactions());
         $this->assertFalse($afterCommitRan);
         $this->assertTrue($rolledBack);
+    }
+
+    public function testFailedSqliteCommitRollsBackBeforeRunningRollbackCallbacks(): void
+    {
+        $connection = $this->connection();
+        $connection->setTransactionManager(new DatabaseTransactionsManager);
+        $activeDuringRollback = null;
+
+        $this->failDeferredCommit(function () use ($connection, &$activeDuringRollback): void {
+            $activeDuringRollback = $connection->getPdo()->inTransaction();
+        });
+
+        $this->assertSame(0, $connection->transactionLevel());
+        $this->assertFalse($activeDuringRollback);
+        $this->assertSame(0, $connection->table('posts')->count());
+    }
+
+    public function testSqliteConnectionCanStartAnotherTransactionAfterAFailedCommit(): void
+    {
+        $connection = $this->connection();
+        $pdo = $connection->getPdo();
+
+        $this->failDeferredCommit();
+
+        $connection->transaction(function () use ($connection): void {
+            $connection->table('users')->insert(['id' => 1]);
+        });
+
+        $this->assertSame($pdo, $connection->getPdo());
+        $this->assertSame(1, $connection->table('users')->count());
+        $this->assertSame(0, $connection->table('posts')->count());
+    }
+
+    public function testSqliteRetriesALockedCommitAfterRollingBackTheFirstAttempt(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'sqlite');
+
+        try {
+            $pdo = new PDO('sqlite:'.$path);
+            $pdo->exec('PRAGMA journal_mode = DELETE');
+            $pdo->exec('PRAGMA busy_timeout = 0');
+            $pdo->exec('CREATE TABLE attempts (id INTEGER PRIMARY KEY)');
+
+            // A shared read lock allows the insert but prevents the first commit.
+            $reader = new PDO('sqlite:'.$path);
+            $reader->beginTransaction();
+            $reader->query('SELECT COUNT(*) FROM attempts')->fetchColumn();
+
+            $connection = new SQLiteConnection($pdo, config: ['name' => 'sqlite']);
+            $connection->setTransactionManager(new DatabaseTransactionsManager);
+            $attempt = 0;
+            $activeDuringRollback = [];
+
+            $connection->transaction(function () use ($connection, $reader, &$attempt, &$activeDuringRollback): void {
+                $connection->table('attempts')->insert(['id' => ++$attempt]);
+
+                $connection->afterRollBack(function () use ($connection, $reader, &$activeDuringRollback): void {
+                    $activeDuringRollback[] = $connection->getPdo()->inTransaction();
+                    $reader->rollBack();
+                });
+            }, 2);
+
+            $this->assertSame(2, $attempt);
+            $this->assertSame($pdo, $connection->getPdo());
+            $this->assertFalse($pdo->inTransaction());
+            $this->assertSame(0, $connection->transactionLevel());
+            $this->assertSame([2], $connection->table('attempts')->pluck('id')->all());
+            $this->assertSame([false], $activeDuringRollback);
+        } finally {
+            unset($connection, $reader, $pdo);
+            unlink($path);
+        }
+    }
+
+    public function testSqlitePreservesTheCommitExceptionWhenRollbackAlsoFails(): void
+    {
+        $failure = new PDOException('database is locked');
+        $pdo = $this->getMockBuilder(PDO::class)
+            ->setConstructorArgs(['sqlite::memory:'])
+            ->onlyMethods(['commit', 'rollBack'])
+            ->getMock();
+        $pdo->expects($this->once())->method('commit')->willThrowException($failure);
+        $pdo->expects($this->once())->method('rollBack')->willThrowException(new PDOException('Rollback failed'));
+
+        $connection = new SQLiteConnection($pdo, config: ['name' => 'sqlite']);
+        $connection->setTransactionManager($manager = new DatabaseTransactionsManager);
+        $rollbacks = 0;
+
+        try {
+            $connection->transaction(function () use ($connection, &$rollbacks): void {
+                $connection->afterRollBack(function () use (&$rollbacks): void {
+                    $rollbacks++;
+                });
+            }, 2);
+
+            $this->fail('The failed commit should have thrown.');
+        } catch (PDOException $e) {
+            $this->assertSame($failure, $e);
+        }
+
+        $this->assertNull($connection->getRawPdo());
+        $this->assertSame(0, $connection->transactionLevel());
+        $this->assertCount(0, $manager->getPendingTransactions());
+        $this->assertSame(1, $rollbacks);
+    }
+
+    private function failDeferredCommit(?callable $onRollback = null): void
+    {
+        $connection = $this->connection();
+        $connection->statement('PRAGMA foreign_keys = ON');
+        $connection->statement('CREATE TABLE posts (user_id INTEGER REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED)');
+
+        $inserted = false;
+
+        try {
+            $connection->transaction(function () use ($connection, $onRollback, &$inserted): void {
+                $inserted = $connection->table('posts')->insert(['user_id' => 1]);
+
+                if ($onRollback !== null) {
+                    $connection->afterRollBack($onRollback);
+                }
+            });
+
+            $this->fail('The deferred foreign key should have rejected the commit.');
+        } catch (PDOException $e) {
+            $this->assertTrue($inserted);
+            $this->assertSame('23000', $e->getCode());
+        }
     }
 
     public function testTransactionIsRolledBackUsingSeparateMethods()

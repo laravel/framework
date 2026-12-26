@@ -9,6 +9,8 @@ use Illuminate\Database\Schema\Grammars\SQLiteGrammar as SchemaGrammar;
 use Illuminate\Database\Schema\SQLiteBuilder;
 use Illuminate\Database\Schema\SqliteSchemaState;
 use Illuminate\Filesystem\Filesystem;
+use PDO;
+use Throwable;
 
 use function is_null;
 
@@ -38,6 +40,25 @@ class SQLiteConnection extends Connection
         }
 
         $this->getPdo()->beginTransaction();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function handleCommitTransactionException(Throwable $e, $currentAttempt, $maxAttempts)
+    {
+        // A deferred foreign key violation can leave the SQLite transaction open.
+        try {
+            if ($this->getRawPdo() instanceof PDO) {
+                $this->performRollBack(0);
+            }
+        } catch (Throwable) {
+            // Discard the connection and let the parent rethrow the original commit error.
+            $this->setPdo(null);
+            $maxAttempts = $currentAttempt;
+        }
+
+        parent::handleCommitTransactionException($e, $currentAttempt, $maxAttempts);
     }
 
     /**
