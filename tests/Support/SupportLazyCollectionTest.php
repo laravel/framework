@@ -503,6 +503,61 @@ final class SupportLazyCollectionTest extends TestCase
         );
     }
 
+    public function testCrossJoinPreservesOrderAcrossPartialAndRepeatedIterations(): void
+    {
+        $products = LazyCollection::make(['a' => 1, 'b' => 2])
+            ->crossJoin(['first' => 'x', 'second' => 'y'], [true, false]);
+
+        $this->assertSame([
+            [1, 'y', false],
+            [2, 'x', true],
+        ], $products->skip(3)->take(2)->values()->all());
+
+        $this->assertSame([
+            [1, 'x', true], [1, 'x', false],
+            [1, 'y', true], [1, 'y', false],
+            [2, 'x', true], [2, 'x', false],
+            [2, 'y', true], [2, 'y', false],
+        ], $products->all());
+    }
+
+    public function testCrossJoinReadsGeneratorInputOnlyOnce(): void
+    {
+        $values = (function () {
+            yield 'a' => null;
+            yield 'b' => 'x';
+        })();
+
+        $this->assertSame([
+            [1, null], [1, 'x'], [2, null], [2, 'x'],
+        ], LazyCollection::make([1, 2])->crossJoin($values)->all());
+    }
+
+    public function testCrossJoinMatchesCollectionForRepeatedGeneratorKeys(): void
+    {
+        $values = static function () {
+            yield 'a' => 1;
+            yield 'b' => 2;
+            yield 'a' => 3;
+        };
+
+        $this->assertSame(
+            Collection::make(['x', 'y'])->crossJoin($values())->all(),
+            LazyCollection::make(['x', 'y'])->crossJoin($values())->all()
+        );
+    }
+
+    public function testCrossJoinWithoutListsPreservesLastValueForRepeatedSourceKeys(): void
+    {
+        $collection = LazyCollection::make(function () {
+            yield 'a' => 1;
+            yield 'b' => 2;
+            yield 'a' => 3;
+        });
+
+        $this->assertSame([[3], [2]], $collection->crossJoin()->all());
+    }
+
     public function testRandomPreservesKeys(): void
     {
         $collection = new LazyCollection([

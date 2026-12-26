@@ -335,11 +335,35 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
 
     /**
      * {@inheritDoc}
+     *
+     * Each input is cached as an array when iteration begins. Only the resulting
+     * combinations are streamed, so all input lists must be finite.
      */
     #[\Override]
     public function crossJoin(...$arrays)
     {
-        return $this->passthru(__FUNCTION__, func_get_args());
+        return new static(function () use ($arrays) {
+            $products = [[]];
+
+            foreach ([$this, ...$arrays] as $list) {
+                // Match Collection::crossJoin by keeping the last value for each key.
+                $items = $this->getArrayableItems($list);
+
+                if ($items === []) {
+                    return;
+                }
+
+                $products = (static function () use ($products, $items) {
+                    foreach ($products as $product) {
+                        foreach ($items as $item) {
+                            yield [...$product, $item];
+                        }
+                    }
+                })();
+            }
+
+            yield from $products;
+        });
     }
 
     /**
