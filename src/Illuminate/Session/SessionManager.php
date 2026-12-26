@@ -201,7 +201,8 @@ class SessionManager extends Manager
                 $this->config->get('session.cookie'),
                 $handler,
                 $id = null,
-                $this->config->get('session.serialization', 'php')
+                $this->config->get('session.serialization', 'php'),
+                $this->writeInterval()
             );
     }
 
@@ -219,7 +220,20 @@ class SessionManager extends Manager
             $this->container['encrypter'],
             $id = null,
             $this->config->get('session.serialization', 'php'),
+            $this->writeInterval()
         );
+    }
+
+    /**
+     * Get the number of seconds an unchanged session may go without being written.
+     *
+     * @return int
+     */
+    protected function writeInterval()
+    {
+        return $this->config->get('session.lazy_write', true)
+            ? min(60, (int) $this->config->get('session.lifetime') * 30)
+            : 0;
     }
 
     /**

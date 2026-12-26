@@ -3,8 +3,10 @@
 namespace Illuminate\Tests\Session;
 
 use Illuminate\Cookie\CookieJar;
+use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\CookieSessionHandler;
 use Illuminate\Session\Store;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
@@ -18,6 +20,13 @@ use Symfony\Component\HttpFoundation\Request;
 class SessionStoreTest extends TestCase
 {
     use VerifiesDoubles;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
 
     public function testSessionIsLoadedFromHandler()
     {
@@ -182,6 +191,173 @@ class SessionStoreTest extends TestCase
         $session->save();
 
         $this->assertFalse($session->isStarted());
+    }
+
+    public function testUnchangedSessionIsNotWrittenWithinTheWriteInterval()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession();
+        $session->getHandler()->expects('read')->returns(serialize($this->savedAttributes($now->unix() - 59)));
+        $session->getHandler()->expects('write')->never();
+        $session->start();
+
+        $session->put('foo', 'bar');
+        $session->save();
+
+        $this->assertFalse($session->isStarted());
+    }
+
+    public function testUnchangedSessionIsNotWrittenWithinTheWriteIntervalWithJsonSerialization()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession('json');
+        $session->getHandler()->expects('read')->returns(json_encode($this->savedAttributes($now->unix() - 59)));
+        $session->getHandler()->expects('write')->never();
+        $session->start();
+
+        $session->save();
+    }
+
+    public function testUnchangedSessionIsWrittenOnceTheWriteIntervalHasPassed()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession();
+        $session->getHandler()->expects('read')->returns(serialize($attributes = $this->savedAttributes($now->unix() - 60)));
+        $session->getHandler()->expects('write')->with(
+            $this->getSessionId(),
+            serialize(array_merge($attributes, ['_saved_at' => $now->unix()]))
+        )->returns(true);
+        $session->start();
+
+        $session->save();
+    }
+
+    public function testChangedSessionIsWrittenWithinTheWriteInterval()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession();
+        $session->getHandler()->expects('read')->returns(serialize($attributes = $this->savedAttributes($now->unix() - 10)));
+        $session->getHandler()->expects('write')->with(
+            $this->getSessionId(),
+            serialize(array_merge($attributes, ['foo' => 'baz', '_saved_at' => $now->unix()]))
+        )->returns(true);
+        $session->start();
+
+        $session->put('foo', 'baz');
+        $session->save();
+    }
+
+    public function testUnchangedSessionIsWrittenWhenTheSessionIdChanges()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession();
+        $session->getHandler()->expects('read')->returns(serialize($attributes = $this->savedAttributes($now->unix() - 10)));
+        $session->start();
+        $session->migrate();
+
+        $session->getHandler()->expects('write')->with(
+            $session->getId(),
+            serialize(array_merge($attributes, ['_saved_at' => $now->unix()]))
+        )->returns(true);
+
+        $session->save();
+    }
+
+    public function testUnchangedSessionIsWrittenWhenItWasSavedInTheFuture()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession();
+        $session->getHandler()->expects('read')->returns(serialize($attributes = $this->savedAttributes($now->unix() + 30)));
+        $session->getHandler()->expects('write')->with(
+            $this->getSessionId(),
+            serialize(array_merge($attributes, ['_saved_at' => $now->unix()]))
+        )->returns(true);
+        $session->start();
+
+        $session->save();
+    }
+
+    public function testNewSessionIsWrittenWithTheTimeItWasSaved()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession();
+        $session->getHandler()->expects('read')->returns('');
+        $session->start();
+
+        $session->getHandler()->expects('write')->with(
+            $this->getSessionId(),
+            serialize([
+                '_token' => $session->token(),
+                '_flash' => ['old' => [], 'new' => []],
+                '_saved_at' => $now->unix(),
+            ])
+        )->returns(true);
+
+        $session->save();
+    }
+
+    public function testSessionIsWrittenWhenAChangeIsRevertedAfterSaving()
+    {
+        Carbon::setTestNow($now = Carbon::now()->startOfSecond());
+
+        $session = $this->getLazySession();
+        $session->getHandler()->expects('read')->returns(serialize($attributes = $this->savedAttributes($now->unix())));
+        $session->getHandler()->expects('write')->with(
+            $this->getSessionId(),
+            serialize(array_merge($attributes, ['foo' => 'baz']))
+        )->returns(true);
+        $session->getHandler()->expects('write')->with(
+            $this->getSessionId(),
+            serialize($attributes)
+        )->returns(true);
+        $session->start();
+
+        $session->put('foo', 'baz');
+        $session->save();
+
+        $session->put('foo', 'bar');
+        $session->save();
+    }
+
+    public function testUnchangedSessionDoesNotOverwriteAConcurrentChange()
+    {
+        $handler = new ArraySessionHandler(10);
+        $session = fn () => tap(new Store($this->getSessionName(), $handler, $this->getSessionId(), 'php', 60))->start();
+
+        $session()->save();
+
+        $reader = $session();
+        $writer = $session();
+
+        $writer->put('foo', 'bar');
+        $writer->save();
+        $reader->save();
+
+        $this->assertSame('bar', $session()->get('foo'));
+    }
+
+    public function testUnchangedSessionDoesNotRestoreAnInvalidatedSession()
+    {
+        $handler = new ArraySessionHandler(10);
+        $session = fn () => tap(new Store($this->getSessionName(), $handler, $this->getSessionId(), 'php', 60))->start();
+
+        $session()->save();
+
+        $reader = $session();
+        $writer = $session();
+
+        $writer->invalidate();
+        $writer->save();
+        $reader->save();
+
+        $this->assertSame('', $handler->read($this->getSessionId()));
     }
 
     public function testSessionIsReSavedWhenNothingHasChangedExceptSessionId()
@@ -838,6 +1014,21 @@ class SessionStoreTest extends TestCase
         $reflection = new ReflectionClass(Store::class);
 
         return $reflection->newInstanceArgs($this->getMocks($serialization));
+    }
+
+    public function getLazySession($serialization = 'php')
+    {
+        return new Store($this->getSessionName(), Double::for(SessionHandlerInterface::class), $this->getSessionId(), $serialization, 60);
+    }
+
+    protected function savedAttributes($savedAt)
+    {
+        return [
+            '_token' => Str::random(40),
+            'foo' => 'bar',
+            '_flash' => ['new' => [], 'old' => []],
+            '_saved_at' => $savedAt,
+        ];
     }
 
     public function getMocks($serialization = 'json')

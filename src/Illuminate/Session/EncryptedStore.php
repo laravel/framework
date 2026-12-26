@@ -23,12 +23,13 @@ class EncryptedStore extends Store
      * @param  \Illuminate\Contracts\Encryption\Encrypter  $encrypter
      * @param  string|null  $id
      * @param  string  $serialization
+     * @param  int  $writeInterval
      */
-    public function __construct($name, SessionHandlerInterface $handler, EncrypterContract $encrypter, $id = null, $serialization = 'php')
+    public function __construct($name, SessionHandlerInterface $handler, EncrypterContract $encrypter, $id = null, $serialization = 'php', $writeInterval = 0)
     {
         $this->encrypter = $encrypter;
 
-        parent::__construct($name, $handler, $id, $serialization);
+        parent::__construct($name, $handler, $id, $serialization, $writeInterval);
     }
 
     /**
