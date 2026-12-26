@@ -2686,21 +2686,23 @@ final class DatabaseEloquentModelTest extends TestCase
         $this->assertSame([], $model->getCasts());
     }
 
-    public function testGetIncrementingFollowsUniqueIdChanges()
+    #[TestWith([EloquentDefaultUuidModelStub::class, EloquentCustomUuidModelStub::class])]
+    #[TestWith([EloquentDefaultUlidModelStub::class, EloquentCustomUlidModelStub::class])]
+    public function testGetIncrementingFollowsUniqueIdChanges($defaultModel, $customModel)
     {
-        $model = new EloquentDefaultUniqueIdsModelStub;
+        $model = new $defaultModel;
         $this->assertFalse($model->getIncrementing());
 
-        $model->setKeyName('uuid');
+        $model->setKeyName('public_id');
         $this->assertFalse($model->getIncrementing());
 
         $model->usesUniqueIds = false;
         $this->assertTrue($model->getIncrementing());
 
-        $model = new EloquentCustomUniqueIdsModelStub;
+        $model = new $customModel;
         $this->assertTrue($model->getIncrementing());
 
-        $model->setKeyName('uuid');
+        $model->setKeyName('public_id');
         $this->assertFalse($model->getIncrementing());
     }
 
@@ -4113,16 +4115,29 @@ class EloquentNonPrimaryUuidModelStub extends EloquentModelStub
     }
 }
 
-class EloquentDefaultUniqueIdsModelStub extends Model
+class EloquentDefaultUuidModelStub extends Model
 {
     use HasUuids;
 }
 
-class EloquentCustomUniqueIdsModelStub extends EloquentDefaultUniqueIdsModelStub
+class EloquentCustomUuidModelStub extends EloquentDefaultUuidModelStub
 {
     public function uniqueIds(): array
     {
-        return ['uuid'];
+        return ['public_id'];
+    }
+}
+
+class EloquentDefaultUlidModelStub extends Model
+{
+    use HasUlids;
+}
+
+class EloquentCustomUlidModelStub extends EloquentDefaultUlidModelStub
+{
+    public function uniqueIds(): array
+    {
+        return ['public_id'];
     }
 }
 
