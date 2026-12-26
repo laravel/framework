@@ -1977,6 +1977,40 @@ final class SupportCollectionTest extends TestCase
         })->all());
     }
 
+    public function testUniqueStrictPreservesTheFirstKeyForEachIdAndType(): void
+    {
+        $ids = ['a' => null, 'b' => '', 7 => 0, 8 => '0', 9 => '00', 12 => -1, 13 => '-1'];
+        $duplicates = [20 => '', 21 => null, 22 => '0', 23 => 0, 24 => -1];
+
+        $this->assertSame($ids, (new Collection($ids + $duplicates))->uniqueStrict()->all());
+
+        $mixed = [30 => false, 31 => 0.0, 32 => false];
+        $this->assertSame($ids + [30 => false, 31 => 0.0], (new Collection($ids + $duplicates + $mixed))->uniqueStrict()->all());
+    }
+
+    public function testUniqueStrictKeepsReferencesToTheFirstOccurrence(): void
+    {
+        $id = 1;
+        $items = (new Collection([&$id, 1, null]))->uniqueStrict()->all();
+
+        $id = 2;
+
+        $this->assertSame([0 => 2, 2 => null], $items);
+    }
+
+    public function testUniqueStrictRespectsCustomValueRetrieval(): void
+    {
+        $collection = new class([1, -1, 2]) extends Collection
+        {
+            protected function valueRetriever($value)
+            {
+                return fn ($item) => abs($item);
+            }
+        };
+
+        $this->assertSame([0 => 1, 2 => 2], $collection->uniqueStrict()->all());
+    }
+
     #[DataProvider('collectionClassProvider')]
     public function testUniqueStrict($collection)
     {
