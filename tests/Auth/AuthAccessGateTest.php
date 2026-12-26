@@ -17,6 +17,24 @@ include_once 'Fixtures/Enums.php';
 
 final class AuthAccessGateTest extends TestCase
 {
+    public function testSingleAbilityChecksRetainArgumentsAndAuthorizationResponses(): void
+    {
+        $gate = $this->getBasicGate();
+        $seen = [];
+
+        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user, int $owner): Response {
+            return $user->id === $owner ? Response::allow() : Response::deny();
+        });
+
+        $gate->after(function ($user, $ability, $result, $arguments) use (&$seen): void {
+            $seen[] = [$ability, $result->allowed(), $arguments];
+        });
+
+        $this->assertTrue($gate->check('view-dashboard', [1]));
+        $this->assertFalse($gate->check(AbilitiesEnum::VIEW_DASHBOARD, [2]));
+        $this->assertSame([['view-dashboard', true, [1]], ['view-dashboard', false, [2]]], $seen);
+    }
+
     public function testBasicClosuresCanBeDefined(): void
     {
         $gate = $this->getBasicGate();

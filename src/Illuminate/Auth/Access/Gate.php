@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use ReflectionClass;
 use ReflectionFunction;
+use UnitEnum;
 
 use function array_slice;
 use function call_user_func;
@@ -348,6 +349,10 @@ class Gate implements GateContract
      */
     public function check($abilities, $arguments = [])
     {
+        if (is_string($abilities) || $abilities instanceof UnitEnum) {
+            return $this->inspect($abilities, $arguments)->allowed();
+        }
+
         return (new Collection($abilities))->every(
             fn ($ability) => $this->inspect($ability, $arguments)->allowed()
         );
