@@ -27,7 +27,14 @@ class SQLiteProcessor extends Processor
             $isGenerated = in_array($result->extra, [2, 3]);
 
             $expression = $isGenerated && preg_match(
-                '/\b'.$safeName.'\b[^,]+\s+as\s+\(((?:[^()]+|\((?:[^()]+|\([^()]*\))*\))*)\)/i',
+                '/\b'.$safeName.'\b[^,]+\s+as\s+\((?x:(
+                    (?>
+                        [^()\'"`[\/-]++
+                        | \'[^\']*\' | "[^"]*" | `[^`]*` | \[[^]]*]
+                        | \/\*.*?\*\/ | --[^\n]* | [\/-]
+                        | \((?1)\)
+                    )*
+                ))\)/is',
                 $sql,
                 $matches
             ) === 1 ? $matches[1] : null;
