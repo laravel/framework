@@ -69,12 +69,6 @@ class FoundationServiceProvider extends AggregateServiceProvider
      */
     public function boot()
     {
-        if ($this->app->runningInConsole()) {
-            $this->publishes([
-                __DIR__.'/../Exceptions/views' => $this->app->resourcePath('views/errors/'),
-            ], 'laravel-errors');
-        }
-
         if ($this->app->hasDebugModeEnabled() && ! $this->app->has(ExceptionRenderer::class)) {
             $this->app->make(Listener::class)->registerListeners(
                 $this->app->make(Dispatcher::class)
@@ -82,6 +76,18 @@ class FoundationServiceProvider extends AggregateServiceProvider
         }
 
         $this->registerVitePrefetchRoute();
+    }
+
+    /**
+     * Bootstrap any console services.
+     *
+     * @return void
+     */
+    public function bootConsole()
+    {
+        $this->publishes([
+            __DIR__.'/../Exceptions/views' => $this->app->resourcePath('views/errors/'),
+        ], 'laravel-errors');
     }
 
     /**
