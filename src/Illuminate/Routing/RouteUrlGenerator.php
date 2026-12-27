@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Stringable;
 
+use function array_slice;
 use function count;
 use function Illuminate\Support\enum_value;
 use function is_null;
@@ -171,128 +172,117 @@ class RouteUrlGenerator
      */
     protected function formatParameters(Route $route, $parameters)
     {
-        $parameters = Arr::wrap($parameters);
+        $parameters = $this->resolvePositionalParameters($route, Arr::wrap($parameters));
 
-        $namedParameters = [];
-        $namedQueryParameters = [];
-        $requiredRouteParametersWithoutDefaultsOrNamedParameters = [];
-
-        $routeParameters = $route->parameterNames();
-        $optionalParameters = $route->getOptionalParameterNames();
-
-        foreach ($routeParameters as $name) {
-            if (isset($parameters[$name])) {
-                // Named parameters don't need any special handling...
-                $namedParameters[$name] = $parameters[$name];
-                unset($parameters[$name]);
-
-                continue;
-            } else {
-                $bindingField = $route->bindingFieldFor($name);
-                $defaultParameterKey = $bindingField ? "$name:$bindingField" : $name;
-
-                if (! isset($this->defaultParameters[$defaultParameterKey]) && ! isset($optionalParameters[$name])) {
-                    // No named parameter or default value for a required parameter, try to match to positional parameter below...
-                    array_push($requiredRouteParametersWithoutDefaultsOrNamedParameters, $name);
-                }
-            }
-
-            $namedParameters[$name] = '';
-        }
-
-        // Named parameters that don't have route parameters will be used for query string...
-        foreach ($parameters as $key => $value) {
-            if (is_string($key)) {
-                $namedQueryParameters[$key] = $value;
-
-                unset($parameters[$key]);
-            }
-        }
-
-        // Match positional parameters to the route parameters that didn't have a value in order...
-        if (count($parameters) === count($requiredRouteParametersWithoutDefaultsOrNamedParameters)) {
-            foreach (array_reverse($requiredRouteParametersWithoutDefaultsOrNamedParameters) as $name) {
-                if (count($parameters) === 0) {
-                    break;
-                }
-
-                $namedParameters[$name] = array_pop($parameters);
-            }
-        }
-
-        $offset = 0;
-        $emptyParameters = array_filter($namedParameters, static fn ($val): bool => $val === '');
-
-        if ($requiredRouteParametersWithoutDefaultsOrNamedParameters !== [] &&
-            count($parameters) !== count($emptyParameters)) {
-            // Find the index of the first required parameter...
-            $offset = array_search($requiredRouteParametersWithoutDefaultsOrNamedParameters[0], array_keys($namedParameters));
-
-            // If more empty parameters remain, adjust the offset...
-            $remaining = count($emptyParameters) - $offset - count($parameters);
-
-            if ($remaining < 0) {
-                // Effectively subtract the remaining count since it's negative...
-                $offset += $remaining;
-            }
-
-            // Correct offset if it goes below zero...
-            if ($offset < 0) {
-                $offset = 0;
-            }
-        } elseif ($requiredRouteParametersWithoutDefaultsOrNamedParameters === [] && count($parameters) !== 0) {
-            // Handle the case where all passed parameters are for parameters that have default values...
-            $remainingCount = count($parameters);
-
-            // Loop over empty parameters backwards and stop when we run out of passed parameters...
-            for ($i = count($namedParameters) - 1; $i >= 0; $i--) {
-                if ($namedParameters[array_keys($namedParameters)[$i]] === '') {
-                    $offset = $i;
-                    $remainingCount--;
-
-                    if ($remainingCount === 0) {
-                        // If there are no more passed parameters, we stop here...
-                        break;
-                    }
-                }
-            }
-        }
-
-        // Starting from the offset, match any passed parameters from left to right...
-        for ($i = $offset; $i < count($namedParameters); $i++) {
-            $key = array_keys($namedParameters)[$i];
-
-            if ($namedParameters[$key] !== '') {
-                continue;
-            } elseif (! empty($parameters)) {
-                $namedParameters[$key] = array_shift($parameters);
-            }
-        }
-
-        // Fill leftmost parameters with defaults if the loop above was offset...
-        foreach ($namedParameters as $key => $value) {
-            $bindingField = $route->bindingFieldFor($key);
-            $defaultParameterKey = $bindingField ? "$key:$bindingField" : $key;
-
-            if ($value === '' && isset($this->defaultParameters[$defaultParameterKey])) {
-                $namedParameters[$key] = $this->defaultParameters[$defaultParameterKey];
-            }
-        }
-
-        // Any remaining values in $parameters are unnamed query string parameters...
-        $parameters = array_merge($namedParameters, $namedQueryParameters, $parameters);
-
-        $parameters = Collection::wrap($parameters)->map(function ($value, $key) use ($route) {
-            return $value instanceof UrlRoutable && $route->bindingFieldFor($key)
-                    ? $value->{$route->bindingFieldFor($key)}
-                    : $value;
-        })->all();
+        $parameters = $this->resolveBindingFields($route, $parameters);
 
         array_walk_recursive($parameters, function (&$item): void {
             $item = enum_value($item);
         });
 
         return $this->url->formatParameters($parameters);
+    }
+
+    /**
+     * Match the given parameters to the route parameters, applying any defaults.
+     *
+     * @return array
+     */
+    protected function resolvePositionalParameters(Route $route, array $parameters)
+    {
+        $bindings = [];
+        $required = [];
+        $defaults = [];
+
+        $optional = $route->getOptionalParameterNames();
+
+        foreach ($route->parameterNames() as $index => $name) {
+            $field = $route->bindingFieldFor($name);
+
+            $defaults[$name] = $this->defaultParameters[$field ? "$name:$field" : $name] ?? null;
+
+            if (isset($parameters[$name])) {
+                $bindings[$name] = $parameters[$name];
+
+                unset($parameters[$name]);
+
+                continue;
+            }
+
+            $bindings[$name] = '';
+
+            if (! isset($defaults[$name]) && ! isset($optional[$name])) {
+                $required[$index] = $name;
+            }
+        }
+
+        // Named parameters that don't have route parameters will be used for query string...
+        $query = array_filter($parameters, is_string(...), ARRAY_FILTER_USE_KEY);
+
+        $positional = array_values(array_diff_key($parameters, $query));
+
+        $targets = $this->getPositionalParameterTargets($bindings, $required, count($positional));
+
+        foreach ($targets as $index => $name) {
+            $bindings[$name] = $positional[$index];
+        }
+
+        foreach ($bindings as $name => $value) {
+            if ($value === '' && isset($defaults[$name])) {
+                $bindings[$name] = $defaults[$name];
+            }
+        }
+
+        // Any remaining positional values are unnamed query string parameters...
+        return array_merge($bindings, $query, array_slice($positional, count($targets)));
+    }
+
+    /**
+     * Get the names of the route parameters that should receive the positional parameters.
+     *
+     * @param  array<string, mixed>  $bindings
+     * @param  array<int, string>  $required
+     * @return list<string>
+     */
+    protected function getPositionalParameterTargets(array $bindings, array $required, int $count)
+    {
+        if ($count === 0) {
+            return [];
+        }
+
+        if ($count === count($required)) {
+            return array_values($required);
+        }
+
+        $available = array_keys($bindings, '', true);
+
+        if ($count >= count($available)) {
+            return $available;
+        }
+
+        // If every empty parameter has a default value, fill the rightmost ones...
+        if ($required === []) {
+            return array_slice($available, -$count);
+        }
+
+        // Otherwise, start from the first required parameter, or earlier if the values wouldn't fit...
+        $offset = min(array_key_first($required), count($available) - $count);
+
+        return array_slice(array_keys(array_slice($bindings, $offset), '', true), 0, $count);
+    }
+
+    /**
+     * Resolve the custom binding fields of the routable parameters.
+     *
+     * @return array
+     */
+    protected function resolveBindingFields(Route $route, array $parameters)
+    {
+        return Collection::wrap($parameters)->map(function ($value, $key) use ($route) {
+            return $value instanceof UrlRoutable && $route->bindingFieldFor($key)
+                ? $value->{$route->bindingFieldFor($key)}
+                : $value;
+        })->all();
     }
 
     /**
