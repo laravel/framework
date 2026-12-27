@@ -18,7 +18,7 @@ class ConcurrencyManager extends MultipleInstanceManager
      * Get a driver instance by name.
      *
      * @param  \UnitEnum|string|null  $name
-     * @return mixed
+     * @return \Illuminate\Contracts\Concurrency\Driver
      */
     public function driver($name = null)
     {
