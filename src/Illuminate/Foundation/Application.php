@@ -1157,6 +1157,10 @@ class Application extends Container implements ApplicationContract, CachesConfig
             $this->call([$provider, 'boot']);
         }
 
+        if ($this->runningInConsole() && method_exists($provider, 'bootConsole')) {
+            $this->call([$provider, 'bootConsole']);
+        }
+
         $provider->callBootedCallbacks();
     }
 

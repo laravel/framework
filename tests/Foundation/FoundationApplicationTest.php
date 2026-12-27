@@ -367,6 +367,128 @@ final class FoundationApplicationTest extends TestCase
         $this->assertEquals(2, $counter);
     }
 
+    public function testBootConsoleIsCalledWhenRunningInConsole(): void
+    {
+        $application = new Application;
+        $provider = new class($application) extends ServiceProvider
+        {
+            public array $calls = [];
+
+            public function boot(): void
+            {
+                $this->calls[] = 'boot';
+            }
+
+            public function bootConsole(): void
+            {
+                $this->calls[] = 'bootConsole';
+            }
+        };
+
+        $application->register($provider);
+        $application->boot();
+
+        $this->assertSame(['boot', 'bootConsole'], $provider->calls);
+    }
+
+    public function testBootConsoleIsNotCalledWhenNotRunningInConsole(): void
+    {
+        $application = new Application;
+        $this->setRunningInConsole($application, false);
+
+        $provider = new class($application) extends ServiceProvider
+        {
+            public array $calls = [];
+
+            public function boot(): void
+            {
+                $this->calls[] = 'boot';
+            }
+
+            public function bootConsole(): void
+            {
+                $this->calls[] = 'bootConsole';
+            }
+        };
+
+        $application->register($provider);
+        $application->boot();
+
+        $this->assertSame(['boot'], $provider->calls);
+    }
+
+    public function testBootConsoleMayResolveDependenciesFromTheContainer(): void
+    {
+        $application = new Application;
+        $application->instance(stdClass::class, $dependency = new stdClass);
+
+        $provider = new class($application) extends ServiceProvider
+        {
+            public mixed $resolved = null;
+
+            public function bootConsole(stdClass $dependency): void
+            {
+                $this->resolved = $dependency;
+            }
+        };
+
+        $application->register($provider);
+        $application->boot();
+
+        $this->assertSame($dependency, $provider->resolved);
+    }
+
+    public function testBootConsoleIsCalledWhenProviderIsRegisteredAfterApplicationBoot(): void
+    {
+        $application = new Application;
+        $application->boot();
+
+        $provider = new class($application) extends ServiceProvider
+        {
+            public bool $bootedConsole = false;
+
+            public function bootConsole(): void
+            {
+                $this->bootedConsole = true;
+            }
+        };
+
+        $application->register($provider);
+
+        $this->assertTrue($provider->bootedConsole);
+    }
+
+    public function testBootedCallbacksRunAfterBootConsole(): void
+    {
+        $application = new Application;
+        $order = [];
+
+        $provider = new class($application) extends ServiceProvider
+        {
+            public array $order = [];
+
+            public function boot(): void
+            {
+                $this->order[] = 'boot';
+            }
+
+            public function bootConsole(): void
+            {
+                $this->order[] = 'bootConsole';
+            }
+        };
+
+        $provider->booted(function () use (&$order, $provider): void {
+            $order = $provider->order;
+            $order[] = 'booted';
+        });
+
+        $application->register($provider);
+        $application->boot();
+
+        $this->assertSame(['boot', 'bootConsole', 'booted'], $order);
+    }
+
     public function testBootedCallbacks(): void
     {
         $application = new Application;
@@ -676,6 +798,13 @@ final class FoundationApplicationTest extends TestCase
         $this->assertSame('auth.password', $app->getAlias(\Illuminate\Contracts\Auth\PasswordBrokerFactory::class));
         $this->assertTrue($app->isAlias(\Illuminate\Contracts\Auth\PasswordBroker::class));
         $this->assertSame('auth.password.broker', $app->getAlias(\Illuminate\Contracts\Auth\PasswordBroker::class));
+    }
+
+    protected function setRunningInConsole(Application $application, bool $runningInConsole): void
+    {
+        (function () use ($runningInConsole): void {
+            $this->isRunningInConsole = $runningInConsole;
+        })->call($application);
     }
 }
 
