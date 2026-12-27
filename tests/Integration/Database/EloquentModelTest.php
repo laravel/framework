@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Database;
 
+use Illuminate\Database\Eloquent\Attributes\Refreshes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
@@ -104,6 +105,27 @@ final class EloquentModelTest extends DatabaseTestCase
         $this->assertEmpty($user->getPrevious());
     }
 
+    public function testInsertWithOnlyDatabaseDefaultsRefreshesConfiguredAttributes(): void
+    {
+        Schema::create('tickets', function (Blueprint $table): void {
+            $table->id();
+            $table->string('status')->default('queued');
+        });
+
+        $statusOnCreate = null;
+        Ticket::created(function (Ticket $ticket) use (&$statusOnCreate): void {
+            $statusOnCreate = $ticket->status;
+        });
+
+        $ticket = Ticket::create();
+
+        $this->assertDatabaseCount('tickets', 1);
+        $this->assertNotNull($ticket->getKey());
+        $this->assertSame('queued', $ticket->status);
+        $this->assertSame('queued', $statusOnCreate);
+        $this->assertEmpty($ticket->getDirty());
+    }
+
     public function testInsertRecordWithReservedWordFieldName(): void
     {
         Schema::create('actions', function (Blueprint $table): void {
@@ -150,4 +172,10 @@ class TestModel2 extends Model
     public $table = 'test_model2';
     public $timestamps = false;
     protected $guarded = [];
+}
+
+#[Refreshes('status')]
+class Ticket extends Model
+{
+    public $timestamps = false;
 }
