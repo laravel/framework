@@ -18,9 +18,9 @@ class ValidationData
     {
         $data = Arr::dot(static::initializeAttributeOnData($attribute, $masterData));
 
-        return array_merge($data, static::extractValuesForWildcards(
+        return static::extractValuesForWildcards(
             $masterData, $data, $attribute
-        ));
+        ) + $data;
     }
 
     /**
