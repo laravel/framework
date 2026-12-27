@@ -153,6 +153,10 @@ class MonitorCommand extends Command
                     $queue['connection'],
                     $queue['queue'],
                     $queue['size'],
+                    $queue['pending'],
+                    $queue['delayed'],
+                    $queue['reserved'],
+                    $queue['oldest_pending'],
                 )
             );
         }
