@@ -4,6 +4,7 @@ namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
@@ -58,9 +59,9 @@ class MailMakeCommand extends GeneratorCommand
      *
      * @return void
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
-        if (parent::handle() === false && ! $this->option('force')) {
+        if (parent::handle($files) === false && ! $this->option('force')) {
             return;
         }
 

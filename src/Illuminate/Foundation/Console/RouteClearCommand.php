@@ -24,32 +24,13 @@ class RouteClearCommand extends Command
     protected $description = 'Remove the route cache file';
 
     /**
-     * The filesystem instance.
-     *
-     * @var \Illuminate\Filesystem\Filesystem
-     */
-    protected $files;
-
-    /**
-     * Create a new route clear command instance.
-     *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
-     */
-    public function __construct(Filesystem $files)
-    {
-        parent::__construct();
-
-        $this->files = $files;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
-        $this->files->delete($this->laravel->getCachedRoutesPath());
+        $files->delete($this->laravel->getCachedRoutesPath());
 
         $this->components->info('Route cache cleared successfully.');
     }

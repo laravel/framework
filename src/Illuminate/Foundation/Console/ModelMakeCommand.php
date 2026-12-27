@@ -4,6 +4,7 @@ namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
@@ -58,9 +59,11 @@ class ModelMakeCommand extends GeneratorCommand
      *
      * @return bool|null
      */
-    public function handle()
+    public function handle(Filesystem $files)
     {
-        if (parent::handle() === false && ! $this->option('force')) {
+        $this->files = $files;
+
+        if (parent::handle($files) === false && ! $this->option('force')) {
             if (! $this->alreadyExists($this->getNameInput())) {
                 return false;
             }

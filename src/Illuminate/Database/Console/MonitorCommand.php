@@ -42,26 +42,15 @@ class MonitorCommand extends DatabaseInspectionCommand
     protected $events;
 
     /**
-     * Create a new command instance.
-     *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $connection
-     * @param  \Illuminate\Contracts\Events\Dispatcher  $events
-     */
-    public function __construct(ConnectionResolverInterface $connection, Dispatcher $events)
-    {
-        parent::__construct();
-
-        $this->connection = $connection;
-        $this->events = $events;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(ConnectionResolverInterface $connection, Dispatcher $events)
     {
+        $this->connection = $connection;
+        $this->events = $events;
+
         $databases = $this->parseDatabases($this->option('databases'));
 
         $this->displayConnections($databases);

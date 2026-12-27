@@ -18,9 +18,10 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateDumpsAutoload()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand($creator);
+        $command = new MigrateMakeCommand;
         $app = new Application;
         $app->useDatabasePath(__DIR__);
+        $app->instance(MigrationCreator::class, $creator);
         $command->setLaravel($app);
         $creator->expects('create')->with('create_foo', __DIR__.DIRECTORY_SEPARATOR.'migrations', 'foo', true)->returns(__DIR__.'/Fixtures/migrations/2021_04_23_110457_create_foo.php');
 
@@ -30,9 +31,10 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArguments()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand($creator);
+        $command = new MigrateMakeCommand;
         $app = new Application;
         $app->useDatabasePath(__DIR__);
+        $app->instance(MigrationCreator::class, $creator);
         $command->setLaravel($app);
         $creator->expects('create')->with('create_foo', __DIR__.DIRECTORY_SEPARATOR.'migrations', 'foo', true)->returns(__DIR__.'/Fixtures/migrations/2021_04_23_110457_create_foo.php');
 
@@ -42,9 +44,10 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArgumentsWhenNameIsStudlyCase()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand($creator);
+        $command = new MigrateMakeCommand;
         $app = new Application;
         $app->useDatabasePath(__DIR__);
+        $app->instance(MigrationCreator::class, $creator);
         $command->setLaravel($app);
         $creator->expects('create')->with('create_foo', __DIR__.DIRECTORY_SEPARATOR.'migrations', 'foo', true)->returns(__DIR__.'/Fixtures/migrations/2021_04_23_110457_create_foo.php');
 
@@ -54,9 +57,10 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArgumentsWhenTableIsSet()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand($creator);
+        $command = new MigrateMakeCommand;
         $app = new Application;
         $app->useDatabasePath(__DIR__);
+        $app->instance(MigrationCreator::class, $creator);
         $command->setLaravel($app);
         $creator->expects('create')->with('create_foo', __DIR__.DIRECTORY_SEPARATOR.'migrations', 'users', true)->returns(__DIR__.'/Fixtures/migrations/2021_04_23_110457_create_foo.php');
 
@@ -66,9 +70,10 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArgumentsWhenCreateTablePatternIsFound()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand($creator);
+        $command = new MigrateMakeCommand;
         $app = new Application;
         $app->useDatabasePath(__DIR__);
+        $app->instance(MigrationCreator::class, $creator);
         $command->setLaravel($app);
         $creator->expects('create')->with('create_users_table', __DIR__.DIRECTORY_SEPARATOR.'migrations', 'users', true)->returns(__DIR__.'/Fixtures/migrations/2021_04_23_110457_create_users_table.php');
 
@@ -78,8 +83,9 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testCanSpecifyPathToCreateMigrationsIn()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand($creator);
+        $command = new MigrateMakeCommand;
         $app = new Application;
+        $app->instance(MigrationCreator::class, $creator);
         $command->setLaravel($app);
         $app->setBasePath('/home/laravel');
         $creator->expects('create')->with('create_foo', '/home/laravel/vendor/laravel-package/migrations', 'users', true)->returns('/home/laravel/vendor/laravel-package/migrations/2021_04_23_110457_create_foo.php');

@@ -25,9 +25,10 @@ class DatabaseMigrationResetCommandTest extends TestCase
     public function testResetCommandCallsMigratorWithProperArguments()
     {
         $migrator = Double::for(Migrator::class);
-        $command = new ResetCommand($migrator);
+        $command = new ResetCommand;
         $app = new ApplicationDatabaseResetStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('usingConnection')->with(null, Argument::type(Closure::class))->resolves(function ($connection, $callback) {
@@ -43,9 +44,10 @@ class DatabaseMigrationResetCommandTest extends TestCase
     public function testResetCommandCanBePretended()
     {
         $migrator = Double::for(Migrator::class);
-        $command = new ResetCommand($migrator);
+        $command = new ResetCommand;
         $app = new ApplicationDatabaseResetStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('usingConnection')->with('foo', Argument::type(Closure::class))->resolves(function ($connection, $callback) {
@@ -61,10 +63,11 @@ class DatabaseMigrationResetCommandTest extends TestCase
     public function testRefreshCommandExitsWhenProhibited()
     {
         $migrator = Double::for(Migrator::class);
-        $command = new ResetCommand($migrator);
+        $command = new ResetCommand;
 
         $app = new ApplicationDatabaseResetStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
         $command->setLaravel($app);
 
         ResetCommand::prohibit();
