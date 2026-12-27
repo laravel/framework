@@ -73,6 +73,7 @@ namespace Illuminate\Support\Facades;
  * @method static string getCachedRoutesPath()
  * @method static bool eventsAreCached()
  * @method static string getCachedEventsPath()
+ * @method static string getCachedPreloadPath()
  * @method static \Illuminate\Foundation\Application addAbsoluteCachePathPrefix(string $prefix)
  * @method static \Illuminate\Contracts\Foundation\MaintenanceMode maintenanceMode()
  * @method static bool isDownForMaintenance()
