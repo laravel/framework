@@ -197,6 +197,29 @@ final class ResolvingCallbackTest extends TestCase
         $this->assertSame([ResolvingImplementationStubTwo::class], $resolved);
     }
 
+    public function testFlushForgetsTheCallbacksRememberedForResolvedClasses(): void
+    {
+        $calls = 0;
+        $container = new Container;
+        $container->resolving(ResolvingImplementationStub::class, function () use (&$calls): void {
+            $calls++;
+        });
+        $container->afterResolving(ResolvingImplementationStub::class, function () use (&$calls): void {
+            $calls++;
+        });
+        $remembered = fn (): array => (fn (): array => $this->callbacksForTypeCache)->call($container);
+
+        $container->make(ResolvingImplementationStub::class);
+        $this->assertSame(2, $calls);
+        $this->assertNotSame([], $remembered());
+
+        $container->flush();
+        $this->assertSame([], $remembered());
+
+        $container->make(ResolvingImplementationStub::class);
+        $this->assertSame(4, $calls);
+    }
+
     public function testResolvingCallbacksAreCanceledWhenInterfaceGetsBoundToSomeOtherConcrete(): void
     {
         $container = new Container;
