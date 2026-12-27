@@ -9,6 +9,7 @@ use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskSkipped;
 use Illuminate\Console\Events\ScheduledTaskStarting;
+use Illuminate\Console\View\TaskResult;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -192,7 +193,7 @@ class ScheduleRunCommand extends Command
             $event->runInBackground ? ' in background' : '',
         );
 
-        $this->components->task($description, function () use ($event): bool {
+        $this->components->task($description, function () use ($event): int {
             $this->dispatcher->dispatch(new ScheduledTaskStarting($event));
 
             $start = microtime(true);
@@ -218,9 +219,11 @@ class ScheduleRunCommand extends Command
                 ));
 
                 $this->handler->report($e);
+
+                return TaskResult::Failure->value;
             }
 
-            return $event->exitCode == 0;
+            return TaskResult::Success->value;
         });
 
         if (! $event instanceof CallbackEvent) {
