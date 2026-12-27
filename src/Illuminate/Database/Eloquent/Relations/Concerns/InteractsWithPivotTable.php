@@ -235,6 +235,7 @@ trait InteractsWithPivotTable
     protected function attachNew(array $records, array $current, $touch = true)
     {
         $changes = ['attached' => [], 'updated' => []];
+
         $current = array_fill_keys($current, true);
 
         foreach ($records as $id => $attributes) {
