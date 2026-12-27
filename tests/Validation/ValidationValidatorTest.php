@@ -6043,6 +6043,20 @@ final class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    public function testAppendRulesPreservesIntegerKeys()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+
+        $v = new Validator($trans, ['red', 'blue'], [0 => 'string', 1 => 'string']);
+        $v->appendRules([1 => 'required|min:3']);
+        $this->assertSame([0 => ['string'], 1 => ['string', 'required', 'min:3']], $v->getRules());
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, [5 => 'red', 9 => 'blue'], [5 => 'required']);
+        $v->appendRules([9 => ['integer']]);
+        $this->assertSame([9], $v->errors()->keys());
+    }
+
     public function testMergeRules()
     {
         $trans = $this->getIlluminateArrayTranslator();

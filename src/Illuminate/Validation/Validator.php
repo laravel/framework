@@ -1343,13 +1343,17 @@ class Validator implements ValidatorContract
      */
     public function appendRules(array $rules)
     {
-        $rules = (new Collection($rules))
-            ->map(function ($value) {
-                return is_string($value) ? explode('|', $value) : $value;
-            })
-            ->all();
+        $current = $this->getRulesWithoutPlaceholders();
 
-        return $this->setRules(array_merge_recursive($this->getRulesWithoutPlaceholders(), $rules));
+        foreach ($rules as $attribute => $rule) {
+            $rule = is_string($rule) ? explode('|', $rule) : $rule;
+
+            $current[$attribute] = isset($current[$attribute])
+                ? array_merge($current[$attribute], Arr::wrap($rule))
+                : $rule;
+        }
+
+        return $this->setRules($current);
     }
 
     /**
