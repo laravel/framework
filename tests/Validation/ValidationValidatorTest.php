@@ -9969,6 +9969,38 @@ final class ValidationValidatorTest extends TestCase
         $this->assertSame(['profile_id' => ['validation.required_if']], $validator->getMessageBag()->getMessages());
     }
 
+    #[DataProvider('excludedParentBeforeDependentRuleProvider')]
+    public function testDependentRulesCanReadChildrenOfAnExcludedAttribute(array $rules)
+    {
+        $data = ['type' => ['key' => 'profile'], 'name' => 'Taylor'];
+
+        $validator = new Validator($this->getIlluminateArrayTranslator(), $data, $rules);
+
+        $this->assertFalse($validator->passes());
+        $this->assertSame(['profile_id' => ['validation.required_if']], $validator->getMessageBag()->getMessages());
+
+        $validator = new Validator($this->getIlluminateArrayTranslator(), [...$data, 'profile_id' => 1], $rules);
+
+        $this->assertTrue($validator->passes());
+        $this->assertEquals(['profile_id' => 1, 'name' => 'Taylor'], $validator->validated());
+        $this->assertArrayNotHasKey('type', $validator->getData());
+        $this->assertEqualsCanonicalizing(['profile_id', 'name'], array_keys($validator->getRules()));
+    }
+
+    public static function excludedParentBeforeDependentRuleProvider()
+    {
+        $parent = ['type' => ['array', 'exclude']];
+        $child = ['type.key' => ['string']];
+        $dependent = ['profile_id' => ['required_if:type.key,profile', 'integer']];
+        $other = ['name' => ['string']];
+
+        return [
+            'dependent rule before the excluded attribute' => [[...$dependent, ...$parent, ...$child, ...$other]],
+            'dependent rule between the excluded attribute and its child' => [[...$parent, ...$dependent, ...$child, ...$other]],
+            'dependent rule after the child of the excluded attribute' => [[...$parent, ...$child, ...$dependent, ...$other]],
+        ];
+    }
+
     public function testExcludingArrays()
     {
         $validator = new Validator(
