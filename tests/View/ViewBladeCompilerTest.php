@@ -67,6 +67,15 @@ final class ViewBladeCompilerTest extends TestCase
         $this->assertEquals(__DIR__.'/'.hash('xxh128', 'v2foo').'.php', $compiler->getCompiledPath('foo'));
     }
 
+    public function testCompiledPathIsTheSameOnRepeatedCallsAndDistinctPerPath()
+    {
+        $compiler = new BladeCompiler($this->getFiles(), __DIR__);
+
+        $this->assertSame(__DIR__.'/'.hash('xxh128', 'v2foo').'.php', $compiler->getCompiledPath('foo'));
+        $this->assertSame(__DIR__.'/'.hash('xxh128', 'v2bar').'.php', $compiler->getCompiledPath('bar'));
+        $this->assertSame(__DIR__.'/'.hash('xxh128', 'v2foo').'.php', $compiler->getCompiledPath('foo'));
+    }
+
     public function testCompileCompilesFileAndReturnsContents()
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);

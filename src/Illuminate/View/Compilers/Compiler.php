@@ -54,6 +54,13 @@ abstract class Compiler
     protected $shouldCheckTimestamps;
 
     /**
+     * The compiled paths that have already been determined.
+     *
+     * @var array<string, string>
+     */
+    protected $compiledPaths = [];
+
+    /**
      * Create a new compiler instance.
      *
      * @param  string  $cachePath
@@ -92,7 +99,7 @@ abstract class Compiler
      */
     public function getCompiledPath($path)
     {
-        return $this->cachePath.'/'.hash('xxh128', 'v2'.Str::after($path, $this->basePath)).'.'.$this->compiledExtension;
+        return $this->compiledPaths[(string) $path] ??= $this->cachePath.'/'.hash('xxh128', 'v2'.Str::after($path, $this->basePath)).'.'.$this->compiledExtension;
     }
 
     /**
