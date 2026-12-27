@@ -469,6 +469,13 @@ final class ComponentTest extends TestCase
         $this->assertArrayNotHasKey('staticProp', $data);
         $this->assertArrayNotHasKey('__hidden', $data);
     }
+
+    public function testDataDoesNotIncludeTheComponentsOwnMethods(): void
+    {
+        $component = new TestComponentWithStaticAndIgnoredProperties;
+
+        $this->assertSame(['visible', 'componentName', 'attributes'], array_keys($component->data()));
+    }
 }
 
 class TestComponentWithStaticAndIgnoredProperties extends Component
