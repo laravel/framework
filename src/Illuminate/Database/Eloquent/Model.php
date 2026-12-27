@@ -2832,11 +2832,12 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     protected static function resolveClassAttribute(string $attributeClass, ?string $property = null, ?string $class = null)
     {
         $class ??= static::class;
+        $property ??= '';
 
-        $cacheKey = $class.'@'.$attributeClass.'@'.$property;
+        $resolved = static::$classAttributes[$class][$attributeClass] ?? [];
 
-        if (array_key_exists($cacheKey, static::$classAttributes)) {
-            return static::$classAttributes[$cacheKey];
+        if (array_key_exists($property, $resolved)) {
+            return $resolved[$property];
         }
 
         try {
@@ -2848,7 +2849,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
                 if (count($attributes) > 0) {
                     $instance = $attributes[0]->newInstance();
 
-                    return static::$classAttributes[$cacheKey] = $property ? $instance->{$property} : $instance;
+                    return static::$classAttributes[$class][$attributeClass][$property] = $property ? $instance->{$property} : $instance;
                 }
 
                 foreach ($reflection->getTraits() as $trait) {
@@ -2857,7 +2858,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
                     if (count($attributes) > 0) {
                         $instance = $attributes[0]->newInstance();
 
-                        return static::$classAttributes[$cacheKey] = $property ? $instance->{$property} : $instance;
+                        return static::$classAttributes[$class][$attributeClass][$property] = $property ? $instance->{$property} : $instance;
                     }
                 }
             } while ($reflection = $reflection->getParentClass());
@@ -2865,7 +2866,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             //
         }
 
-        return static::$classAttributes[$cacheKey] = null;
+        return static::$classAttributes[$class][$attributeClass][$property] = null;
     }
 
     /**
