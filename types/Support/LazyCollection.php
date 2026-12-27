@@ -176,6 +176,13 @@ assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make([
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffKeys([1, 2]));
 assertType('Illuminate\Support\LazyCollection<string, string>', $collection::make(['string' => 'string'])->diffKeys(['string' => 'string']));
 
+assertType('Illuminate\Support\LazyCollection<string, int>', $collection::make(['a' => 1])->intersectAssocUsing(['A' => 1], function ($keyA, $keyB): int {
+    assertType('string', $keyA);
+    assertType('string', $keyB);
+
+    return strcasecmp($keyA, $keyB);
+}));
+
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffKeysUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);

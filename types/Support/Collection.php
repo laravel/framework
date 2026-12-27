@@ -186,6 +186,13 @@ assertType('Illuminate\Support\Collection<int, string>', $collection::make(['str
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffKeys([1, 2]));
 assertType('Illuminate\Support\Collection<string, string>', $collection::make(['string' => 'string'])->diffKeys(['string' => 'string']));
 
+assertType('Illuminate\Support\Collection<string, int>', $collection::make(['a' => 1])->intersectAssocUsing(['A' => 1], function ($keyA, $keyB): int {
+    assertType('string', $keyA);
+    assertType('string', $keyB);
+
+    return strcasecmp($keyA, $keyB);
+}));
+
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffKeysUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
