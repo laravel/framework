@@ -14,7 +14,7 @@
         "source": "https://github.com/laravel/framework"
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "illuminate/conditionable": "^13.0",
         "illuminate/container": "^13.0",
         "illuminate/contracts": "^13.0",
