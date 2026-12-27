@@ -100,7 +100,6 @@ class PreventStaleDatabaseReads
             return true;
         }
 
-        // The replica has caught up, so there is no need to check it again until the next write...
         $session->forget('_database_commit_id');
 
         return false;
