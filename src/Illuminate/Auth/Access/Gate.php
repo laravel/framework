@@ -720,18 +720,29 @@ class Gate implements GateContract
 
         $classDirname = str_replace('/', '\\', dirname(str_replace('\\', '/', $class)));
 
-        $classDirnameSegments = explode('\\', $classDirname);
+        $policy = '\\'.class_basename($class).'Policy';
 
-        return Arr::wrap(Collection::times(count($classDirnameSegments), function ($index) use ($class, $classDirnameSegments): string {
-            $classDirname = implode('\\', array_slice($classDirnameSegments, 0, $index));
+        if (str_contains($classDirname, '\\Models\\')) {
+            foreach (['\\Models\\Policies\\', '\\Policies\\'] as $replacement) {
+                $candidate = str_replace('\\Models\\', $replacement, $classDirname).$policy;
 
-            return $classDirname.'\\Policies\\'.class_basename($class).'Policy';
-        })->when(str_contains($classDirname, '\\Models\\'), function ($collection) use ($class, $classDirname) {
-            return $collection->concat([str_replace('\\Models\\', '\\Policies\\', $classDirname).'\\'.class_basename($class).'Policy'])
-                ->concat([str_replace('\\Models\\', '\\Models\\Policies\\', $classDirname).'\\'.class_basename($class).'Policy']);
-        })->reverse()->values()->first(function ($class): bool {
-            return class_exists($class);
-        }) ?: [$classDirname.'\\Policies\\'.class_basename($class).'Policy']);
+                if (class_exists($candidate)) {
+                    return [$candidate];
+                }
+            }
+        }
+
+        $segments = explode('\\', $classDirname);
+
+        for ($index = count($segments); $index > 0; $index--) {
+            $candidate = implode('\\', array_slice($segments, 0, $index)).'\\Policies'.$policy;
+
+            if (class_exists($candidate)) {
+                return [$candidate];
+            }
+        }
+
+        return [$classDirname.'\\Policies'.$policy];
     }
 
     /**
