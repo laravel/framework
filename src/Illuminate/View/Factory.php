@@ -131,9 +131,11 @@ class Factory implements FactoryContract
     {
         $data = array_merge($mergeData, $this->parseData($data));
 
-        return tap($this->viewInstance($path, $path, $data), function ($view): void {
-            $this->callCreator($view);
-        });
+        $view = $this->viewInstance($path, $path, $data);
+
+        $this->callCreator($view);
+
+        return $view;
     }
 
     /**
@@ -155,9 +157,11 @@ class Factory implements FactoryContract
         // the caller for rendering or performing other view manipulations on this.
         $data = array_merge($mergeData, $this->parseData($data));
 
-        return tap($this->viewInstance($view, $path, $data), function ($view): void {
-            $this->callCreator($view);
-        });
+        $view = $this->viewInstance($view, $path, $data);
+
+        $this->callCreator($view);
+
+        return $view;
     }
 
     /**
