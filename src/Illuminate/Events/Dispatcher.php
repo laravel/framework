@@ -196,6 +196,10 @@ class Dispatcher implements DispatcherContract
      */
     public function hasWildcardListeners($eventName)
     {
+        if ($this->wildcards === []) {
+            return false;
+        }
+
         return array_any($this->wildcards, fn ($listeners, $key) => Str::is($key, $eventName));
     }
 
