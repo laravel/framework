@@ -55,7 +55,7 @@ class PreventStaleDatabaseReads
         $connection->useWriteConnectionWhenReading(
             $untilReplicated
                 ? $this->replicaIsBehind($session, $connection)
-                : $this->recentlyModified($session, $seconds)
+                : $session->get('_database_modified_at', 0) >= Date::now()->subSeconds((int) $seconds)->getTimestamp()
         );
 
         $response = $next($request);
@@ -72,18 +72,6 @@ class PreventStaleDatabaseReads
     }
 
     /**
-     * Determine if the session modified the database within the given number of seconds.
-     *
-     * @param  \Illuminate\Contracts\Session\Session  $session
-     * @param  int  $seconds
-     * @return bool
-     */
-    protected function recentlyModified($session, $seconds)
-    {
-        return $session->get('_database_modified_at', 0) >= Date::now()->subSeconds((int) $seconds)->getTimestamp();
-    }
-
-    /**
      * Determine if the replica is still missing the session's last write.
      *
      * @param  \Illuminate\Contracts\Session\Session  $session
@@ -92,17 +80,9 @@ class PreventStaleDatabaseReads
      */
     protected function replicaIsBehind($session, $connection)
     {
-        if (! $commitId = $session->get('_database_commit_id')) {
-            return false;
-        }
+        $commitId = $session->get('_database_commit_id');
 
-        if (! $connection->usingReadPdo(fn () => $connection->hasCommitId($commitId))) {
-            return true;
-        }
-
-        $session->forget('_database_commit_id');
-
-        return false;
+        return $commitId && ! $connection->usingReadPdo(fn () => $connection->hasCommitId($commitId));
     }
 
     /**
