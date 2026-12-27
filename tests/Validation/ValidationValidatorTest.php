@@ -1369,6 +1369,20 @@ final class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->hasRule('bar', 'Required'));
     }
 
+    public function testHasRuleReflectsRulesAddedLater()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $v = new Validator($trans, ['foo' => 'bar'], ['foo' => 'Required']);
+        $this->assertFalse($v->hasRule('foo', 'String'));
+
+        $v->sometimes('foo', 'String', fn () => true);
+        $this->assertTrue($v->hasRule('foo', 'String'));
+
+        $v->setRules(['foo' => 'Array']);
+        $this->assertTrue($v->hasRule('foo', 'Array'));
+        $this->assertFalse($v->hasRule('foo', 'Required'));
+    }
+
     public function testValidateArray()
     {
         $trans = $this->getIlluminateArrayTranslator();
