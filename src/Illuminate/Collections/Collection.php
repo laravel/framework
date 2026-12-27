@@ -1910,12 +1910,12 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
                 return new static(array_unique($this->items, SORT_STRING));
             }
 
-            // Subclasses may customize how values are retrieved for comparison.
+            // Subclasses may customize how values are retrieved for comparison...
             if ($canUseLookup && static::class === self::class) {
                 $seen = [];
 
                 return $this->reject(function ($item) use (&$seen) {
-                    // Keep numeric strings distinct from integers, and null from an empty string.
+                    // Keep numeric strings distinct from integers, and null from an empty string...
                     $type = gettype($item);
 
                     if (isset($seen[$type][$item ?? ''])) {
