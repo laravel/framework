@@ -1244,6 +1244,22 @@ final class SupportStrTest extends TestCase
         $this->assertSame('laravel php framework', Str::squish('laravelᅠᅠᅠᅠᅠᅠᅠᅠᅠᅠphpᅠᅠframework'));
     }
 
+    public function testCaseMethodsHandleInvalidUtf8(): void
+    {
+        $value = "caf\xE9 au lait";
+
+        $this->assertSame('Caf? Au Lait', Str::headline($value));
+        $this->assertSame('Caf?', Str::headline("caf\xE9"));
+        $this->assertSame('Caf? Au Lait', Str::apa($value));
+        $this->assertSame('Caf?AuLait', Str::studly($value));
+        $this->assertSame('CAF?AuLait', Str::studly("CAF\xE9 AU LAIT", normalize: true));
+        $this->assertSame('Caf?AuLait', Str::pascal($value));
+        $this->assertSame('caf?AuLait', Str::camel($value));
+        $this->assertSame('cal', Str::initials($value));
+        $this->assertSame('caf?_au_lait', Str::snake($value));
+        $this->assertSame('caf?-au-lait', Str::kebab($value));
+    }
+
     public function testStudly(): void
     {
         $this->assertSame('LaravelPHPFramework', Str::studly('laravel_p_h_p_framework'));
