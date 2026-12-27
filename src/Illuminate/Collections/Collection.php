@@ -19,11 +19,13 @@ use function array_slice;
 use function count;
 use function func_get_args;
 use function func_num_args;
+use function gettype;
 use function in_array;
 use function is_array;
 use function is_bool;
 use function is_callable;
 use function is_float;
+use function is_int;
 use function is_null;
 use function is_object;
 use function is_string;
@@ -1888,16 +1890,42 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
         }
 
         if ($key === null && $strict === true) {
-            $canUseFastPath = true;
+            $stringsOnly = true;
+            $canUseLookup = true;
+
             foreach ($this->items as $item) {
-                if (! is_string($item)) {
-                    $canUseFastPath = false;
+                if (is_string($item)) {
+                    continue;
+                }
+
+                $stringsOnly = false;
+
+                if (! is_int($item) && ! is_null($item)) {
+                    $canUseLookup = false;
                     break;
                 }
             }
 
-            if ($canUseFastPath) {
+            if ($stringsOnly) {
                 return new static(array_unique($this->items, SORT_STRING));
+            }
+
+            // Subclasses may customize how values are retrieved for comparison...
+            if ($canUseLookup && static::class === self::class) {
+                $seen = [];
+
+                return $this->reject(function ($item) use (&$seen) {
+                    // Keep numeric strings distinct from integers, and null from an empty string...
+                    $type = gettype($item);
+
+                    if (isset($seen[$type][$item ?? ''])) {
+                        return true;
+                    }
+
+                    $seen[$type][$item ?? ''] = true;
+
+                    return false;
+                });
             }
         }
 
