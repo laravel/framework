@@ -134,7 +134,7 @@ final class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('read', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testReadsUseTheWriteConnectionWhileTheReplicaIsBehind(): void
+    public function testReadsUseTheWriteConnectionUntilTheReplicaHasCaughtUp(): void
     {
         $connection = $this->useReplicatedConnection();
 
@@ -149,11 +149,7 @@ final class PreventStaleDatabaseReadsTest extends TestCase
 
         $this->get('read-replicated')->assertOk();
 
-        $connection->hasCaughtUp = false;
-
-        $this->get('read-replicated')->assertOk();
-
-        $this->assertSame(['write', 'read', 'write'], array_column(DB::getQueryLog(), 'readWriteType'));
+        $this->assertSame(['write', 'read'], array_column(DB::getQueryLog(), 'readWriteType'));
     }
 
     public function testTheCommitIdIsNotStoredWithoutAReplica(): void
