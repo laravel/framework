@@ -1768,7 +1768,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     {
         $keyName = $this->getKeyName();
 
-        if ($this->refreshes === [] || ! $query->getQuery()->getGrammar()->supportsInsertReturning()) {
+        if ($this->refreshes === [] || $attributes === [] || ! $query->getQuery()->getGrammar()->supportsInsertReturning()) {
             $this->setAttribute($keyName, $query->insertGetId($attributes, $keyName));
 
             return false;
