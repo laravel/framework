@@ -472,7 +472,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     protected function lockTable()
     {
-        return $this->lockConnection->table($this->lockTable);
+        return ($this->lockConnection ?? $this->connection)->table($this->lockTable);
     }
 
     /**

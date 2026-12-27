@@ -161,6 +161,16 @@ final class CacheDatabaseStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
+    public function testLocksMayBeFlushedWithoutLockConnection()
+    {
+        $store = $this->getStore();
+        $table = Double::for(Builder::class);
+        $store->getConnection()->expects('table')->with('cache_locks')->returns($table);
+        $table->expects('delete')->returns(2);
+
+        $this->assertTrue($store->flushLocks());
+    }
+
     public function testIncrementReturnsCorrectValues()
     {
         $store = $this->getStore();

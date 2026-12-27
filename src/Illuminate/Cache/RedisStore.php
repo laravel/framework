@@ -717,6 +717,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
      */
     public function hasSeparateLockStore(): bool
     {
-        return $this->lockConnection !== $this->connection;
+        return ($this->lockConnection ?? $this->connection) !== $this->connection;
     }
 }
