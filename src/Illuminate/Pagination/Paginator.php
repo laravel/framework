@@ -18,7 +18,7 @@ use JsonSerializable;
  *
  * @extends AbstractPaginator<TKey, TValue>
  *
- * @implements Arrayable<TKey, TValue>
+ * @implements Arrayable<array<string, mixed>>
  * @implements ArrayAccess<TKey, TValue>
  * @implements IteratorAggregate<TKey, TValue>
  * @implements PaginatorContract<TKey, TValue>
@@ -35,7 +35,7 @@ class Paginator extends AbstractPaginator implements Arrayable, ArrayAccess, Cou
     /**
      * Create a new paginator instance.
      *
-     * @param  Collection<TKey, TValue>|Arrayable<TKey, TValue>|iterable<TKey, TValue>  $items
+     * @param  Collection<TKey, TValue>|Arrayable<array<TKey, TValue>>|iterable<TKey, TValue>  $items
      * @param  int  $perPage
      * @param  int|null  $currentPage
      * @param  array  $options  (path, query, fragment, pageName)
@@ -71,7 +71,7 @@ class Paginator extends AbstractPaginator implements Arrayable, ArrayAccess, Cou
     /**
      * Set the items for the paginator.
      *
-     * @param  Collection<TKey, TValue>|Arrayable<TKey, TValue>|iterable<TKey, TValue>|null  $items
+     * @param  Collection<TKey, TValue>|Arrayable<array<TKey, TValue>>|iterable<TKey, TValue>|null  $items
      * @return void
      */
     protected function setItems($items)
