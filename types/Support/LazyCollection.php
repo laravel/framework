@@ -111,6 +111,7 @@ assertType('bool', $collection->containsStrict(function ($user): bool {
     return true;
 }));
 assertType('bool', $collection::make(['string'])->containsStrict('string', 'string'));
+assertType('bool', $collection::make([['id' => 1]])->containsStrict('id', 1));
 
 assertType('float|int|null', $collection->avg());
 assertType('float|int|null', $collection->avg('string'));
