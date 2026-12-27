@@ -418,6 +418,7 @@ final class FoundationApplicationTest extends TestCase
         $this->assertSame('/base/path'.$ds.'bootstrap'.$ds.'cache/config.php', $app->getCachedConfigPath());
         $this->assertSame('/base/path'.$ds.'bootstrap'.$ds.'cache/routes-v7.php', $app->getCachedRoutesPath());
         $this->assertSame('/base/path'.$ds.'bootstrap'.$ds.'cache/events.php', $app->getCachedEventsPath());
+        $this->assertSame('/base/path'.$ds.'bootstrap'.$ds.'cache/preload.php', $app->getCachedPreloadPath());
     }
 
     public function testEnvPathsAreUsedForCachePathsWhenSpecified(): void

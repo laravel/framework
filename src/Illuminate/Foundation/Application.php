@@ -1372,6 +1372,16 @@ class Application extends Container implements ApplicationContract, CachesConfig
     }
 
     /**
+     * Get the path to the preload file.
+     *
+     * @return string
+     */
+    public function getCachedPreloadPath()
+    {
+        return $this->normalizeCachePath('APP_PRELOAD_CACHE', 'cache/preload.php');
+    }
+
+    /**
      * Normalize a relative or absolute path to a cache file.
      *
      * @param  string  $key

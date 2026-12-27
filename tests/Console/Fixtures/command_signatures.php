@@ -2869,6 +2869,12 @@ return [
             ],
         ],
     ],
+    \Illuminate\Foundation\Console\PreloadCacheCommand::class => [
+        'name' => 'preload:cache',
+    ],
+    \Illuminate\Foundation\Console\PreloadClearCommand::class => [
+        'name' => 'preload:clear',
+    ],
     \Illuminate\Foundation\Console\ProviderMakeCommand::class => [
         'name' => 'make:provider',
         'arguments' => [
