@@ -1798,7 +1798,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return false;
         }
 
-        $result = $query->updateReturning($attributes, $this->refreshes)->first();
+        $result = $query->toBase()->updateReturning($attributes, $this->refreshes)->first();
 
         if ($result === null) {
             return false;
