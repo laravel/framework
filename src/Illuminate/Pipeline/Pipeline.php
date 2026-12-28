@@ -236,7 +236,7 @@ class Pipeline implements PipelineContract
     protected function parsePipeString($pipe)
     {
         if (! str_contains($pipe, ':')) {
-           return [$pipe, []];
+            return [$pipe, []];
         }
 
         [$name, $parameters] = explode(':', $pipe, 2);
