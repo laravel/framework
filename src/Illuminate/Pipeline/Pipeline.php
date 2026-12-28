@@ -235,13 +235,13 @@ class Pipeline implements PipelineContract
      */
     protected function parsePipeString($pipe)
     {
-        $segments = explode(':', $pipe, 2);
+        if (! str_contains($pipe, ':')) {
+           return [$pipe, []];
+        }
 
-        $name = $segments[0];
+        [$name, $parameters] = explode(':', $pipe, 2);
 
-        $parameters = isset($segments[1]) ? explode(',', $segments[1]) : [];
-
-        return [$name, $parameters];
+        return [$name, explode(',', $parameters)];
     }
 
     /**
