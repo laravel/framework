@@ -212,6 +212,7 @@ trait InteractsWithTestCaseLifecycle
         Lottery::determineResultsNormally();
         Markdown::flushState();
         Migrator::withoutMigrations([]);
+        Once::enable();
         Once::flush();
         PreventRequestsDuringMaintenance::flushState();
         Prompt::flushState();
