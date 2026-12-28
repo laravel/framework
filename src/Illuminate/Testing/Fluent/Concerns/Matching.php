@@ -10,6 +10,7 @@ use PHPUnit\Framework\Assert as PHPUnit;
 use function gettype;
 use function Illuminate\Support\enum_value;
 use function is_array;
+use function json_encode;
 use function sprintf;
 
 trait Matching
@@ -86,7 +87,7 @@ trait Matching
                 'Property [%s] contains a value that should be missing: [%s, %s]',
                 $this->dotPath($key),
                 $key,
-                $expected
+                is_array($expected) ? json_encode($expected) : $expected
             )
         );
 
