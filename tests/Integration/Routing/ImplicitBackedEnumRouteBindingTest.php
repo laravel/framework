@@ -13,6 +13,20 @@ final class ImplicitBackedEnumRouteBindingTest extends TestCase
         $app['config']->set(['app.key' => 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF']);
     }
 
+    public function testDefaultBackedEnumIsResolvedAfterRequiredDependencies(): void
+    {
+        Route::get('/categories-default-with-request/{category?}', function (
+            $request,
+            CategoryBackedEnum $category = CategoryBackedEnum::Fruits,
+        ) {
+            return $category->value;
+        });
+
+        $response = $this->get('/categories-default-with-request');
+
+        $response->assertSee('fruits');
+    }
+
     public function testWithRouteCachingEnabled(): void
     {
         $this->defineCacheRoutes(<<<PHP
