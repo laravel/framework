@@ -1060,7 +1060,20 @@ class Application extends Container implements ApplicationContract, CachesConfig
      */
     public function make($abstract, array $parameters = [])
     {
-        $this->loadDeferredProviderIfNeeded($abstract = $this->getAlias($abstract));
+        $abstract = $this->getAlias($abstract);
+
+        // If the instance has already been resolved and there are no parameters, contextual
+        // bindings, or before resolving callbacks, we can return it immediately as is.
+        if ($parameters === [] &&
+            isset($this->instances[$abstract]) &&
+            static::class === self::class &&
+            $this->contextual === [] &&
+            $this->beforeResolvingCallbacks === [] &&
+            $this->globalBeforeResolvingCallbacks === []) {
+            return $this->instances[$abstract];
+        }
+
+        $this->loadDeferredProviderIfNeeded($abstract);
 
         return parent::make($abstract, $parameters);
     }

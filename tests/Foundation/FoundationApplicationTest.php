@@ -112,6 +112,40 @@ final class FoundationApplicationTest extends TestCase
         $this->assertFalse($app->providerIsLoaded(ApplicationBasicServiceProviderStub::class));
     }
 
+    public function testResolvedServicesFireBeforeResolvingCallbacks(): void
+    {
+        $app = new Application;
+        $app->instance('foo', $foo = new stdClass);
+
+        $resolving = 0;
+
+        $app->beforeResolving('foo', function () use (&$resolving): void {
+            $resolving++;
+        });
+
+        $this->assertSame($foo, $app->make('foo'));
+        $this->assertSame(1, $resolving);
+    }
+
+    public function testResolvedServicesMayBeReplaced(): void
+    {
+        $app = new Application;
+        $app->instance('foo', new stdClass);
+        $app->make('foo');
+        $app->instance('foo', $foo = new stdClass);
+
+        $this->assertSame($foo, $app->make('foo'));
+    }
+
+    public function testParametersAreUsedWhenAServiceWasResolved(): void
+    {
+        $app = new Application;
+        $app->singleton('foo', fn ($app, $parameters) => $parameters);
+
+        $this->assertSame([], $app->make('foo'));
+        $this->assertSame(['id' => 1], $app->make('foo', ['id' => 1]));
+    }
+
     public function testDeferredServicesMarkedAsBound(): void
     {
         $app = new Application;
