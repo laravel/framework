@@ -98,6 +98,21 @@ final class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one']);
     }
 
+    public function testPipelineUsageWithEmptyParameters(): void
+    {
+        $result = (new Pipeline(new Container))
+            ->send('foo')
+            ->through(PipelineTestParameterPipe::class.':')
+            ->then(function ($piped) {
+                return $piped;
+            });
+
+        $this->assertSame('foo', $result);
+        $this->assertSame(['', null], $_SERVER['__test.pipe.parameters']);
+
+        unset($_SERVER['__test.pipe.parameters']);
+    }
+
     public function testPipelineUsageWithPipe(): void
     {
         $object = new stdClass();

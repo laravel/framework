@@ -236,15 +236,12 @@ class Pipeline implements PipelineContract
      */
     protected function parsePipeString($pipe)
     {
-        [$name, $parameters] = array_pad(explode(':', $pipe, 2), 2, null);
+        $segments = explode(':', $pipe, 2);
 
-        if (! is_null($parameters)) {
-            $parameters = explode(',', $parameters);
-        } else {
-            $parameters = [];
-        }
-
-        return [$name, $parameters];
+        return [
+            $segments[0],
+            isset($segments[1]) ? explode(',', $segments[1]) : [],
+        ];
     }
 
     /**
