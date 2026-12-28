@@ -26,6 +26,7 @@ use Illuminate\Tests\Database\Fixtures\Enums\Bar;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
+use LogicException;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -761,6 +762,24 @@ final class DatabaseEloquentBuilderTest extends TestCase
         $this->mockConnectionForModel($model, 'SQLite');
 
         $model->newQuery()->getRelation('invalid');
+    }
+
+    public function testEagerLoadingThrowsWhenRelationshipReturnsAModel()
+    {
+        $model = new EloquentBuilderTestStub;
+
+        $this->expectExceptionObject(new LogicException(EloquentBuilderTestStub::class.'::latestOrder must return a relationship instance.'));
+
+        $model->newQuery()->with('latestOrder')->eagerLoadRelations([$model]);
+    }
+
+    public function testNestedEagerLoadingThrowsWhenRelationshipReturnsNull()
+    {
+        $model = new EloquentBuilderTestStub;
+
+        $this->expectExceptionObject(new LogicException(EloquentBuilderTestStub::class.'::orders must return a relationship instance, but "null" was returned. Was the "return" keyword used?'));
+
+        $model->newQuery()->with('orders.items')->eagerLoadRelations([$model]);
     }
 
     public function testEagerLoadParsingSetsProperRelationships()
@@ -2992,6 +3011,16 @@ final class DatabaseEloquentBuilderTest extends TestCase
 class EloquentBuilderTestStub extends Model
 {
     protected $table = 'table';
+
+    public function latestOrder(): Model
+    {
+        return new self;
+    }
+
+    public function orders(): void
+    {
+        $this->hasMany(self::class);
+    }
 }
 
 class EloquentBuilderTestBinaryUuidStub extends Model

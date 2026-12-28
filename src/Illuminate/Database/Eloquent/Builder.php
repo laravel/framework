@@ -22,6 +22,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\ForwardsCalls;
+use LogicException;
 use ReflectionClass;
 use ReflectionMethod;
 use SortDirection;
@@ -38,6 +39,7 @@ use function is_array;
 use function is_null;
 use function is_object;
 use function is_string;
+use function sprintf;
 use function strlen;
 
 /**
@@ -1011,6 +1013,9 @@ class Builder implements BuilderContract
      *
      * @param  string  $name
      * @return \Illuminate\Database\Eloquent\Relations\Relation<\Illuminate\Database\Eloquent\Model, TModel, *>
+     *
+     * @throws \Illuminate\Database\Eloquent\RelationNotFoundException
+     * @throws \LogicException
      */
     public function getRelation($name)
     {
@@ -1024,6 +1029,15 @@ class Builder implements BuilderContract
                 throw RelationNotFoundException::make($this->getModel(), $name);
             }
         });
+
+        if (! $relation instanceof Relation) {
+            throw new LogicException(sprintf(
+                is_null($relation)
+                    ? '%s::%s must return a relationship instance, but "null" was returned. Was the "return" keyword used?'
+                    : '%s::%s must return a relationship instance.',
+                $this->getModel()::class, $name
+            ));
+        }
 
         $nested = $this->relationsNestedUnder($name);
 
