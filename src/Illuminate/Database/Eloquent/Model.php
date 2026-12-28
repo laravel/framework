@@ -533,72 +533,6 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     }
 
     /**
-     * Get the class attributes this model class's initializers read, resolving them once.
-     *
-     * @return \Illuminate\Database\Eloquent\ModelMetadata
-     */
-    protected static function classAttributeMetadata()
-    {
-        return static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
-    }
-
-    /**
-     * Resolve the class attributes this model class's initializers read, in one pass over the class hierarchy.
-     *
-     * The nearest declaration wins: the class itself, then its traits, then each parent class in turn.
-     *
-     * @return \Illuminate\Database\Eloquent\ModelMetadata
-     */
-    protected static function resolveClassAttributeMetadata()
-    {
-        $attributes = [];
-
-        $reflection = $class = new ReflectionClass(static::class);
-
-        do {
-            foreach ([$reflection, ...$reflection->getTraits()] as $declaring) {
-                foreach ($declaring->getAttributes() as $attribute) {
-                    $attributes[$attribute->getName()] ??= $attribute;
-                }
-            }
-        } while ($reflection = $reflection->getParentClass());
-
-        $resolve = static function (string $class) use ($attributes) {
-            try {
-                return isset($attributes[$class]) ? $attributes[$class]->newInstance() : null;
-            } catch (Exception) {
-                return null;
-            }
-        };
-
-        // A Table or Connection attribute on the class itself overrides a value it inherits...
-        $declaresTable = $class->hasProperty('table')
-            && $class->getProperty('table')->getDeclaringClass()->getName() === static::class;
-
-        $declaresConnection = $class->getProperty('connection')->getDeclaringClass()->getName() === static::class;
-
-        return new ModelMetadata(
-            table: $resolve(Table::class),
-            overridesTable: ! $declaresTable && $class->getAttributes(Table::class) !== [],
-            connection: $resolve(Connection::class)?->name,
-            overridesConnection: ! $declaresConnection && $class->getAttributes(Connection::class) !== [],
-            withoutIncrementing: $resolve(WithoutIncrementing::class) !== null,
-            refreshes: $resolve(Refreshes::class)?->columns,
-            dateFormat: $resolve(DateFormat::class)?->format,
-            appends: $resolve(Appends::class)?->columns,
-            fillable: $resolve(Fillable::class)?->columns,
-            unguarded: $resolve(Unguarded::class) !== null,
-            guarded: $resolve(Guarded::class)?->columns,
-            hidden: $resolve(Hidden::class)?->columns,
-            visible: $resolve(Visible::class)?->columns,
-            withoutTimestamps: $resolve(WithoutTimestamps::class) !== null,
-            touches: $resolve(Touches::class)?->relations,
-            builderClass: $resolve(UseEloquentBuilder::class)?->builderClass,
-            routeKey: $resolve(RouteKey::class)?->key,
-        );
-    }
-
-    /**
      * Perform any actions required after the model boots.
      *
      * @return void
@@ -2886,6 +2820,72 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     public function broadcastChannel()
     {
         return str_replace('\\', '.', static::class).'.'.$this->getKey();
+    }
+
+    /**
+     * Get the class attributes this model class's initializers read, resolving them once.
+     *
+     * @return \Illuminate\Database\Eloquent\ModelMetadata
+     */
+    protected static function classAttributeMetadata()
+    {
+        return static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+    }
+
+    /**
+     * Resolve the class attributes this model class's initializers read, in one pass over the class hierarchy.
+     *
+     * The nearest declaration wins: the class itself, then its traits, then each parent class in turn.
+     *
+     * @return \Illuminate\Database\Eloquent\ModelMetadata
+     */
+    protected static function resolveClassAttributeMetadata()
+    {
+        $attributes = [];
+
+        $reflection = $class = new ReflectionClass(static::class);
+
+        do {
+            foreach ([$reflection, ...$reflection->getTraits()] as $declaring) {
+                foreach ($declaring->getAttributes() as $attribute) {
+                    $attributes[$attribute->getName()] ??= $attribute;
+                }
+            }
+        } while ($reflection = $reflection->getParentClass());
+
+        $resolve = static function (string $class) use ($attributes) {
+            try {
+                return isset($attributes[$class]) ? $attributes[$class]->newInstance() : null;
+            } catch (Exception) {
+                return null;
+            }
+        };
+
+        // A Table or Connection attribute on the class itself overrides a value it inherits...
+        $declaresTable = $class->hasProperty('table')
+            && $class->getProperty('table')->getDeclaringClass()->getName() === static::class;
+
+        $declaresConnection = $class->getProperty('connection')->getDeclaringClass()->getName() === static::class;
+
+        return new ModelMetadata(
+            table: $resolve(Table::class),
+            overridesTable: ! $declaresTable && $class->getAttributes(Table::class) !== [],
+            connection: $resolve(Connection::class)?->name,
+            overridesConnection: ! $declaresConnection && $class->getAttributes(Connection::class) !== [],
+            withoutIncrementing: $resolve(WithoutIncrementing::class) !== null,
+            refreshes: $resolve(Refreshes::class)?->columns,
+            dateFormat: $resolve(DateFormat::class)?->format,
+            appends: $resolve(Appends::class)?->columns,
+            fillable: $resolve(Fillable::class)?->columns,
+            unguarded: $resolve(Unguarded::class) !== null,
+            guarded: $resolve(Guarded::class)?->columns,
+            hidden: $resolve(Hidden::class)?->columns,
+            visible: $resolve(Visible::class)?->columns,
+            withoutTimestamps: $resolve(WithoutTimestamps::class) !== null,
+            touches: $resolve(Touches::class)?->relations,
+            builderClass: $resolve(UseEloquentBuilder::class)?->builderClass,
+            routeKey: $resolve(RouteKey::class)?->key,
+        );
     }
 
     /**
