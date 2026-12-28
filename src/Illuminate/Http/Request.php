@@ -8,6 +8,7 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Session\SymfonySessionDecorator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\IpAddress;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
@@ -351,6 +352,16 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     public function ips()
     {
         return $this->getClientIps();
+    }
+
+    /**
+     * Get the network of the client IP address.
+     *
+     * @return string|null
+     */
+    public function ipNetwork()
+    {
+        return is_null($ip = $this->ip()) ? null : IpAddress::network($ip);
     }
 
     /**

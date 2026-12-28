@@ -75,3 +75,7 @@ assertType('Illuminate\Contracts\Support\Htmlable', $paginatorContract->render()
 
 /** @var \Illuminate\Contracts\Pagination\CursorPaginator<int, Post> $cursorPaginatorContract */
 assertType('Illuminate\Contracts\Support\Htmlable', $cursorPaginatorContract->render());
+
+assertType('Illuminate\Support\Collection<string, mixed>', collect($paginator));
+assertType('Illuminate\Support\Collection<string, mixed>', collect($lengthAwarePaginator));
+assertType('Illuminate\Support\Collection<string, mixed>', collect($cursorPaginator));

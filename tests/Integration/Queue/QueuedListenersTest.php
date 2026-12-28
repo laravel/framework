@@ -6,6 +6,7 @@ use Event;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Events\CallQueuedListener;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\ExpectationFailedException;
 use Queue;
 
 class QueuedListenersTest extends TestCase
@@ -45,6 +46,37 @@ class QueuedListenersTest extends TestCase
             return $job->class == QueuedListenersTestListenerShouldNotQueue::class;
         });
         $this->assertCount(0, Queue::listenersPushed(QueuedListenersTestListenerShouldNotQueue::class));
+    }
+
+    public function testQueuedListenersCanBeAssertedUsingTheirClass()
+    {
+        Queue::fake();
+
+        Event::listen(QueuedListenersTestEvent::class, QueuedListenersTestListenerShouldQueue::class);
+        Event::listen(QueuedListenersTestEvent::class, QueuedListenersTestListenerShouldNotQueue::class);
+
+        Event::dispatch(
+            new QueuedListenersTestEvent
+        );
+
+        Queue::assertPushed(QueuedListenersTestListenerShouldQueue::class);
+        Queue::assertPushed(QueuedListenersTestListenerShouldQueue::class, fn (QueuedListenersTestEvent $event) => $event->value === 100);
+        Queue::assertNotPushed(QueuedListenersTestListenerShouldNotQueue::class);
+    }
+
+    public function testAssertNotPushedFailsWhenTheListenerWasQueued()
+    {
+        Queue::fake();
+
+        Event::listen(QueuedListenersTestEvent::class, QueuedListenersTestListenerShouldQueue::class);
+
+        Event::dispatch(
+            new QueuedListenersTestEvent
+        );
+
+        $this->expectException(ExpectationFailedException::class);
+
+        Queue::assertNotPushed(QueuedListenersTestListenerShouldQueue::class);
     }
 }
 

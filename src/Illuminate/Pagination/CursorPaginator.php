@@ -18,7 +18,7 @@ use JsonSerializable;
  *
  * @extends AbstractCursorPaginator<TKey, TValue>
  *
- * @implements Arrayable<TKey, TValue>
+ * @implements Arrayable<array<string, mixed>>
  * @implements ArrayAccess<TKey, TValue>
  * @implements IteratorAggregate<TKey, TValue>
  * @implements PaginatorContract<TKey, TValue>

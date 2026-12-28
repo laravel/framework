@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use LogicException;
 
 /**
- * @implements Arrayable<string, mixed>
+ * @implements Arrayable<array<string, mixed>>
  *
  * @internal
  */

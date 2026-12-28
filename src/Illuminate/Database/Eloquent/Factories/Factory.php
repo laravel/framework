@@ -846,9 +846,13 @@ abstract class Factory
     protected function callAfterMaking(Collection $instances)
     {
         $instances->each(function ($model) {
+            $this->for->each(fn (BelongsToRelationship $for) => $for->associate($model));
+
             $this->afterMaking->each(function ($callback) use ($model) {
                 $callback($model);
             });
+
+            $this->for->each(fn (BelongsToRelationship $for) => $for->dissociateIfChanged($model));
         });
     }
 

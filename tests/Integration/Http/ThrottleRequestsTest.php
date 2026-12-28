@@ -245,6 +245,24 @@ class ThrottleRequestsTest extends TestCase
         $response->assertOk();
     }
 
+    public function testItThrottlesGuestsOnTheSameIpv6NetworkTogether()
+    {
+        Route::get('/', fn () => 'ok')->middleware(ThrottleRequests::with(maxAttempts: 2, decayMinutes: 1));
+
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2::1'])->get('/')->assertOk();
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2:aaaa::b'])->get('/')->assertOk();
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2:ffff::c'])->get('/')->assertTooManyRequests();
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:3::1'])->get('/')->assertOk();
+    }
+
+    public function testItThrottlesIpv4MappedAddressesAsIpv4Addresses()
+    {
+        Route::get('/', fn () => 'ok')->middleware(ThrottleRequests::with(maxAttempts: 1, decayMinutes: 1));
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])->get('/')->assertOk();
+        $this->withServerVariables(['REMOTE_ADDR' => '::ffff:203.0.113.10'])->get('/')->assertTooManyRequests();
+    }
+
     public function testItCanCombineRateLimitsWithoutSpecifyingUniqueKeys()
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
