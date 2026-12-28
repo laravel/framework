@@ -65,6 +65,8 @@ class MorphPivot extends Pivot
 
         $this->touchOwners();
 
+        $this->restoreTrackingOnRollBack();
+
         $query = $this->getDeleteQuery();
 
         $query->where($this->morphType, $this->morphClass);

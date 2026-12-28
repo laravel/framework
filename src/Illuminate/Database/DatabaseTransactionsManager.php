@@ -2,6 +2,7 @@
 
 namespace Illuminate\Database;
 
+use Closure;
 use Illuminate\Support\Collection;
 
 class DatabaseTransactionsManager
@@ -69,6 +70,8 @@ class DatabaseTransactionsManager
         $this->stageTransactions($connection, $levelBeingCommitted);
 
         if (isset($this->currentTransaction[$connection])) {
+            $this->currentTransaction[$connection]->passRestorersToParent();
+
             $this->currentTransaction[$connection] = $this->currentTransaction[$connection]->parent;
         }
 
@@ -137,6 +140,8 @@ class DatabaseTransactionsManager
 
             if ($this->currentTransaction) {
                 do {
+                    $this->currentTransaction[$connection]->restoreObjects();
+
                     $this->removeCommittedTransactionsThatAreChildrenOf($this->currentTransaction[$connection]);
 
                     $this->currentTransaction[$connection]->executeCallbacksForRollback();
@@ -163,6 +168,8 @@ class DatabaseTransactionsManager
         );
 
         for ($transaction = $this->currentTransaction[$connection] ?? null; isset($transaction); $transaction = $transaction->parent) {
+            $transaction->restoreObjects();
+
             $transactions->push($transaction);
         }
 
@@ -230,6 +237,19 @@ class DatabaseTransactionsManager
         if ($current = $this->callbackApplicableTransactions()->last()) {
             return $current->addCallbackForRollback($callback);
         }
+    }
+
+    /**
+     * Register how to restore an object if the current transaction is rolled back.
+     *
+     * @param  string  $connection
+     * @param  object  $object
+     * @param  \Closure  $restorer
+     * @return void
+     */
+    public function addRestorer($connection, $object, Closure $restorer)
+    {
+        ($this->currentTransaction[$connection] ?? null)?->addRestorer($object, $restorer);
     }
 
     /**

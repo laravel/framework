@@ -388,4 +388,18 @@ trait ManagesTransactions
 
         throw new RuntimeException('Transactions Manager has not been set.');
     }
+
+    /**
+     * Restore the given object using the callback if the current transaction is rolled back.
+     *
+     * The callback receives the object and must be static, so the object may still be garbage collected.
+     *
+     * @param  object  $object
+     * @param  \Closure  $restorer
+     * @return void
+     */
+    public function restoreOnRollBack($object, Closure $restorer)
+    {
+        $this->transactionsManager?->addRestorer($this->getName(), $object, $restorer);
+    }
 }

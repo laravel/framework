@@ -2,6 +2,9 @@
 
 namespace Illuminate\Database;
 
+use Closure;
+use WeakMap;
+
 class DatabaseTransactionRecord
 {
     /**
@@ -40,6 +43,13 @@ class DatabaseTransactionRecord
     protected $callbacksForRollback = [];
 
     /**
+     * The callbacks that restore the objects written during the transaction, keyed by object.
+     *
+     * @var \WeakMap<object, \Closure>|null
+     */
+    protected $restorers;
+
+    /**
      * Create a new database transaction record instance.
      *
      * @param  string  $connection
@@ -73,6 +83,50 @@ class DatabaseTransactionRecord
     public function addCallbackForRollback($callback)
     {
         $this->callbacksForRollback[] = $callback;
+    }
+
+    /**
+     * Register how to restore an object after rollback, unless an earlier state is already known.
+     *
+     * @param  object  $object
+     * @param  \Closure  $restorer
+     * @return void
+     */
+    public function addRestorer($object, Closure $restorer)
+    {
+        $this->restorers ??= new WeakMap;
+
+        $this->restorers[$object] ??= $restorer;
+    }
+
+    /**
+     * Pass the restorers to the parent transaction, which may still be rolled back.
+     *
+     * @return void
+     */
+    public function passRestorersToParent()
+    {
+        if ($this->parent) {
+            foreach ($this->restorers ?? [] as $object => $restorer) {
+                $this->parent->addRestorer($object, $restorer);
+            }
+        }
+
+        $this->restorers = null;
+    }
+
+    /**
+     * Restore the objects that were written during the transaction.
+     *
+     * @return void
+     */
+    public function restoreObjects()
+    {
+        foreach ($this->restorers ?? [] as $object => $restorer) {
+            $restorer($object);
+        }
+
+        $this->restorers = null;
     }
 
     /**
