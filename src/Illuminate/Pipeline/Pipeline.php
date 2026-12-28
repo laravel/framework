@@ -13,7 +13,6 @@ use Throwable;
 use function func_get_args;
 use function is_array;
 use function is_callable;
-use function is_null;
 use function is_object;
 
 class Pipeline implements PipelineContract
@@ -236,15 +235,13 @@ class Pipeline implements PipelineContract
      */
     protected function parsePipeString($pipe)
     {
-        [$name, $parameters] = array_pad(explode(':', $pipe, 2), 2, null);
-
-        if (! is_null($parameters)) {
-            $parameters = explode(',', $parameters);
-        } else {
-            $parameters = [];
+        if (! str_contains($pipe, ':')) {
+            return [$pipe, []];
         }
 
-        return [$name, $parameters];
+        [$name, $parameters] = explode(':', $pipe, 2);
+
+        return [$name, explode(',', $parameters)];
     }
 
     /**

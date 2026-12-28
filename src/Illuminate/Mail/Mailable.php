@@ -58,35 +58,35 @@ class Mailable implements MailableContract, Renderable
     /**
      * The person the message is from.
      *
-     * @var array
+     * @var list<array{name: string|null, address: string}>
      */
     public $from = [];
 
     /**
      * The "to" recipients of the message.
      *
-     * @var array
+     * @var list<array{name: string|null, address: string}>
      */
     public $to = [];
 
     /**
      * The "cc" recipients of the message.
      *
-     * @var array
+     * @var list<array{name: string|null, address: string}>
      */
     public $cc = [];
 
     /**
      * The "bcc" recipients of the message.
      *
-     * @var array
+     * @var list<array{name: string|null, address: string}>
      */
     public $bcc = [];
 
     /**
      * The "reply to" recipients of the message.
      *
-     * @var array
+     * @var list<array{name: string|null, address: string}>
      */
     public $replyTo = [];
 

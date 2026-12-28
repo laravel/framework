@@ -193,6 +193,13 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
             if ($this->user) {
                 $this->updateSession($this->user->getAuthIdentifier());
 
+                if (! $this->session->has('password_hash_'.$this->name) &&
+                    $passwordHash = $this->user->getAuthPassword()) {
+                    $this->session->put(
+                        'password_hash_'.$this->name, $this->hashPasswordForCookie($passwordHash)
+                    );
+                }
+
                 $this->fireLoginEvent($this->user, true);
             }
         }

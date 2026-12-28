@@ -46,13 +46,13 @@
 {{-- Subcopy --}}
 @isset($actionText)
 <x-slot:subcopy>
-{{ __(
+{!! __(
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\n".
     'into your web browser:',
     [
-        'actionText' => $actionText,
+        'actionText' => e($actionText),
     ]
-) }} <span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
+) !!} <span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
 </x-slot:subcopy>
 @endisset
 </x-mail::message>

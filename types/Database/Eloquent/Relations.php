@@ -20,12 +20,12 @@ use function PHPStan\Testing\assertType;
 
 function test(User $user, Post $post, Comment $comment, ChildUser $child): void
 {
-    assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Address, Illuminate\Types\Relations\User>', $user->address());
+    assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Address, Illuminate\Types\Relations\User, Illuminate\Types\Relations\Address|null>', $user->address());
     assertType('Illuminate\Types\Relations\Address|null', $user->address()->getResults());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Address>', $user->address()->get());
     assertType('Illuminate\Types\Relations\Address', $user->address()->make());
     assertType('Illuminate\Types\Relations\Address', $user->address()->create());
-    assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Address, Illuminate\Types\Relations\ChildUser>', $child->address());
+    assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Address, Illuminate\Types\Relations\ChildUser, Illuminate\Types\Relations\Address|null>', $child->address());
     assertType('Illuminate\Types\Relations\Address', $child->address()->make());
     assertType('Illuminate\Types\Relations\Address', $child->address()->create([]));
     assertType('Illuminate\Types\Relations\Address', $child->address()->getRelated());
@@ -36,7 +36,7 @@ function test(User $user, Post $post, Comment $comment, ChildUser $child): void
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Post>', $user->posts()->makeMany([]));
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Post>', $user->posts()->createMany([]));
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Post>', $user->posts()->createManyQuietly([]));
-    assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Post, Illuminate\Types\Relations\User>', $user->latestPost());
+    assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Post, Illuminate\Types\Relations\User, Illuminate\Types\Relations\Post|null>', $user->latestPost());
     assertType('Illuminate\Types\Relations\Post', $user->posts()->make());
     assertType('Illuminate\Types\Relations\Post', $user->posts()->create());
     assertType('Illuminate\Types\Relations\Post|false', $user->posts()->save(new Post()));
@@ -89,7 +89,7 @@ function test(User $user, Post $post, Comment $comment, ChildUser $child): void
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Role&object{pivot: Illuminate\Types\Relations\Tenant}>', $user->tenantRoles()->getResults());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Role&object{pivot: Illuminate\Types\Relations\Tenant}>', $user->tenantRoles()->get());
 
-    assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Car, Illuminate\Types\Relations\Mechanic, Illuminate\Types\Relations\User>', $user->car());
+    assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Car, Illuminate\Types\Relations\Mechanic, Illuminate\Types\Relations\User, Illuminate\Types\Relations\Car|null>', $user->car());
     assertType('Illuminate\Types\Relations\Car|null', $user->car()->getResults());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Car>', $user->car()->find([1]));
     assertType('42|Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Car>', $user->car()->findOr([1], fn (): int => 42));
@@ -106,9 +106,9 @@ function test(User $user, Post $post, Comment $comment, ChildUser $child): void
 
     assertType('Illuminate\Database\Eloquent\Relations\HasManyThrough<Illuminate\Types\Relations\Part, Illuminate\Types\Relations\Mechanic, Illuminate\Types\Relations\User>', $user->parts());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Part>', $user->parts()->getResults());
-    assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Part, Illuminate\Types\Relations\Mechanic, Illuminate\Types\Relations\User>', $user->firstPart());
+    assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Part, Illuminate\Types\Relations\Mechanic, Illuminate\Types\Relations\User, Illuminate\Types\Relations\Part|null>', $user->firstPart());
 
-    assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<Illuminate\Types\Relations\User, Illuminate\Types\Relations\Post>', $post->user());
+    assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<Illuminate\Types\Relations\User, Illuminate\Types\Relations\Post, Illuminate\Types\Relations\User|null>', $post->user());
     assertType('Illuminate\Types\Relations\User|null', $post->user()->getResults());
     assertType('Illuminate\Types\Relations\User', $post->user()->make());
     assertType('Illuminate\Types\Relations\User', $post->user()->create());
@@ -117,15 +117,15 @@ function test(User $user, Post $post, Comment $comment, ChildUser $child): void
     assertType('Illuminate\Types\Relations\Post', $post->user()->disassociate());
     assertType('Illuminate\Types\Relations\Post', $post->user()->getChild());
 
-    assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Image, Illuminate\Types\Relations\Post>', $post->image());
+    assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Image, Illuminate\Types\Relations\Post, Illuminate\Types\Relations\Image|null>', $post->image());
     assertType('Illuminate\Types\Relations\Image|null', $post->image()->getResults());
     assertType('Illuminate\Types\Relations\Image', $post->image()->forceCreate([]));
 
     assertType('Illuminate\Database\Eloquent\Relations\MorphMany<Illuminate\Types\Relations\Comment, Illuminate\Types\Relations\Post>', $post->comments());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Comment>', $post->comments()->getResults());
-    assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Comment, Illuminate\Types\Relations\Post>', $post->latestComment());
+    assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Comment, Illuminate\Types\Relations\Post, Illuminate\Types\Relations\Comment|null>', $post->latestComment());
 
-    assertType('Illuminate\Database\Eloquent\Relations\MorphTo<Illuminate\Database\Eloquent\Model, Illuminate\Types\Relations\Comment>', $comment->commentable());
+    assertType('Illuminate\Database\Eloquent\Relations\MorphTo<Illuminate\Database\Eloquent\Model, Illuminate\Types\Relations\Comment, Illuminate\Database\Eloquent\Model|null>', $comment->commentable());
     assertType('Illuminate\Database\Eloquent\Model|null', $comment->commentable()->getResults());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Comment>', $comment->commentable()->getEager());
     assertType('Illuminate\Database\Eloquent\Model', $comment->commentable()->createModelByType('foo'));
@@ -171,7 +171,7 @@ class User extends Model
     public function address(): HasOne
     {
         $hasOne = $this->hasOne(Address::class);
-        assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Address, $this(Illuminate\Types\Relations\User)>', $hasOne);
+        assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Address, $this(Illuminate\Types\Relations\User), Illuminate\Types\Relations\Address|null>', $hasOne);
 
         return $hasOne;
     }
@@ -189,7 +189,7 @@ class User extends Model
     public function latestPost(): HasOne
     {
         $post = $this->posts()->one();
-        assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Post, $this(Illuminate\Types\Relations\User)>', $post);
+        assertType('Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Post, $this(Illuminate\Types\Relations\User), Illuminate\Types\Relations\Post|null>', $post);
 
         return $post;
     }
@@ -237,7 +237,7 @@ class User extends Model
     public function car(): HasOneThrough
     {
         $hasOneThrough = $this->hasOneThrough(Car::class, Mechanic::class);
-        assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Car, Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User)>', $hasOneThrough);
+        assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Car, Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User), Illuminate\Types\Relations\Car|null>', $hasOneThrough);
 
         $through = $this->through('mechanic');
         assertType(
@@ -245,17 +245,17 @@ class User extends Model
             $through,
         );
         assertType(
-            'Illuminate\Database\Eloquent\Relations\HasManyThrough<Illuminate\Database\Eloquent\Model, Illuminate\Database\Eloquent\Model, $this(Illuminate\Types\Relations\User)>|Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Database\Eloquent\Model, Illuminate\Database\Eloquent\Model, $this(Illuminate\Types\Relations\User)>',
+            'Illuminate\Database\Eloquent\Relations\HasManyThrough<Illuminate\Database\Eloquent\Model, Illuminate\Database\Eloquent\Model, $this(Illuminate\Types\Relations\User)>|Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Database\Eloquent\Model, Illuminate\Database\Eloquent\Model, $this(Illuminate\Types\Relations\User), Illuminate\Database\Eloquent\Model|null>',
             $through->has('car'),
         );
 
         $through = $this->through($this->mechanic());
         assertType(
-            'Illuminate\Database\Eloquent\PendingHasThroughRelationship<Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User), Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User)>>',
+            'Illuminate\Database\Eloquent\PendingHasThroughRelationship<Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User), Illuminate\Database\Eloquent\Relations\HasOne<Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User), Illuminate\Types\Relations\Mechanic|null>>',
             $through,
         );
         assertType(
-            'Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Car, Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User)>',
+            'Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Car, Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User), Illuminate\Types\Relations\Car|null>',
             $through->has(function ($mechanic) {
                 assertType('Illuminate\Types\Relations\Mechanic', $mechanic);
 
@@ -309,7 +309,7 @@ class User extends Model
     public function firstPart(): HasOneThrough
     {
         $part = $this->parts()->one();
-        assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Part, Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User)>', $part);
+        assertType('Illuminate\Database\Eloquent\Relations\HasOneThrough<Illuminate\Types\Relations\Part, Illuminate\Types\Relations\Mechanic, $this(Illuminate\Types\Relations\User), Illuminate\Types\Relations\Part|null>', $part);
 
         return $part;
     }
@@ -321,7 +321,7 @@ class Post extends Model
     public function user(): BelongsTo
     {
         $belongsTo = $this->belongsTo(User::class);
-        assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<Illuminate\Types\Relations\User, $this(Illuminate\Types\Relations\Post)>', $belongsTo);
+        assertType('Illuminate\Database\Eloquent\Relations\BelongsTo<Illuminate\Types\Relations\User, $this(Illuminate\Types\Relations\Post), Illuminate\Types\Relations\User|null>', $belongsTo);
 
         return $belongsTo;
     }
@@ -330,7 +330,7 @@ class Post extends Model
     public function image(): MorphOne
     {
         $morphOne = $this->morphOne(Image::class, 'imageable');
-        assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Image, $this(Illuminate\Types\Relations\Post)>', $morphOne);
+        assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Image, $this(Illuminate\Types\Relations\Post), Illuminate\Types\Relations\Image|null>', $morphOne);
 
         return $morphOne;
     }
@@ -348,7 +348,7 @@ class Post extends Model
     public function latestComment(): MorphOne
     {
         $comment = $this->comments()->one();
-        assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Comment, $this(Illuminate\Types\Relations\Post)>', $comment);
+        assertType('Illuminate\Database\Eloquent\Relations\MorphOne<Illuminate\Types\Relations\Comment, $this(Illuminate\Types\Relations\Post), Illuminate\Types\Relations\Comment|null>', $comment);
 
         return $comment;
     }
@@ -369,7 +369,7 @@ class Comment extends Model
     public function commentable(): MorphTo
     {
         $morphTo = $this->morphTo();
-        assertType('Illuminate\Database\Eloquent\Relations\MorphTo<Illuminate\Database\Eloquent\Model, $this(Illuminate\Types\Relations\Comment)>', $morphTo);
+        assertType('Illuminate\Database\Eloquent\Relations\MorphTo<Illuminate\Database\Eloquent\Model, $this(Illuminate\Types\Relations\Comment), Illuminate\Database\Eloquent\Model|null>', $morphTo);
 
         return $morphTo;
     }

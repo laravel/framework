@@ -2442,8 +2442,11 @@ trait HasAttributes
             return false;
         }
 
-        $attribute = Arr::get($this->attributes, $key);
-        $original = Arr::get($this->original, $key);
+        $attribute = array_key_exists($key, $this->attributes)
+            ? $this->attributes[$key]
+            : Arr::get($this->attributes, $key);
+
+        $original = $this->original[$key];
 
         if ($attribute === $original) {
             return true;

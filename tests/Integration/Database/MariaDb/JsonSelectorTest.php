@@ -48,4 +48,21 @@ final class JsonSelectorTest extends MariaDbTestCase
     {
         $this->assertSame([1], DB::table('json_selector')->where('data->tags', '["a","b"]')->pluck('id')->all());
     }
+
+    public function testGeneratedColumnsFromObjectsAndArrays(): void
+    {
+        Schema::table('json_selector', function (Blueprint $table): void {
+            $table->json('options')->nullable()->virtualAsJson('data->options');
+            $table->json('tags')->nullable()->storedAsJson('data->tags');
+            $table->string('name')->nullable()->virtualAsJson('data->name');
+        });
+
+        $row = DB::table('json_selector')->find(1);
+
+        $this->assertSame(['theme' => 'dark'], json_decode($row->options, true));
+        $this->assertSame(['a', 'b'], json_decode($row->tags, true));
+        $this->assertSame('Taylor 🔨', $row->name);
+
+        $this->assertNull(DB::table('json_selector')->where('id', 2)->value('options'));
+    }
 }

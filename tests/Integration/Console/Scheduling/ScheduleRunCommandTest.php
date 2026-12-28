@@ -44,7 +44,7 @@ final class ScheduleRunCommandTest extends TestCase
         });
 
         // Execute the scheduler
-        $this->artisan('schedule:run');
+        $this->artisan('schedule:run')->expectsOutputToContain('FAIL');
 
         // Verify the event sequence
         Event::assertDispatched(ScheduledTaskStarting::class);
@@ -109,7 +109,7 @@ final class ScheduleRunCommandTest extends TestCase
         });
 
         // Execute the scheduler
-        $this->artisan('schedule:run');
+        $this->artisan('schedule:run')->expectsOutputToContain('DONE');
 
         // Verify the event sequence
         Event::assertDispatched(ScheduledTaskStarting::class);

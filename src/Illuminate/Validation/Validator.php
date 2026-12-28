@@ -502,8 +502,6 @@ class Validator implements ValidatorContract
         // the other error messages, returning true if we don't have messages.
         foreach ($this->rules as $attribute => $rules) {
             if ($this->shouldBeExcluded($attribute)) {
-                $this->removeAttribute($attribute);
-
                 continue;
             }
 
@@ -701,7 +699,7 @@ class Validator implements ValidatorContract
             $value = data_get($this->getData(), $key, $missingValue);
 
             if ($this->excludeUnvalidatedArrayKeys &&
-                (in_array('array', $rules) || in_array('list', $rules)) &&
+                (in_array('array', $rules, true) || in_array('list', $rules, true)) &&
                 $value !== null &&
                 isset($parentKeys[$key])) {
                 continue;
@@ -802,7 +800,7 @@ class Validator implements ValidatorContract
      */
     protected function dependsOnOtherFields($rule)
     {
-        return in_array($rule, $this->dependentRules);
+        return in_array($rule, $this->dependentRules, true);
     }
 
     /**
@@ -883,7 +881,7 @@ class Validator implements ValidatorContract
      */
     protected function isValidatable($rule, $attribute, $value)
     {
-        if (in_array($rule, $this->excludeRules)) {
+        if (in_array($rule, $this->excludeRules, true)) {
             return true;
         }
 
@@ -920,7 +918,7 @@ class Validator implements ValidatorContract
     protected function isImplicit($rule)
     {
         return $rule instanceof ImplicitRule ||
-               in_array($rule, $this->implicitRules);
+               in_array($rule, $this->implicitRules, true);
     }
 
     /**
@@ -968,7 +966,7 @@ class Validator implements ValidatorContract
      */
     protected function hasNotFailedPreviousRuleIfPresenceRule($rule, $attribute)
     {
-        return in_array($rule, ['Unique', 'Exists']) ? ! $this->messages->has($attribute) : true;
+        return in_array($rule, ['Unique', 'Exists'], true) ? ! $this->messages->has($attribute) : true;
     }
 
     /**
@@ -1072,7 +1070,7 @@ class Validator implements ValidatorContract
 
         $attribute = $this->replacePlaceholderInString($attribute);
 
-        if (in_array($rule, $this->excludeRules)) {
+        if (in_array($rule, $this->excludeRules, true)) {
             return $this->excludeAttribute($attributeWithPlaceholders);
         }
 
@@ -1227,7 +1225,7 @@ class Validator implements ValidatorContract
         $this->parsedRules[$attribute] ??= array_map(ValidationRuleParser::parse(...), $this->rules[$attribute]);
 
         foreach ($this->parsedRules[$attribute] as [$rule, $parameters]) {
-            if (in_array($rule, $rules)) {
+            if (in_array($rule, $rules, true)) {
                 return [$rule, $parameters];
             }
         }

@@ -166,6 +166,19 @@ final class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('floatAttribute'));
     }
 
+    public function testDirtyAttributesWithDotsInTheirNames()
+    {
+        $model = new EloquentModelStub;
+        $model->setRawAttributes(['foo.bar' => 1, 'baz.qux' => 2], true);
+
+        $this->assertFalse($model->isDirty());
+
+        $model->setRawAttributes(['foo.bar' => 3, 'baz' => ['qux' => 2]]);
+
+        $this->assertSame(['foo.bar', 'baz'], array_keys($model->getDirty()));
+        $this->assertTrue($model->originalIsEquivalent('baz.qux'));
+    }
+
     public function testDirtyOnCastOrDateAttributes()
     {
         $model = new EloquentModelCastingStub;

@@ -17,11 +17,16 @@ use function is_null;
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
  *
- * @extends \Illuminate\Database\Eloquent\Relations\HasOneOrMany<TRelatedModel, TDeclaringModel, ?TRelatedModel>
+ * @template-covariant TResult of TRelatedModel|null = TRelatedModel|null
+ *
+ * @extends \Illuminate\Database\Eloquent\Relations\HasOneOrMany<TRelatedModel, TDeclaringModel, TResult>
  */
 class HasOne extends HasOneOrMany implements SupportsPartialRelations
 {
-    use ComparesRelatedModels, CanBeOneOfMany, SupportsDefaultModels;
+    use ComparesRelatedModels, CanBeOneOfMany;
+
+    /** @use SupportsDefaultModels<TRelatedModel, TDeclaringModel> */
+    use SupportsDefaultModels;
 
     /** @inheritDoc */
     public function getResults()

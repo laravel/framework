@@ -8,6 +8,10 @@ use function call_user_func;
 use function is_array;
 use function is_callable;
 
+/**
+ * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
+ * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ */
 trait SupportsDefaultModels
 {
     /**
@@ -31,6 +35,8 @@ trait SupportsDefaultModels
      *
      * @param  \Closure|array|bool  $callback
      * @return $this
+     *
+     * @phpstan-this-out static<TRelatedModel, TDeclaringModel, ($callback is false|array{} ? TRelatedModel|null : TRelatedModel)>
      */
     public function withDefault($callback = true)
     {

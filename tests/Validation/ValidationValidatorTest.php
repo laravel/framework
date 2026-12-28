@@ -4799,6 +4799,40 @@ final class ValidationValidatorTest extends TestCase
         $this->assertSame([9], $v->errors()->keys());
     }
 
+    public function testWildcardRulesKeepTheOrderOfTheData()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+
+        $v = new Validator($trans, ['tags' => [['foo'], []]], ['tags.*' => 'array']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['tags' => [['foo'], []]], $v->validated());
+
+        $v = new Validator($trans, ['blocks' => [['id' => 1], 'foo', ['id' => 2]]], ['blocks.*' => 'required']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['blocks' => [['id' => 1], 'foo', ['id' => 2]]], $v->validated());
+
+        $v = new Validator($trans, ['rows' => [['cells' => [['foo'], 'bar']], ['cells' => ['baz']]]], ['rows.*.cells.*' => 'required']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['rows' => [['cells' => [['foo'], 'bar']], ['cells' => ['baz']]]], $v->validated());
+
+        $v = new Validator($trans, ['tags' => ['b' => ['foo'], 'a' => []]], ['tags.*' => 'array']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['tags' => ['b' => ['foo'], 'a' => []]], $v->validated());
+
+        $v = new Validator($trans, [['foo'], []], ['*' => 'array']);
+        $this->assertTrue($v->passes());
+        $this->assertSame([['foo'], []], $v->validated());
+
+        $v = new Validator($trans, ['names' => [['foo'], 1]], ['names.*' => 'string']);
+        $this->assertFalse($v->passes());
+        $this->assertSame(['names.0', 'names.1'], $v->errors()->keys());
+
+        $v = new Validator($trans, ['names' => [['foo'], 1]], ['names.*' => 'string']);
+        $v->stopOnFirstFailure();
+        $this->assertFalse($v->passes());
+        $this->assertSame(['names.0'], $v->errors()->keys());
+    }
+
     public function testValidateUnique()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -9967,6 +10001,38 @@ final class ValidationValidatorTest extends TestCase
 
         $this->assertFalse($validator->passes());
         $this->assertSame(['profile_id' => ['validation.required_if']], $validator->getMessageBag()->getMessages());
+    }
+
+    #[DataProvider('excludedParentBeforeDependentRuleProvider')]
+    public function testDependentRulesCanReadChildrenOfAnExcludedAttribute(array $rules)
+    {
+        $data = ['type' => ['key' => 'profile'], 'name' => 'Taylor'];
+
+        $validator = new Validator($this->getIlluminateArrayTranslator(), $data, $rules);
+
+        $this->assertFalse($validator->passes());
+        $this->assertSame(['profile_id' => ['validation.required_if']], $validator->getMessageBag()->getMessages());
+
+        $validator = new Validator($this->getIlluminateArrayTranslator(), [...$data, 'profile_id' => 1], $rules);
+
+        $this->assertTrue($validator->passes());
+        $this->assertEquals(['profile_id' => 1, 'name' => 'Taylor'], $validator->validated());
+        $this->assertArrayNotHasKey('type', $validator->getData());
+        $this->assertEqualsCanonicalizing(['profile_id', 'name'], array_keys($validator->getRules()));
+    }
+
+    public static function excludedParentBeforeDependentRuleProvider()
+    {
+        $parent = ['type' => ['array', 'exclude']];
+        $child = ['type.key' => ['string']];
+        $dependent = ['profile_id' => ['required_if:type.key,profile', 'integer']];
+        $other = ['name' => ['string']];
+
+        return [
+            'dependent rule before the excluded attribute' => [[...$dependent, ...$parent, ...$child, ...$other]],
+            'dependent rule between the excluded attribute and its child' => [[...$parent, ...$dependent, ...$child, ...$other]],
+            'dependent rule after the child of the excluded attribute' => [[...$parent, ...$child, ...$dependent, ...$other]],
+        ];
     }
 
     public function testExcludingArrays()

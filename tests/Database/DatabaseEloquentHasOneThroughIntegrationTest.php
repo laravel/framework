@@ -101,6 +101,50 @@ final class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
         $this->resetDefault();
     }
 
+    public function testItCanEnableAndDisableDefaultModels(): void
+    {
+        $relation = (new HasOneThroughTestPosition)->contract();
+
+        $this->assertSame($relation, $relation->withDefault());
+        $this->assertInstanceOf(HasOneThroughTestContract::class, $relation->getResults());
+        $this->assertNull($relation->withDefault(false)->getResults());
+        $this->assertInstanceOf(HasOneThroughTestContract::class, $relation->withDefault(true)->getResults());
+        $this->assertNull($relation->withDefault([])->getResults());
+    }
+
+    public function testItCanSupplyDefaultModelAttributes(): void
+    {
+        $relation = (new HasOneThroughTestPosition)->contract();
+
+        $this->assertSame($relation, $relation->withDefault(['title' => 'Default title']));
+        $this->assertSame('Default title', $relation->getResults()->title);
+    }
+
+    public function testItCanSupplyADefaultModelCallback(): void
+    {
+        $parent = new HasOneThroughTestPosition;
+        $relation = $parent->contract();
+        $called = false;
+
+        $result = $relation->withDefault(function ($model, $owner) use ($parent, &$called): void {
+            $this->assertInstanceOf(HasOneThroughTestContract::class, $model);
+            $this->assertSame($parent, $owner);
+            $model->title = 'Callback title';
+            $called = true;
+        })->getResults();
+
+        $this->assertTrue($called);
+        $this->assertSame('Callback title', $result->title);
+    }
+
+    public function testItCanReturnADefaultModelFromTheCallback(): void
+    {
+        $relation = (new HasOneThroughTestPosition)->contract();
+        $default = new HasOneThroughTestContract;
+
+        $this->assertSame($default, $relation->withDefault(fn () => $default)->getResults());
+    }
+
     public function testItLoadsARelationWithCustomIntermediateAndLocalKey(): void
     {
         $this->seedData();

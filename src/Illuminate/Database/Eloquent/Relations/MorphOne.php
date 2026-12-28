@@ -17,11 +17,16 @@ use function is_null;
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
  *
- * @extends \Illuminate\Database\Eloquent\Relations\MorphOneOrMany<TRelatedModel, TDeclaringModel, ?TRelatedModel>
+ * @template-covariant TResult of TRelatedModel|null = TRelatedModel|null
+ *
+ * @extends \Illuminate\Database\Eloquent\Relations\MorphOneOrMany<TRelatedModel, TDeclaringModel, TResult>
  */
 class MorphOne extends MorphOneOrMany implements SupportsPartialRelations
 {
-    use CanBeOneOfMany, ComparesRelatedModels, SupportsDefaultModels;
+    use CanBeOneOfMany, ComparesRelatedModels;
+
+    /** @use SupportsDefaultModels<TRelatedModel, TDeclaringModel> */
+    use SupportsDefaultModels;
 
     /** @inheritDoc */
     public function getResults()

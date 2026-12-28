@@ -102,7 +102,7 @@ final class CallbackSchedulingTest extends TestCase
                 }
             });
 
-        $this->artisan('schedule:run');
+        $this->artisan('schedule:run')->expectsOutputToContain('FAIL');
 
         // Hooks and execution should happen in correct order
         $this->assertLogged('before', 'call', 'after');

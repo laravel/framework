@@ -1444,7 +1444,7 @@ final class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $statements = $blueprint->toSql();
 
         $this->assertCount(1, $statements);
-        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (json_value(`my_json_column`, '$.\"some_attribute\"')))", $statements[0]);
+        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (coalesce(json_value(`my_json_column`, '$.\"some_attribute\"'), json_query(`my_json_column`, '$.\"some_attribute\"'))))", $statements[0]);
 
         $conn = $this->getConnection();
         $conn->allows('getConfig')->returns(null);
@@ -1457,7 +1457,7 @@ final class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $statements = $blueprint->toSql();
 
         $this->assertCount(1, $statements);
-        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (json_value(`my_json_column`, '$.\"some_attribute\".\"nested\"')))", $statements[0]);
+        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (coalesce(json_value(`my_json_column`, '$.\"some_attribute\".\"nested\"'), json_query(`my_json_column`, '$.\"some_attribute\".\"nested\"'))))", $statements[0]);
     }
 
     public function testCreateTableWithVirtualAsColumnWhenJsonColumnHasArrayKey()
@@ -1472,7 +1472,7 @@ final class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $statements = $blueprint->toSql();
 
         $this->assertCount(1, $statements);
-        $this->assertSame("create table `users` (`my_json_column` varchar(255) as (json_value(`my_json_column`, '$.\"foo\"[0][1]')))", $statements[0]);
+        $this->assertSame("create table `users` (`my_json_column` varchar(255) as (coalesce(json_value(`my_json_column`, '$.\"foo\"[0][1]'), json_query(`my_json_column`, '$.\"foo\"[0][1]'))))", $statements[0]);
     }
 
     public function testCreateTableWithStoredAsColumn()
@@ -1503,7 +1503,7 @@ final class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $statements = $blueprint->toSql();
 
         $this->assertCount(1, $statements);
-        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (json_value(`my_json_column`, '$.\"some_attribute\"')) stored)", $statements[0]);
+        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (coalesce(json_value(`my_json_column`, '$.\"some_attribute\"'), json_query(`my_json_column`, '$.\"some_attribute\"'))) stored)", $statements[0]);
 
         $conn = $this->getConnection();
         $conn->allows('getConfig')->returns(null);
@@ -1516,7 +1516,7 @@ final class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $statements = $blueprint->toSql();
 
         $this->assertCount(1, $statements);
-        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (json_value(`my_json_column`, '$.\"some_attribute\".\"nested\"')) stored)", $statements[0]);
+        $this->assertSame("create table `users` (`my_json_column` varchar(255) not null, `my_other_column` varchar(255) as (coalesce(json_value(`my_json_column`, '$.\"some_attribute\".\"nested\"'), json_query(`my_json_column`, '$.\"some_attribute\".\"nested\"'))) stored)", $statements[0]);
     }
 
     public function testDropDatabaseIfExists()
