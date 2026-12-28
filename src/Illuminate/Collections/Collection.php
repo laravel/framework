@@ -139,7 +139,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
      * Get the mode of a given key.
      *
      * @param  string|array<array-key, string>|null  $key
-     * @return array<int, float|int>|null
+     * @return (TValue is float|int|null ? array<int, float|int> : array<int, float|int|string>)|null
      */
     public function mode($key = null)
     {
