@@ -13,7 +13,6 @@ use Throwable;
 use function func_get_args;
 use function is_array;
 use function is_callable;
-use function is_null;
 use function is_object;
 
 class Pipeline implements PipelineContract
@@ -238,10 +237,11 @@ class Pipeline implements PipelineContract
     {
         $segments = explode(':', $pipe, 2);
 
-        return [
-            $segments[0],
-            isset($segments[1]) ? explode(',', $segments[1]) : [],
-        ];
+        $name = $segments[0];
+
+        $parameters = isset($segments[1]) ? explode(',', $segments[1]) : [];
+
+        return [$name, $parameters];
     }
 
     /**
