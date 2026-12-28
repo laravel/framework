@@ -22,6 +22,7 @@ use ReflectionException;
 use ReflectionFunction;
 use ReflectionParameter;
 use TypeError;
+use WeakMap;
 
 use function array_key_exists;
 use function array_slice;
@@ -1207,20 +1208,18 @@ class Container implements ArrayAccess, ContainerContract
             return $this->buildSelfBuildingInstance($concrete, $reflector);
         }
 
-        $this->buildStack[] = $concrete;
-
         // If there are no constructors, that means there are no dependencies then
         // we can just resolve the instances of the objects right away, without
         // resolving any other types or dependencies out of these containers.
         if (is_null($dependencies)) {
-            array_pop($this->buildStack);
-
             $this->fireAfterResolvingAttributeCallbacks(
                 $attributes, $instance = new $concrete
             );
 
             return $instance;
         }
+
+        $this->buildStack[] = $concrete;
 
         // Once we have all the constructor's parameters we can create each of the
         // dependency instances and then use the reflection instances to make a
@@ -1301,6 +1300,8 @@ class Container implements ArrayAccess, ContainerContract
      */
     protected function resolveDependencies(array $dependencies)
     {
+        static $classNames = new WeakMap;
+
         $results = [];
 
         foreach ($dependencies as $dependency) {
@@ -1315,18 +1316,24 @@ class Container implements ArrayAccess, ContainerContract
 
             $result = null;
 
-            if (! is_null($attribute = Util::getContextualAttributeFromDependency($dependency))) {
+            $attributes = $dependency->getAttributes();
+
+            if ($attributes !== [] && ! is_null($attribute = Util::getContextualAttributeFromDependency($dependency))) {
                 $result = $this->resolveFromAttribute($attribute, $dependency);
             }
 
             // If the class is null, it means the dependency is a string or some other
             // primitive type which we can not resolve since it is not a class and
             // we will just bomb out with an error since we have no-where to go.
-            $result ??= is_null($className = Util::getParameterClassName($dependency))
-                ? $this->resolvePrimitive($dependency)
-                : $this->resolveClass($dependency, $className);
+            if (is_null($result)) {
+                $className = $classNames[$dependency] ??= Util::getParameterClassName($dependency);
 
-            $this->fireAfterResolvingAttributeCallbacks($dependency->getAttributes(), $result);
+                $result = is_null($className)
+                    ? $this->resolvePrimitive($dependency)
+                    : $this->resolveClass($dependency, $className);
+            }
+
+            $this->fireAfterResolvingAttributeCallbacks($attributes, $result);
 
             if ($dependency->isVariadic()) {
                 $results = array_merge($results, $result);
@@ -1369,7 +1376,7 @@ class Container implements ArrayAccess, ContainerContract
      */
     protected function getLastParameterOverride()
     {
-        return count($this->with) ? array_last($this->with) : [];
+        return $this->with === [] ? [] : $this->with[array_key_last($this->with)];
     }
 
     /**

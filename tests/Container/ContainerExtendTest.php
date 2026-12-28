@@ -65,6 +65,17 @@ final class ContainerExtendTest extends TestCase
         $this->assertSame('foo', $container->make('foo')->baz);
     }
 
+    public function testExtendersRegisteredByTheConstructorAreApplied(): void
+    {
+        $container = Container::setInstance(new Container);
+
+        try {
+            $this->assertInstanceOf(stdClass::class, $container->make(ContainerExtendsItselfStub::class));
+        } finally {
+            Container::setInstance(null);
+        }
+    }
+
     public function testExtendIsLazyInitialized(): void
     {
         ContainerLazyExtendStub::$initialized = false;
@@ -223,6 +234,14 @@ final class ContainerExtendTest extends TestCase
         });
 
         $this->assertSame('bar', $container->make(ContainerExtendConsumesInterfaceStub::class)->stub->value);
+    }
+}
+
+class ContainerExtendsItselfStub
+{
+    public function __construct()
+    {
+        Container::getInstance()->extend(self::class, fn () => new stdClass);
     }
 }
 
