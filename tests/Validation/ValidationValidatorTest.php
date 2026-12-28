@@ -4799,6 +4799,40 @@ final class ValidationValidatorTest extends TestCase
         $this->assertSame([9], $v->errors()->keys());
     }
 
+    public function testWildcardRulesKeepTheOrderOfTheData()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+
+        $v = new Validator($trans, ['tags' => [['foo'], []]], ['tags.*' => 'array']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['tags' => [['foo'], []]], $v->validated());
+
+        $v = new Validator($trans, ['blocks' => [['id' => 1], 'foo', ['id' => 2]]], ['blocks.*' => 'required']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['blocks' => [['id' => 1], 'foo', ['id' => 2]]], $v->validated());
+
+        $v = new Validator($trans, ['rows' => [['cells' => [['foo'], 'bar']], ['cells' => ['baz']]]], ['rows.*.cells.*' => 'required']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['rows' => [['cells' => [['foo'], 'bar']], ['cells' => ['baz']]]], $v->validated());
+
+        $v = new Validator($trans, ['tags' => ['b' => ['foo'], 'a' => []]], ['tags.*' => 'array']);
+        $this->assertTrue($v->passes());
+        $this->assertSame(['tags' => ['b' => ['foo'], 'a' => []]], $v->validated());
+
+        $v = new Validator($trans, [['foo'], []], ['*' => 'array']);
+        $this->assertTrue($v->passes());
+        $this->assertSame([['foo'], []], $v->validated());
+
+        $v = new Validator($trans, ['names' => [['foo'], 1]], ['names.*' => 'string']);
+        $this->assertFalse($v->passes());
+        $this->assertSame(['names.0', 'names.1'], $v->errors()->keys());
+
+        $v = new Validator($trans, ['names' => [['foo'], 1]], ['names.*' => 'string']);
+        $v->stopOnFirstFailure();
+        $this->assertFalse($v->passes());
+        $this->assertSame(['names.0'], $v->errors()->keys());
+    }
+
     public function testValidateUnique()
     {
         $trans = $this->getIlluminateArrayTranslator();
