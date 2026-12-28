@@ -14,6 +14,7 @@ use Throwable;
 use function in_array;
 
 /**
+ * @method mixed set(string $key, mixed $value, string|null $expireResolution = null, int|null $expireTTL = null, string|null $flag = null)
  * @method mixed pipeline(callable|null $callback = null)
  * @method mixed transaction(callable|null $callback = null)
  *
