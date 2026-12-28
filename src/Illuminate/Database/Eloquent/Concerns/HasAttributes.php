@@ -1804,7 +1804,7 @@ trait HasAttributes
      */
     protected function mergeDefaultAttributes()
     {
-        if (! (static::$classAttributes[static::class.'@defaults'] ??= in_array(HasDefaultAttributes::class, class_uses_recursive(static::class), true))) {
+        if (! static::classAttributeMetadata()->hasDefaultAttributes) {
             return;
         }
 

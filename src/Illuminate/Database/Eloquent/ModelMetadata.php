@@ -41,6 +41,7 @@ final class ModelMetadata
         public readonly ?array $touches,
         public readonly ?string $builderClass,
         public readonly ?string $routeKey,
+        public readonly bool $hasDefaultAttributes,
     ) {
     }
 }

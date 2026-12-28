@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Attributes\Visible;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Concerns\HasDefaultAttributes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Concerns\AsPivot;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -2885,6 +2886,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             touches: $resolve(Touches::class)?->relations,
             builderClass: $resolve(UseEloquentBuilder::class)?->builderClass,
             routeKey: $resolve(RouteKey::class)?->key,
+            hasDefaultAttributes: in_array(HasDefaultAttributes::class, class_uses_recursive(static::class), true),
         );
     }
 
