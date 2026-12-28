@@ -306,6 +306,26 @@ final class ValidationEnumRuleTest extends TestCase
         ], $v->messages()->all());
     }
 
+    public function testEnumRuleIsNotConvertedToStringWhileValidating(): void
+    {
+        $rule = new class(StringStatus::class) extends Enum
+        {
+            public int $conversions = 0;
+
+            public function __toString(): string
+            {
+                $this->conversions++;
+
+                return parent::__toString();
+            }
+        };
+
+        $v = new Validator(resolve('translator'), ['status' => 'pending'], ['status' => ['required', $rule]]);
+
+        $this->assertSame(['status' => 'pending'], $v->validated());
+        $this->assertSame(0, $rule->conversions);
+    }
+
     public function testEnumRuleIsStringable(): void
     {
         $rule = new Enum(StringStatus::class);
