@@ -47,7 +47,7 @@ trait GuardsAttributes
     #[Initialize]
     public function initializeGuardsAttributes()
     {
-        $metadata = static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+        $metadata = static::classAttributeMetadata();
 
         $this->mergeFillable($metadata->fillable ?? []);
 

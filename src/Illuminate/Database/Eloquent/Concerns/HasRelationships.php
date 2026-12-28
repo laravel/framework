@@ -85,7 +85,7 @@ trait HasRelationships
     public function initializeHasRelationships()
     {
         if (empty($this->touches)) {
-            $this->touches = (static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata())->touches ?? [];
+            $this->touches = static::classAttributeMetadata()->touches ?? [];
         }
     }
 

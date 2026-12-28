@@ -495,7 +495,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function initializeModelAttributes()
     {
-        $metadata = static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+        $metadata = static::classAttributeMetadata();
 
         $table = $metadata->table;
 
@@ -533,15 +533,19 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     }
 
     /**
-     * Resolve the class attributes this model class's initializers read.
+     * Get the class attributes this model class's initializers read, resolving them once.
      *
      * @return \Illuminate\Database\Eloquent\ModelMetadata
      */
-    protected static function resolveClassAttributeMetadata()
+    protected static function classAttributeMetadata()
     {
+        if (isset(static::$classAttributeMetadata[static::class])) {
+            return static::$classAttributeMetadata[static::class];
+        }
+
         $overrides = static::resolveClassAttributeOverrides();
 
-        return new ModelMetadata(
+        return static::$classAttributeMetadata[static::class] = new ModelMetadata(
             table: static::resolveClassAttribute(Table::class),
             overridesTable: $overrides['table'],
             connection: static::resolveClassAttribute(Connection::class, 'name'),

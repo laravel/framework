@@ -240,7 +240,7 @@ trait HasAttributes
             array_merge($this->casts, $this->casts()),
         );
 
-        $metadata = static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+        $metadata = static::classAttributeMetadata();
 
         $this->dateFormat ??= $metadata->dateFormat ?? $metadata->table->dateFormat ?? null;
 

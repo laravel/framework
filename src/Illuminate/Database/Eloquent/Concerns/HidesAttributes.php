@@ -31,7 +31,7 @@ trait HidesAttributes
     #[Initialize]
     public function initializeHidesAttributes()
     {
-        $metadata = static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+        $metadata = static::classAttributeMetadata();
 
         $this->mergeHidden($metadata->hidden ?? []);
         $this->mergeVisible($metadata->visible ?? []);
