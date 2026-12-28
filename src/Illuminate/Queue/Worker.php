@@ -301,7 +301,9 @@ class Worker
             } else {
                 $this->events->dispatch(new WorkerIdle($connectionName, $queue, $options));
 
-                $this->sleep($options->sleep);
+                if (! $options->stopWhenEmpty) {
+                    $this->sleep($options->sleep);
+                }
             }
 
             if ($supportsAsyncSignals) {
