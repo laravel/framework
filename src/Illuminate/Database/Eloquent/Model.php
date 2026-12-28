@@ -688,8 +688,10 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return true;
         }
 
-        $timestamps = static::resolveClassAttribute(Table::class, 'timestamps', $class)
-            ?? (static::resolveClassAttribute(WithoutTimestamps::class, null, $class) !== null ? false : null)
+        $metadata = $class::classAttributeMetadata();
+
+        $timestamps = $metadata->table?->timestamps
+            ?? ($metadata->withoutTimestamps ? false : null)
             ?? get_class_vars($class)['timestamps'];
 
         if (! $timestamps) {
