@@ -447,6 +447,11 @@ trait HasAttributes
             // it has a has one or belongs to type relationships on the models.
             elseif (is_null($value)) {
                 $relation = $value;
+            } else {
+                // If the relation value is arrayable or null, we'll include it in this
+                // attributes array. Otherwise, we'll skip it since it is not a valid
+                // relationship value for serialization.
+                continue;
             }
 
             // If the relationships snake-casing is enabled, we will snake case this
@@ -456,14 +461,7 @@ trait HasAttributes
                 $key = Str::snake($key);
             }
 
-            // If the relation value has been set, we will set it on this attributes
-            // list for returning. If it was not arrayable or null, we'll not set
-            // the value on the array because it is some type of invalid value.
-            if (array_key_exists('relation', get_defined_vars())) { // check if $relation is in scope (could be null)
-                $attributes[$key] = $relation ?? null;
-            }
-
-            unset($relation);
+            $attributes[$key] = $relation;
         }
 
         return $attributes;
