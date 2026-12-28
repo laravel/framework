@@ -2675,7 +2675,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Determine if the model is prunable.
      */
-    protected function isPrunable(): bool
+    public static function isPrunable(): bool
     {
         return self::$isPrunable[static::class] ??= isset(class_uses_recursive(static::class)[Prunable::class]) || static::isMassPrunable();
     }
@@ -2683,7 +2683,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Determine if the model is mass prunable.
      */
-    protected function isMassPrunable(): bool
+    public static function isMassPrunable(): bool
     {
         return self::$isMassPrunable[static::class] ??= isset(class_uses_recursive(static::class)[MassPrunable::class]);
     }

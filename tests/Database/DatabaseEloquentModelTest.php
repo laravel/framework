@@ -40,8 +40,10 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\JsonEncodingException;
 use Illuminate\Database\Eloquent\MassAssignmentException;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\MissingAttributeException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as BaseBuilder;
@@ -2175,6 +2177,30 @@ class DatabaseEloquentModelTest extends TestCase
 
         $model = new EloquentModelStub;
         $model->incorrectRelationStub;
+    }
+
+    public function testPrunableChecksCanBeCalledStaticallyAndOnAnInstance()
+    {
+        $this->assertTrue(EloquentPrunableModelStub::isPrunable());
+        $this->assertFalse(EloquentPrunableModelStub::isMassPrunable());
+        $this->assertTrue((new EloquentPrunableModelStub)->isPrunable());
+        $this->assertFalse((new EloquentPrunableModelStub)->isMassPrunable());
+
+        $this->assertTrue(EloquentMassPrunableModelStub::isPrunable());
+        $this->assertTrue(EloquentMassPrunableModelStub::isMassPrunable());
+
+        $this->assertFalse(EloquentModelStub::isPrunable());
+        $this->assertFalse((new EloquentModelStub)->isMassPrunable());
+    }
+
+    public function testPrunableChecksCanBeCalledWhileTheModelBoots()
+    {
+        EloquentPrunableModelStub::clearBootedModels();
+        EloquentPrunableModelStub::$wasPrunableWhenBooted = null;
+
+        new EloquentPrunableModelStub;
+
+        $this->assertTrue(EloquentPrunableModelStub::$wasPrunableWhenBooted);
     }
 
     public function testModelIsBootedOnUnserialize()
@@ -4430,4 +4456,21 @@ class EloquentModelWithDefaultsMethodAndPropertyStub extends Model
     {
         return ['status' => 'draft'];
     }
+}
+
+class EloquentPrunableModelStub extends Model
+{
+    use Prunable;
+
+    public static $wasPrunableWhenBooted;
+
+    protected static function booted()
+    {
+        static::$wasPrunableWhenBooted = static::isPrunable();
+    }
+}
+
+class EloquentMassPrunableModelStub extends Model
+{
+    use MassPrunable;
 }
