@@ -2837,6 +2837,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      * Resolve the class attributes this model class's initializers read, in one pass over the class hierarchy.
      *
      * The nearest declaration wins: the class itself, then its traits, then each parent class in turn.
+     * Names are lowercased since class names are case-insensitive, as they are for getAttributes().
      *
      * @return \Illuminate\Database\Eloquent\ModelMetadata
      */
@@ -2849,14 +2850,14 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         do {
             foreach ([$reflection, ...$reflection->getTraits()] as $declaring) {
                 foreach ($declaring->getAttributes() as $attribute) {
-                    $attributes[$attribute->getName()] ??= $attribute;
+                    $attributes[strtolower($attribute->getName())] ??= $attribute;
                 }
             }
         } while ($reflection = $reflection->getParentClass());
 
         $resolve = static function (string $class) use ($attributes) {
             try {
-                return isset($attributes[$class]) ? $attributes[$class]->newInstance() : null;
+                return isset($attributes[$key = strtolower($class)]) ? $attributes[$key]->newInstance() : null;
             } catch (Exception) {
                 return null;
             }
