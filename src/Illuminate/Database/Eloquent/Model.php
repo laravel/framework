@@ -553,7 +553,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     {
         $attributes = [];
 
-        $reflection = new ReflectionClass(static::class);
+        $reflection = $class = new ReflectionClass(static::class);
 
         do {
             foreach ([$reflection, ...$reflection->getTraits()] as $declaring) {
@@ -571,13 +571,17 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             }
         };
 
-        $overrides = static::resolveClassAttributeOverrides();
+        // A Table or Connection attribute on the class itself overrides a value it inherits...
+        $declaresTable = $class->hasProperty('table')
+            && $class->getProperty('table')->getDeclaringClass()->getName() === static::class;
+
+        $declaresConnection = $class->getProperty('connection')->getDeclaringClass()->getName() === static::class;
 
         return new ModelMetadata(
             table: $resolve(Table::class),
-            overridesTable: $overrides['table'],
+            overridesTable: ! $declaresTable && $class->getAttributes(Table::class) !== [],
             connection: $resolve(Connection::class)?->name,
-            overridesConnection: $overrides['connection'],
+            overridesConnection: ! $declaresConnection && $class->getAttributes(Connection::class) !== [],
             withoutIncrementing: $resolve(WithoutIncrementing::class) !== null,
             refreshes: $resolve(Refreshes::class)?->columns,
             dateFormat: $resolve(DateFormat::class)?->format,
@@ -592,26 +596,6 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             builderClass: $resolve(UseEloquentBuilder::class)?->builderClass,
             routeKey: $resolve(RouteKey::class)?->key,
         );
-    }
-
-    /**
-     * Determine if the class attributes should override the inherited properties.
-     *
-     * @return array
-     */
-    protected static function resolveClassAttributeOverrides()
-    {
-        $reflection = new ReflectionClass(static::class);
-
-        $declaresTable = $reflection->hasProperty('table')
-            && $reflection->getProperty('table')->getDeclaringClass()->getName() === static::class;
-
-        $declaresConnection = $reflection->getProperty('connection')->getDeclaringClass()->getName() === static::class;
-
-        return [
-            'table' => ! $declaresTable && $reflection->getAttributes(Table::class) !== [],
-            'connection' => ! $declaresConnection && $reflection->getAttributes(Connection::class) !== [],
-        ];
     }
 
     /**
