@@ -539,28 +539,58 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     protected static function classAttributeMetadata()
     {
-        if (isset(static::$classAttributeMetadata[static::class])) {
-            return static::$classAttributeMetadata[static::class];
-        }
+        return static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+    }
+
+    /**
+     * Resolve the class attributes this model class's initializers read, in one pass over the class hierarchy.
+     *
+     * The nearest declaration wins: the class itself, then its traits, then each parent class in turn.
+     *
+     * @return \Illuminate\Database\Eloquent\ModelMetadata
+     */
+    protected static function resolveClassAttributeMetadata()
+    {
+        $attributes = [];
+
+        $reflection = new ReflectionClass(static::class);
+
+        do {
+            foreach ([$reflection, ...$reflection->getTraits()] as $declaring) {
+                foreach ($declaring->getAttributes() as $attribute) {
+                    $attributes[$attribute->getName()] ??= $attribute;
+                }
+            }
+        } while ($reflection = $reflection->getParentClass());
+
+        $resolve = static function (string $class) use ($attributes) {
+            try {
+                return isset($attributes[$class]) ? $attributes[$class]->newInstance() : null;
+            } catch (Exception) {
+                return null;
+            }
+        };
 
         $overrides = static::resolveClassAttributeOverrides();
 
-        return static::$classAttributeMetadata[static::class] = new ModelMetadata(
-            table: static::resolveClassAttribute(Table::class),
+        return new ModelMetadata(
+            table: $resolve(Table::class),
             overridesTable: $overrides['table'],
-            connection: static::resolveClassAttribute(Connection::class, 'name'),
+            connection: $resolve(Connection::class)?->name,
             overridesConnection: $overrides['connection'],
-            withoutIncrementing: static::resolveClassAttribute(WithoutIncrementing::class) !== null,
-            refreshes: static::resolveClassAttribute(Refreshes::class, 'columns'),
-            dateFormat: static::resolveClassAttribute(DateFormat::class, 'format'),
-            appends: static::resolveClassAttribute(Appends::class, 'columns'),
-            fillable: static::resolveClassAttribute(Fillable::class, 'columns'),
-            unguarded: static::resolveClassAttribute(Unguarded::class) !== null,
-            guarded: static::resolveClassAttribute(Guarded::class, 'columns'),
-            hidden: static::resolveClassAttribute(Hidden::class, 'columns'),
-            visible: static::resolveClassAttribute(Visible::class, 'columns'),
-            withoutTimestamps: static::resolveClassAttribute(WithoutTimestamps::class) !== null,
-            touches: static::resolveClassAttribute(Touches::class, 'relations'),
+            withoutIncrementing: $resolve(WithoutIncrementing::class) !== null,
+            refreshes: $resolve(Refreshes::class)?->columns,
+            dateFormat: $resolve(DateFormat::class)?->format,
+            appends: $resolve(Appends::class)?->columns,
+            fillable: $resolve(Fillable::class)?->columns,
+            unguarded: $resolve(Unguarded::class) !== null,
+            guarded: $resolve(Guarded::class)?->columns,
+            hidden: $resolve(Hidden::class)?->columns,
+            visible: $resolve(Visible::class)?->columns,
+            withoutTimestamps: $resolve(WithoutTimestamps::class) !== null,
+            touches: $resolve(Touches::class)?->relations,
+            builderClass: $resolve(UseEloquentBuilder::class)?->builderClass,
+            routeKey: $resolve(RouteKey::class)?->key,
         );
     }
 
@@ -2136,7 +2166,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     protected function resolveCustomBuilderClass()
     {
-        return static::resolveClassAttribute(UseEloquentBuilder::class, 'builderClass') ?? false;
+        return static::classAttributeMetadata()->builderClass ?? false;
     }
 
     /**
@@ -2654,7 +2684,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function getRouteKeyName()
     {
-        return static::resolveClassAttribute(RouteKey::class, 'key') ?? $this->getKeyName();
+        return static::classAttributeMetadata()->routeKey ?? $this->getKeyName();
     }
 
     /**

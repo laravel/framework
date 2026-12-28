@@ -39,6 +39,8 @@ final class ModelMetadata
         public readonly ?array $visible,
         public readonly bool $withoutTimestamps,
         public readonly ?array $touches,
+        public readonly ?string $builderClass,
+        public readonly ?string $routeKey,
     ) {
     }
 }
