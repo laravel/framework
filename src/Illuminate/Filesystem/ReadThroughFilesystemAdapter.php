@@ -10,6 +10,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToCopyFile;
 use League\Flysystem\UnableToMoveFile;
 use League\Flysystem\UnableToReadFile;
+use League\Flysystem\UnableToSetVisibility;
 
 use function is_resource;
 
@@ -24,6 +25,7 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
         protected bool $throwOnPromotionFailure = false,
         protected bool $copy = true,
         protected bool $retainVisibility = true,
+        protected bool $readOnlyFallback = false,
     ) {
     }
 
@@ -136,11 +138,11 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Delete a file from both filesystems.
+     * Delete a file from the primary and any writable fallback.
      */
     public function delete(string $path): void
     {
-        if ($this->fallback->fileExists($path)) {
+        if (! $this->readOnlyFallback && $this->fallback->fileExists($path)) {
             $this->fallback->delete($path);
         }
 
@@ -148,11 +150,11 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Delete a directory from both filesystems.
+     * Delete a directory from the primary and any writable fallback.
      */
     public function deleteDirectory(string $path): void
     {
-        if ($this->fallback->directoryExists($path)) {
+        if (! $this->readOnlyFallback && $this->fallback->directoryExists($path)) {
             $this->fallback->deleteDirectory($path);
         }
 
@@ -168,11 +170,17 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Set a file's visibility on the primary filesystem.
+     * Set a file's visibility without modifying a read-only fallback.
      */
     public function setVisibility(string $path, string $visibility): void
     {
-        $this->readerFor($path)->setVisibility($path, $visibility);
+        $disk = $this->readerFor($path);
+
+        if ($this->readOnlyFallback && $disk === $this->fallback) {
+            throw UnableToSetVisibility::atLocation($path, 'The fallback disk is read-only.');
+        }
+
+        $disk->setVisibility($path, $visibility);
     }
 
     /**
@@ -216,14 +224,14 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Move a file on the primary filesystem and remove its fallback source.
+     * Move a file on the primary filesystem and remove its fallback source if writable.
      */
     public function move(string $source, string $destination, Config $config): void
     {
         $this->moveOnPrimary($source, $destination, $config);
 
         try {
-            if ($this->fallback->fileExists($source)) {
+            if (! $this->readOnlyFallback && $this->fallback->fileExists($source)) {
                 $this->fallback->delete($source);
             }
         } catch (FilesystemException $exception) {
@@ -258,6 +266,10 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
             $this->primary->move($source, $destination, $config->toArray());
 
             return;
+        }
+
+        if ($this->readOnlyFallback) {
+            throw UnableToMoveFile::because('the fallback disk is read-only', $source, $destination);
         }
 
         try {
