@@ -16,7 +16,9 @@ use function is_null;
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
  *
- * @extends \Illuminate\Database\Eloquent\Relations\BelongsTo<TRelatedModel, TDeclaringModel>
+ * @template-covariant TResult of TRelatedModel|null = TRelatedModel|null
+ *
+ * @extends \Illuminate\Database\Eloquent\Relations\BelongsTo<TRelatedModel, TDeclaringModel, TResult>
  */
 class MorphTo extends BelongsTo
 {
