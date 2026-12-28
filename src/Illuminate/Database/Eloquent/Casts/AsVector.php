@@ -4,6 +4,7 @@ namespace Illuminate\Database\Eloquent\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Contracts\Database\Eloquent\ComparesCastableAttributes;
 use Illuminate\Contracts\Database\Query\Expression as ExpressionContract;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Query\Expression;
@@ -23,7 +24,7 @@ class AsVector implements Castable
      */
     public static function castUsing(array $arguments)
     {
-        return new class implements CastsAttributes
+        return new class implements CastsAttributes, ComparesCastableAttributes
         {
             public function get($model, $key, $value, $attributes)
             {
@@ -73,6 +74,17 @@ class AsVector implements Castable
                         ? new Expression("vec_fromtext('{$vector}')")
                         : $vector,
                 ];
+            }
+
+            public function compare($model, $key, $firstValue, $secondValue)
+            {
+                if ($firstValue === null || $secondValue === null) {
+                    return $firstValue === $secondValue;
+                }
+
+                // Vectors are stored as float32, so compare the values at that precision...
+                return pack('g*', ...$this->get($model, $key, $firstValue, [])) ===
+                    pack('g*', ...$this->get($model, $key, $secondValue, []));
             }
         };
     }

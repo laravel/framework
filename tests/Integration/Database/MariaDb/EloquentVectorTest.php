@@ -42,6 +42,25 @@ final class EloquentVectorTest extends MariaDbTestCase
         $this->assertSame([1.0, 2.0, 3.0], $document->fresh()->embedding);
     }
 
+    public function testUnchangedVectorsAreNotUpdated(): void
+    {
+        $document = VectorDocument::create(['embedding' => [0.1, -1.25, 3]]);
+
+        $document->embedding = [0.1, -1.25, 3];
+        $this->assertFalse($document->isDirty());
+
+        $document = $document->fresh();
+
+        $document->embedding = [0.1, -1.25, 3];
+        $this->assertFalse($document->isDirty());
+
+        $document->embedding = $document->embedding;
+        $this->assertFalse($document->isDirty());
+
+        $document->update(['embedding' => [0.2, -1.25, 3]]);
+        $this->assertTrue($document->wasChanged('embedding'));
+    }
+
     public function testVectorsCanBeQueriedByDistance(): void
     {
         $exact = VectorDocument::create(['embedding' => [1, 0, 0]]);

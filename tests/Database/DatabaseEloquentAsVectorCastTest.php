@@ -138,6 +138,48 @@ final class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame([0.5, -1.25, 3.0], $model->embedding);
     }
 
+    public function testUnchangedVectorIsNotDirtyOnMariaDb()
+    {
+        $this->useGrammar(MariaDbGrammar::class);
+
+        $model = new AsVectorTestModel;
+        $model->setRawAttributes(['embedding' => pack('g*', 0.1, -1.25, 3)], true);
+
+        $model->embedding = [0.1, -1.25, 3];
+        $this->assertFalse($model->isDirty('embedding'));
+
+        $model->embedding = [0.2, -1.25, 3];
+        $this->assertTrue($model->isDirty('embedding'));
+
+        $model->embedding = null;
+        $this->assertTrue($model->isDirty('embedding'));
+    }
+
+    public function testUnchangedVectorIsNotDirtyOnPostgres()
+    {
+        $this->useGrammar(PostgresGrammar::class);
+
+        $model = new AsVectorTestModel;
+        $model->setRawAttributes(['embedding' => '[0.12345679,-1.25,3]'], true);
+
+        $model->embedding = [0.123456789, -1.25, 3];
+        $this->assertFalse($model->isDirty('embedding'));
+
+        $model->embedding = [0.2, -1.25, 3];
+        $this->assertTrue($model->isDirty('embedding'));
+    }
+
+    public function testSettingVectorOnNullColumnIsDirty()
+    {
+        $this->useGrammar(MariaDbGrammar::class);
+
+        $model = new AsVectorTestModel;
+        $model->setRawAttributes(['embedding' => null], true);
+        $model->embedding = [0.1, -1.25, 3];
+
+        $this->assertTrue($model->isDirty('embedding'));
+    }
+
     protected function useGrammar(string $grammar)
     {
         $connection = Double::for(Connection::class);
