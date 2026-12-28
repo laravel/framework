@@ -34,6 +34,7 @@ use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
@@ -5076,6 +5077,14 @@ class ValidationValidatorTest extends TestCase
     {
         $v = new Validator($this->getIlluminateArrayTranslator(), ['x' => 'foo@gmäil.com'], ['x' => 'email']);
         $this->assertTrue($v->passes());
+    }
+
+    #[TestWith([' foo@bar.com'])]
+    #[TestWith(["\tfoo@bar.com"])]
+    public function testValidateEmailWithLeadingWhitespace($email)
+    {
+        $v = new Validator($this->getIlluminateArrayTranslator(), ['x' => $email], ['x' => 'email']);
+        $this->assertFalse($v->passes());
     }
 
     public function testValidateEmailWithStrictCheck()
