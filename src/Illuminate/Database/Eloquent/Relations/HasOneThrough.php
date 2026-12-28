@@ -20,11 +20,31 @@ use function is_null;
  * @template TIntermediateModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
  *
- * @extends \Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<TRelatedModel, TIntermediateModel, TDeclaringModel, ?TRelatedModel>
+ * @template-covariant TResult of TRelatedModel|null = TRelatedModel|null
+ *
+ * @extends \Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough<TRelatedModel, TIntermediateModel, TDeclaringModel, TResult>
  */
 class HasOneThrough extends HasOneOrManyThrough implements SupportsPartialRelations
 {
-    use ComparesRelatedModels, CanBeOneOfMany, InteractsWithDictionary, SupportsDefaultModels;
+    use ComparesRelatedModels, CanBeOneOfMany, InteractsWithDictionary;
+
+    /** @use SupportsDefaultModels<TRelatedModel, TDeclaringModel> */
+    use SupportsDefaultModels {
+        withDefault as protected withDefaultModel;
+    }
+
+    /**
+     * Return a new model instance in case the relationship does not exist.
+     *
+     * @param  \Closure|array|bool  $callback
+     * @return $this
+     *
+     * @phpstan-this-out static<TRelatedModel, TIntermediateModel, TDeclaringModel, ($callback is false|array{} ? TRelatedModel|null : TRelatedModel)>
+     */
+    public function withDefault($callback = true)
+    {
+        return $this->withDefaultModel($callback);
+    }
 
     /** @inheritDoc */
     public function getResults()

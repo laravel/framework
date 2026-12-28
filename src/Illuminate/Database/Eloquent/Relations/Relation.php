@@ -22,7 +22,8 @@ use function is_null;
 /**
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
- * @template TResult
+ *
+ * @template-covariant TResult
  *
  * @mixin \Illuminate\Database\Eloquent\Builder<TRelatedModel>
  */
