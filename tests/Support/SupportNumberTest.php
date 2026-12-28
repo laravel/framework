@@ -235,6 +235,29 @@ final class SupportNumberTest extends TestCase
         $this->assertSame('NaN B', Number::fileSize(NAN));
     }
 
+    public function testBytesToHumanWithIecUnits(): void
+    {
+        $this->assertSame('0 B', Number::fileSize(0, iec: true));
+        $this->assertSame('1 B', Number::fileSize(1, iec: true));
+        $this->assertSame('1 KiB', Number::fileSize(1024, iec: true));
+        $this->assertSame('2.00 KiB', Number::fileSize(2048, precision: 2, iec: true));
+        $this->assertSame('1.234 KiB', Number::fileSize(1264.12345, maxPrecision: 3, iec: true));
+        $this->assertSame('1.5 MiB', Number::fileSize(1024 * 1024 * 1.5, 1, null, true));
+        $this->assertSame('5 GiB', Number::fileSize(1024 * 1024 * 1024 * 5, iec: true));
+        $this->assertSame('10 TiB', Number::fileSize((1024 ** 4) * 10, iec: true));
+        $this->assertSame('10 PiB', Number::fileSize((1024 ** 5) * 10, iec: true));
+        $this->assertSame('1 EiB', Number::fileSize(1024 ** 6, iec: true));
+        $this->assertSame('1 ZiB', Number::fileSize(1024 ** 7, iec: true));
+        $this->assertSame('1 YiB', Number::fileSize(1024 ** 8, iec: true));
+        $this->assertSame('1,024 YiB', Number::fileSize(1024 ** 9, iec: true));
+
+        $this->assertSame('-2 KiB', Number::fileSize(-2048, iec: true));
+        $this->assertSame('-5 GiB', Number::fileSize(-1024 * 1024 * 1024 * 5, iec: true));
+
+        $this->assertSame('∞ B', Number::fileSize(INF, iec: true));
+        $this->assertSame('NaN B', Number::fileSize(NAN, iec: true));
+    }
+
     public function testClamp(): void
     {
         $this->assertSame(2, Number::clamp(1, 2, 3));
