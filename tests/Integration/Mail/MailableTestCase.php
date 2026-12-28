@@ -8,6 +8,8 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\HtmlString;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -100,6 +102,24 @@ abstract class MailableTestCase extends TestCase
         yield 'html link' => ['<a href="https://evil.example">Sign in</a>'];
         yield 'html block' => ['<table><tr><td>Payment received. <a href="https://evil.example/login">Update billing</a></td></tr></table>'];
         yield 'ampersand' => ['Tom & Jerry'];
+    }
+
+    public function testNotificationSubcopyRendersHtmlInTranslation()
+    {
+        Lang::addLines([
+            "*.If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:" => '<strong>Trouble</strong> with ":actionText"?',
+        ], 'en');
+
+        $html = (string) (new MailMessage)->action('Accept', 'https://laravel.com/accept')->render();
+
+        $this->assertSame('Trouble', $this->xpathFor($html)->evaluate('string(//table[contains(@class, "subcopy")]//strong)'));
+    }
+
+    public function testNotificationSubcopyRendersHtmlStringActionText()
+    {
+        $html = (string) (new MailMessage)->action(new HtmlString('<em>Accept</em>'), 'https://laravel.com/accept')->render();
+
+        $this->assertSame('Accept', $this->xpathFor($html)->evaluate('string(//table[contains(@class, "subcopy")]//em)'));
     }
 
     protected function xpathFor(string $html): DOMXPath
