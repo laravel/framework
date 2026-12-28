@@ -29,28 +29,26 @@ trait PreventsCircularRecursion
      */
     protected function withoutRecursion($callback, $default = null, $hash = null)
     {
-        $onceable = is_null($hash)
-            ? Onceable::tryFromTrace(debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 2), $callback)
-            : new Onceable($hash, $this, $callback);
+        $hash ??= Onceable::tryFromTrace(debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 2), $callback)?->hash;
 
-        if (is_null($onceable)) {
+        if (is_null($hash)) {
             return call_user_func($callback);
         }
 
         $stack = static::getRecursiveCallStack($this);
 
-        if (array_key_exists($onceable->hash, $stack)) {
-            return is_callable($stack[$onceable->hash])
-                ? static::setRecursiveCallValue($this, $onceable->hash, call_user_func($stack[$onceable->hash]))
-                : $stack[$onceable->hash];
+        if (array_key_exists($hash, $stack)) {
+            return is_callable($stack[$hash])
+                ? static::setRecursiveCallValue($this, $hash, call_user_func($stack[$hash]))
+                : $stack[$hash];
         }
 
         try {
-            static::setRecursiveCallValue($this, $onceable->hash, $default);
+            static::setRecursiveCallValue($this, $hash, $default);
 
-            return call_user_func($onceable->callable);
+            return call_user_func($callback);
         } finally {
-            static::clearRecursiveCallValue($this, $onceable->hash);
+            static::clearRecursiveCallValue($this, $hash);
         }
     }
 
