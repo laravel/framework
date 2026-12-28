@@ -1018,10 +1018,16 @@ class Builder implements BuilderContract
         // not have to remove these where clauses manually which gets really hacky
         // and error prone. We don't want constraints because we add eager ones.
         $relation = Relation::noConstraintsForRelation(function () use ($name) {
+            $model = $this->getModel()->newInstance();
+
             try {
-                return $this->getModel()->newInstance()->$name();
-            } catch (BadMethodCallException) {
-                throw RelationNotFoundException::make($this->getModel(), $name);
+                return $model->$name();
+            } catch (BadMethodCallException $e) {
+                if ($model->isRelation($name)) {
+                    throw $e;
+                }
+
+                throw RelationNotFoundException::make($model, $name);
             }
         });
 

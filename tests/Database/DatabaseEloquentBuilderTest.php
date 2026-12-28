@@ -753,6 +753,24 @@ final class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(['parentFoo', 'parentFoo.childFoo'], array_keys($groupsRelation->getQuery()->getEagerLoads()));
     }
 
+    public function testGetRelationPreservesBadMethodCallExceptionFromRelationship()
+    {
+        $this->expectExceptionObject(new BadMethodCallException('Call to undefined method Illuminate\Database\Eloquent\Relations\HasMany::missingScope()'));
+
+        EloquentBuilderTestModelSelfRelatedStub::query()->getRelation('brokenChildFoos');
+    }
+
+    public function testGetRelationPreservesBadMethodCallExceptionFromDynamicRelationship()
+    {
+        EloquentBuilderTestStub::resolveRelationUsing('brokenChildren', function ($model) {
+            throw new BadMethodCallException('Failed to resolve children.');
+        });
+
+        $this->expectExceptionObject(new BadMethodCallException('Failed to resolve children.'));
+
+        EloquentBuilderTestStub::query()->getRelation('brokenChildren');
+    }
+
     public function testGetRelationThrowsException()
     {
         $this->expectException(RelationNotFoundException::class);
@@ -3182,6 +3200,11 @@ class EloquentBuilderTestModelSelfRelatedStub extends Model
     public function childFoos()
     {
         return $this->hasMany(self::class, 'parent_id', 'id', 'children');
+    }
+
+    public function brokenChildFoos()
+    {
+        return $this->childFoos()->missingScope();
     }
 
     public function parentBars()
