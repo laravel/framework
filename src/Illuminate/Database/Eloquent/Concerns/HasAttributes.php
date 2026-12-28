@@ -13,9 +13,6 @@ use DateTimeInterface;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsInboundAttributes;
 use Illuminate\Contracts\Support\Arrayable;
-use Illuminate\Database\Eloquent\Attributes\Appends;
-use Illuminate\Database\Eloquent\Attributes\DateFormat;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Casts\AsEncryptedArrayObject;
@@ -243,11 +240,11 @@ trait HasAttributes
             array_merge($this->casts, $this->casts()),
         );
 
-        $this->dateFormat ??= static::resolveClassAttribute(DateFormat::class, 'format')
-            ?? static::resolveClassAttribute(Table::class)->dateFormat
-            ?? null;
+        $metadata = static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
 
-        $this->mergeAppends(static::resolveClassAttribute(Appends::class, 'columns') ?? []);
+        $this->dateFormat ??= $metadata->dateFormat ?? $metadata->table->dateFormat ?? null;
+
+        $this->mergeAppends($metadata->appends ?? []);
     }
 
     /**

@@ -2,9 +2,7 @@
 
 namespace Illuminate\Database\Eloquent\Concerns;
 
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Initialize;
-use Illuminate\Database\Eloquent\Attributes\Visible;
 
 use function func_get_args;
 use function is_array;
@@ -33,8 +31,10 @@ trait HidesAttributes
     #[Initialize]
     public function initializeHidesAttributes()
     {
-        $this->mergeHidden(static::resolveClassAttribute(Hidden::class, 'columns') ?? []);
-        $this->mergeVisible(static::resolveClassAttribute(Visible::class, 'columns') ?? []);
+        $metadata = static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+
+        $this->mergeHidden($metadata->hidden ?? []);
+        $this->mergeVisible($metadata->visible ?? []);
     }
 
     /**
