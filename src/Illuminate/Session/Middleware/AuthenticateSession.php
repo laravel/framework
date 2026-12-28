@@ -6,6 +6,7 @@ use BadMethodCallException;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
 use Illuminate\Http\Request;
 
@@ -45,6 +46,10 @@ class AuthenticateSession implements AuthenticatesSessions
     public function handle($request, Closure $next)
     {
         if (! $request->hasSession() || ! $request->user() || ! $request->user()->getAuthPassword()) {
+            return $next($request);
+        }
+
+        if (! $this->usesStatefulGuard()) {
             return $next($request);
         }
 
@@ -143,6 +148,22 @@ class AuthenticateSession implements AuthenticatesSessions
     protected function guard()
     {
         return $this->auth;
+    }
+
+    /**
+     * Determine if the guard used by the middleware keeps its user in the session.
+     *
+     * @return bool
+     */
+    protected function usesStatefulGuard()
+    {
+        $guard = $this->guard();
+
+        if ($guard instanceof AuthFactory) {
+            $guard = $guard->guard();
+        }
+
+        return $guard instanceof StatefulGuard;
     }
 
     /**

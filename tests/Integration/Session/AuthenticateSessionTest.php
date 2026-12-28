@@ -51,6 +51,10 @@ final class AuthenticateSessionTest extends TestCase
 
             return $guard;
         });
+
+        $app['config']->set('auth.guards.stateless', ['driver' => 'stateless']);
+
+        Auth::viaRequest('stateless', fn () => Auth::guard('web')->user());
     }
 
     protected function defineRoutes($router): void
@@ -221,6 +225,24 @@ final class AuthenticateSessionTest extends TestCase
             ->get('protected')
             ->assertOk()
             ->assertSessionHas(['password_hash_legacy' => $user->password, 'a' => '1']);
+    }
+
+    public function testItPassesThroughWhenTheDefaultGuardIsNotStateful(): void
+    {
+        $user = UserFactory::new()->create();
+
+        $this->actingAs($user, 'web');
+
+        // A request guard may resolve its user from the session, like Sanctum does...
+        $this->app['config']->set('auth.defaults.guard', 'stateless');
+
+        $this->withSession(['a' => '1'])
+            ->get('protected')
+            ->assertOk()
+            ->assertSessionHas('a', '1')
+            ->assertSessionMissing('password_hash_stateless');
+
+        $this->assertAuthenticatedAs($user, 'web');
     }
 
     protected function hashFor($user)
