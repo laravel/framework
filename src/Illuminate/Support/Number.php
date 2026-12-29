@@ -65,6 +65,8 @@ class Number
 
     /**
      * Parse the given string according to the specified format type.
+     *
+     * @param  NumberFormatter::TYPE_DEFAULT|NumberFormatter::TYPE_INT32|NumberFormatter::TYPE_INT64|NumberFormatter::TYPE_DOUBLE|null  $type
      */
     public static function parse(string $string, ?int $type = NumberFormatter::TYPE_DOUBLE, ?string $locale = null): int|float|false
     {
