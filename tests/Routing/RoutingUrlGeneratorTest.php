@@ -1010,6 +1010,46 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertFalse($url->signatureHasNotExpired($request));
     }
 
+    #[TestWith([['expires']])]
+    #[TestWith([["expires\0x"]])]
+    #[TestWith([[' expires']])]
+    #[TestWith([["expires\0" => '9999999999']])]
+    public function testSignedUrlWithRepeatedExpiresIsInvalid(array $parameters)
+    {
+        $url = new UrlGenerator(
+            $routes = new RouteCollection,
+            Request::create('http://www.foo.com/')
+        );
+        $url->setKeyResolver(fn () => 'secret');
+
+        $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn () => '']));
+
+        Carbon::setTestNow($now = Carbon::now());
+
+        $request = Request::create($url->temporarySignedRoute('foo', $now->copy()->addMinute(), $parameters));
+
+        Carbon::setTestNow($now->copy()->addMinutes(2));
+
+        $this->assertTrue($url->hasCorrectSignature($request));
+        $this->assertFalse($url->signatureHasNotExpired($request));
+        $this->assertFalse($url->hasValidSignature($request));
+
+        Carbon::setTestNow(null);
+    }
+
+    #[TestWith(['expires'])]
+    #[TestWith(['expires='])]
+    #[TestWith(['expires=0'])]
+    #[TestWith(['expires=tomorrow'])]
+    public function testSignatureExpirationRejectsMalformedValues(string $queryString)
+    {
+        $request = Request::create('http://www.foo.com/foo?'.$queryString);
+
+        $url = new UrlGenerator(new RouteCollection, $request);
+
+        $this->assertFalse($url->signatureHasNotExpired($request));
+    }
+
     public function testSignedUrlDoesNotTrustForwardedPrefixToChangeThePathBeingVerified()
     {
         $url = new UrlGenerator(
