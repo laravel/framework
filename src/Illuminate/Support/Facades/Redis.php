@@ -32,7 +32,7 @@ namespace Illuminate\Support\Facades;
  * @method static bool hasMacro(string $name)
  * @method static void flushMacros()
  * @method static mixed macroCall(string $method, array $parameters)
- * @method static mixed set(string $key, mixed $value, string|null $expireResolution = null, int|null $expireTTL = null, string|null $flag = null)
+ * @method static mixed set(string $key, mixed $value, 'EX'|'PX'|'EXAT'|'PXAT'|null $expireResolution = null, int|null $expireTTL = null, 'KEEPTTL'|'XX'|'NX'|'GET'|null $flag = null)
  * @method static mixed pipeline(callable|null $callback = null)
  * @method static mixed transaction(callable|null $callback = null)
  * @method static string _compress(string $value)
