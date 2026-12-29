@@ -99,9 +99,10 @@ assertType('float|int|null', $collection->median());
 assertType('float|int|null', $collection->median('string'));
 assertType('float|int|null', $collection->median(['string']));
 
-assertType('array<int, float|int>|null', $collection->mode());
-assertType('array<int, float|int>|null', $collection->mode('string'));
-assertType('array<int, float|int>|null', $collection->mode(['string']));
+assertType('array<int, float|int|string>|null', $collection->mode());
+assertType('array<int, float|int|string>|null', $collection->mode('string'));
+assertType('array<int, float|int|string>|null', $collection->mode(['string']));
+assertType('array<int, float|int>|null', collect([1, 2.5, null])->mode());
 
 assertType('Illuminate\Support\Collection<int, mixed>', $collection->collapse());
 
