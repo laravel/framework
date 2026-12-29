@@ -155,6 +155,20 @@ class Validator implements ValidatorContract
     protected $inArrayValueGroups = [];
 
     /**
+     * The DNS records retrieved by the "email" rule during the current validation run.
+     *
+     * @var \Illuminate\Validation\MemoizedDnsGetRecordWrapper|null
+     */
+    protected $dnsRecords;
+
+    /**
+     * The validator whose DNS records should be used instead of this validator's own.
+     *
+     * @var \Illuminate\Validation\Validator|null
+     */
+    protected $dnsRecordsValidator;
+
+    /**
      * All of the registered "after" callbacks.
      *
      * @var array
@@ -496,6 +510,8 @@ class Validator implements ValidatorContract
         $this->messages = new MessageBag;
 
         [$this->distinctValues, $this->distinctValueGroups, $this->inArrayValueGroups, $this->failedRules] = [[], [], [], []];
+
+        $this->dnsRecords = null;
 
         // We'll spin through each rule, validating the attributes attached to that
         // rule. Any error messages will be added to the containers with each of
@@ -1787,6 +1803,19 @@ class Validator implements ValidatorContract
     protected static function decodeAttributeWithPlaceholder(string $attribute)
     {
         return str_replace('__dot__'.static::$placeholderHash, '\\.', $attribute);
+    }
+
+    /**
+     * Use the DNS records retrieved by the given validator.
+     *
+     * @param  \Illuminate\Validation\Validator  $validator
+     * @return $this
+     */
+    public function shareDnsRecordsWith(self $validator)
+    {
+        $this->dnsRecordsValidator = $validator;
+
+        return $this;
     }
 
     /**

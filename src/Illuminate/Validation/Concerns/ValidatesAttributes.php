@@ -10,6 +10,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use Egulias\EmailValidator\EmailValidator;
 use Egulias\EmailValidator\Validation\DNSCheckValidation;
+use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
 use Egulias\EmailValidator\Validation\Extra\SpoofCheckValidation;
 use Egulias\EmailValidator\Validation\MultipleValidationWithAnd;
 use Egulias\EmailValidator\Validation\NoRFCWarningsValidation;
@@ -23,6 +24,7 @@ use Illuminate\Support\Exceptions\MathException;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Illuminate\Validation\FakeDnsGetRecordWrapper;
+use Illuminate\Validation\MemoizedDnsGetRecordWrapper;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\ValidationData;
@@ -178,6 +180,26 @@ trait ValidatesAttributes
         }
 
         return dns_get_record($hostname, $type);
+    }
+
+    /**
+     * Get the wrapper used to retrieve DNS records for the "email" rule.
+     *
+     * @return \Egulias\EmailValidator\Validation\DNSGetRecordWrapper
+     */
+    protected function getDnsGetRecordWrapper()
+    {
+        if (static::$fakeDnsLookups) {
+            return new FakeDnsGetRecordWrapper;
+        }
+
+        if ($this->dnsRecordsValidator) {
+            return $this->dnsRecordsValidator->getDnsGetRecordWrapper();
+        }
+
+        return $this->dnsRecords ??= new MemoizedDnsGetRecordWrapper(
+            Container::getInstance()->make(DNSGetRecordWrapper::class)
+        );
     }
 
     /**
@@ -1367,7 +1389,7 @@ trait ValidatesAttributes
             ->unique()
             ->map(fn ($validation) => match (true) {
                 $validation === 'strict' => new NoRFCWarningsValidation(),
-                $validation === 'dns' => new DNSCheckValidation(static::$fakeDnsLookups ? new FakeDnsGetRecordWrapper : null),
+                $validation === 'dns' => new DNSCheckValidation($this->getDnsGetRecordWrapper()),
                 $validation === 'spoof' => new SpoofCheckValidation(),
                 $validation === 'filter' => new FilterEmailValidation(),
                 $validation === 'filter_unicode' => FilterEmailValidation::unicode(),
