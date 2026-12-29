@@ -259,7 +259,7 @@ trait ResolvesJsonApiElements
             $isUnique = ! $relationship instanceof BelongsToMany;
 
             yield $relationName => ['data' => $relatedModels->map(function ($relatedModel) use ($request, $resourceClass, $isUnique, $requestedRelationships) {
-                $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), new JsonApiResource($relatedModel));
+                $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), new JsonApiResource($relatedModel), report: false);
 
                 $relatedResource->requestedRelationships = $requestedRelationships;
 
@@ -297,7 +297,7 @@ trait ResolvesJsonApiElements
             return;
         }
 
-        $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), new JsonApiResource($relatedModel));
+        $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), new JsonApiResource($relatedModel), report: false);
 
         $relatedResource->requestedRelationships = $requestedRelationships;
 
