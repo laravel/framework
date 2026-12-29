@@ -181,6 +181,32 @@ final class QueueWorkerTest extends TestCase
         });
     }
 
+    public function testWorkerStopsWhenCallbackReturnsTrue()
+    {
+        $worker = $this->getWorker('default', ['queue' => [
+            $firstJob = new WorkerFakeJob,
+            $secondJob = new WorkerFakeJob,
+            $thirdJob = new WorkerFakeJob,
+        ]]);
+
+        Worker::stopWhen(fn () => $secondJob->fired);
+
+        try {
+            $status = $worker->daemon('default', 'queue', $this->workerOptions(['stopWhenEmpty' => true]));
+        } finally {
+            Worker::stopWhen(null);
+        }
+
+        $this->assertTrue($firstJob->fired);
+        $this->assertTrue($secondJob->fired);
+        $this->assertFalse($thirdJob->fired);
+        $this->assertSame(0, $status);
+
+        $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
+            return $event->reason === WorkerStopReason::CustomStopCondition;
+        });
+    }
+
     public function testWorkerStopsWhenMemoryExceeded()
     {
         $workerOptions = new WorkerOptions;

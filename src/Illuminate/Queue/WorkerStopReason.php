@@ -4,6 +4,7 @@ namespace Illuminate\Queue;
 
 enum WorkerStopReason: string
 {
+    case CustomStopCondition = 'custom';
     case Interrupted = 'interrupted';
     case LostConnection = 'lost_connection';
     case MaxJobsExceeded = 'max_jobs';
@@ -17,6 +18,7 @@ enum WorkerStopReason: string
     public function description(): string
     {
         return match ($this) {
+            self::CustomStopCondition => 'Custom stop condition met',
             self::Interrupted => 'Interrupted',
             self::LostConnection => 'Lost connection',
             self::MaxJobsExceeded => 'Maximum jobs exceeded',
