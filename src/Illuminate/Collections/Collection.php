@@ -426,7 +426,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     /**
      * Get all items except for those with the specified keys.
      *
-     * @param  \Illuminate\Support\Enumerable<array-key, TKey>|array<array-key, TKey>|string  $keys
+     * @param  \Illuminate\Support\Enumerable<array-key, (TKey is int ? int : string)>|array<array-key, (TKey is int ? int : string)>|string  $keys
      * @return static
      */
     public function except($keys)
@@ -514,7 +514,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
      *
      * @template TGetDefault
      *
-     * @param  TKey|null  $key
+     * @param  (TKey is int ? int : string)|null  $key
      * @param  TGetDefault|(\Closure(): TGetDefault)  $default
      * @return TValue|TGetDefault
      */
@@ -633,7 +633,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     /**
      * Determine if an item exists in the collection by key.
      *
-     * @param  TKey|array<array-key, TKey>  $key
+     * @param  (TKey is int ? int : string)|array<array-key, (TKey is int ? int : string)>  $key
      * @return bool
      */
     public function has($key)
@@ -646,7 +646,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     /**
      * Determine if any of the keys exist in the collection.
      *
-     * @param  TKey|array<array-key, TKey>  $key
+     * @param  (TKey is int ? int : string)|array<array-key, (TKey is int ? int : string)>  $key
      * @return bool
      */
     public function hasAny($key)
@@ -1005,7 +1005,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     /**
      * Get the items with the specified keys.
      *
-     * @param  \Illuminate\Support\Enumerable<array-key, TKey>|array<array-key, TKey>|string|null  $keys
+     * @param  \Illuminate\Support\Enumerable<array-key, (TKey is int ? int : string)>|array<array-key, (TKey is int ? int : string)>|string|null  $keys
      * @return static
      */
     public function only($keys)

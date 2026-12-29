@@ -1026,6 +1026,23 @@ assertType("'string'|User", $collection->get(0, function (): string {
     return 'string';
 }));
 
+/** @var int $integerKey */
+$integerKey = 3;
+$keyedByLength = $collection::make(['foo'])->keyBy(fn (string $value) => strlen($value));
+assertType('Illuminate\Support\Collection<int<0, max>, string>', $keyedByLength);
+assertType('string|null', $keyedByLength->get($integerKey));
+assertType('bool', $keyedByLength->has($integerKey));
+assertType('bool', $keyedByLength->hasAny([$integerKey]));
+assertType('Illuminate\Support\Collection<int<0, max>, string>', $keyedByLength->only([$integerKey]));
+assertType('Illuminate\Support\Collection<int<0, max>, string>', $keyedByLength->except([$integerKey]));
+
+/** @var string $stringKey */
+$stringKey = 'odd';
+/** @var Collection<'even'|'odd', int> $keyedByParity */
+$keyedByParity = $collection::make(['odd' => 1]);
+assertType('int|null', $keyedByParity->get($stringKey));
+assertType('bool', $keyedByParity->has([$stringKey]));
+
 $getOrPutCollection = $collection::make([new User]);
 assertType("'string'|User", $getOrPutCollection->getOrPut(0, 'string'));
 assertType("Illuminate\Support\Collection<int, 'string'|User>", $getOrPutCollection);
