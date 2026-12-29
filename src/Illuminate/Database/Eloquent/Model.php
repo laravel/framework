@@ -2505,7 +2505,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
 
     public function hasIntegerKey(): bool
     {
-        return in_array($this->getKeyType(), ['int', 'integer'], true);
+        return in_array($this->getKeyType(), ['int', 'integer']);
     }
 
     /**
