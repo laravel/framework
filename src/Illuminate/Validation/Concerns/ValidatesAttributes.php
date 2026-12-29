@@ -1359,7 +1359,7 @@ trait ValidatesAttributes
             return false;
         }
 
-        if (preg_match('/[\r\n]/', (string) $value) > 0) {
+        if (preg_match('/^[ \t]|[\r\n]/', (string) $value) > 0) {
             return false;
         }
 
