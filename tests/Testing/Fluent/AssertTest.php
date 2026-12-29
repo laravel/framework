@@ -903,6 +903,17 @@ final class AssertTest extends TestCase
         $assert->whereNot('bar', 'value');
     }
 
+    public function testAssertWhereNotFailsWhenMatchingArray(): void
+    {
+        $assert = AssertableJson::fromArray([
+            'roles' => ['admin'],
+        ]);
+
+        $this->expectExceptionObject(new AssertionFailedError('Property [roles] contains a value that should be missing: [roles, ["admin"]]'));
+
+        $assert->whereNot('roles', ['admin']);
+    }
+
     public function testAssertWhereNotFailsWhenNotMissing(): void
     {
         $assert = AssertableJson::fromArray([
