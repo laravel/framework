@@ -510,12 +510,12 @@ abstract class Relation implements BuilderContract
      * Get the name of the "where in" method for eager loading.
      *
      * @param  string  $key
-     * @return string
+     * @return 'whereIntegerInRaw'|'whereIn'
      */
     protected function whereInMethod(Model $model, $key)
     {
         return $model->getKeyName() === last(explode('.', $key))
-            && in_array($model->getKeyType(), ['int', 'integer'])
+            && $model->hasIntegerKey()
                 ? 'whereIntegerInRaw'
                 : 'whereIn';
     }
