@@ -4,6 +4,7 @@ namespace Illuminate\Http\Resources\JsonApi\Concerns;
 
 use Generator;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Concerns\AsPivot;
@@ -205,7 +206,7 @@ trait ResolvesJsonApiElements
 
         $resourceRelationshipKeys = $resourceRelationships->keys();
 
-        $this->resource->loadMissing($resourceRelationshipKeys->all() ?? []);
+        $this->loadMissingRelationshipsForInclusion(new EloquentCollection([$this->resource]), $resourceRelationshipKeys->all());
 
         $this->loadedRelationshipsMap = [];
 
@@ -308,6 +309,20 @@ trait ResolvesJsonApiElements
                 ];
             }
         )];
+    }
+
+    /**
+     * Load the given relationships that are missing on the models for inclusion.
+     */
+    protected function loadMissingRelationshipsForInclusion(EloquentCollection $models, array $relations): void
+    {
+        $missingRelations = $models->map(
+            fn ($model) => array_values(array_filter($relations, fn ($relation) => ! $model->relationLoaded($relation)))
+        );
+
+        $models->loadMissing($relations);
+
+        $models->each(fn ($model, $key) => $model->makeHidden($missingRelations[$key]));
     }
 
     /**
