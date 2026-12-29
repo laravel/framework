@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Integration\Http\Resources\JsonApi;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\ArrayBackedJsonApiResource;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Comment;
@@ -908,5 +909,41 @@ final class JsonApiResourceTest extends TestCase
             ->assertJsonPath('included.1.type', 'authors')
             ->assertJsonPath('included.1.id', (string) $user->getKey())
             ->assertJsonCount(2, 'included');
+    }
+
+    public function testIncludedModelsWithoutResourceClassAreNotReported(): void
+    {
+        Exceptions::fake();
+
+        $user = User::factory()->create();
+
+        Team::factory()->times(2)->create()->each(fn ($team) => $user->teams()->attach($team, ['role' => 'Member']));
+
+        $this->getJson("/users/{$user->getKey()}?".http_build_query(['include' => 'teams']))
+            ->assertOk()
+            ->assertJsonCount(2, 'included')
+            ->assertJsonPath('included.0.type', 'teams');
+
+        Exceptions::assertNothingReported();
+    }
+
+    public function testSingleIncludedModelWithoutResourceClassIsNotReported(): void
+    {
+        Exceptions::fake();
+
+        $user = User::factory()->create()->fresh();
+        $user->setRelation('team', Team::factory()->create());
+
+        Route::get('user-with-team', fn () => new class($user) extends JsonApiResource
+        {
+            protected array $relationships = ['team'];
+        });
+
+        $this->getJson('/user-with-team?'.http_build_query(['include' => 'team']))
+            ->assertOk()
+            ->assertJsonCount(1, 'included')
+            ->assertJsonPath('included.0.type', 'teams');
+
+        Exceptions::assertNothingReported();
     }
 }
