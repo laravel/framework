@@ -203,7 +203,7 @@ final class QueueWorkerTest extends TestCase
         $this->assertSame(0, $status);
 
         $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
-            return $event->reason === WorkerStopReason::CustomStopCondition;
+            return $event->reason === WorkerStopReason::StoppedViaCallback;
         });
     }
 

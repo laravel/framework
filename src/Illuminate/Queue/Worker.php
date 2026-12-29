@@ -453,7 +453,7 @@ class Worker
             $options->stopWhenEmptyFor && is_null($job) && $this->currentTime() - ($this->lastJobProcessedAt ?? $startTime) >= $options->stopWhenEmptyFor => [static::EXIT_SUCCESS, WorkerStopReason::QueueEmptyFor],
             $options->maxTime && $this->currentTime() - $startTime >= $options->maxTime => [static::EXIT_SUCCESS, WorkerStopReason::MaxTimeExceeded],
             $options->maxJobs && $this->jobsProcessed >= $options->maxJobs => [static::EXIT_SUCCESS, WorkerStopReason::MaxJobsExceeded],
-            static::$stopCallback && call_user_func(static::$stopCallback) => [static::EXIT_SUCCESS, WorkerStopReason::CustomStopCondition],
+            static::$stopCallback && call_user_func(static::$stopCallback) => [static::EXIT_SUCCESS, WorkerStopReason::StoppedViaCallback],
             default => null
         };
     }
