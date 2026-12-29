@@ -14,7 +14,6 @@ use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
-use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 class UrlGenerator implements UrlGeneratorContract
@@ -504,28 +503,31 @@ class UrlGenerator implements UrlGeneratorContract
      */
     public function signatureHasNotExpired(Request $request)
     {
-        $expires = $request->query('expires');
+        $queryString = (string) ($request->server->get('VAPOR_RAW_QUERY_STRING') ?? $request->server->get('QUERY_STRING'));
 
-        if (is_null($expires)) {
-            $queryString = match (true) {
-                $request->server->has('VAPOR_RAW_QUERY_STRING') => $request->server->get('VAPOR_RAW_QUERY_STRING'),
-                default => (string) $request->server->get('QUERY_STRING'),
-            };
+        $expirations = [];
 
-            foreach (explode('&', (string) $queryString) as $parameter) {
-                $query = HeaderUtils::parseQuery($parameter);
+        foreach (explode('&', $queryString) as $parameter) {
+            parse_str($parameter, $query);
 
-                if (array_key_exists('expires', $query)) {
-                    $expires = $query['expires'];
-                }
+            if (array_key_exists('expires', $query)) {
+                $expirations[] = $query['expires'];
             }
         }
 
-        if ($expires !== null && ! is_string($expires)) {
+        if ($expirations === [] && ! is_null($expires = $request->query('expires'))) {
+            $expirations[] = $expires;
+        }
+
+        if ($expirations === []) {
+            return true;
+        }
+
+        if (count($expirations) > 1 || ! is_string($expirations[0]) || ! ctype_digit($expirations[0])) {
             return false;
         }
 
-        return ! ($expires && Carbon::now()->getTimestamp() > $expires);
+        return Carbon::now()->getTimestamp() <= (int) $expirations[0];
     }
 
     /**
