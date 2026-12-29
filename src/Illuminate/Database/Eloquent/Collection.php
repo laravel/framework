@@ -475,6 +475,7 @@ class Collection extends BaseCollection implements QueueableCollection
         $model = $this->first();
 
         $freshModels = $model->newQueryWithoutScopes()
+            ->useWritePdo()
             ->with(is_string($with) ? func_get_args() : $with)
             ->whereIn($model->getKeyName(), $this->modelKeys())
             ->get()
