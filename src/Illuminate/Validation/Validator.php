@@ -520,6 +520,11 @@ class Validator implements ValidatorContract
                     break;
                 }
             }
+
+            // Once an attribute has been validated, we can release its parsed rules so
+            // wildcard rules do not keep a parsed copy in memory for every item. The
+            // rules will simply be parsed again if they are needed later on.
+            unset($this->parsedRules[$attribute]);
         }
 
         foreach ($this->rules as $attribute => $rules) {

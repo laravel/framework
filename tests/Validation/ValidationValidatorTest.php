@@ -1384,6 +1384,25 @@ final class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->hasRule('foo', 'Required'));
     }
 
+    public function testParsedRulesAreReleasedAfterValidatingAnAttribute()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $data = ['items' => [['type' => 'a'], ['type' => 'c'], ['type' => null]]];
+
+        $v = new class($trans, $data, ['items.*.type' => 'bail|required|in:a,b']) extends Validator
+        {
+            public function parsedRules()
+            {
+                return $this->parsedRules;
+            }
+        };
+
+        $this->assertFalse($v->passes());
+        $this->assertSame(['items.1.type', 'items.2.type'], $v->errors()->keys());
+        $this->assertSame([], $v->parsedRules());
+        $this->assertTrue($v->hasRule('items.0.type', 'In'));
+    }
+
     public function testValidateArray()
     {
         $trans = $this->getIlluminateArrayTranslator();
