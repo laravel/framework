@@ -261,7 +261,7 @@ class BelongsTo extends Relation
     protected function relationHasIncrementingId()
     {
         return $this->related->getIncrementing() &&
-            in_array($this->related->getKeyType(), ['int', 'integer']);
+            $this->related->hasIntegerKey();
     }
 
     /**
