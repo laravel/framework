@@ -628,8 +628,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
      */
     public function deleteReserved($queue, $id)
     {
-        // When the other workers are able to skip locked jobs, none of them will be waiting
-        // for this one, so we may delete the job right away instead of locking it first.
         if ($this->getLockForPopping() !== true) {
             $this->database->table($this->table)->where('id', $id)->delete();
 
