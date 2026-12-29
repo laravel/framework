@@ -313,9 +313,6 @@ trait ResolvesJsonApiElements
 
     /**
      * Load the given relationships that are missing on the models for inclusion.
-     *
-     * The relationships loaded here are only meant for the "relationships" and "included" members, so they are
-     * hidden from the models' array form to keep them out of the "attributes" of resources built from it.
      */
     protected function loadMissingRelationshipsForInclusion(EloquentCollection $models, array $relations): void
     {
