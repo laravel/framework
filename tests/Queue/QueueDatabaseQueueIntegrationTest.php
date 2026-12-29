@@ -255,6 +255,48 @@ final class QueueDatabaseQueueIntegrationTest extends TestCase
     }
 
     /**
+     * Test that a reserved job is locked before it is deleted when the other workers would wait for it.
+     */
+    #[DataProvider('popLockProvider')]
+    public function testReservedJobIsDeleted(string|bool $lock, array $expectedQueries): void
+    {
+        $queue = new class($this->connection(), $this->table) extends DatabaseQueue
+        {
+            public string|bool $lock;
+
+            protected function getLockForPopping()
+            {
+                return $this->lock;
+            }
+        };
+
+        $queue->setContainer($this->container);
+        $queue->lock = $lock;
+
+        $queue->push('first_job');
+        $queue->push('second_job');
+
+        $job = $queue->pop();
+
+        $this->connection()->enableQueryLog();
+
+        $job->delete();
+
+        $this->assertSame($expectedQueries, array_map(
+            fn ($query) => strtok($query['query'], ' '), $this->connection()->getQueryLog()
+        ));
+        $this->assertSame([2], $this->connection()->table('jobs')->pluck('id')->all());
+    }
+
+    public static function popLockProvider(): array
+    {
+        return [
+            'locked jobs are skipped' => ['FOR UPDATE SKIP LOCKED', ['delete']],
+            'locked jobs are waited for' => [true, ['select', 'delete']],
+        ];
+    }
+
+    /**
      * Test that jobs that are not reserved and have an available_at value in the future, are not popped.
      */
     public function testUnavailableJobsAreNotPopped(): void
