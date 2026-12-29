@@ -6,8 +6,6 @@ use Closure;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Date;
 
-use function is_null;
-
 class PreventStaleDatabaseReads
 {
     /**
@@ -93,6 +91,6 @@ class PreventStaleDatabaseReads
      */
     protected function hasReplica($connection)
     {
-        return ! is_null($connection->getRawReadPdo());
+        return $connection->getRawReadPdo() !== null;
     }
 }
