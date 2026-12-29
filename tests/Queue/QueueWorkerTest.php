@@ -114,6 +114,25 @@ final class QueueWorkerTest extends TestCase
         $this->events->assertDispatchedTimes(JobProcessed::class, 2);
     }
 
+    public function testWorkerDoesNotSleepBeforeStoppingWhenQueueIsEmpty()
+    {
+        $workerOptions = new WorkerOptions;
+        $workerOptions->stopWhenEmpty = true;
+
+        $worker = $this->getWorker('default', ['queue' => [new WorkerFakeJob]]);
+
+        $status = $worker->daemon('default', 'queue', $workerOptions);
+
+        $this->assertSame(0, $status);
+        $this->assertNull($worker->sleptFor);
+
+        $this->events->assertDispatchedTimes(WorkerIdle::class, 1);
+
+        $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
+            return $event->reason === WorkerStopReason::QueueEmpty;
+        });
+    }
+
     public function testWorkerStopsWhenQueueIsEmptyForConfiguredSeconds()
     {
         $workerOptions = new WorkerOptions();

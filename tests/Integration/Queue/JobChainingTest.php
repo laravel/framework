@@ -162,11 +162,12 @@ final class JobChainingTest extends QueueTestCase
 
     public function testSecondJobIsNotFiredIfFirstReleased(): void
     {
-        Queue::push((new JobChainingTestReleasingJob)->chain([
+        // The released job stays on the queue, so we'll keep it away from the other tests...
+        Queue::pushOn('released', (new JobChainingTestReleasingJob)->chain([
             new JobChainingTestSecondJob,
         ]));
 
-        $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
+        $this->runQueueWorkerCommand(['--queue' => 'released', '--stop-when-empty' => true]);
 
         $this->assertFalse(JobChainingTestSecondJob::$ran);
     }
