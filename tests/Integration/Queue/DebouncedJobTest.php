@@ -228,6 +228,20 @@ final class DebouncedJobTest extends QueueTestCase
         $this->assertFalse($second['maxWaitExceeded']);
     }
 
+    public function testMaxWaitIsReachedWhenItIsMuchLongerThanTheDebounceDelay(): void
+    {
+        $lock = new DebounceLock($this->app->get(Cache::class));
+        $job = new DebouncedTestJob('entity-1');
+
+        for ($minute = 0; $minute < 60; $minute++) {
+            $this->assertFalse($lock->acquire($job, debounceFor: 60, maxWait: 3600)['maxWaitExceeded']);
+
+            $this->travelTo(Carbon::now()->addMinute());
+        }
+
+        $this->assertTrue($lock->acquire($job, debounceFor: 60, maxWait: 3600)['maxWaitExceeded']);
+    }
+
     public function testSupersededDebouncedJobDoesNotDispatchChain(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
