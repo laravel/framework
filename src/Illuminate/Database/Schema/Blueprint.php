@@ -1074,7 +1074,7 @@ class Blueprint
 
         $column = $column ?: $model->getForeignKey();
 
-        if (in_array($model->getKeyType(), ['int', 'integer'])) {
+        if ($model->hasIntegerKey()) {
             return $this->foreignId($column)
                 ->table($model->getTable())
                 ->referencesModelColumn($model->getKeyName());
