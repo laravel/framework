@@ -455,7 +455,7 @@ class Schedule
     public function canRunOnOneServer(Event $event): bool
     {
         return ! $event->onMultipleServers
-            && (! $event instanceof CallbackEvent || isset($event->description));
+            && (! $event instanceof CallbackEvent || ! is_null($event->description));
     }
 
     /**
