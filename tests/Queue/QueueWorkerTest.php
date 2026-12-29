@@ -197,7 +197,7 @@ final class QueueWorkerTest extends TestCase
         $this->assertFalse($secondJob->fired);
 
         $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
-            return $event->reason === WorkerStopReason::StoppedViaCallback;
+            return $event->reason === WorkerStopReason::StoppedByCallback;
         });
     }
 
