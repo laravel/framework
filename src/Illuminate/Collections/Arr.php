@@ -1119,7 +1119,7 @@ class Arr
      * @template TValue
      *
      * @param  array<TKey, TValue>  $array
-     * @param  (callable(TValue, TKey): bool)|null  $callback
+     * @param  (callable(TValue, TKey): non-empty-mixed)|null  $callback
      * @return TValue
      *
      * @throws \Illuminate\Support\ItemNotFoundException
