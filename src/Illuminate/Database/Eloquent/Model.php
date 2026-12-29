@@ -2503,6 +2503,11 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         return $this;
     }
 
+    public function hasIntegerKey(): bool
+    {
+        return in_array($this->getKeyType(), ['int', 'integer'], true);
+    }
+
     /**
      * Get the value indicating whether the IDs are incrementing.
      *
