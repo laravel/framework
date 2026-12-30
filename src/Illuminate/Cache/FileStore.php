@@ -187,15 +187,46 @@ class FileStore implements CanFlushLocks, LockProvider, Store
      *
      * @param  string  $key
      * @param  mixed  $value
-     * @return int
+     * @return int|false
      */
     public function increment($key, $value = 1)
     {
-        $raw = $this->getPayload($key);
+        $this->ensureCacheDirectoryExists($path = $this->path($key));
 
-        return tap(((int) $raw['data']) + $value, function ($newValue) use ($key, $raw): void {
-            $this->put($key, $newValue, $raw['time'] ?? 0);
-        });
+        $file = new LockableFile($path, 'c+');
+
+        try {
+            $file->getExclusiveLock(true);
+
+            $contents = $file->read();
+            $expire = substr($contents, 0, 10);
+            $data = null;
+
+            if (strlen($contents) > 10 && $this->currentTime() < $expire) {
+                try {
+                    $data = $this->unserialize(substr($contents, 10));
+                } catch (Exception) {
+                    $expire = $this->expiration(0);
+                }
+            } else {
+                $expire = $this->expiration(0);
+            }
+
+            $newValue = ((int) $data) + $value;
+
+            // Preserve the absolute expiration while holding the lock across the
+            // entire read-modify-write operation.
+            $file->truncate()
+                ->write(str_pad((string) $expire, 10, '0', STR_PAD_LEFT).serialize($newValue));
+        } catch (LockTimeoutException) {
+            return false;
+        } finally {
+            $file->close();
+        }
+
+        $this->ensurePermissionsAreCorrect($path);
+
+        return $newValue;
     }
 
     /**
@@ -203,7 +234,7 @@ class FileStore implements CanFlushLocks, LockProvider, Store
      *
      * @param  string  $key
      * @param  mixed  $value
-     * @return int
+     * @return int|false
      */
     public function decrement($key, $value = 1)
     {

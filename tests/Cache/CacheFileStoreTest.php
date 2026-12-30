@@ -2,7 +2,6 @@
 
 namespace Illuminate\Tests\Cache;
 
-use Exception;
 use Illuminate\Cache\FileStore;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
@@ -13,10 +12,14 @@ use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\Attributes\AfterClass;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\BeforeClass;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Throwable;
 
 use function dirname;
+use function Orchestra\Testbench\terminate;
 use function strlen;
 
 final class CacheFileStoreTest extends TestCase
@@ -41,6 +44,8 @@ final class CacheFileStoreTest extends TestCase
 
     protected function tearDown(): void
     {
+        Carbon::setTestNow();
+
         (new Filesystem)->deleteDirectory(self::$tempDir, $preserve = true);
     }
 
@@ -267,93 +272,112 @@ final class CacheFileStoreTest extends TestCase
     {
         Carbon::setTestNow($now = Carbon::now());
 
-        $filePath = $this->getCachePath('foo');
-        $files = $this->mockFilesystem();
-        $initialValue = $now->subSeconds(10)->getTimestamp().serialize(77);
-        $valueAfterIncrement = '9999999999'.serialize(3);
-        $store = new FileStore($files, __DIR__);
+        $store = new FileStore(new Filesystem, self::$tempDir);
+        $store->put('foo', 77, 10);
 
-        $files->expects($this->once())->method('get')->with($filePath, true)->willReturn($initialValue);
-        $files->expects($this->once())->method('put')->with($filePath, $valueAfterIncrement);
+        Carbon::setTestNow($now->copy()->addSeconds(11));
 
-        $store->increment('foo', 3);
+        $this->assertSame(3, $store->increment('foo', 3));
+        $this->assertSame('9999999999'.serialize(3), file_get_contents($store->path('foo')));
     }
 
     public function testIncrementCanAtomicallyJump()
     {
-        $filePath = $this->getCachePath('foo');
-        $files = $this->mockFilesystem();
-        $initialValue = '9999999999'.serialize(1);
-        $valueAfterIncrement = '9999999999'.serialize(4);
-        $store = new FileStore($files, __DIR__);
+        $store = new FileStore(new Filesystem, self::$tempDir);
+        $store->forever('foo', 1);
 
-        $files->expects($this->once())->method('get')->with($filePath, true)->willReturn($initialValue);
-        $files->expects($this->once())->method('put')->with($filePath, $valueAfterIncrement);
-
-        $result = $store->increment('foo', 3);
-        $this->assertEquals(4, $result);
+        $this->assertSame(4, $store->increment('foo', 3));
+        $this->assertSame(4, $store->get('foo'));
     }
 
     public function testDecrementCanAtomicallyJump()
     {
-        $filePath = $this->getCachePath('foo');
+        $store = new FileStore(new Filesystem, self::$tempDir);
+        $store->forever('foo', 2);
 
-        $files = $this->mockFilesystem();
-        $initialValue = '9999999999'.serialize(2);
-        $valueAfterIncrement = '9999999999'.serialize(0);
-        $store = new FileStore($files, __DIR__);
-
-        $files->expects($this->once())->method('get')->with($filePath, true)->willReturn($initialValue);
-        $files->expects($this->once())->method('put')->with($filePath, $valueAfterIncrement);
-
-        $result = $store->decrement('foo', 2);
-        $this->assertEquals(0, $result);
+        $this->assertSame(0, $store->decrement('foo', 2));
+        $this->assertSame(0, $store->get('foo'));
     }
 
     public function testIncrementNonNumericValues()
     {
-        $filePath = $this->getCachePath('foo');
+        $store = new FileStore(new Filesystem, self::$tempDir);
+        $store->forever('foo', 'foo');
 
-        $files = $this->mockFilesystem();
-        $initialValue = '1999999909'.serialize('foo');
-        $valueAfterIncrement = '1999999909'.serialize(1);
-        $store = new FileStore($files, __DIR__);
-        $files->expects($this->once())->method('get')->with($filePath, true)->willReturn($initialValue);
-        $files->expects($this->once())->method('put')->with($filePath, $valueAfterIncrement);
-        $result = $store->increment('foo');
-
-        $this->assertEquals(1, $result);
+        $this->assertSame(1, $store->increment('foo'));
+        $this->assertSame(1, $store->get('foo'));
     }
 
     public function testIncrementNonExistentKeys()
     {
-        $filePath = $this->getCachePath('foo');
+        $store = new FileStore(new Filesystem, self::$tempDir);
 
-        $files = $this->mockFilesystem();
-        $valueAfterIncrement = '9999999999'.serialize(1);
-        $store = new FileStore($files, __DIR__);
-        // simulates a missing item in file store by the exception
-        $files->expects($this->once())->method('get')->with($filePath, true)->willThrowException(new Exception);
-        $files->expects($this->once())->method('put')->with($filePath, $valueAfterIncrement);
-        $result = $store->increment('foo');
-        $this->assertIsInt($result);
-        $this->assertEquals(1, $result);
+        $this->assertSame(1, $store->increment('foo'));
+        $this->assertSame('9999999999'.serialize(1), file_get_contents($store->path('foo')));
     }
 
     public function testIncrementDoesNotExtendCacheLife()
     {
-        Carbon::setTestNow($now = Carbon::now());
+        Carbon::setTestNow($now = Carbon::createFromTimestampUTC(990464400));
 
-        $files = $this->mockFilesystem();
-        $expiration = $now->addSeconds(50)->getTimestamp();
-        $initialValue = $expiration.serialize(1);
-        $valueAfterIncrement = $expiration.serialize(2);
-        $store = new FileStore($files, __DIR__);
-        $files->expects($this->once())->method('get')->willReturn($initialValue);
-        $hash = sha1('foo');
-        $cache_dir = substr($hash, 0, 2).'/'.substr($hash, 2, 2);
-        $files->expects($this->once())->method('put')->with(__DIR__.'/'.$cache_dir.'/'.$hash, $valueAfterIncrement);
-        $store->increment('foo');
+        $store = new FileStore(new Filesystem, self::$tempDir);
+        $store->put('foo', 1, 50);
+
+        $expiration = substr(file_get_contents($store->path('foo')), 0, 10);
+
+        Carbon::setTestNow($now->copy()->addSeconds(10));
+
+        $this->assertSame(2, $store->increment('foo'));
+        $this->assertSame($expiration.serialize(2), file_get_contents($store->path('foo')));
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    #[RequiresPhpExtension('pcntl')]
+    public function testConcurrentIncrementsAndDecrements()
+    {
+        $store = new FileStore(new Filesystem, self::$tempDir);
+        $store->forever('increments', 0);
+        $store->forever('decrements', 0);
+
+        $workers = [];
+
+        for ($i = 0; $i < 8; $i++) {
+            $pid = pcntl_fork();
+
+            if ($pid === -1) {
+                break;
+            }
+
+            if ($pid === 0) {
+                try {
+                    for ($j = 0; $j < 100; $j++) {
+                        if ($store->increment('increments') === false ||
+                            $store->decrement('decrements') === false) {
+                            terminate($this, 1);
+                        }
+                    }
+                } catch (Throwable) {
+                    terminate($this, 1);
+                }
+
+                terminate($this, 0);
+            }
+
+            $workers[] = $pid;
+        }
+
+        $statuses = [];
+
+        foreach ($workers as $pid) {
+            $statuses[] = pcntl_waitpid($pid, $status) === $pid
+                && pcntl_wifexited($status)
+                && pcntl_wexitstatus($status) === 0;
+        }
+
+        $this->assertCount(8, $workers);
+        $this->assertSame(array_fill(0, 8, true), $statuses);
+        $this->assertSame(800, $store->get('increments'));
+        $this->assertSame(-800, $store->get('decrements'));
     }
 
     public function testRemoveDeletesFileDoesntExist()
@@ -511,11 +535,4 @@ final class CacheFileStoreTest extends TestCase
         return $this->createMock(Filesystem::class);
     }
 
-    protected function getCachePath($key)
-    {
-        $hash = sha1($key);
-        $cache_dir = substr($hash, 0, 2).'/'.substr($hash, 2, 2);
-
-        return __DIR__.'/'.$cache_dir.'/'.$hash;
-    }
 }
