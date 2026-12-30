@@ -3,12 +3,18 @@
 namespace Illuminate\Tests\Foundation\Testing;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Capsule\Manager;
 use Illuminate\Database\Connection;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Testing\CachedState;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Foundation\Testing\TestCase as FoundationTestCase;
 use Illuminate\Foundation\Testing\WithCachedConnections;
+use Illuminate\Tests\Foundation\Testing\Fixtures\ConsoleKernelSpy;
+use Orchestra\Testbench\Concerns\CreatesApplication;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use WeakReference;
@@ -18,6 +24,8 @@ final class WithCachedConnectionsTest extends TestCase
     protected function tearDown(): void
     {
         CachedState::$cachedConnections = [];
+        RefreshDatabaseState::$inMemoryConnections = [];
+        RefreshDatabaseState::$migrated = false;
         Container::setInstance(null);
 
         parent::tearDown();
@@ -69,6 +77,22 @@ final class WithCachedConnectionsTest extends TestCase
         $this->assertFalse($pdo->inTransaction());
     }
 
+    public function testDatabaseIsOnlyMigratedOnceWhenLazilyRefreshed(): void
+    {
+        RefreshDatabaseState::$migrated = false;
+
+        $kernel = new ConsoleKernelSpy;
+
+        $first = new LazilyRefreshedWithCachedConnectionsTestCase('foo');
+        $first->runEnvironment($kernel);
+
+        $second = new LazilyRefreshedWithCachedConnectionsTestCase('foo');
+        $second->runEnvironment($kernel);
+
+        $this->assertCount(1, $kernel->calls);
+        $this->assertFalse(CachedState::$cachedConnections['testing'][1]->inTransaction());
+    }
+
     public function testConnectionsAreNotReusedWhenTheirConfigurationChanged(): void
     {
         $first = new WithCachedConnectionsTestCase();
@@ -117,6 +141,23 @@ final class WithCachedConnectionsTest extends TestCase
     }
 }
 
+class LazilyRefreshedWithCachedConnectionsTestCase extends FoundationTestCase
+{
+    use CreatesApplication, LazilyRefreshDatabase, WithCachedConnections;
+
+    public $mockConsoleOutput = false;
+
+    public function runEnvironment(Kernel $kernel): void
+    {
+        $this->setUpTheTestEnvironment();
+
+        $this->app->instance(Kernel::class, $kernel);
+        $this->app->make('db')->select('select 1');
+
+        $this->tearDownTheTestEnvironment();
+    }
+}
+
 class WithCachedConnectionsTestCase
 {
     use DatabaseTransactions, WithCachedConnections;
@@ -148,7 +189,6 @@ class WithCachedConnectionsTestCase
         }
 
         $this->beginDatabaseTransaction();
-        $this->beforeApplicationDestroyed(fn () => $this->tearDownWithCachedConnections());
     }
 
     public function finish(): void
@@ -156,6 +196,8 @@ class WithCachedConnectionsTestCase
         foreach ($this->callbacks as $callback) {
             $callback();
         }
+
+        $this->rollBackCachedConnections();
     }
 
     protected function beforeApplicationDestroyed(callable $callback): void
