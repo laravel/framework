@@ -1214,14 +1214,44 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
             $iterator = $this->getIterator();
 
             $chunk = [];
+            $hasDuplicateKeys = false;
 
             while ($iterator->valid()) {
-                $chunk[$iterator->key()] = $iterator->current();
+                $key = $iterator->key();
+                $value = $iterator->current();
+
+                if (! $hasDuplicateKeys && array_key_exists($key, $chunk)) {
+                    $chunk = array_map(null, array_keys($chunk), array_values($chunk));
+                    $hasDuplicateKeys = true;
+                }
+
+                if ($hasDuplicateKeys) {
+                    $chunk[] = [array_key_first([$key => null]), $value];
+                } else {
+                    $chunk[$key] = $value;
+                }
 
                 if (count($chunk) == $size) {
-                    yield (new static($chunk))->tap(function () use (&$chunk, $step): void {
-                        $chunk = array_slice($chunk, $step, null, true);
-                    });
+                    if ($hasDuplicateKeys) {
+                        yield new static(function () use ($chunk) {
+                            foreach ($chunk as [$key, $value]) {
+                                yield $key => $value;
+                            }
+                        });
+                    } else {
+                        yield new static($chunk);
+                    }
+
+                    $chunk = array_slice($chunk, $step, null, true);
+
+                    if ($hasDuplicateKeys) {
+                        $keyedChunk = array_column($chunk, 1, 0);
+
+                        if (count($keyedChunk) === count($chunk)) {
+                            $chunk = $keyedChunk;
+                            $hasDuplicateKeys = false;
+                        }
+                    }
 
                     // If the $step between chunks is bigger than each chunk's $size
                     // we will skip the extra items (which should never be in any
