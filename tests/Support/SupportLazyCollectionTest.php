@@ -170,6 +170,54 @@ final class SupportLazyCollectionTest extends TestCase
         $this->assertEquals(4, $b->current());
     }
 
+    public function testSlidingPreservesDuplicateKeys(): void
+    {
+        $collection = LazyCollection::make(function () {
+            yield 'a' => 1;
+            yield 'a' => 2;
+            yield 'b' => 3;
+        });
+
+        $windows = $collection->sliding(2)->map(function ($window) {
+            return $window->map(fn ($value, $key) => [$key, $value])->values()->all();
+        })->all();
+
+        $this->assertSame([
+            [['a', 1], ['a', 2]],
+            [['a', 2], ['b', 3]],
+        ], $windows);
+    }
+
+    public function testSlidingPreservesArrayKeyNormalization(): void
+    {
+        $collection = LazyCollection::make(function () {
+            yield '7' => 1;
+            yield '7' => 2;
+            yield '08' => 3;
+        });
+
+        $windows = $collection->sliding(2)->map(function ($window) {
+            return $window->map(fn ($value, $key) => [$key, $value])->values()->all();
+        })->all();
+
+        $this->assertSame([
+            [[7, 1], [7, 2]],
+            [[7, 2], ['08', 3]],
+        ], $windows);
+    }
+
+    public function testSlidingDoesNotReadPastWindowWithDuplicateKeys(): void
+    {
+        $collection = LazyCollection::make(function () {
+            yield from [10];
+            yield from [20];
+
+            throw new \RuntimeException('Read beyond the first window.');
+        });
+
+        $this->assertSame([10, 20], $collection->sliding(2)->first()->values()->all());
+    }
+
     public function testRememberWithDuplicateKeys(): void
     {
         $collection = LazyCollection::make(function () {
