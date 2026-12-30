@@ -321,7 +321,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  (callable($this): TWhenEmptyReturnType)  $callback
      * @param  (callable($this): TWhenEmptyReturnType)|null  $default
-     * @return $this|TWhenEmptyReturnType
+     * @return (TWhenEmptyReturnType is null|void ? $this : $this|TWhenEmptyReturnType)
      */
     public function whenEmpty(callable $callback, ?callable $default = null);
 
@@ -332,7 +332,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  callable($this): TWhenNotEmptyReturnType  $callback
      * @param  (callable($this): TWhenNotEmptyReturnType)|null  $default
-     * @return $this|TWhenNotEmptyReturnType
+     * @return (TWhenNotEmptyReturnType is null|void ? $this : $this|TWhenNotEmptyReturnType)
      */
     public function whenNotEmpty(callable $callback, ?callable $default = null);
 
@@ -356,7 +356,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  callable($this): TUnlessEmptyReturnType  $callback
      * @param  (callable($this): TUnlessEmptyReturnType)|null  $default
-     * @return $this|TUnlessEmptyReturnType
+     * @return (TUnlessEmptyReturnType is null|void ? $this : $this|TUnlessEmptyReturnType)
      */
     public function unlessEmpty(callable $callback, ?callable $default = null);
 
@@ -367,7 +367,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  callable($this): TUnlessNotEmptyReturnType  $callback
      * @param  (callable($this): TUnlessNotEmptyReturnType)|null  $default
-     * @return $this|TUnlessNotEmptyReturnType
+     * @return (TUnlessNotEmptyReturnType is null|void ? $this : $this|TUnlessNotEmptyReturnType)
      */
     public function unlessNotEmpty(callable $callback, ?callable $default = null);
 

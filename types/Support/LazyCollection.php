@@ -286,7 +286,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->whenEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->whenEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->whenEmpty(function ($collection): string {
@@ -300,7 +300,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->whenNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->whenNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->whenNotEmpty(function ($collection): string {
@@ -328,7 +328,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unlessEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unlessEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unlessEmpty(function ($collection): string {
@@ -342,7 +342,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unlessNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unlessNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unlessNotEmpty(function ($collection): string {

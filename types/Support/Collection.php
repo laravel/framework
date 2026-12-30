@@ -345,7 +345,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->whenEmp
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->whenEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->whenEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->whenEmpty(function ($collection): string {
@@ -359,7 +359,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->whenNot
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->whenNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->whenNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->whenNotEmpty(function ($collection): string {
@@ -432,7 +432,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->unlessE
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unlessEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unlessEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->unlessEmpty(function ($collection): string {
@@ -446,7 +446,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->unlessN
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unlessNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unlessNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->unlessNotEmpty(function ($collection): string {

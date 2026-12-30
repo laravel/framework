@@ -47,6 +47,18 @@ $conditionableEnumerable = function (Enumerable $enumerable, bool $condition): v
     assertType('Illuminate\Support\Enumerable<int, User>', $enumerable->unless($condition, function ($enumerable): void {
     }));
     assertType('1|Illuminate\Support\Enumerable<int, User>', $enumerable->unless($condition, fn ($enumerable): int => 1));
+    assertType('Illuminate\Support\Enumerable<int, User>', $enumerable->whenEmpty(function ($enumerable): void {
+    }));
+    assertType('1|Illuminate\Support\Enumerable<int, User>', $enumerable->whenEmpty(fn ($enumerable): int => 1));
+    assertType('Illuminate\Support\Enumerable<int, User>', $enumerable->whenNotEmpty(function ($enumerable): void {
+    }));
+    assertType('1|Illuminate\Support\Enumerable<int, User>', $enumerable->whenNotEmpty(fn ($enumerable): int => 1));
+    assertType('Illuminate\Support\Enumerable<int, User>', $enumerable->unlessEmpty(function ($enumerable): void {
+    }));
+    assertType('1|Illuminate\Support\Enumerable<int, User>', $enumerable->unlessEmpty(fn ($enumerable): int => 1));
+    assertType('Illuminate\Support\Enumerable<int, User>', $enumerable->unlessNotEmpty(function ($enumerable): void {
+    }));
+    assertType('1|Illuminate\Support\Enumerable<int, User>', $enumerable->unlessNotEmpty(fn ($enumerable): int => 1));
 };
 
 $interactsWithData = function (UriQueryString $query): void {
