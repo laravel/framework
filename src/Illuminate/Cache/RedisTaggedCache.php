@@ -6,9 +6,7 @@ use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Cache\Events\CacheFlushing;
 use Illuminate\Cache\Events\RetrievingKey;
 use Illuminate\Redis\Connections\PhpRedisClusterConnection;
-use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\Connections\PredisClusterConnection;
-use Illuminate\Redis\Connections\PredisConnection;
 use Illuminate\Support\Collection;
 
 use function count;
@@ -211,39 +209,25 @@ class RedisTaggedCache extends TaggedCache
 
         $this->event(new CacheFlushing($this->getName()));
 
-        $redisPrefix = match (true) {
-            $connection instanceof PhpRedisConnection => $connection->client()->getOption(\Redis::OPT_PREFIX),
-            $connection instanceof PredisConnection => $connection->client()->getOptions()->prefix,
-        };
-
-        $cachePrefix = $redisPrefix.$this->store->getPrefix();
-
         $script = <<<'LUA'
-            local prefix = table.remove(ARGV, 1)
-
-            for i, key in ipairs(KEYS) do
-                redis.call('DEL', key)
-
-                for j, arg in ipairs(ARGV) do
-                    local zkey = string.gsub(key, prefix, "")
-                    redis.call('ZREM', arg, zkey)
-                end
+            for i = 2, #KEYS do
+                redis.call('DEL', KEYS[i])
+                redis.call('ZREM', KEYS[1], ARGV[i - 1])
             end
         LUA;
 
         $prefix = $this->store->getPrefix();
 
         foreach ($this->tags->getNames() as $name) {
-            $entries = (new RedisTagSet($this->store, [$name]))->entries()
-                ->map(fn (string $key): string => $prefix.$key)
-                ->chunk(1000);
+            $entries = (new RedisTagSet($this->store, [$name]))->entries()->chunk(1000);
 
-            foreach ($entries as $keysToBeDeleted) {
+            foreach ($entries as $entriesToBeDeleted) {
                 $connection->eval(
                     $script,
-                    count($keysToBeDeleted),
-                    ...$keysToBeDeleted,
-                    ...[str_replace('-', '%-', $cachePrefix), $cachePrefix.$this->tags->tagId($name)]
+                    count($entriesToBeDeleted) + 1,
+                    $prefix.$this->tags->tagId($name),
+                    ...$entriesToBeDeleted->map(fn (string $key): string => $prefix.$key),
+                    ...$entriesToBeDeleted
                 );
             }
         }

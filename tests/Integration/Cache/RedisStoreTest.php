@@ -722,8 +722,8 @@ final class RedisStoreTest extends TestCase
                     : [$event->parameters[1], array_slice($event->parameters, 2)];
 
                 $calls[] = [
-                    'keys' => array_map(fn ($key) => Str::afterLast($key, ':'), array_slice($arguments, 0, $numberOfKeys)),
-                    'tags' => array_slice($arguments, $numberOfKeys + 1),
+                    'keys' => array_map(fn ($key) => Str::afterLast($key, ':'), array_slice($arguments, 1, $numberOfKeys - 1)),
+                    'tag' => $arguments[0],
                 ];
             }
         });
@@ -734,11 +734,9 @@ final class RedisStoreTest extends TestCase
 
         $this->assertCount(2, $calls);
         $this->assertEqualsCanonicalizing(['person-1', 'person-2'], $calls[0]['keys']);
-        $this->assertCount(1, $calls[0]['tags']);
-        $this->assertStringEndsWith('tag:people:entries', $calls[0]['tags'][0]);
+        $this->assertStringEndsWith('tag:people:entries', $calls[0]['tag']);
         $this->assertEqualsCanonicalizing(['person-2', 'person-3'], $calls[1]['keys']);
-        $this->assertCount(1, $calls[1]['tags']);
-        $this->assertStringEndsWith('tag:artist:entries', $calls[1]['tags'][0]);
+        $this->assertStringEndsWith('tag:artist:entries', $calls[1]['tag']);
 
         $this->assertNull($store->tags(['people'])->get('person-1'));
         $this->assertNull($store->tags(['people', 'artist'])->get('person-2'));
@@ -794,6 +792,21 @@ final class RedisStoreTest extends TestCase
         $this->assertNull($store->tags(['people', 'artist'])->get('person'));
         $this->assertSame(0, $connection->zcard($prefix.'tag:people:entries'));
         $this->assertSame(0, $connection->zcard($prefix.'tag:artist:entries'));
+    }
+
+    #[TestWith(['app(v2):'])]
+    #[TestWith(['app[v2:'])]
+    public function testTagsCanBeFlushedWhenThePrefixContainsLuaPatternCharacters(string $prefix)
+    {
+        $store = Cache::store('redis');
+        $store->clear();
+        $store->setPrefix($prefix);
+
+        $store->tags(['people'])->put('person', 'Sally', 300);
+        $store->tags(['people'])->flush();
+
+        $this->assertNull($store->tags(['people'])->get('person'));
+        $this->assertSame(0, $store->connection()->zcard($prefix.'tag:people:entries'));
     }
 
     public function testLocksCanBeFlushed()
