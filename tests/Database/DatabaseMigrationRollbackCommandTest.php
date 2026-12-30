@@ -18,9 +18,10 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
     public function testRollbackCommandCallsMigratorWithProperArguments()
     {
         $migrator = Double::for(Migrator::class);
-        $command = new RollbackCommand($migrator);
+        $command = new RollbackCommand;
         $app = new ApplicationDatabaseRollbackStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('usingConnection')->resolves(function ($name, $callback) {
@@ -35,9 +36,10 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
     public function testRollbackCommandCallsMigratorWithStepOption()
     {
         $migrator = Double::for(Migrator::class);
-        $command = new RollbackCommand($migrator);
+        $command = new RollbackCommand;
         $app = new ApplicationDatabaseRollbackStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('usingConnection')->resolves(function ($name, $callback) {
@@ -52,9 +54,10 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
     public function testRollbackCommandCanBePretended()
     {
         $migrator = Double::for(Migrator::class);
-        $command = new RollbackCommand($migrator);
+        $command = new RollbackCommand;
         $app = new ApplicationDatabaseRollbackStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('usingConnection')->resolves(function ($name, $callback) {
@@ -69,9 +72,10 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
     public function testRollbackCommandCanBePretendedWithStepOption()
     {
         $migrator = Double::for(Migrator::class);
-        $command = new RollbackCommand($migrator);
+        $command = new RollbackCommand;
         $app = new ApplicationDatabaseRollbackStub(['path.database' => __DIR__]);
         $app->useDatabasePath(__DIR__);
+        $app->instance(Migrator::class, $migrator);
         $command->setLaravel($app);
         $migrator->expects('paths')->returns([]);
         $migrator->expects('usingConnection')->resolves(function ($name, $callback) {

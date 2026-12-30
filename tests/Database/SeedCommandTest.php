@@ -48,12 +48,12 @@ class SeedCommandTest extends TestCase
         $container->expects('make')->with(OutputStyle::class, Argument::any())->returns($outputStyle);
         $container->expects('make')->with(Factory::class, Argument::any())->returns(new Factory($outputStyle));
 
-        $command = new SeedCommand($resolver);
+        $command = new SeedCommand;
         $command->setLaravel($container->instance());
 
         // call run to set up IO, then fire manually.
         $command->run($input, $output);
-        $command->handle();
+        $command->handle($resolver);
 
         $this->assertSame('sqlite', $resolver->getDefaultConnection());
         $container->received('call')->with([$command, 'handle']);
@@ -81,14 +81,14 @@ class SeedCommandTest extends TestCase
         $container->expects('make')->with(OutputStyle::class, Argument::any())->returns($outputStyle);
         $container->expects('make')->with(Factory::class, Argument::any())->returns(new Factory($outputStyle));
 
-        $command = new SeedCommand($resolver);
+        $command = new SeedCommand;
         $command->setLaravel($container->instance());
 
         // call run to set up IO, then fire manually.
         $command->run($input, $output);
 
         try {
-            $command->handle();
+            $command->handle($resolver);
             $this->fail('Seeding should have failed.');
         } catch (RuntimeException) {
             //
@@ -123,7 +123,7 @@ class SeedCommandTest extends TestCase
         $container->expects('make')->with(OutputStyle::class, Argument::any())->returns($outputStyle);
         $container->expects('make')->with(Factory::class, Argument::any())->returns(new Factory($outputStyle));
 
-        $command = new SeedCommand($resolver);
+        $command = new SeedCommand;
         $command->setLaravel($container->instance());
 
         $dispatcher = new Dispatcher;
@@ -131,7 +131,7 @@ class SeedCommandTest extends TestCase
 
         // call run to set up IO, then fire manually.
         $command->run($input, $output);
-        $command->handle();
+        $command->handle($resolver);
 
         Assert::assertSame($dispatcher, Model::getEventDispatcher());
         $this->assertSame('sqlite', $resolver->getDefaultConnection());
@@ -152,7 +152,7 @@ class SeedCommandTest extends TestCase
         $container->expects('make')->with(OutputStyle::class, Argument::any())->returns($outputStyle);
         $container->expects('make')->with(Factory::class, Argument::any())->returns(new Factory($outputStyle));
 
-        $command = new SeedCommand($resolver);
+        $command = new SeedCommand;
         $command->setLaravel($container->instance());
 
         // call run to set up IO, then fire manually.
@@ -160,7 +160,7 @@ class SeedCommandTest extends TestCase
 
         SeedCommand::prohibit();
 
-        Assert::assertSame(Command::FAILURE, $command->handle());
+        Assert::assertSame(Command::FAILURE, $command->handle($resolver));
     }
 
     protected function tearDown(): void

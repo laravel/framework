@@ -60,28 +60,17 @@ class MigrateCommand extends BaseCommand implements Isolatable
     protected $dispatcher;
 
     /**
-     * Create a new migration command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\Migrator  $migrator
-     * @param  \Illuminate\Contracts\Events\Dispatcher  $dispatcher
-     */
-    public function __construct(Migrator $migrator, Dispatcher $dispatcher)
-    {
-        parent::__construct();
-
-        $this->migrator = $migrator;
-        $this->dispatcher = $dispatcher;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return int
      *
      * @throws \Throwable
      */
-    public function handle()
+    public function handle(Migrator $migrator, Dispatcher $dispatcher)
     {
+        $this->migrator = $migrator;
+        $this->dispatcher = $dispatcher;
+
         if (! $this->confirmToProceed()) {
             return self::FAILURE;
         }

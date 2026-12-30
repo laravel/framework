@@ -36,24 +36,14 @@ class MigrateMakeCommand extends BaseCommand implements PromptsForMissingInput
     protected $creator;
 
     /**
-     * Create a new migration install command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\MigrationCreator  $creator
-     */
-    public function __construct(MigrationCreator $creator)
-    {
-        parent::__construct();
-
-        $this->creator = $creator;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(MigrationCreator $creator)
     {
+        $this->creator = $creator;
+
         // It's possible for the developer to specify the tables to modify in this
         // schema operation. The developer may also specify if this table needs
         // to be freshly created so we can create the appropriate migrations.

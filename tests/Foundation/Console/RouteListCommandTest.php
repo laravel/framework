@@ -54,7 +54,8 @@ class RouteListCommandTest extends TestCase
             return 'Hello Group';
         })->middleware(['web', 'auth']);
 
-        $command = new RouteListCommand($router);
+        $laravel->instance(Router::class, $router);
+        $command = new RouteListCommand;
         $command->setLaravel($laravel);
 
         $this->app->addCommands([$command]);
@@ -247,7 +248,8 @@ class RouteListCommandTest extends TestCase
 
         $laravel->instance(Kernel::class, new Kernel($laravel, $router));
 
-        $command = new RouteListCommand($router);
+        $laravel->instance(Router::class, $router);
+        $command = new RouteListCommand;
         $command->setLaravel($laravel);
 
         $app = new Application(
@@ -287,7 +289,8 @@ class RouteListCommandTest extends TestCase
 
         $router->get('/controller-route', [RouteListCommandTestController::class, 'index']);
 
-        $command = new RouteListCommand($router);
+        $laravel->instance(Router::class, $router);
+        $command = new RouteListCommand;
         $command->setLaravel($laravel);
 
         $app = new Application(

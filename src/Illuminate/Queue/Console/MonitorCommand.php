@@ -46,26 +46,15 @@ class MonitorCommand extends Command
     protected $events;
 
     /**
-     * Create a new queue monitor command.
-     *
-     * @param  \Illuminate\Contracts\Queue\Factory  $manager
-     * @param  \Illuminate\Contracts\Events\Dispatcher  $events
-     */
-    public function __construct(Factory $manager, Dispatcher $events)
-    {
-        parent::__construct();
-
-        $this->manager = $manager;
-        $this->events = $events;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Factory $manager, Dispatcher $events)
     {
+        $this->manager = $manager;
+        $this->events = $events;
+
         $queues = $this->parseQueues($this->argument('queues'));
 
         if ($this->option('json')) {

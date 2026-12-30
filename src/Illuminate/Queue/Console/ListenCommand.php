@@ -43,24 +43,14 @@ class ListenCommand extends Command
     protected $listener;
 
     /**
-     * Create a new queue listen command.
-     *
-     * @param  \Illuminate\Queue\Listener  $listener
-     */
-    public function __construct(Listener $listener)
-    {
-        parent::__construct();
-
-        $this->setOutputHandler($this->listener = $listener);
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(Listener $listener)
     {
+        $this->setOutputHandler($this->listener = $listener);
+
         // We need to get the right queue for the connection which is set in the queue
         // configuration file for the application. We will pull it based on the set
         // connection being run for the queue operation currently being executed.

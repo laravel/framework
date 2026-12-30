@@ -24,35 +24,16 @@ class InstallCommand extends Command
     protected $description = 'Create the migration repository';
 
     /**
-     * The repository instance.
-     *
-     * @var \Illuminate\Database\Migrations\MigrationRepositoryInterface
-     */
-    protected $repository;
-
-    /**
-     * Create a new migration install command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\MigrationRepositoryInterface  $repository
-     */
-    public function __construct(MigrationRepositoryInterface $repository)
-    {
-        parent::__construct();
-
-        $this->repository = $repository;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return void
      */
-    public function handle()
+    public function handle(MigrationRepositoryInterface $repository)
     {
-        $this->repository->setSource($this->input->getOption('database'));
+        $repository->setSource($this->input->getOption('database'));
 
-        if (! $this->repository->repositoryExists()) {
-            $this->repository->createRepository();
+        if (! $repository->repositoryExists()) {
+            $repository->createRepository();
         }
 
         $this->components->info('Migration table created successfully.');

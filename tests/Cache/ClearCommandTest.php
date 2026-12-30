@@ -49,10 +49,12 @@ class ClearCommandTest extends TestCase
         $this->cacheManager = Double::for(CacheManager::class);
         $this->files = Double::for(Filesystem::class);
         $this->cacheRepository = new Repository(new ArrayStore);
-        $this->command = new ClearCommandTestStub($this->cacheManager, $this->files);
+        $this->command = new ClearCommandTestStub;
 
         $app = new Application;
         $app['path.storage'] = __DIR__;
+        $app->instance(CacheManager::class, $this->cacheManager);
+        $app->instance(Filesystem::class, $this->files);
         $this->command->setLaravel($app);
     }
 

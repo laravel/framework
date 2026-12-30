@@ -50,24 +50,14 @@ class AboutCommand extends Command
     protected static $customDataResolvers = [];
 
     /**
-     * Create a new command instance.
-     *
-     * @param  \Illuminate\Support\Composer  $composer
-     */
-    public function __construct(Composer $composer)
-    {
-        parent::__construct();
-
-        $this->composer = $composer;
-    }
-
-    /**
      * Execute the console command.
      *
      * @return int
      */
-    public function handle()
+    public function handle(Composer $composer)
     {
+        $this->composer = $composer;
+
         $this->gatherApplicationInformation();
 
         (new Collection(static::$data))
