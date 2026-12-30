@@ -170,17 +170,23 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Set a file's visibility without modifying a read-only fallback.
+     * Set a file's visibility, copying it to the primary if the fallback is read-only.
      */
     public function setVisibility(string $path, string $visibility): void
     {
         $disk = $this->readerFor($path);
 
-        if ($this->readOnlyFallback && $disk === $this->fallback) {
-            throw UnableToSetVisibility::atLocation($path, 'The fallback disk is read-only.');
+        if (! $this->readOnlyFallback || $disk === $this->primary) {
+            $disk->setVisibility($path, $visibility);
+
+            return;
         }
 
-        $disk->setVisibility($path, $visibility);
+        try {
+            $this->copyFromFallback($path, $path, new Config([Config::OPTION_VISIBILITY => $visibility]));
+        } catch (FilesystemException $exception) {
+            throw UnableToSetVisibility::atLocation($path, $exception->getMessage(), $exception);
+        }
     }
 
     /**
@@ -266,10 +272,6 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
             $this->primary->move($source, $destination, $config->toArray());
 
             return;
-        }
-
-        if ($this->readOnlyFallback) {
-            throw UnableToMoveFile::because('the fallback disk is read-only', $source, $destination);
         }
 
         try {

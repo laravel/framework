@@ -699,24 +699,24 @@ final class FilesystemManagerTest extends TestCase
         $this->assertTrue($fallback->missing('source.txt'));
     }
 
-    public function testReadThroughDisksCanCopyButCannotMoveFilesFromAReadOnlyFallback(): void
+    public function testReadThroughDisksMoveFilesFromAReadOnlyFallbackWithoutDeletingTheSource(): void
     {
-        $filesystem = $this->readThroughFilesystemManager(['read_only_fallback' => true, 'copy' => false]);
+        $filesystem = $this->readThroughFilesystemManager([
+            'read_only_fallback' => true,
+            'copy' => false,
+            'throw' => true,
+        ]);
         $primary = $filesystem->disk('primary');
         $fallback = $filesystem->disk('fallback');
         $readThrough = $filesystem->disk('read-through');
 
         $fallback->put('source.txt', 'original');
-        $primary->put('destination.txt', 'existing');
 
-        $this->assertFalse($readThrough->move('source.txt', 'destination.txt'));
-        $this->assertSame('existing', $primary->get('destination.txt'));
-        $this->assertSame('original', $readThrough->get('source.txt'));
-
-        $this->assertTrue($readThrough->copy('source.txt', 'copied.txt'));
-        $this->assertSame('original', $primary->get('copied.txt'));
-        $this->assertTrue($primary->missing('source.txt'));
+        $this->assertTrue($readThrough->move('source.txt', 'destination.txt'));
+        $this->assertSame('original', $primary->get('destination.txt'));
         $this->assertSame('original', $fallback->get('source.txt'));
+        $this->assertSame('original', $readThrough->get('source.txt'));
+        $this->assertTrue($primary->missing('source.txt'));
     }
 
     public function testReadThroughDisksFailToMoveOrCopyMissingFiles(): void
@@ -802,23 +802,42 @@ final class FilesystemManagerTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testReadThroughDisksOnlyChangePrimaryVisibilityWhenTheFallbackIsReadOnly(): void
+    public function testReadThroughDisksCopyReadOnlyFallbackFilesToThePrimaryWhenSettingVisibility(): void
     {
-        $filesystem = $this->readThroughFilesystemManager(['read_only_fallback' => true]);
+        $filesystem = $this->readThroughFilesystemManager([
+            'read_only_fallback' => true,
+            'copy' => false,
+            'throw' => true,
+        ], ['visibility' => 'public']);
         $primary = $filesystem->disk('primary');
         $fallback = $filesystem->disk('fallback');
         $readThrough = $filesystem->disk('read-through');
 
-        $fallback->put('file.txt', 'original', 'private');
+        $fallback->put('file.txt', 'original', 'public');
 
-        $this->assertFalse($readThrough->setVisibility('file.txt', 'public'));
-        $this->assertTrue($primary->missing('file.txt'));
+        $this->assertTrue($readThrough->setVisibility('file.txt', 'private'));
+        $this->assertSame('original', $primary->get('file.txt'));
+        $this->assertSame('private', $primary->getVisibility('file.txt'));
+        $this->assertSame('public', $fallback->getVisibility('file.txt'));
 
         $primary->put('file.txt', 'updated', 'private');
 
         $this->assertTrue($readThrough->setVisibility('file.txt', 'public'));
+        $this->assertSame('updated', $primary->get('file.txt'));
         $this->assertSame('public', $primary->getVisibility('file.txt'));
-        $this->assertSame('private', $fallback->getVisibility('file.txt'));
+    }
+
+    public function testReadThroughDisksFailToSetVisibilityWhenAReadOnlyFallbackFileCannotBeCopied(): void
+    {
+        $filesystem = $this->readThroughFilesystemManager(['read_only_fallback' => true], ['read-only' => true]);
+        $fallback = $filesystem->disk('fallback');
+        $readThrough = $filesystem->disk('read-through');
+
+        $fallback->put('file.txt', 'original');
+
+        $this->assertFalse($readThrough->setVisibility('missing.txt', 'private'));
+        $this->assertFalse($readThrough->setVisibility('file.txt', 'private'));
+        $this->assertSame('original', $fallback->get('file.txt'));
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
