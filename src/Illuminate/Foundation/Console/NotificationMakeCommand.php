@@ -4,7 +4,6 @@ namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -55,9 +54,9 @@ class NotificationMakeCommand extends GeneratorCommand
      *
      * @return void
      */
-    public function handle(Filesystem $files)
+    public function handle()
     {
-        if (parent::handle($files) === false && ! $this->option('force')) {
+        if (parent::handle() === false && ! $this->option('force')) {
             return;
         }
 

@@ -3,7 +3,6 @@
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\GeneratorCommand;
-use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 #[AsCommand(name: 'make:resource')]
@@ -39,13 +38,13 @@ class ResourceMakeCommand extends GeneratorCommand
      *
      * @return void
      */
-    public function handle(Filesystem $files)
+    public function handle()
     {
         if ($this->collection()) {
             $this->type = 'Resource collection';
         }
 
-        parent::handle($files);
+        parent::handle();
     }
 
     /**

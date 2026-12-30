@@ -4,7 +4,6 @@ namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -42,15 +41,13 @@ class ComponentMakeCommand extends GeneratorCommand
      *
      * @return void
      */
-    public function handle(Filesystem $files)
+    public function handle()
     {
-        $this->files = $files;
-
         if ($this->option('view')) {
             return $this->writeView();
         }
 
-        if (parent::handle($files) === false && ! $this->option('force')) {
+        if (parent::handle() === false && ! $this->option('force')) {
             return;
         }
 
