@@ -450,7 +450,14 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
             throw new RuntimeException('Flushing locks is only supported when the lock store is separate from the cache store.');
         }
 
-        $this->lockConnection()->flushdb();
+        $connection = $this->lockConnection();
+
+        // The lock connection may also hold other data, such as queued jobs...
+        $this->scanKeys($connection, '*')->chunk(1000)->each(function ($keys) use ($connection): void {
+            $connection->isCluster()
+                ? $keys->each(fn ($key) => $connection->del($key))
+                : $connection->del(...$keys->values()->all());
+        });
 
         return true;
     }
@@ -488,8 +495,20 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
      */
     protected function currentTags($chunkSize = 1000)
     {
-        $connection = $this->connection();
+        return $this->scanKeys($this->connection(), 'tag:*:entries', $chunkSize)
+            ->map(fn (string $tagKey) => Str::match('/^'.preg_quote($this->getPrefix(), '/').'tag:(.*):entries$/', $tagKey));
+    }
 
+    /**
+     * Get a collection of the keys on the connection that have the cache prefix and match the pattern.
+     *
+     * @param  \Illuminate\Redis\Connections\Connection  $connection
+     * @param  string  $pattern
+     * @param  int  $chunkSize
+     * @return \Illuminate\Support\LazyCollection<int, string>
+     */
+    protected function scanKeys($connection, $pattern, $chunkSize = 1000)
+    {
         // Connections can have a global prefix...
         $connectionPrefix = match (true) {
             $connection instanceof PhpRedisConnection => $connection->_prefix(''),
@@ -502,16 +521,21 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
             default => '0',
         };
 
-        $prefix = $connectionPrefix.$this->getPrefix();
-
         // PhpRedis adds the connection prefix to the pattern itself when "SCAN_PREFIX" is enabled...
         $match = $connection instanceof PhpRedisConnection &&
             defined('Redis::SCAN_PREFIX') &&
             $connection->client()->getOption(\Redis::OPT_SCAN) === \Redis::SCAN_PREFIX
-                ? $this->getPrefix().'tag:*:entries'
-                : $prefix.'tag:*:entries';
+                ? $this->getPrefix().$pattern
+                : $connectionPrefix.$this->getPrefix().$pattern;
 
-        return (new LazyCollection(function () use ($connection, $chunkSize, $match, $defaultCursorValue) {
+        return (new LazyCollection(function () use ($connection, $pattern, $chunkSize, $match, $defaultCursorValue) {
+            // Predis cannot "SCAN" a cluster, and "KEYS" adds the connection prefix to the pattern itself...
+            if ($connection instanceof PredisClusterConnection) {
+                yield from $connection->keys($this->getPrefix().$pattern);
+
+                return;
+            }
+
             $cursor = $defaultCursorValue;
 
             do {
@@ -524,23 +548,23 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
                     break;
                 }
 
-                [$cursor, $tagsChunk] = $scanResult;
+                [$cursor, $keysChunk] = $scanResult;
 
-                if (! is_array($tagsChunk)) {
+                if (! is_array($keysChunk)) {
                     break;
                 }
 
-                $tagsChunk = array_unique($tagsChunk);
+                $keysChunk = array_unique($keysChunk);
 
-                if ($tagsChunk === []) {
+                if ($keysChunk === []) {
                     continue;
                 }
 
-                foreach ($tagsChunk as $tag) {
-                    yield $tag;
+                foreach ($keysChunk as $key) {
+                    yield $key;
                 }
             } while (((string) $cursor) !== ((string) $defaultCursorValue));
-        }))->map(fn (string $tagKey) => Str::match('/^'.preg_quote($prefix, '/').'tag:(.*):entries$/', $tagKey));
+        }))->map(fn (string $key) => Str::chopStart($key, $connectionPrefix));
     }
 
     /**
