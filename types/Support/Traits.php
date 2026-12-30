@@ -109,6 +109,42 @@ $interactsWithData = function (UriQueryString $query): void {
     assertType('3|Illuminate\Support\UriQueryString', $query->whenMissing('foo', function ($value): int {
         return 3;
     }));
+
+    assertType('Illuminate\Support\UriQueryString', $query->whenHas('foo', function (): void {
+    }));
+    assertType('Illuminate\Support\UriQueryString', $query->whenHas('foo', fn (): null => null));
+    assertType('1|Illuminate\Support\UriQueryString', $query->whenHas('foo', function (): void {
+    }, fn (): int => 1));
+    assertType('Illuminate\Support\UriQueryString|null', $query->whenHas('foo', function (): void {
+    }, function (): void {
+    }));
+
+    assertType('Illuminate\Support\UriQueryString', $query->whenFilled('foo', function (): void {
+    }));
+    assertType('Illuminate\Support\UriQueryString', $query->whenFilled('foo', fn (): null => null));
+    assertType('1|Illuminate\Support\UriQueryString', $query->whenFilled('foo', function (): void {
+    }, fn (): int => 1));
+    assertType('Illuminate\Support\UriQueryString|null', $query->whenFilled('foo', function (): void {
+    }, function (): void {
+    }));
+
+    assertType('Illuminate\Support\UriQueryString', $query->whenEnum('foo', TestIntEnum::class, function (): void {
+    }));
+    assertType('Illuminate\Support\UriQueryString', $query->whenEnum('foo', TestIntEnum::class, fn (): null => null));
+    assertType('1|Illuminate\Support\UriQueryString', $query->whenEnum('foo', TestIntEnum::class, function (): void {
+    }, fn (): int => 1));
+    assertType('Illuminate\Support\UriQueryString|null', $query->whenEnum('foo', TestIntEnum::class, function (): void {
+    }, function (): void {
+    }));
+
+    assertType('Illuminate\Support\UriQueryString', $query->whenMissing('foo', function (): void {
+    }));
+    assertType('Illuminate\Support\UriQueryString', $query->whenMissing('foo', fn (): null => null));
+    assertType('1|Illuminate\Support\UriQueryString', $query->whenMissing('foo', function (): void {
+    }, fn (): int => 1));
+    assertType('Illuminate\Support\UriQueryString|null', $query->whenMissing('foo', function (): void {
+    }, function (): void {
+    }));
 };
 
 enum TestIntEnum: int
