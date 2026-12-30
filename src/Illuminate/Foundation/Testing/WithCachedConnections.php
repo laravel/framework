@@ -48,7 +48,7 @@ trait WithCachedConnections
     /**
      * Roll back any transaction the test left open, as closing the connections would have.
      */
-    protected function tearDownWithCachedConnections(): void
+    protected function rollBackCachedConnections(): void
     {
         foreach (CachedState::$cachedConnections as $name => [, $pdo]) {
             try {
