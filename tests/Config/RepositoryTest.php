@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Config;
 
 use Illuminate\Config\Repository;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Stringable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -310,6 +311,22 @@ final class RepositoryTest extends TestCase
         $this->expectExceptionMessageMatches('#Configuration value for key \[a.b\] must be an array, (.*) given.#');
 
         $this->repository->array('a.b');
+    }
+
+    public function testItGetsAsStringable(): void
+    {
+        $stringable = $this->repository->str('a.b');
+
+        $this->assertInstanceOf(Stringable::class, $stringable);
+        $this->assertSame('c', $stringable->value());
+    }
+
+    public function testItThrowsAnExceptionWhenTryingToGetNonStringValueAsStringable(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('#Configuration value for key \[a\] must be a string, (.*) given.#');
+
+        $this->repository->str('a');
     }
 
     public function testItGetsAsCollection(): void

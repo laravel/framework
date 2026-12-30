@@ -7,6 +7,7 @@ namespace Illuminate\Support\Facades;
  * @method static mixed get(array|string $key, mixed $default = null)
  * @method static array getMany(array $keys)
  * @method static string string(string $key, \Closure|string|null $default = null)
+ * @method static \Illuminate\Support\Stringable str(string $key, \Closure|string|null $default = null)
  * @method static int integer(string $key, \Closure|int|null $default = null)
  * @method static float float(string $key, \Closure|float|null $default = null)
  * @method static bool boolean(string $key, \Closure|bool|null $default = null)

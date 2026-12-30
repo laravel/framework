@@ -6,6 +6,7 @@ use ArrayAccess;
 use Illuminate\Contracts\Config\Repository as ConfigContract;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Stringable;
 use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
 
@@ -102,6 +103,18 @@ class Repository implements ArrayAccess, ConfigContract
         }
 
         return $value;
+    }
+
+    /**
+     * Get the specified string configuration value as a Stringable instance.
+     *
+     * @param  (\Closure():(string|null))|string|null  $default
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function str(string $key, $default = null): Stringable
+    {
+        return new Stringable($this->string($key, $default));
     }
 
     /**

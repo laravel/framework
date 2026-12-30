@@ -16,7 +16,8 @@
     "require": {
         "php": "^8.3",
         "illuminate/collections": "^13.0",
-        "illuminate/contracts": "^13.0"
+        "illuminate/contracts": "^13.0",
+        "illuminate/support": "^13.0"
     },
     "minimum-stability": "dev",
     "autoload": {
