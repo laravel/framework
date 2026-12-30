@@ -2095,7 +2095,13 @@ trait HasAttributes
      */
     protected function getAttributesForInsert()
     {
-        return $this->getAttributes();
+        $attributes = $this->getAttributes();
+
+        if (! is_null($this->rolledBackKey) && ($attributes[$this->getKeyName()] ?? null) === $this->rolledBackKey) {
+            unset($attributes[$this->getKeyName()]);
+        }
+
+        return $attributes;
     }
 
     /**

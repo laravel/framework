@@ -140,6 +140,8 @@ trait AsPivot
 
         $this->touchOwners();
 
+        $this->restoreTrackingOnRollBack();
+
         return tap($this->getDeleteQuery()->delete(), function () {
             $this->exists = false;
 

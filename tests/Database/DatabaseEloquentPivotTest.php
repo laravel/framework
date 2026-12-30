@@ -17,6 +17,13 @@ class DatabaseEloquentPivotTest extends TestCase
 {
     use VerifiesDoubles;
 
+    protected function tearDown(): void
+    {
+        Model::unsetConnectionResolver();
+
+        parent::tearDown();
+    }
+
     public function testPropertiesAreSetCorrectly()
     {
         $parent = Double::for(Model::class)->passthru();

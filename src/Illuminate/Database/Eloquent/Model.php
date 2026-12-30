@@ -12,6 +12,7 @@ use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\CanBeEscapedWhenCastToString;
 use Illuminate\Contracts\Support\Jsonable;
+use Illuminate\Database\Connection as DatabaseConnection;
 use Illuminate\Database\ConnectionResolverInterface as Resolver;
 use Illuminate\Database\Eloquent\Attributes\Boot;
 use Illuminate\Database\Eloquent\Attributes\Connection;
@@ -141,6 +142,13 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      * @var bool
      */
     public $wasRecentlyCreated = false;
+
+    /**
+     * The generated key of an insert that was rolled back.
+     *
+     * @var int|string|null
+     */
+    protected $rolledBackKey;
 
     /**
      * Indicates that the object's string representation should be escaped when __toString is invoked.
@@ -1425,6 +1433,8 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return false;
         }
 
+        $this->restoreTrackingOnRollBack();
+
         // If the model already exists in the database we can just update our record
         // that is already in this database using the current IDs in this "where"
         // clause to only update this model. Otherwise, we'll just insert them.
@@ -1501,6 +1511,42 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     public function saveOrFail(array $options = [])
     {
         return $this->getConnection()->transaction(fn () => $this->save($options));
+    }
+
+    /**
+     * Restore the change tracking of the model if the current transaction is rolled back.
+     *
+     * The attributes keep their values, so changes that were rolled back are dirty again.
+     *
+     * @return void
+     */
+    protected function restoreTrackingOnRollBack()
+    {
+        $connection = static::$resolver ? $this->getConnection() : null;
+
+        if (! $connection instanceof DatabaseConnection || $connection->transactionLevel() === 0) {
+            return;
+        }
+
+        [$key, $original, $changes, $previous, $exists, $wasRecentlyCreated] = [
+            $this->attributes[$this->getKeyName()] ?? null, $this->original, $this->changes, $this->previous, $this->exists, $this->wasRecentlyCreated,
+        ];
+
+        $connection->restoreOnRollBack($this, static function (self $model) use ($key, $original, $changes, $previous, $exists, $wasRecentlyCreated) {
+            $currentKey = $model->attributes[$model->getKeyName()] ?? null;
+
+            // The model keeps the key of a rolled back insert, but another insert should
+            // let the database generate a new one as this key may be in use by then.
+            if (! $exists && $model->getIncrementing() && $currentKey !== $key) {
+                $model->rolledBackKey = $currentKey;
+            }
+
+            $model->original = $original;
+            $model->changes = $changes;
+            $model->previous = $previous;
+            $model->exists = $exists;
+            $model->wasRecentlyCreated = $wasRecentlyCreated;
+        });
     }
 
     /**
@@ -1672,6 +1718,8 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     protected function performInsertOrIgnore(Builder $query, array|string|null $uniqueBy)
     {
+        $this->restoreTrackingOnRollBack();
+
         if ($this->usesUniqueIds()) {
             $this->setUniqueIds();
         }
@@ -1815,6 +1863,8 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         // for the models. This will allow any caching to get broken on the parents
         // by the timestamp. Then we will go ahead and delete the model instance.
         $this->touchOwners();
+
+        $this->restoreTrackingOnRollBack();
 
         $this->performDeleteOnModel();
 
