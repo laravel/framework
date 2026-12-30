@@ -43,6 +43,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
@@ -4693,6 +4694,27 @@ final class DatabaseQueryBuilderTest extends TestCase
         $result = $builder->from('users')->insertReturning(['email' => 'foo'], ['id']);
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertEquals([['id' => 1]], $result->all());
+    }
+
+    public function testMariaDbInsertReturningMethod()
+    {
+        $builder = $this->getMariaDbBuilder();
+        $builder->getConnection()->expects('recordsHaveBeenModified');
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('insert into `users` (`email`) values (?) returning `id`, `name`',
+            ['foo'])->returns([['id' => 1, 'name' => 'Foo']]);
+        $result = $builder->from('users')->insertReturning(['email' => 'foo'], ['id', 'name']);
+        $this->assertInstanceOf(Collection::class, $result);
+        $this->assertEquals([['id' => 1, 'name' => 'Foo']], $result->all());
+    }
+
+    #[TestWith(['10.4.34', false])]
+    #[TestWith(['10.5.0', true])]
+    #[TestWith(['11.8.3', true])]
+    public function testMariaDbSupportsInsertReturningBasedOnServerVersion(string $version, bool $supported)
+    {
+        $builder = $this->getMariaDbBuilder();
+        $builder->getConnection()->allows('getServerVersion')->returns($version);
+        $this->assertSame($supported, $builder->getGrammar()->supportsInsertReturning());
     }
 
     public function testMySqlInsertReturningMethod()
