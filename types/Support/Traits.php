@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Enumerable;
+use Illuminate\Support\Stringable;
 use Illuminate\Support\Traits\Localizable;
 use Illuminate\Support\UriQueryString;
 
@@ -13,6 +15,38 @@ $localizable = new class
     {
         assertType("'foo'", $this->withLocale('en', fn (): string => 'foo'));
     }
+};
+
+$conditionable = function (Stringable $string, bool $condition, ?int $nullable): void {
+    assertType('Illuminate\Support\Stringable', $string->when($condition, function ($string): void {
+        assertType('Illuminate\Support\Stringable', $string);
+    }));
+    assertType('Illuminate\Support\Stringable', $string->when($condition, fn ($string): null => null));
+    assertType('Illuminate\Support\Stringable', $string->when($condition, fn ($string) => $string->append('foo')));
+    assertType('1|Illuminate\Support\Stringable', $string->when($condition, fn ($string): int => 1));
+    assertType('Illuminate\Support\Stringable|int', $string->when($condition, fn ($string): ?int => $nullable));
+    assertType('1|Illuminate\Support\Stringable', $string->when($condition, function ($string): void {
+    }, fn ($string): int => 1));
+
+    assertType('Illuminate\Support\Stringable', $string->unless($condition, function ($string): void {
+        assertType('Illuminate\Support\Stringable', $string);
+    }));
+    assertType('Illuminate\Support\Stringable', $string->unless($condition, fn ($string): null => null));
+    assertType('Illuminate\Support\Stringable', $string->unless($condition, fn ($string) => $string->append('foo')));
+    assertType('1|Illuminate\Support\Stringable', $string->unless($condition, fn ($string): int => 1));
+    assertType('Illuminate\Support\Stringable|int', $string->unless($condition, fn ($string): ?int => $nullable));
+    assertType('1|Illuminate\Support\Stringable', $string->unless($condition, function ($string): void {
+    }, fn ($string): int => 1));
+};
+
+$conditionableEnumerable = function (Enumerable $enumerable, bool $condition): void {
+    /** @var Enumerable<int, User> $enumerable */
+    assertType('Illuminate\Support\Enumerable<int, User>', $enumerable->when($condition, function ($enumerable): void {
+    }));
+    assertType('1|Illuminate\Support\Enumerable<int, User>', $enumerable->when($condition, fn ($enumerable): int => 1));
+    assertType('Illuminate\Support\Enumerable<int, User>', $enumerable->unless($condition, function ($enumerable): void {
+    }));
+    assertType('1|Illuminate\Support\Enumerable<int, User>', $enumerable->unless($condition, fn ($enumerable): int => 1));
 };
 
 $interactsWithData = function (UriQueryString $query): void {

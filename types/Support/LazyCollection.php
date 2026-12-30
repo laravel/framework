@@ -272,7 +272,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->when(true, function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->when(true, function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->when(true, function ($collection): string {
@@ -314,7 +314,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unless(true, function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unless(true, function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unless(true, function ($collection): string {
