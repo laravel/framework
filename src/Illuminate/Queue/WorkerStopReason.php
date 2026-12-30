@@ -12,6 +12,7 @@ enum WorkerStopReason: string
     case QueueEmpty = 'empty';
     case QueueEmptyFor = 'empty_for';
     case ReceivedRestartSignal = 'restart_signal';
+    case StoppedByCallback = 'callback';
     case TimedOut = 'timed_out';
 
     public function description(): string
@@ -25,6 +26,7 @@ enum WorkerStopReason: string
             self::QueueEmpty => 'Queue empty',
             self::QueueEmptyFor => 'Queue empty for the configured duration',
             self::ReceivedRestartSignal => 'Received restart signal',
+            self::StoppedByCallback => 'Stopped by callback',
             self::TimedOut => 'Job timed out',
         };
     }

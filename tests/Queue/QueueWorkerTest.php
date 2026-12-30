@@ -66,6 +66,7 @@ final class QueueWorkerTest extends TestCase
     protected function tearDown(): void
     {
         Container::setInstance();
+        Worker::stopWhen(null);
     }
 
     public function testJobCanBeFired()
@@ -178,6 +179,25 @@ final class QueueWorkerTest extends TestCase
             return $event->status === 0
                 && $event->workerOptions === $workerOptions
                 && $event->reason === WorkerStopReason::QueueEmptyFor;
+        });
+    }
+
+    public function testWorkerStopsWhenCallbackReturnsTrue()
+    {
+        Worker::stopWhen(fn () => true);
+
+        $worker = $this->getWorker('default', ['queue' => [
+            $firstJob = new WorkerFakeJob,
+            $secondJob = new WorkerFakeJob,
+        ]]);
+
+        $worker->daemon('default', 'queue', $this->workerOptions(['stopWhenEmpty' => true]));
+
+        $this->assertTrue($firstJob->fired);
+        $this->assertFalse($secondJob->fired);
+
+        $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
+            return $event->reason === WorkerStopReason::StoppedByCallback;
         });
     }
 
