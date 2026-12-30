@@ -1319,15 +1319,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
             return $this->newInstance();
         }
 
-        $results = [];
-
-        $collectionCount = $this->count();
-
-        foreach (range(1, min($count, $collectionCount)) as $item) {
-            $results[] = array_shift($this->items);
-        }
-
-        return $this->newInstance($results);
+        return $this->newInstance(array_values(array_splice($this->items, 0, $count)));
     }
 
     /**

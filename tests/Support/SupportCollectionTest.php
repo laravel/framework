@@ -478,6 +478,17 @@ final class SupportCollectionTest extends TestCase
         (new Collection(['foo', 'bar', 'baz']))->shift(-2);
     }
 
+    public function testShiftManyReindexesIntegerKeysAndKeepsStringKeys()
+    {
+        $data = new Collection([5 => 'a', 'first' => 'b', 9 => 'c', 'second' => 'd', 12 => 'e']);
+
+        $this->assertSame(['a', 'b'], $data->shift(2)->all());
+        $this->assertSame([0 => 'c', 'second' => 'd', 1 => 'e'], $data->all());
+
+        $this->assertSame(['c', 'd', 'e'], $data->shift(10)->all());
+        $this->assertSame([], $data->all());
+    }
+
     public function testShiftReturnsNullOnEmptyCollection()
     {
         $itemFoo = new \stdClass();
