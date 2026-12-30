@@ -17,3 +17,8 @@ assertType('Closure(): Illuminate\Config\Repository', $app->factory(Repository::
 
 assertType('mixed', $app->make('foo'));
 assertType('Illuminate\Config\Repository', $app->make(Repository::class));
+
+assertType('string', $app->environment());
+assertType('bool', $app->environment('local'));
+assertType('bool', $app->environment('local', 'testing'));
+assertType('bool', $app->environment(['local', 'testing']));
