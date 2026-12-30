@@ -12,6 +12,7 @@ use Illuminate\Contracts\Validation\ValidatorAwareRule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Traits\Conditionable;
+use Illuminate\Validation\Concerns\GathersRuleData;
 use InvalidArgumentException;
 use IteratorAggregate;
 use Traversable;
@@ -23,7 +24,7 @@ use function is_string;
 
 class Password implements DataAwareRule, ImplicitRule, IteratorAggregate, Rule, ValidatorAwareRule
 {
-    use Conditionable;
+    use Conditionable, GathersRuleData;
 
     /**
      * The validator performing the validation.
@@ -351,7 +352,7 @@ class Password implements DataAwareRule, ImplicitRule, IteratorAggregate, Rule, 
         }
 
         $validator = Validator::make(
-            $this->data,
+            $this->dataForValidation($attribute),
             [$attribute => [...$this]],
             $this->validator->customMessages,
             $this->validator->customAttributes
