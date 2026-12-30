@@ -101,6 +101,18 @@ final class TestViewsTest extends TestCase
         $this->assertSame('/new/compiled/path', (new ReflectionProperty($compiler, 'cachePath'))->getValue($compiler));
     }
 
+    public function testSwitchToCompiledViewPathAppliesToPathsThatWereAlreadyResolved()
+    {
+        $compiler = new BladeCompiler(Double::for(Filesystem::class), '/original/path');
+        $compiler->getCompiledPath('foo');
+
+        Container::getInstance()->instance('blade.compiler', $compiler);
+
+        $this->switchToCompiledViewPath('/new/compiled/path');
+
+        $this->assertStringStartsWith('/new/compiled/path/', $compiler->getCompiledPath('foo'));
+    }
+
     public function testCompiledViewPath()
     {
         $instance = new class
