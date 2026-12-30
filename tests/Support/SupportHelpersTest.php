@@ -20,7 +20,6 @@ use Illuminate\Tests\Support\Fixtures\StringBackedEnum;
 use IteratorAggregate;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
@@ -1613,7 +1612,6 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazy(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1630,7 +1628,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyCanAcceptShortClosure(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1645,7 +1642,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyThrowsExceptionWhenConstructorIsNotCalled(): void
     {
         $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
@@ -1660,7 +1656,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyCanAcceptHashForProperties(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1678,7 +1673,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyCanAcceptListForProperties(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1693,7 +1687,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyCanAcceptSingleValueForConstructor(): void
     {
         SupportLazyClassWithArrayParameter::$constructorCalled = false;
@@ -1707,7 +1700,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClassWithArrayParameter::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazySupportsPositionAndNamedArguments(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1722,7 +1714,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyThrowsWhenPositionalArgumentsComeAfterNamedArguments(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1736,7 +1727,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyCanReturnInitializedObject(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1755,7 +1745,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyMustInitilizeObject(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1771,7 +1760,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testLazyCanEagerlySetProperties(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1788,7 +1776,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazy(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1805,7 +1792,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyCanAcceptShortClosure(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1820,7 +1806,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyThrowsExceptionWhenConstructorIsNotCalled(): void
     {
         $instance = lazy(function (SupportLazyClass $instance) {
@@ -1835,7 +1820,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyThrowsWhenNotClassSpecifiedInClosure(): void
     {
         $this->expectExceptionObject(new RuntimeException('The first parameter of the given Closure is missing a type hint.'));
@@ -1845,7 +1829,6 @@ class SupportHelpersTest extends TestCase
         });
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyCanAcceptHashForProperties(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1863,7 +1846,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyCanAcceptListForProperties(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1878,7 +1860,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClousureOnlyLazyCanAcceptSingleValueForConstructor(): void
     {
         SupportLazyClassWithArrayParameter::$constructorCalled = false;
@@ -1892,7 +1873,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClassWithArrayParameter::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazySupportsPositionAndNamedArguments(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1907,7 +1887,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyThrowsWhenPositionalArgumentsComeAfterNamedArguments(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1921,7 +1900,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyCanReturnInitializedObject(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1940,7 +1918,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyMustInitilizeObject(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1956,7 +1933,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testProxy(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1972,7 +1948,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testProxyCanEagerlySetProperties(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -1990,7 +1965,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testProxyCanEagerlySetPropertiesAndThenAlsoSetThemOnActualObject(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -2016,7 +1990,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testProxyCanAcceptShortClosure(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -2032,7 +2005,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testProxyThrowsExceptionWhenObjectIsNotReturned(): void
     {
         $instance = proxy(SupportLazyClass::class, function (SupportLazyClass $proxy) {
@@ -2047,7 +2019,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testProxyMustNotInitilizeProxy(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -2065,7 +2036,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyProxy(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -2083,7 +2053,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyProxyCanAcceptShortClosure(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -2099,7 +2068,6 @@ class SupportHelpersTest extends TestCase
         SupportLazyClass::$constructorCalled = false;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyProxyThrowsExceptionWhenObjectIsNotReturned(): void
     {
         $instance = proxy(function (SupportLazyClass $proxy) {
@@ -2114,7 +2082,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyProxyThrowsWhenNotClassSpecifiedInClosure(): void
     {
         $this->expectExceptionObject(new RuntimeException('The first parameter of the given Closure is missing a type hint.'));
@@ -2124,7 +2091,6 @@ class SupportHelpersTest extends TestCase
         });
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyProxyMustNotInitilizeProxy(): void
     {
         SupportLazyClass::$constructorCalled = false;
@@ -2142,7 +2108,6 @@ class SupportHelpersTest extends TestCase
         $instance->first;
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function testProxyCanUseClosureReturnTypeForClassDetection(): void
     {
         SupportLazyClass::$constructorCalled = false;
