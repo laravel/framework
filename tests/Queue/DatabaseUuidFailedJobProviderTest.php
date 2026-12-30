@@ -45,6 +45,18 @@ final class DatabaseUuidFailedJobProviderTest extends TestCase
         );
     }
 
+    public function testLoggingTheSameJobTwiceKeepsTheFirstFailure(): void
+    {
+        $provider = $this->getFailedJobProvider();
+        $payload = json_encode(['uuid' => 'uuid-1']);
+
+        $this->assertSame('uuid-1', $provider->log('connection-1', 'queue-1', $payload, new RuntimeException('First failure')));
+        $this->assertSame('uuid-1', $provider->log('connection-1', 'queue-1', $payload, new RuntimeException('Second failure')));
+
+        $this->assertSame(1, $provider->count());
+        $this->assertStringContainsString('First failure', $provider->find('uuid-1')->exception);
+    }
+
     public function testFindingFailedJobsById(): void
     {
         $provider = $this->getFailedJobProvider();
@@ -186,7 +198,7 @@ final class DatabaseUuidFailedJobProviderTest extends TestCase
             'database' => ':memory:',
         ]);
         $db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table): void {
-            $table->uuid();
+            $table->uuid()->unique();
             $table->string('connection');
             $table->string('queue');
             $table->longText('payload');

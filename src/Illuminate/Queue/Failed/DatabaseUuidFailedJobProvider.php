@@ -42,8 +42,15 @@ class DatabaseUuidFailedJobProvider implements CountableFailedJobProvider, Faile
      */
     public function log($connection, $queue, $payload, $exception)
     {
+        $uuid = json_decode($payload, true)['uuid'];
+
+        // Queues may deliver a job more than once, so its failure may already be logged...
+        if ($this->getTable()->where('uuid', $uuid)->exists()) {
+            return $uuid;
+        }
+
         $this->getTable()->insert([
-            'uuid' => $uuid = json_decode($payload, true)['uuid'],
+            'uuid' => $uuid,
             'connection' => $connection,
             'queue' => $queue,
             'payload' => $payload,
