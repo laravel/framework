@@ -564,9 +564,9 @@ final class FilesystemManagerTest extends TestCase
         $this->assertTrue($readThrough->missing('file.txt'));
     }
 
-    public function testReadThroughDisksPreserveReadOnlyFallbackFilesOnDelete(): void
+    public function testReadThroughDisksCanPreserveFallbackFilesOnDelete(): void
     {
-        $filesystem = $this->readThroughFilesystemManager(['read_only_fallback' => true]);
+        $filesystem = $this->readThroughFilesystemManager(['preserve_fallback' => true]);
         $primary = $filesystem->disk('primary');
         $fallback = $filesystem->disk('fallback');
         $readThrough = $filesystem->disk('read-through');
@@ -599,9 +599,9 @@ final class FilesystemManagerTest extends TestCase
         $this->assertTrue($readThrough->directoryMissing('directory'));
     }
 
-    public function testReadThroughDisksPreserveReadOnlyFallbackDirectoriesOnDelete(): void
+    public function testReadThroughDisksCanPreserveFallbackDirectoriesOnDelete(): void
     {
-        $filesystem = $this->readThroughFilesystemManager(['read_only_fallback' => true]);
+        $filesystem = $this->readThroughFilesystemManager(['preserve_fallback' => true]);
         $primary = $filesystem->disk('primary');
         $fallback = $filesystem->disk('fallback');
         $readThrough = $filesystem->disk('read-through');
@@ -631,9 +631,9 @@ final class FilesystemManagerTest extends TestCase
         $this->assertTrue($readThrough->missing('source.txt'));
     }
 
-    public function testReadThroughDisksPreserveReadOnlyFallbackFilesOnMove(): void
+    public function testReadThroughDisksCanPreserveFallbackFilesOnMove(): void
     {
-        $filesystem = $this->readThroughFilesystemManager(['read_only_fallback' => true]);
+        $filesystem = $this->readThroughFilesystemManager(['preserve_fallback' => true]);
         $primary = $filesystem->disk('primary');
         $fallback = $filesystem->disk('fallback');
         $readThrough = $filesystem->disk('read-through');
@@ -699,10 +699,10 @@ final class FilesystemManagerTest extends TestCase
         $this->assertTrue($fallback->missing('source.txt'));
     }
 
-    public function testReadThroughDisksMoveFilesFromAReadOnlyFallbackWithoutDeletingTheSource(): void
+    public function testReadThroughDisksMoveFilesFromAPreservedFallbackWithoutDeletingTheSource(): void
     {
         $filesystem = $this->readThroughFilesystemManager([
-            'read_only_fallback' => true,
+            'preserve_fallback' => true,
             'copy' => false,
             'throw' => true,
         ]);
@@ -802,10 +802,10 @@ final class FilesystemManagerTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testReadThroughDisksCopyReadOnlyFallbackFilesToThePrimaryWhenSettingVisibility(): void
+    public function testReadThroughDisksCopyPreservedFallbackFilesToThePrimaryWhenSettingVisibility(): void
     {
         $filesystem = $this->readThroughFilesystemManager([
-            'read_only_fallback' => true,
+            'preserve_fallback' => true,
             'copy' => false,
             'throw' => true,
         ], ['visibility' => 'public']);
@@ -827,9 +827,9 @@ final class FilesystemManagerTest extends TestCase
         $this->assertSame('public', $primary->getVisibility('file.txt'));
     }
 
-    public function testReadThroughDisksFailToSetVisibilityWhenAReadOnlyFallbackFileCannotBeCopied(): void
+    public function testReadThroughDisksFailToSetVisibilityWhenAPreservedFallbackFileCannotBeCopied(): void
     {
-        $filesystem = $this->readThroughFilesystemManager(['read_only_fallback' => true], ['read-only' => true]);
+        $filesystem = $this->readThroughFilesystemManager(['preserve_fallback' => true], ['read-only' => true]);
         $fallback = $filesystem->disk('fallback');
         $readThrough = $filesystem->disk('read-through');
 

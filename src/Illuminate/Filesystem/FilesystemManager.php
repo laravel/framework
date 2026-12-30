@@ -311,7 +311,7 @@ class FilesystemManager implements FactoryContract
             $config['throw_on_promotion_failure'] ?? false,
             $config['copy'] ?? true,
             $this->retainsVisibility($config),
-            $config['read_only_fallback'] ?? false,
+            $config['preserve_fallback'] ?? false,
         );
 
         return new ReadThroughFilesystem(

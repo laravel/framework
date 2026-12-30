@@ -25,7 +25,7 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
         protected bool $throwOnPromotionFailure = false,
         protected bool $copy = true,
         protected bool $retainVisibility = true,
-        protected bool $readOnlyFallback = false,
+        protected bool $preserveFallback = false,
     ) {
     }
 
@@ -138,11 +138,11 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Delete a file from the primary and any writable fallback.
+     * Delete a file from the primary filesystem and, unless it is preserved, the fallback filesystem.
      */
     public function delete(string $path): void
     {
-        if (! $this->readOnlyFallback && $this->fallback->fileExists($path)) {
+        if (! $this->preserveFallback && $this->fallback->fileExists($path)) {
             $this->fallback->delete($path);
         }
 
@@ -150,11 +150,11 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Delete a directory from the primary and any writable fallback.
+     * Delete a directory from the primary filesystem and, unless it is preserved, the fallback filesystem.
      */
     public function deleteDirectory(string $path): void
     {
-        if (! $this->readOnlyFallback && $this->fallback->directoryExists($path)) {
+        if (! $this->preserveFallback && $this->fallback->directoryExists($path)) {
             $this->fallback->deleteDirectory($path);
         }
 
@@ -170,13 +170,13 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Set a file's visibility, copying it to the primary if the fallback is read-only.
+     * Set a file's visibility, copying it to the primary filesystem first if the fallback is preserved.
      */
     public function setVisibility(string $path, string $visibility): void
     {
         $disk = $this->readerFor($path);
 
-        if (! $this->readOnlyFallback || $disk === $this->primary) {
+        if (! $this->preserveFallback || $disk === $this->primary) {
             $disk->setVisibility($path, $visibility);
 
             return;
@@ -230,14 +230,14 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Move a file on the primary filesystem and remove its fallback source if writable.
+     * Move a file on the primary filesystem and remove its fallback source unless the fallback is preserved.
      */
     public function move(string $source, string $destination, Config $config): void
     {
         $this->moveOnPrimary($source, $destination, $config);
 
         try {
-            if (! $this->readOnlyFallback && $this->fallback->fileExists($source)) {
+            if (! $this->preserveFallback && $this->fallback->fileExists($source)) {
                 $this->fallback->delete($source);
             }
         } catch (FilesystemException $exception) {
