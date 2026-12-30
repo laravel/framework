@@ -413,7 +413,7 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Execute commands in a pipeline.
      *
-     * @return \Redis|array
+     * @return ($callback is null ? \Redis : array)
      */
     public function pipeline(?callable $callback = null)
     {

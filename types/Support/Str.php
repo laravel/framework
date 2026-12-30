@@ -141,3 +141,6 @@ assertType('non-empty-string', Str::ucwords('Taylor Otwell'));
 
 assertType('array{}', Str::ucsplit(''));
 assertType('array<string>', Str::ucsplit('Taylor Otwell'));
+
+assertType('string', Str::substrReplace('1200', ':', 2, 0));
+assertType('array<string>', Str::substrReplace(['1200', '1300'], ':', 2, 0));

@@ -1902,7 +1902,7 @@ class Str
      * @param  string|string[]  $replace
      * @param  int|int[]  $offset
      * @param  int|int[]|null  $length
-     * @return string|string[]
+     * @return ($string is array ? string[] : string)
      */
     public static function substrReplace($string, $replace, $offset = 0, $length = null)
     {

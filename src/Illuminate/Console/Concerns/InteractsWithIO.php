@@ -227,7 +227,7 @@ trait InteractsWithIO
      * @param  string|int|null  $default
      * @param  ?positive-int  $attempts
      * @param  bool  $multiple
-     * @return string|array
+     * @return ($multiple is true ? array : string)
      */
     public function choice($question, array $choices, $default = null, $attempts = null, $multiple = false)
     {

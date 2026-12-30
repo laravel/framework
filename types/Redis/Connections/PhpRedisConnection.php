@@ -12,3 +12,8 @@ assertType('array|false', $connection->transaction(function (Redis $transaction)
     $transaction->set('foo', 'bar');
 }));
 assertType('Redis', $connection->transaction());
+
+assertType('array', $connection->pipeline(function (Redis $pipeline): void {
+    $pipeline->set('foo', 'bar');
+}));
+assertType('Redis', $connection->pipeline());

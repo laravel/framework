@@ -755,7 +755,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
      * Get or check the current application environment.
      *
      * @param  \UnitEnum|string|array  ...$environments
-     * @return string|bool
+     * @return ($environments is array{} ? string : bool)
      */
     public function environment(...$environments)
     {

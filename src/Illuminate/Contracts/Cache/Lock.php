@@ -8,7 +8,7 @@ interface Lock
      * Attempt to acquire the lock.
      *
      * @param  callable|null  $callback
-     * @return mixed
+     * @return ($callback is null ? bool : mixed)
      */
     public function get($callback = null);
 
@@ -17,7 +17,7 @@ interface Lock
      *
      * @param  int  $seconds
      * @param  callable|null  $callback
-     * @return mixed
+     * @return ($callback is null ? true : mixed)
      *
      * @throws \Illuminate\Contracts\Cache\LockTimeoutException
      */

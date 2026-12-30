@@ -28,3 +28,8 @@ assertType('Illuminate\Config\Repository', $app->build(function (Application $ap
 assertType('stdClass', $app->build(function (): stdClass {
     return new stdClass();
 }));
+
+assertType('string', $app->environment());
+assertType('bool', $app->environment('local'));
+assertType('bool', $app->environment('local', 'testing'));
+assertType('bool', $app->environment(['local', 'testing']));
