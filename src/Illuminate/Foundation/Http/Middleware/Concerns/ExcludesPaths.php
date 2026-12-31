@@ -36,6 +36,10 @@ trait ExcludesPaths
      */
     protected function urlMatchesPattern($request, $pattern)
     {
+        if (! str_contains($pattern, '*') && ! str_contains($pattern, '://')) {
+            return false;
+        }
+
         if (! str_contains($pattern, '?')) {
             return Str::is($pattern, $request->url());
         }
