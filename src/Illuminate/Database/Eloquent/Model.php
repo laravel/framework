@@ -496,7 +496,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function initializeModelAttributes()
     {
-        $metadata = static::$classAttributeMetadata[static::class] ?? static::classAttributeMetadata();
+        $metadata = static::classAttributeMetadata();
 
         $table = $metadata->table;
 
@@ -2087,7 +2087,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     protected function resolveCustomBuilderClass()
     {
-        return (static::$classAttributeMetadata[static::class] ?? static::classAttributeMetadata())->builderClass ?? false;
+        return static::classAttributeMetadata()->builderClass ?? false;
     }
 
     /**
@@ -2605,7 +2605,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function getRouteKeyName()
     {
-        return (static::$classAttributeMetadata[static::class] ?? static::classAttributeMetadata())->routeKey ?? $this->getKeyName();
+        return static::classAttributeMetadata()->routeKey ?? $this->getKeyName();
     }
 
     /**

@@ -33,7 +33,7 @@ trait HasTimestamps
     public function initializeHasTimestamps()
     {
         if ($this->timestamps === true) {
-            $metadata = static::$classAttributeMetadata[static::class] ?? static::classAttributeMetadata();
+            $metadata = static::classAttributeMetadata();
 
             if ($metadata->withoutTimestamps) {
                 $this->timestamps = false;
