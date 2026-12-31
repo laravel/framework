@@ -240,7 +240,7 @@ trait HasAttributes
             array_merge($this->casts, $this->casts()),
         );
 
-        $metadata = static::classAttributeMetadata();
+        $metadata = static::$classAttributeMetadata[static::class] ?? static::classAttributeMetadata();
 
         $this->dateFormat ??= $metadata->dateFormat ?? $metadata->table->dateFormat ?? null;
 
@@ -1804,7 +1804,7 @@ trait HasAttributes
      */
     protected function mergeDefaultAttributes()
     {
-        if (! static::classAttributeMetadata()->hasDefaultAttributes) {
+        if (! (static::$classAttributeMetadata[static::class] ?? static::classAttributeMetadata())->hasDefaultAttributes) {
             return;
         }
 
