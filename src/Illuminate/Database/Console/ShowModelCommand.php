@@ -165,13 +165,14 @@ class ShowModelCommand extends DatabaseInspectionCommand implements PromptsForMi
                     first: $observer['event'],
                     second: (new Collection($observer['observer']))
                         ->map(function ($value) {
-                            if (str_contains($value, ':')) {
-                                $value = explode(':', $value);
+                            if (str_starts_with($value, 'Closure ')) {
+                                // Split on the last colon so Windows drive letters (C:\...) are preserved...
+                                $position = strrpos($value, ':');
 
                                 return str_replace(
                                     'Closure ',
                                     '<fg=yellow;options=bold>Closure</> ',
-                                    sprintf('%s:<fg=gray;options=bold>%s</>', $value[0], $value[1])
+                                    sprintf('%s:<fg=gray;options=bold>%s</>', substr($value, 0, $position), substr($value, $position + 1))
                                 );
                             }
 

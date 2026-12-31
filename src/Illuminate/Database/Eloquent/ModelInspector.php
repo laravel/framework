@@ -265,13 +265,10 @@ class ModelInspector
                 'event' => $extractVerb($key),
                 'observer' => array_map(function ($observer): string {
                     if ($observer instanceof Closure) {
-                        $refFunc = new ReflectionFunction($observer);
-                        $file = $refFunc->getFileName();
-                        $startLine = $refFunc->getStartLine();
+                        $mirror = new ReflectionFunction($observer);
+                        $file = preg_replace('/^.+[\\\\\/](?=vendor[\\\\\/])/', '', $mirror->getFileName());
 
-                        $file = preg_replace('/^.+vendor\//', 'vendor/', $file);
-
-                        $observer = sprintf('Closure %s:%d', $file, $startLine);
+                        $observer = sprintf('Closure %s:%d', $file, $mirror->getStartLine());
                     }
 
                     return $observer;
