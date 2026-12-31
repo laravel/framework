@@ -66,6 +66,7 @@ final class QueueWorkerTest extends TestCase
     protected function tearDown(): void
     {
         Container::setInstance();
+        Worker::stopWhen(null);
     }
 
     public function testJobCanBeFired()
@@ -114,6 +115,25 @@ final class QueueWorkerTest extends TestCase
         $this->events->assertDispatchedTimes(JobProcessed::class, 2);
     }
 
+    public function testWorkerDoesNotSleepBeforeStoppingWhenQueueIsEmpty()
+    {
+        $workerOptions = new WorkerOptions;
+        $workerOptions->stopWhenEmpty = true;
+
+        $worker = $this->getWorker('default', ['queue' => [new WorkerFakeJob]]);
+
+        $status = $worker->daemon('default', 'queue', $workerOptions);
+
+        $this->assertSame(0, $status);
+        $this->assertNull($worker->sleptFor);
+
+        $this->events->assertDispatchedTimes(WorkerIdle::class, 1);
+
+        $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
+            return $event->reason === WorkerStopReason::QueueEmpty;
+        });
+    }
+
     public function testWorkerStopsWhenQueueIsEmptyForConfiguredSeconds()
     {
         $workerOptions = new WorkerOptions();
@@ -159,6 +179,25 @@ final class QueueWorkerTest extends TestCase
             return $event->status === 0
                 && $event->workerOptions === $workerOptions
                 && $event->reason === WorkerStopReason::QueueEmptyFor;
+        });
+    }
+
+    public function testWorkerStopsWhenCallbackReturnsTrue()
+    {
+        Worker::stopWhen(fn () => true);
+
+        $worker = $this->getWorker('default', ['queue' => [
+            $firstJob = new WorkerFakeJob,
+            $secondJob = new WorkerFakeJob,
+        ]]);
+
+        $worker->daemon('default', 'queue', $this->workerOptions(['stopWhenEmpty' => true]));
+
+        $this->assertTrue($firstJob->fired);
+        $this->assertFalse($secondJob->fired);
+
+        $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
+            return $event->reason === WorkerStopReason::StoppedByCallback;
         });
     }
 

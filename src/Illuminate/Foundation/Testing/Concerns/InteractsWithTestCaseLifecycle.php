@@ -133,6 +133,11 @@ trait InteractsWithTestCaseLifecycle
         if ($this->app) {
             $this->callBeforeApplicationDestroyedCallbacks();
 
+            // The transactions of LazilyRefreshDatabase are only rolled back by the last callbacks...
+            if (method_exists($this, 'rollBackCachedConnections')) {
+                $this->rollBackCachedConnections();
+            }
+
             ParallelTesting::callTearDownTestCaseCallbacks($this);
 
             $this->disconnectDatabaseConnections();
@@ -212,6 +217,7 @@ trait InteractsWithTestCaseLifecycle
         Lottery::determineResultsNormally();
         Markdown::flushState();
         Migrator::withoutMigrations([]);
+        Once::enable();
         Once::flush();
         PreventRequestsDuringMaintenance::flushState();
         Prompt::flushState();

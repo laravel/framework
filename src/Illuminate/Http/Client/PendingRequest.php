@@ -1070,8 +1070,12 @@ class PendingRequest
                         return;
                     }
 
+                    $potentialTries = is_array($this->tries)
+                        ? count($this->tries) + 1
+                        : $this->tries;
+
                     try {
-                        $shouldRetry = $this->retryWhenCallback ? call_user_func($this->retryWhenCallback, $response->toException(), $this, $this->request->toPsrRequest()->getMethod()) : true;
+                        $shouldRetry = $attempt < $potentialTries && $this->retryWhenCallback ? call_user_func($this->retryWhenCallback, $response->toException(), $this, $this->request->toPsrRequest()->getMethod()) : true;
                     } catch (Exception $exception) {
                         $shouldRetry = false;
 
@@ -1083,10 +1087,6 @@ class PendingRequest
                          call_user_func($this->throwIfCallback, $response))) {
                         $response->throw($this->throwCallback);
                     }
-
-                    $potentialTries = is_array($this->tries)
-                        ? count($this->tries) + 1
-                        : $this->tries;
 
                     if ($attempt < $potentialTries && $shouldRetry) {
                         $response->throw();
@@ -1286,7 +1286,7 @@ class PendingRequest
         }
 
         try {
-            $shouldRetry = $this->retryWhenCallback ? call_user_func(
+            $shouldRetry = $attempt < $this->getMaximumAttempts() && $this->retryWhenCallback ? call_user_func(
                 $this->retryWhenCallback,
                 $response instanceof Response ? $response->toException() : $response,
                 $this,

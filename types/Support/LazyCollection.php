@@ -92,9 +92,10 @@ assertType('float|int|null', $collection->median());
 assertType('float|int|null', $collection->median('string'));
 assertType('float|int|null', $collection->median(['string']));
 
-assertType('array<int, float|int>|null', $collection->mode());
-assertType('array<int, float|int>|null', $collection->mode('string'));
-assertType('array<int, float|int>|null', $collection->mode(['string']));
+assertType('array<int, float|int|string>|null', $collection->mode());
+assertType('array<int, float|int|string>|null', $collection->mode('string'));
+assertType('array<int, float|int|string>|null', $collection->mode(['string']));
+assertType('array<int, float|int>|null', (new LazyCollection([1, 2.5, null]))->mode());
 
 assertType('Illuminate\Support\LazyCollection<int, mixed>', $collection->collapse());
 
@@ -271,7 +272,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->when(true, function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->when(true, function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->when(true, function ($collection): string {
@@ -285,7 +286,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->whenEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->whenEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->whenEmpty(function ($collection): string {
@@ -299,7 +300,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->whenNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->whenNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->whenNotEmpty(function ($collection): string {
@@ -313,7 +314,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unless(true, function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unless(true, function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unless(true, function ($collection): string {
@@ -327,7 +328,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unlessEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unlessEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unlessEmpty(function ($collection): string {
@@ -341,7 +342,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unlessNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unlessNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unlessNotEmpty(function ($collection): string {
@@ -918,6 +919,23 @@ assertType("'string'|User", $collection->get(0, 'string'));
 assertType("'string'|User", $collection->get(0, function (): string {
     return 'string';
 }));
+
+/** @var int $integerKey */
+$integerKey = 3;
+$keyedByLength = $collection::make(['foo'])->keyBy(fn (string $value) => strlen($value));
+assertType('Illuminate\Support\LazyCollection<int<0, max>, string>', $keyedByLength);
+assertType('string|null', $keyedByLength->get($integerKey));
+assertType('bool', $keyedByLength->has($integerKey));
+assertType('bool', $keyedByLength->hasAny([$integerKey]));
+assertType('Illuminate\Support\LazyCollection<int<0, max>, string>', $keyedByLength->only([$integerKey]));
+assertType('Illuminate\Support\LazyCollection<int<0, max>, string>', $keyedByLength->except([$integerKey]));
+
+/** @var string $stringKey */
+$stringKey = 'odd';
+/** @var LazyCollection<'even'|'odd', int> $keyedByParity */
+$keyedByParity = $collection::make(['odd' => 1]);
+assertType('int|null', $keyedByParity->get($stringKey));
+assertType('bool', $keyedByParity->has([$stringKey]));
 
 assertType(
     'Illuminate\Support\LazyCollection<int, Illuminate\Support\LazyCollection<int, User>>',

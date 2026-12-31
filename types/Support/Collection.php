@@ -99,9 +99,10 @@ assertType('float|int|null', $collection->median());
 assertType('float|int|null', $collection->median('string'));
 assertType('float|int|null', $collection->median(['string']));
 
-assertType('array<int, float|int>|null', $collection->mode());
-assertType('array<int, float|int>|null', $collection->mode('string'));
-assertType('array<int, float|int>|null', $collection->mode(['string']));
+assertType('array<int, float|int|string>|null', $collection->mode());
+assertType('array<int, float|int|string>|null', $collection->mode('string'));
+assertType('array<int, float|int|string>|null', $collection->mode(['string']));
+assertType('array<int, float|int>|null', collect([1, 2.5, null])->mode());
 
 assertType('Illuminate\Support\Collection<int, mixed>', $collection->collapse());
 
@@ -285,7 +286,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->when(tr
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->when(true, function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->when(true, function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->when(true, function ($collection): string {
@@ -293,12 +294,12 @@ assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->whe
 
     return 'string';
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->when('Taylor', function ($collection, $name): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->when('Taylor', function ($collection, $name): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType("'Taylor'", $name);
 }));
 assertType(
-    'Illuminate\Support\Collection<int, User>|null',
+    'Illuminate\Support\Collection<int, User>',
     $collection->when(
         'Taylor',
         function ($collection, $name): void {
@@ -311,12 +312,12 @@ assertType(
         }
     )
 );
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->when(fn (): string => 'Taylor', function ($collection, $name): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->when(fn (): string => 'Taylor', function ($collection, $name): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType("'Taylor'", $name);
 }));
 assertType(
-    'Illuminate\Support\Collection<int, User>|null',
+    'Illuminate\Support\Collection<int, User>',
     $collection->when(
         function ($collection): int {
             assertType('Illuminate\Support\Collection<int, User>', $collection);
@@ -334,7 +335,7 @@ assertType(
     )
 );
 
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->when($invokable, function ($collection, $param): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->when($invokable, function ($collection, $param): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType('Invokable', $param);
 }));
@@ -344,7 +345,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->whenEmp
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->whenEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->whenEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->whenEmpty(function ($collection): string {
@@ -358,7 +359,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->whenNot
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->whenNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->whenNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->whenNotEmpty(function ($collection): string {
@@ -372,7 +373,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->unless(
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unless(true, function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unless(true, function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->unless(true, function ($collection): string {
@@ -380,12 +381,12 @@ assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->unl
 
     return 'string';
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unless('Taylor', function ($collection, $name): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unless('Taylor', function ($collection, $name): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType("'Taylor'", $name);
 }));
 assertType(
-    'Illuminate\Support\Collection<int, User>|null',
+    'Illuminate\Support\Collection<int, User>',
     $collection->unless(
         'Taylor',
         function ($collection, $name): void {
@@ -398,12 +399,12 @@ assertType(
         }
     )
 );
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unless(fn (): string => 'Taylor', function ($collection, $name): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unless(fn (): string => 'Taylor', function ($collection, $name): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType("'Taylor'", $name);
 }));
 assertType(
-    'Illuminate\Support\Collection<int, User>|null',
+    'Illuminate\Support\Collection<int, User>',
     $collection->unless(
         function ($collection): int {
             assertType('Illuminate\Support\Collection<int, User>', $collection);
@@ -421,7 +422,7 @@ assertType(
     )
 );
 
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unless($invokable, function ($collection, $param): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unless($invokable, function ($collection, $param): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType('Invokable', $param);
 }));
@@ -431,7 +432,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->unlessE
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unlessEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unlessEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->unlessEmpty(function ($collection): string {
@@ -445,7 +446,7 @@ assertType('Illuminate\Support\Collection<int, User>|true', $collection->unlessN
 
     return true;
 }));
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unlessNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\Collection<int, User>', $collection->unlessNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\Collection<int, User>", $collection->unlessNotEmpty(function ($collection): string {
@@ -1024,6 +1025,23 @@ assertType("'string'|User", $collection->get(0, 'string'));
 assertType("'string'|User", $collection->get(0, function (): string {
     return 'string';
 }));
+
+/** @var int $integerKey */
+$integerKey = 3;
+$keyedByLength = $collection::make(['foo'])->keyBy(fn (string $value) => strlen($value));
+assertType('Illuminate\Support\Collection<int<0, max>, string>', $keyedByLength);
+assertType('string|null', $keyedByLength->get($integerKey));
+assertType('bool', $keyedByLength->has($integerKey));
+assertType('bool', $keyedByLength->hasAny([$integerKey]));
+assertType('Illuminate\Support\Collection<int<0, max>, string>', $keyedByLength->only([$integerKey]));
+assertType('Illuminate\Support\Collection<int<0, max>, string>', $keyedByLength->except([$integerKey]));
+
+/** @var string $stringKey */
+$stringKey = 'odd';
+/** @var Collection<'even'|'odd', int> $keyedByParity */
+$keyedByParity = $collection::make(['odd' => 1]);
+assertType('int|null', $keyedByParity->get($stringKey));
+assertType('bool', $keyedByParity->has([$stringKey]));
 
 $getOrPutCollection = $collection::make([new User]);
 assertType("'string'|User", $getOrPutCollection->getOrPut(0, 'string'));

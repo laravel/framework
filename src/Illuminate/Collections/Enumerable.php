@@ -107,7 +107,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      * Get the mode of a given key.
      *
      * @param  string|array<array-key, string>|null  $key
-     * @return array<int, float|int>|null
+     * @return (TValue is float|int|null ? array<int, float|int> : array<int, float|int|string>)|null
      */
     public function mode($key = null);
 
@@ -288,7 +288,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
     /**
      * Get all items except for those with the specified keys.
      *
-     * @param  \Illuminate\Support\Enumerable<array-key, TKey>|array<array-key, TKey>  $keys
+     * @param  \Illuminate\Support\Enumerable<array-key, (TKey is int ? int : string)>|array<array-key, (TKey is int ? int : string)>  $keys
      * @return static
      */
     public function except($keys);
@@ -310,7 +310,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      * @param  (\Closure($this): TWhenParameter)|TWhenParameter  $value
      * @param  (callable($this, TWhenParameter): TWhenReturnType)|null  $callback
      * @param  (callable($this, TWhenParameter): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function when($value, ?callable $callback = null, ?callable $default = null);
 
@@ -321,7 +321,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  (callable($this): TWhenEmptyReturnType)  $callback
      * @param  (callable($this): TWhenEmptyReturnType)|null  $default
-     * @return $this|TWhenEmptyReturnType
+     * @return (TWhenEmptyReturnType is null|void ? $this : $this|TWhenEmptyReturnType)
      */
     public function whenEmpty(callable $callback, ?callable $default = null);
 
@@ -332,7 +332,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  callable($this): TWhenNotEmptyReturnType  $callback
      * @param  (callable($this): TWhenNotEmptyReturnType)|null  $default
-     * @return $this|TWhenNotEmptyReturnType
+     * @return (TWhenNotEmptyReturnType is null|void ? $this : $this|TWhenNotEmptyReturnType)
      */
     public function whenNotEmpty(callable $callback, ?callable $default = null);
 
@@ -345,7 +345,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      * @param  (\Closure($this): TUnlessParameter)|TUnlessParameter  $value
      * @param  (callable($this, TUnlessParameter): TUnlessReturnType)  $callback
      * @param  (callable($this, TUnlessParameter): TUnlessReturnType)|null  $default
-     * @return $this|TUnlessReturnType
+     * @return (TUnlessReturnType is null|void ? $this : $this|TUnlessReturnType)
      */
     public function unless($value, callable $callback, ?callable $default = null);
 
@@ -356,7 +356,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  callable($this): TUnlessEmptyReturnType  $callback
      * @param  (callable($this): TUnlessEmptyReturnType)|null  $default
-     * @return $this|TUnlessEmptyReturnType
+     * @return (TUnlessEmptyReturnType is null|void ? $this : $this|TUnlessEmptyReturnType)
      */
     public function unlessEmpty(callable $callback, ?callable $default = null);
 
@@ -367,7 +367,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @param  callable($this): TUnlessNotEmptyReturnType  $callback
      * @param  (callable($this): TUnlessNotEmptyReturnType)|null  $default
-     * @return $this|TUnlessNotEmptyReturnType
+     * @return (TUnlessNotEmptyReturnType is null|void ? $this : $this|TUnlessNotEmptyReturnType)
      */
     public function unlessNotEmpty(callable $callback, ?callable $default = null);
 
@@ -513,7 +513,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
      *
      * @template TGetDefault
      *
-     * @param  TKey  $key
+     * @param  (TKey is int ? int : string)  $key
      * @param  TGetDefault|(\Closure(): TGetDefault)  $default
      * @return TValue|TGetDefault
      */
@@ -548,7 +548,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
     /**
      * Determine if an item exists in the collection by key.
      *
-     * @param  TKey|array<array-key, TKey>  $key
+     * @param  (TKey is int ? int : string)|array<array-key, (TKey is int ? int : string)>  $key
      * @return bool
      */
     public function has($key);
@@ -834,7 +834,7 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
     /**
      * Get the items with the specified keys.
      *
-     * @param  \Illuminate\Support\Enumerable<array-key, TKey>|array<array-key, TKey>|string|null  $keys
+     * @param  \Illuminate\Support\Enumerable<array-key, (TKey is int ? int : string)>|array<array-key, (TKey is int ? int : string)>|string|null  $keys
      * @return static
      */
     public function only($keys);

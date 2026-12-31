@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as FoundationTestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Once;
 use Illuminate\Testing\ParallelTesting;
 use JMac\Testing\Double;
 use Mockery as m;
@@ -24,6 +25,7 @@ final class InteractsWithTestCaseLifecycleTest extends TestCase
     protected function tearDown(): void
     {
         Facade::useMockery();
+        Once::enable();
 
         parent::tearDown();
     }
@@ -120,6 +122,15 @@ final class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->expectExceptionMessage('it was never called');
 
         Double::verifyAll();
+    }
+
+    public function testOnceIsEnabledAgainWhenTheTestEnvironmentIsTornDown(): void
+    {
+        $this->runTestCase(fn () => Once::disable(), TestStatus::success());
+
+        $resolve = fn () => once(fn () => new stdClass);
+
+        $this->assertSame($resolve(), $resolve());
     }
 
     private function tearDownApplication(Application $application): void

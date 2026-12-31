@@ -13,7 +13,7 @@ class Benchmark
      * Measure a callable or array of callables over the given number of iterations.
      *
      * @param  \Closure|array<callable>  $benchmarkables
-     * @return array<float|int|null>|float
+     * @return ($benchmarkables is array ? array<float|int|null> : float)
      */
     public static function measure(Closure|array $benchmarkables, int $iterations = 1): array|float
     {

@@ -9,6 +9,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 use function strlen;
 
@@ -74,6 +75,21 @@ final class ViewBladeCompilerTest extends TestCase
         $this->assertSame(__DIR__.'/'.hash('xxh128', 'v2foo').'.php', $compiler->getCompiledPath('foo'));
         $this->assertSame(__DIR__.'/'.hash('xxh128', 'v2bar').'.php', $compiler->getCompiledPath('bar'));
         $this->assertSame(__DIR__.'/'.hash('xxh128', 'v2foo').'.php', $compiler->getCompiledPath('foo'));
+    }
+
+    public function testCompiledPathFollowsAChangedCachePath()
+    {
+        $compiler = new BladeCompiler($this->getFiles(), __DIR__);
+        $cachePath = new ReflectionProperty($compiler, 'cachePath');
+        $file = hash('xxh128', 'v2foo').'.php';
+
+        $this->assertSame(__DIR__.'/'.$file, $compiler->getCompiledPath('foo'));
+
+        $cachePath->setValue($compiler, '/temporary');
+        $this->assertSame('/temporary/'.$file, $compiler->getCompiledPath('foo'));
+
+        $cachePath->setValue($compiler, __DIR__);
+        $this->assertSame(__DIR__.'/'.$file, $compiler->getCompiledPath('foo'));
     }
 
     public function testCompileCompilesFileAndReturnsContents()

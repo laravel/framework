@@ -2673,6 +2673,29 @@ final class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
+    public function testRetryCallbackIsNotEvaluatedOnFinalAttempt(): void
+    {
+        $this->factory->fake([
+            '*' => $this->factory::response(['error'], 500),
+        ]);
+
+        $whenAttempts = 0;
+
+        $response = $this->factory
+            ->retry([1, 1], when: function () use (&$whenAttempts): bool {
+                $whenAttempts++;
+
+                return true;
+            }, throw: false)
+            ->get('http://foo.com/get');
+
+        $this->assertTrue($response->failed());
+
+        $this->assertSame(2, $whenAttempts);
+
+        $this->factory->assertSentCount(3);
+    }
+
     public function testRequestExceptionIsNotThrownWhenDisabledAndRetriesExhausted(): void
     {
         Sleep::fake();
@@ -3074,6 +3097,29 @@ final class HttpClientTest extends TestCase
         $this->assertCount(1, $whenAttempts);
 
         $this->factory->assertSentCount(1);
+    }
+
+    public function testRetryCallbackIsNotEvaluatedOnFinalAttemptInPool(): void
+    {
+        $this->factory->fake([
+            '*' => $this->factory::response(['error'], 500),
+        ]);
+
+        $whenAttempts = collect();
+
+        [$response] = $this->factory->pool(fn ($pool): array => [
+            $pool->retry([1, 1], when: function ($exception) use ($whenAttempts): bool {
+                $whenAttempts->push($exception);
+
+                return true;
+            }, throw: false)->get('http://foo.com/get'),
+        ]);
+
+        $this->assertTrue($response->failed());
+
+        $this->assertCount(2, $whenAttempts);
+
+        $this->factory->assertSentCount(3);
     }
 
     public function testRequestExceptionIsNotReturnedWhenDisabledAndRetriesExhaustedInPool(): void
