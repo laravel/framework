@@ -118,6 +118,24 @@ class DynamoBatchTest extends TestCase
         $this->assertTrue($retrieved->cancelledAt->between(Carbon::now()->subSeconds(3), Carbon::now()));
     }
 
+    public function test_adding_jobs_to_a_finished_batch_marks_it_as_unfinished(): void
+    {
+        $batch = Bus::batch([
+            new BatchJob('1'),
+        ])->dispatch();
+
+        /** @var DynamoBatchRepository */
+        $repo = app(DynamoBatchRepository::class);
+        $this->assertTrue($repo->find($batch->id)->finished());
+
+        $repo->incrementTotalJobs($batch->id, 1);
+
+        $retrieved = $repo->find($batch->id);
+        $this->assertEquals(2, $retrieved->totalJobs);
+        $this->assertEquals(1, $retrieved->pendingJobs);
+        $this->assertFalse($retrieved->finished());
+    }
+
     public function test_get_batches(): void
     {
         $batches = [
