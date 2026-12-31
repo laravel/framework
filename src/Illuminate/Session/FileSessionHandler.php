@@ -4,12 +4,14 @@ namespace Illuminate\Session;
 
 use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\InteractsWithTime;
 use RuntimeException;
 use SessionHandlerInterface;
 
 class FileSessionHandler implements SessionHandlerInterface
 {
+    use InteractsWithTime;
+
     /**
      * The filesystem instance.
      *
@@ -69,7 +71,7 @@ class FileSessionHandler implements SessionHandlerInterface
     public function read($sessionId): string|false
     {
         if ($this->files->isFile($path = $this->path.'/'.$sessionId) &&
-            $this->files->lastModified($path) >= Carbon::now()->subMinutes($this->minutes)->getTimestamp()) {
+            $this->files->lastModified($path) >= $this->currentTime() - ($this->minutes * 60)) {
             return $this->files->sharedGet($path);
         }
 
@@ -101,7 +103,7 @@ class FileSessionHandler implements SessionHandlerInterface
      */
     public function gc($lifetime): int
     {
-        $expiration = Carbon::now()->subSeconds($lifetime)->getTimestamp();
+        $expiration = $this->currentTime() - $lifetime;
 
         $deletedSessions = 0;
 

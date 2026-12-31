@@ -7,7 +7,6 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\InteractsWithTime;
 use RuntimeException;
 use SessionHandlerInterface;
@@ -130,7 +129,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
     protected function expired($session)
     {
         return isset($session->last_activity) &&
-            $session->last_activity < Carbon::now()->subMinutes($this->minutes)->getTimestamp();
+            $session->last_activity < $this->currentTime() - ($this->minutes * 60);
     }
 
     /**
