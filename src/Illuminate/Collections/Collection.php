@@ -1658,8 +1658,10 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
         $php86 = version_compare(PHP_VERSION, '8.6.0', '>=');
         $sortLocaleString = $php86 === true ? 5 : SORT_LOCALE_STRING;
 
-        uasort($items, function ($a, $b) use ($comparisons, $options, $php86, $sortLocaleString) {
-            foreach ($comparisons as $comparison) {
+        $resolved = [];
+
+        uksort($items, function ($a, $b) use ($items, $comparisons, $options, $php86, $sortLocaleString, &$resolved) {
+            foreach ($comparisons as $index => $comparison) {
                 $comparison = Arr::wrap($comparison);
 
                 $prop = $comparison[0];
@@ -1671,9 +1673,12 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
                 };
 
                 if (! is_string($prop) && is_callable($prop)) {
-                    $result = $prop($a, $b);
+                    $result = $prop($items[$a], $items[$b]);
                 } else {
-                    $values = [data_get($a, $prop), data_get($b, $prop)];
+                    $values = [
+                        $resolved[$index][$a] ??= data_get($items[$a], $prop),
+                        $resolved[$index][$b] ??= data_get($items[$b], $prop),
+                    ];
 
                     if ($direction === SortDirection::Descending) {
                         $values = array_reverse($values);
