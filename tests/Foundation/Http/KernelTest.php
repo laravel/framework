@@ -33,6 +33,7 @@ class KernelTest extends TestCase
 
         $this->assertEquals([
             \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
+            \Illuminate\Routing\Middleware\ValidateSignature::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
@@ -55,17 +56,18 @@ class KernelTest extends TestCase
                 \Illuminate\Cookie\Middleware\EncryptCookies::class,
                 \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
             ],
-            \Illuminate\Routing\Middleware\ValidateSignature::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
         );
 
         $this->assertEquals([
             \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
+            \Illuminate\Routing\Middleware\ValidateSignature::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
-            \Illuminate\Routing\Middleware\ValidateSignature::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
             \Illuminate\Routing\Middleware\ThrottleRequests::class,
             \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
             \Illuminate\Contracts\Session\Middleware\AuthenticatesSessions::class,
@@ -80,11 +82,12 @@ class KernelTest extends TestCase
 
         $kernel->addToMiddlewarePriorityAfter(
             \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
-            \Illuminate\Routing\Middleware\ValidateSignature::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
         );
 
         $this->assertEquals([
             \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
             \Illuminate\Routing\Middleware\ValidateSignature::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
@@ -108,14 +111,15 @@ class KernelTest extends TestCase
                 \Illuminate\Cookie\Middleware\EncryptCookies::class,
                 \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             ],
-            \Illuminate\Routing\Middleware\ValidateSignature::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
         );
 
         $this->assertEquals([
             \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
+            \Illuminate\Routing\Middleware\ValidateSignature::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-            \Illuminate\Routing\Middleware\ValidateSignature::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
@@ -136,12 +140,13 @@ class KernelTest extends TestCase
                 \Illuminate\Cookie\Middleware\EncryptCookies::class,
                 \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
             ],
-            \Illuminate\Routing\Middleware\ValidateSignature::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
         );
 
         $this->assertEquals([
             \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
             \Illuminate\Routing\Middleware\ValidateSignature::class,
+            \Illuminate\Http\Middleware\SetCacheHeaders::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
