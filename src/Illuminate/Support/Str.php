@@ -1622,11 +1622,18 @@ class Str
             if (str_contains($lowercaseWord, '-')) {
                 $hyphenatedWords = explode('-', $lowercaseWord);
 
-                $hyphenatedWords = array_map(function ($part) use ($minorWords) {
-                    return (in_array($part, $minorWords) && mb_strlen($part) <= 3)
+                // The first segment of a hyphenated word that starts the
+                // title or a subtitle is capitalized even when it is a
+                // minor word (e.g. "In-Depth Analysis")...
+                $capitalizeFirstSegment = $i === 0 ||
+                    in_array(mb_substr($words[$i - 1], -1), $endPunctuation);
+
+                foreach ($hyphenatedWords as $segmentIndex => $part) {
+                    $hyphenatedWords[$segmentIndex] = (in_array($part, $minorWords) && mb_strlen($part) <= 3 &&
+                        ! ($segmentIndex === 0 && $capitalizeFirstSegment))
                         ? $part
                         : mb_strtoupper(mb_substr($part, 0, 1)).mb_substr($part, 1);
-                }, $hyphenatedWords);
+                }
 
                 $words[$i] = implode('-', $hyphenatedWords);
             } else {
