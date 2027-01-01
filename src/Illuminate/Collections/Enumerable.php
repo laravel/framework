@@ -797,8 +797,10 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
     /**
      * Union the collection with the given items.
      *
-     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TValue>|iterable<TKey, TValue>  $items
-     * @return static
+     * @template TUnionValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TUnionValue>|iterable<TKey, TUnionValue>  $items
+     * @return static<TKey, TValue|TUnionValue>
      */
     public function union($items);
 
@@ -915,8 +917,10 @@ interface Enumerable extends Arrayable, Countable, IteratorAggregate, Jsonable, 
     /**
      * Replace the collection items with the given items.
      *
-     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TValue>|iterable<TKey, TValue>  $items
-     * @return static
+     * @template TReplaceValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TReplaceValue>|iterable<TKey, TReplaceValue>  $items
+     * @return static<TKey, TValue|TReplaceValue>
      */
     public function replace($items);
 

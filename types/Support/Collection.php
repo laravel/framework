@@ -669,6 +669,7 @@ assertType('Illuminate\Support\Collection<string, string>', $collection::make(['
 
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([1])->union([1]));
 assertType('Illuminate\Support\Collection<string, string>', $collection::make(['string' => 'string'])->union(['string' => 'string']));
+assertType('Illuminate\Support\Collection<string, int|string>', $collection::make(['string' => 'string'])->union(['other' => 1]));
 
 assertType('null', $collection::make()->min());
 assertType('int|null', $collection::make([1])->min());
@@ -766,6 +767,7 @@ assertType("'bar'|'foo'", $collection::make([])->reduce(static fn (): string => 
 
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([1])->replace([1]));
 assertType('Illuminate\Support\Collection<int, User>', $collection->replace([new User]));
+assertType('Illuminate\Support\Collection<int, int|User>', $collection->replace([1]));
 
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([1])->replaceRecursive([1]));
 assertType('Illuminate\Support\Collection<int, User>', $collection->replaceRecursive([new User]));
