@@ -1622,9 +1622,6 @@ class Str
             if (str_contains($lowercaseWord, '-')) {
                 $hyphenatedWords = explode('-', $lowercaseWord);
 
-                // The first segment of a hyphenated word that starts the
-                // title or a subtitle is capitalized even when it is a
-                // minor word (e.g. "In-Depth Analysis")...
                 $capitalizeFirstSegment = $i === 0 ||
                     in_array(mb_substr($words[$i - 1], -1), $endPunctuation);
 
