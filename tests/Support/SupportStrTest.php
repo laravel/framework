@@ -130,6 +130,10 @@ final class SupportStrTest extends TestCase
         $this->assertSame('Bond. James Bond.', Str::apa('BOND. JAMES BOND.'));
         $this->assertSame('Bond. James Bond.', Str::apa('Bond. James Bond.'));
 
+        $this->assertSame('In-Depth Look at the Data', Str::apa('in-depth look at the data'));
+        $this->assertSame('Notes: In-Depth Analysis', Str::apa('notes: in-depth analysis'));
+        $this->assertSame('The in-Depth Analysis', Str::apa('the in-depth analysis'));
+
         $this->assertSame('Self-Report', Str::apa('self-report'));
         $this->assertSame('Self-Report', Str::apa('Self-report'));
         $this->assertSame('Self-Report', Str::apa('SELF-REPORT'));
