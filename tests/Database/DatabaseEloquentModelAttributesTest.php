@@ -50,6 +50,14 @@ final class DatabaseEloquentModelAttributesTest extends TestCase
         $this->assertSame('custom_table_name', $model->getTable());
     }
 
+    public function test_other_class_attributes_are_ignored(): void
+    {
+        $model = new ModelWithOtherClassAttributes;
+
+        $this->assertSame('custom_table_name', $model->getTable());
+        $this->assertSame(['name'], $model->getFillable());
+    }
+
     public function test_table_property_takes_precedence(): void
     {
         $model = new ModelWithTableAttributeAndProperty;
@@ -620,6 +628,13 @@ enum ConnectionBackedEnum: string
 
 #[Table('custom_table_name')]
 class ModelWithTableAttribute extends Model
+{
+}
+
+#[\SomeUnknownAttribute]
+#[Table('custom_table_name')]
+#[Fillable(['name'])]
+class ModelWithOtherClassAttributes extends Model
 {
     //
 }

@@ -3,8 +3,6 @@
 namespace Illuminate\Database\Eloquent\Concerns;
 
 use Illuminate\Database\Eloquent\Attributes\Initialize;
-use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
 
@@ -35,10 +33,12 @@ trait HasTimestamps
     public function initializeHasTimestamps()
     {
         if ($this->timestamps === true) {
-            if (static::resolveClassAttribute(WithoutTimestamps::class) !== null) {
+            $metadata = static::classAttributeMetadata();
+
+            if ($metadata->withoutTimestamps) {
                 $this->timestamps = false;
-            } elseif (($table = static::resolveClassAttribute(Table::class)) && $table->timestamps !== null) {
-                $this->timestamps = $table->timestamps;
+            } elseif ($metadata->table?->timestamps !== null) {
+                $this->timestamps = $metadata->table->timestamps;
             }
         }
     }

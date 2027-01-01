@@ -2,10 +2,7 @@
 
 namespace Illuminate\Database\Eloquent\Concerns;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Attributes\Initialize;
-use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Str;
 
@@ -50,16 +47,14 @@ trait GuardsAttributes
     #[Initialize]
     public function initializeGuardsAttributes()
     {
-        $this->mergeFillable(static::resolveClassAttribute(Fillable::class, 'columns') ?? []);
+        $metadata = static::classAttributeMetadata();
+
+        $this->mergeFillable($metadata->fillable ?? []);
 
         $default = $this instanceof Pivot ? [] : ['*'];
 
         if ($this->guarded === $default) {
-            if (static::resolveClassAttribute(Unguarded::class) !== null) {
-                $this->guarded = [];
-            } else {
-                $this->guarded = static::resolveClassAttribute(Guarded::class, 'columns') ?? $default;
-            }
+            $this->guarded = $metadata->unguarded ? [] : ($metadata->guarded ?? $default);
         }
     }
 

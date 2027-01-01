@@ -5,7 +5,6 @@ namespace Illuminate\Database\Eloquent\Concerns;
 use Closure;
 use Illuminate\Database\ClassMorphViolationException;
 use Illuminate\Database\Eloquent\Attributes\Initialize;
-use Illuminate\Database\Eloquent\Attributes\Touches;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -86,7 +85,7 @@ trait HasRelationships
     public function initializeHasRelationships()
     {
         if (empty($this->touches)) {
-            $this->touches = static::resolveClassAttribute(Touches::class, 'relations') ?? [];
+            $this->touches = static::classAttributeMetadata()->touches ?? [];
         }
     }
 

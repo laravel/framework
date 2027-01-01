@@ -13,17 +13,26 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\CanBeEscapedWhenCastToString;
 use Illuminate\Contracts\Support\Jsonable;
 use Illuminate\Database\ConnectionResolverInterface as Resolver;
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Boot;
 use Illuminate\Database\Eloquent\Attributes\Connection;
+use Illuminate\Database\Eloquent\Attributes\DateFormat;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Initialize;
 use Illuminate\Database\Eloquent\Attributes\Refreshes;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Scope as LocalScope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Touches;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Attributes\Visible;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Concerns\HasDefaultAttributes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Concerns\AsPivot;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -334,6 +343,13 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     protected static array $classAttributes = [];
 
     /**
+     * The class attributes each model class's initializers read.
+     *
+     * @var array<class-string<self>, \Illuminate\Database\Eloquent\ModelMetadata>
+     */
+    protected static array $classAttributeMetadata = [];
+
+    /**
      * The name of the "created at" column.
      *
      * @var string|null
@@ -489,20 +505,20 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function initializeModelAttributes()
     {
-        $table = static::resolveClassAttribute(Table::class);
+        $metadata = static::classAttributeMetadata();
 
-        $overrides = static::$classAttributes[static::class.'@overrides'] ??= static::resolveClassAttributeOverrides();
+        $table = $metadata->table;
 
-        if ($overrides['table']) {
+        if ($metadata->overridesTable) {
             $this->table = $table->name ?? null;
         } else {
             $this->table ??= $table->name ?? null;
         }
 
-        if ($overrides['connection']) {
-            $this->connection = static::resolveClassAttribute(Connection::class, 'name');
+        if ($metadata->overridesConnection) {
+            $this->connection = $metadata->connection;
         } else {
-            $this->connection ??= static::resolveClassAttribute(Connection::class, 'name');
+            $this->connection ??= $metadata->connection;
         }
 
         if ($this->primaryKey === 'id' && $table && $table->key !== null) {
@@ -513,7 +529,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             $this->keyType = $table->keyType;
         }
 
-        if (static::resolveClassAttribute(WithoutIncrementing::class) !== null) {
+        if ($metadata->withoutIncrementing) {
             $this->incrementing = false;
         } elseif ($table && $table->incrementing !== null) {
             $this->incrementing = $table->incrementing;
@@ -522,28 +538,8 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         }
 
         if ($this->refreshes === []) {
-            $this->refreshes = static::resolveClassAttribute(Refreshes::class, 'columns') ?? [];
+            $this->refreshes = $metadata->refreshes ?? [];
         }
-    }
-
-    /**
-     * Determine if the class attributes should override the inherited properties.
-     *
-     * @return array
-     */
-    protected static function resolveClassAttributeOverrides()
-    {
-        $reflection = new ReflectionClass(static::class);
-
-        $declaresTable = $reflection->hasProperty('table')
-            && $reflection->getProperty('table')->getDeclaringClass()->getName() === static::class;
-
-        $declaresConnection = $reflection->getProperty('connection')->getDeclaringClass()->getName() === static::class;
-
-        return [
-            'table' => ! $declaresTable && $reflection->getAttributes(Table::class) !== [],
-            'connection' => ! $declaresConnection && $reflection->getAttributes(Connection::class) !== [],
-        ];
     }
 
     /**
@@ -620,8 +616,10 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return true;
         }
 
-        $timestamps = static::resolveClassAttribute(Table::class, 'timestamps', $class)
-            ?? (static::resolveClassAttribute(WithoutTimestamps::class, null, $class) !== null ? false : null)
+        $metadata = $class::classAttributeMetadata();
+
+        $timestamps = $metadata->table?->timestamps
+            ?? ($metadata->withoutTimestamps ? false : null)
             ?? get_class_vars($class)['timestamps'];
 
         if (! $timestamps) {
@@ -2098,7 +2096,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     protected function resolveCustomBuilderClass()
     {
-        return static::resolveClassAttribute(UseEloquentBuilder::class, 'builderClass') ?? false;
+        return static::classAttributeMetadata()->builderClass ?? false;
     }
 
     /**
@@ -2616,7 +2614,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function getRouteKeyName()
     {
-        return static::resolveClassAttribute(RouteKey::class, 'key') ?? $this->getKeyName();
+        return static::classAttributeMetadata()->routeKey ?? $this->getKeyName();
     }
 
     /**
@@ -2832,6 +2830,74 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     public function broadcastChannel()
     {
         return str_replace('\\', '.', static::class).'.'.$this->getKey();
+    }
+
+    /**
+     * Get the class attributes this model class's initializers read, resolving them once.
+     *
+     * @return \Illuminate\Database\Eloquent\ModelMetadata
+     */
+    protected static function classAttributeMetadata()
+    {
+        return static::$classAttributeMetadata[static::class] ??= static::resolveClassAttributeMetadata();
+    }
+
+    /**
+     * Resolve the class attributes this model class's initializers read, in one pass over the class hierarchy.
+     *
+     * The nearest declaration wins: the class itself, then its traits, then each parent class in turn.
+     * Names are lowercased since class names are case-insensitive, as they are for getAttributes().
+     *
+     * @return \Illuminate\Database\Eloquent\ModelMetadata
+     */
+    protected static function resolveClassAttributeMetadata()
+    {
+        $attributes = [];
+
+        $reflection = $class = new ReflectionClass(static::class);
+
+        do {
+            foreach ([$reflection, ...$reflection->getTraits()] as $declaring) {
+                foreach ($declaring->getAttributes() as $attribute) {
+                    $attributes[strtolower($attribute->getName())] ??= $attribute;
+                }
+            }
+        } while ($reflection = $reflection->getParentClass());
+
+        $resolve = static function (string $class) use ($attributes) {
+            try {
+                return isset($attributes[$key = strtolower($class)]) ? $attributes[$key]->newInstance() : null;
+            } catch (Exception) {
+                return null;
+            }
+        };
+
+        // A Table or Connection attribute on the class itself overrides a value it inherits...
+        $declaresTable = $class->hasProperty('table')
+            && $class->getProperty('table')->getDeclaringClass()->getName() === static::class;
+
+        $declaresConnection = $class->getProperty('connection')->getDeclaringClass()->getName() === static::class;
+
+        return new ModelMetadata(
+            table: $resolve(Table::class),
+            overridesTable: ! $declaresTable && $class->getAttributes(Table::class) !== [],
+            connection: $resolve(Connection::class)?->name,
+            overridesConnection: ! $declaresConnection && $class->getAttributes(Connection::class) !== [],
+            withoutIncrementing: $resolve(WithoutIncrementing::class) !== null,
+            refreshes: $resolve(Refreshes::class)?->columns,
+            dateFormat: $resolve(DateFormat::class)?->format,
+            appends: $resolve(Appends::class)?->columns,
+            fillable: $resolve(Fillable::class)?->columns,
+            unguarded: $resolve(Unguarded::class) !== null,
+            guarded: $resolve(Guarded::class)?->columns,
+            hidden: $resolve(Hidden::class)?->columns,
+            visible: $resolve(Visible::class)?->columns,
+            withoutTimestamps: $resolve(WithoutTimestamps::class) !== null,
+            touches: $resolve(Touches::class)?->relations,
+            builderClass: $resolve(UseEloquentBuilder::class)?->builderClass,
+            routeKey: $resolve(RouteKey::class)?->key,
+            hasDefaultAttributes: in_array(HasDefaultAttributes::class, class_uses_recursive(static::class), true),
+        );
     }
 
     /**
