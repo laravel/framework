@@ -1172,7 +1172,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string|iterable<string>  $needles
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenContains($needles, $callback, $default = null)
     {
@@ -1187,7 +1187,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  array<string>  $needles
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenContainsAll(array $needles, $callback, $default = null)
     {
@@ -1201,7 +1201,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      *
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenEmpty($callback, $default = null)
     {
@@ -1215,7 +1215,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      *
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenNotEmpty($callback, $default = null)
     {
@@ -1230,7 +1230,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string|iterable<string>  $needles
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenEndsWith($needles, $callback, $default = null)
     {
@@ -1245,7 +1245,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string|iterable<string>  $needles
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenDoesntEndWith($needles, $callback, $default = null)
     {
@@ -1260,7 +1260,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string  $value
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenExactly($value, $callback, $default = null)
     {
@@ -1275,7 +1275,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string  $value
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenNotExactly($value, $callback, $default = null)
     {
@@ -1290,7 +1290,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string|iterable<string>  $pattern
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenIs($pattern, $callback, $default = null)
     {
@@ -1304,7 +1304,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      *
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenIsAscii($callback, $default = null)
     {
@@ -1318,7 +1318,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      *
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenIsUuid($callback, $default = null)
     {
@@ -1332,7 +1332,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      *
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenIsUlid($callback, $default = null)
     {
@@ -1347,7 +1347,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string|iterable<string>  $needles
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenStartsWith($needles, $callback, $default = null)
     {
@@ -1362,7 +1362,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string|iterable<string>  $needles
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenDoesntStartWith($needles, $callback, $default = null)
     {
@@ -1377,7 +1377,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * @param  string  $pattern
      * @param  (callable($this, bool): TWhenReturnType)  $callback
      * @param  (callable($this, bool): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenTest($pattern, $callback, $default = null)
     {

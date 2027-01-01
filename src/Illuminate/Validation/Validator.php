@@ -555,7 +555,7 @@ class Validator implements ValidatorContract
      *
      * @param  (callable($this): TWhenReturnType)  $callback
      * @param  (callable($this): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenPasses(callable $callback, ?callable $default = null)
     {
@@ -575,7 +575,7 @@ class Validator implements ValidatorContract
      *
      * @param  (callable($this): TWhenReturnType)  $callback
      * @param  (callable($this): TWhenReturnType)|null  $default
-     * @return $this|TWhenReturnType
+     * @return (TWhenReturnType is null|void ? $this : $this|TWhenReturnType)
      */
     public function whenFails(callable $callback, ?callable $default = null)
     {
