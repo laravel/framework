@@ -211,6 +211,15 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     protected static $traitMethods = [];
 
     /**
+     * The table names guessed from each model's class name.
+     *
+     * A class's name cannot change at runtime, so these survive clearing the booted models.
+     *
+     * @var array<class-string<self>, string>
+     */
+    protected static $guessedTableNames = [];
+
+    /**
      * The array of global scopes on the model.
      *
      * @var array
@@ -2431,7 +2440,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function getTable()
     {
-        return $this->table ?? Str::snake(Str::pluralStudly(class_basename($this)));
+        return $this->table ?? static::$guessedTableNames[static::class] ??= Str::snake(Str::pluralStudly(class_basename($this)));
     }
 
     /**
