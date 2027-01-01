@@ -162,8 +162,32 @@ class ShowModelCommand extends DatabaseInspectionCommand implements PromptsForMi
         if ($modelData->observers->isNotEmpty()) {
             foreach ($modelData->observers as $observer) {
                 $this->components->twoColumnDetail(
-                    sprintf('%s', $observer['event']),
-                    implode(', ', $observer['observer'])
+                    first: $observer['event'],
+                    second: (new Collection($observer['observer']))
+                        ->map(function (string $value): string {
+                            if (str_starts_with($value, 'Closure ')) {
+                                $position = strrpos($value, ':');
+
+                                return str_replace(
+                                    'Closure ',
+                                    '<fg=yellow;options=bold>Closure</> ',
+                                    sprintf('%s:<fg=gray;options=bold>%s</>', substr($value, 0, $position), substr($value, $position + 1))
+                                );
+                            }
+
+                            if (str_contains($value, '@')) {
+                                $value = explode('@', $value);
+
+                                return sprintf(
+                                    '%s@<fg=gray;options=bold>%s</>',
+                                    $value[0],
+                                    $value[1]
+                                );
+                            }
+
+                            return $value;
+                        })
+                        ->join(', ')
                 );
             }
         }

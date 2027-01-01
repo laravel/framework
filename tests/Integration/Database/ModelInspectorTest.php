@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Http\Fixtures\ModelInspectorTestModelResource;
 
+use function sprintf;
+
 final class ModelInspectorTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
@@ -52,6 +54,31 @@ final class ModelInspectorTest extends DatabaseTestCase
         $this->assertJson($o);
         $modelInfo = json_decode($o, true);
         $this->assertModelInfo($modelInfo);
+    }
+
+    public function test_reports_closure_observer_path(): void
+    {
+        $line = __LINE__ + 1;
+        ModelInspectorTestModel::updated(fn (): null => null);
+
+        $extractor = new ModelInspector($this->app);
+        $modelInfo = $extractor->inspect(ModelInspectorTestModel::class);
+
+        $observer = $modelInfo['observers']->firstWhere('event', 'updated');
+
+        $this->assertNotNull($observer);
+        $this->assertSame([sprintf('Closure %s:%d', __FILE__, $line)], $observer['observer']);
+    }
+
+    public function test_command_displays_closure_observers(): void
+    {
+        $line = __LINE__ + 1;
+        ModelInspectorTestModel::updated(fn (): null => null);
+
+        $this->withoutMockingConsoleOutput()->artisan('model:show', ['model' => ModelInspectorTestModel::class]);
+        $output = Artisan::output();
+
+        $this->assertStringContainsString(sprintf('Closure %s:%d', __FILE__, $line), $output);
     }
 
     private function assertModelInfo(ModelInfo|array $modelInfo): void
