@@ -119,6 +119,8 @@ final class SupportFacadeTest extends TestCase
         $this->assertInstanceOf(MockInterface::class, $spy);
         FacadeStub::shouldHaveReceived('foo')->with('bar')->once();
         FacadeStub::shouldHaveReceived('foo', ['bar']);
+        FacadeStub::shouldHaveReceived('foo', fn ($argument) => $argument === 'bar');
+        FacadeStub::shouldNotHaveReceived('foo', fn ($argument) => $argument === 'baz');
         FacadeStub::shouldNotHaveReceived('foo2');
     }
 
