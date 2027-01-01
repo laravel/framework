@@ -7,6 +7,8 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 
+use function is_null;
+
 class ScheduleFinishCommandTest extends TestCase
 {
     protected function tearDown(): void

@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Env;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function is_null;
+
 #[AsCommand(name: 'schedule:finish')]
 class ScheduleFinishCommand extends Command
 {

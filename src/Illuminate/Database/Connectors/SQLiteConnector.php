@@ -33,7 +33,6 @@ class SQLiteConnector extends Connector implements ConnectorInterface
     /**
      * Get the absolute database path.
      *
-     *
      * @throws \Illuminate\Database\SQLiteDatabaseDoesNotExistException
      */
     protected function parseDatabasePath(string $path): string
