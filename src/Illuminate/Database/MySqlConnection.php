@@ -122,9 +122,6 @@ class MySqlConnection extends Connection
      */
     protected function handleRollBackException(Throwable $e)
     {
-        // On a deadlock, MySQL rolls back the entire transaction and its savepoints are gone,
-        // so there is nothing left to roll back to. We'll end what remains of it and return
-        // so the caller is able to handle the exception that really caused the rollback.
         if ($e instanceof PDOException && ($e->errorInfo[1] ?? null) === 1305) {
             $this->getPdo()->exec('ROLLBACK');
 
