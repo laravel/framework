@@ -7,6 +7,7 @@ use Illuminate\Translation\Translator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\StringRule;
 use Illuminate\Validation\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ValidationStringRuleTest extends TestCase
@@ -219,6 +220,26 @@ final class ValidationStringRuleTest extends TestCase
         );
 
         $this->assertNotEmpty($validator->errors()->first('field'));
+    }
+
+    #[DataProvider('valuesContainingDelimitersProvider')]
+    public function testValuesContainingDelimiters(StringRule $rule, string $passing, string $failing): void
+    {
+        $trans = new Translator(new ArrayLoader, 'en');
+
+        $this->assertTrue((new Validator($trans, ['field' => $passing], ['field' => $rule]))->passes());
+        $this->assertTrue((new Validator($trans, ['field' => $failing], ['field' => $rule]))->fails());
+    }
+
+    public static function valuesContainingDelimitersProvider(): array
+    {
+        return [
+            'starts with comma' => [Rule::string()->startsWith('Hello, '), 'Hello, world', 'Hello world'],
+            'ends with comma' => [Rule::string()->endsWith(', Inc.'), 'Acme, Inc.', 'Acme Inc.'],
+            'doesnt start with comma' => [Rule::string()->doesntStartWith('=', ','), 'foo', ',foo'],
+            'doesnt end with comma' => [Rule::string()->doesntEndWith('.', ','), 'foo', 'foo,'],
+            'starts with quote' => [Rule::string()->startsWith('"'), '"foo"', 'foo'],
+        ];
     }
 
     public function testUniquenessOfConstraints(): void
