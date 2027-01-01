@@ -2,21 +2,26 @@
 
 namespace Illuminate\Tests\Integration\Console\Scheduling;
 
+use DateTimeInterface;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskSkipped;
 use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Console\Scheduling\CacheSchedulingMutex;
+use Illuminate\Console\Scheduling\Event as SchedulingEvent;
 use Illuminate\Console\Scheduling\EventMutex;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Console\Scheduling\ScheduledTaskSkipReason;
 use Illuminate\Console\Scheduling\ScheduleRunCommand;
+use Illuminate\Console\Scheduling\SchedulingMutex;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Orchestra\Testbench\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
+use RuntimeException;
 
 use function is_float;
 
@@ -296,6 +301,64 @@ final class ScheduleRunCommandTest extends TestCase
         Event::assertDispatched(ScheduledTaskStarting::class);
         Event::assertDispatched(ScheduledTaskFinished::class);
         Event::assertNotDispatched(ScheduledTaskFailed::class);
+    }
+
+    public function test_remaining_events_run_when_a_filter_throws(): void
+    {
+        Exceptions::fake();
+
+        $ran = false;
+
+        $schedule = $this->app->make(Schedule::class);
+
+        $schedule->call(fn (): null => null)
+            ->everyMinute()
+            ->when(fn () => throw new RuntimeException);
+
+        $schedule->call(function () use (&$ran): void {
+            $ran = true;
+        })->everyMinute();
+
+        $this->artisan('schedule:run');
+
+        $this->assertTrue($ran);
+        Exceptions::assertReported(RuntimeException::class);
+    }
+
+    public function test_remaining_events_run_when_the_scheduling_mutex_throws(): void
+    {
+        Exceptions::fake();
+
+        $this->app->instance(SchedulingMutex::class, new class implements SchedulingMutex
+        {
+            public function create(SchedulingEvent $event, DateTimeInterface $time)
+            {
+                return $event->description === 'first'
+                    ? throw new RuntimeException('Connection lost.')
+                    : true;
+            }
+
+            public function exists(SchedulingEvent $event, DateTimeInterface $time)
+            {
+                return false;
+            }
+        });
+
+        $ran = [];
+
+        $schedule = $this->app->make(Schedule::class);
+
+        foreach (['first', 'second'] as $name) {
+            $schedule->call(function () use (&$ran, $name): void {
+                $ran[] = $name;
+            })->name($name)->everyMinute()->onOneServer();
+        }
+
+        $this->artisan('schedule:run')->assertSuccessful();
+
+        $this->assertSame(['second'], $ran);
+
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'Connection lost.');
     }
 
     public function test_repeat_events_does_not_mutate_started_at(): void
