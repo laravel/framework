@@ -10,6 +10,7 @@ assertType('Illuminate\Config\Repository', app(Repository::class));
 
 assertType('Illuminate\Contracts\Auth\Factory', auth());
 assertType('Illuminate\Contracts\Auth\Guard', auth('foo'));
+assertType('Illuminate\Contracts\Auth\Guard', auth(HelpersGuard::Foo));
 
 assertType('Illuminate\Cache\CacheManager', cache());
 assertType('bool', cache(['foo' => 'bar'], 42));
@@ -67,3 +68,8 @@ assertType('Illuminate\Contracts\View\View', view('foo'));
 
 assertType('Illuminate\Contracts\Routing\UrlGenerator', url());
 assertType('string', url('foo'));
+
+enum HelpersGuard: string
+{
+    case Foo = 'foo';
+}

@@ -100,4 +100,32 @@ final class InteractsWithAuthenticationTest extends TestCase
         $this->get('/me')
             ->assertRedirect(route('login'));
     }
+
+    public function testGuardCanBePassedAsAnEnum(): void
+    {
+        Route::get('me', function (Request $request): string {
+            return 'Hello '.$request->user(Guard::Api)->username;
+        })->middleware(['auth:api']);
+
+        $user = User::where('username', '=', 'taylorotwell')->first();
+
+        $this->actingAs($user, Guard::Api);
+
+        $this->assertAuthenticated(Guard::Api);
+        $this->assertAuthenticatedAs($user, Guard::Api);
+        $this->assertSame($user, auth(Guard::Api)->user());
+
+        $this->get('/me')
+            ->assertSuccessful()
+            ->assertSeeText('Hello taylorotwell');
+
+        $this->actingAsGuest(Guard::Api);
+
+        $this->assertGuest(Guard::Api);
+    }
+}
+
+enum Guard: string
+{
+    case Api = 'api';
 }

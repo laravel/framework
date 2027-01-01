@@ -671,7 +671,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     /**
      * Get the user making the request.
      *
-     * @param  string|null  $guard
+     * @param  \UnitEnum|string|null  $guard
      * @return mixed
      */
     public function user($guard = null)
