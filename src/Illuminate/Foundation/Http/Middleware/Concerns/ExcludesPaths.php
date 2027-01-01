@@ -4,6 +4,9 @@ namespace Illuminate\Foundation\Http\Middleware\Concerns;
 
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function is_null;
+
 trait ExcludesPaths
 {
     /**

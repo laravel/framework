@@ -8,6 +8,8 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function is_null;
 use function is_string;
 
 class HandleCors

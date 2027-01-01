@@ -23,6 +23,9 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
+use function array_slice;
+use function in_array;
+use function ini_get;
 use function sprintf;
 
 include_once 'Fixtures/Enums.php';
