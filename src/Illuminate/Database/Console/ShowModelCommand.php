@@ -164,9 +164,8 @@ class ShowModelCommand extends DatabaseInspectionCommand implements PromptsForMi
                 $this->components->twoColumnDetail(
                     first: $observer['event'],
                     second: (new Collection($observer['observer']))
-                        ->map(function ($value) {
+                        ->map(function (string $value): string {
                             if (str_starts_with($value, 'Closure ')) {
-                                // Split on the last colon so Windows drive letters (C:\...) are preserved...
                                 $position = strrpos($value, ':');
 
                                 return str_replace(

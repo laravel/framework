@@ -17,7 +17,7 @@ use SplFileObject;
 use function count;
 use function Illuminate\Support\enum_value;
 use function in_array;
-use function is_string;
+use function sprintf;
 
 class ModelInspector
 {
