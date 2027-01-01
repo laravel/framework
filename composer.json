@@ -136,6 +136,7 @@
         "illuminate/translation": "self.version",
         "illuminate/validation": "self.version",
         "illuminate/view": "self.version",
+        "illuminate/workflow": "self.version",
         "spatie/once": "*"
     },
     "conflict": {

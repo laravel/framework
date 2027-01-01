@@ -1,0 +1,28 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Workflow\Attributes\Name;
+use Illuminate\Workflow\Run;
+use Illuminate\Workflow\Workflow;
+
+#[Name('{{ name }}')]
+class {{ class }} extends Workflow
+{
+    /**
+     * Create a new workflow instance.
+     */
+    public function __construct()
+    {
+        //
+    }
+
+    /**
+     * Execute the workflow.
+     */
+    public function handle(Run $run): void
+    {
+        // Each advance replays this method. Put side effects and reads that
+        // affect branching in named steps. Make each step safe to retry.
+    }
+}
