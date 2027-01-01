@@ -212,7 +212,7 @@ abstract class Facade
      * Assert that the mocked facade received the given method.
      *
      * @param  string|null  $method
-     * @param  array|null  $args
+     * @param  array|\Closure|null  $args
      * @return ($method is null ? \Mockery\HigherOrderMessage : \Mockery\VerificationDirector)
      */
     public static function shouldHaveReceived($method = null, $args = null)
@@ -230,7 +230,7 @@ abstract class Facade
      * Assert that the mocked facade did not receive the given method.
      *
      * @param  string|null  $method
-     * @param  array|null  $args
+     * @param  array|\Closure|null  $args
      * @return ($method is null ? \Mockery\HigherOrderMessage : null)
      */
     public static function shouldNotHaveReceived($method = null, $args = null)
