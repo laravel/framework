@@ -14,8 +14,6 @@ trait GathersRuleData
      */
     protected function dataForValidation($attribute)
     {
-        // Custom rules may depend on other fields, so they will need all of the data. The
-        // built-in rules only need the attribute that is currently being validated.
         if ($this->customRules || ! Arr::has($this->data, $attribute)) {
             return $this->data;
         }
