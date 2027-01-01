@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Illuminate\Tests\Console\Scheduling;
 
+use Illuminate\Console\Events\ScheduledBackgroundTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Scheduling\EventMutex;
@@ -238,5 +239,27 @@ final class ScheduleTest extends TestCase
         $events->dispatch(new ScheduledTaskFinished($task, 10.0));
 
         $this->assertSame(1, $calls);
+    }
+
+    public function testWhenTaskRunsLongerThanHandlesBackgroundTasks(): void
+    {
+        $this->container->instance(DispatcherContract::class, $events = new Dispatcher($this->container));
+
+        $schedule = new Schedule();
+        $task = $schedule->command('inspire')->runInBackground();
+
+        $called = false;
+
+        $schedule->whenTaskRunsLongerThan(5, function () use (&$called): void {
+            $called = true;
+        });
+
+        $events->dispatch(new ScheduledBackgroundTaskFinished($task, 1.0));
+
+        $this->assertFalse($called);
+
+        $events->dispatch(new ScheduledBackgroundTaskFinished($task, 10.0));
+
+        $this->assertTrue($called);
     }
 }
