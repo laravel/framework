@@ -4,11 +4,12 @@ namespace Illuminate\Validation\Rules;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Traits\Conditionable;
+use Illuminate\Validation\Rules\Concerns\FormatsParameters;
 use Stringable;
 
 class StringRule implements Stringable
 {
-    use Conditionable;
+    use Conditionable, FormatsParameters;
 
     /**
      * The constraints for the string rule.
@@ -72,7 +73,7 @@ class StringRule implements Stringable
      */
     public function doesntEndWith(string ...$values): static
     {
-        return $this->addRule('doesnt_end_with:'.implode(',', $values));
+        return $this->addRule('doesnt_end_with:'.$this->formatParameters($values));
     }
 
     /**
@@ -82,7 +83,7 @@ class StringRule implements Stringable
      */
     public function doesntStartWith(string ...$values): static
     {
-        return $this->addRule('doesnt_start_with:'.implode(',', $values));
+        return $this->addRule('doesnt_start_with:'.$this->formatParameters($values));
     }
 
     /**
@@ -92,7 +93,7 @@ class StringRule implements Stringable
      */
     public function endsWith(string ...$values): static
     {
-        return $this->addRule('ends_with:'.implode(',', $values));
+        return $this->addRule('ends_with:'.$this->formatParameters($values));
     }
 
     /**
@@ -142,7 +143,7 @@ class StringRule implements Stringable
      */
     public function startsWith(string ...$values): static
     {
-        return $this->addRule('starts_with:'.implode(',', $values));
+        return $this->addRule('starts_with:'.$this->formatParameters($values));
     }
 
     /**
