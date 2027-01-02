@@ -393,6 +393,25 @@ final class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(BaseCollection::class, $c);
     }
 
+    public function testFlatMapReturnsABaseCollection()
+    {
+        $one = new TestEloquentCollectionModel;
+        $two = new TestEloquentCollectionModel;
+
+        $c = (new Collection([$one, $two]))->flatMap(function ($item): array {
+            return [$item];
+        });
+
+        $this->assertNotInstanceOf(Collection::class, $c);
+        $this->assertInstanceOf(BaseCollection::class, $c);
+        $this->assertSame([$one, $two], $c->all());
+
+        $empty = (new Collection)->flatMap(fn ($item): array => [$item]);
+
+        $this->assertNotInstanceOf(Collection::class, $empty);
+        $this->assertSame([], $empty->all());
+    }
+
     public function testCollectionDiffsWithGivenCollection()
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
