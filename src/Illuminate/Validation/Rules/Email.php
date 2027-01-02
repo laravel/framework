@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
+use Illuminate\Validation\Concerns\GathersRuleData;
 use Illuminate\Validation\Validator as ValidationValidator;
 use InvalidArgumentException;
 
@@ -18,7 +19,7 @@ use function is_null;
 
 class Email implements Rule, DataAwareRule, ValidatorAwareRule
 {
-    use Conditionable, Macroable;
+    use Conditionable, GathersRuleData, Macroable;
 
     public bool $validateMxRecord = false;
     public bool $preventSpoofing = false;
@@ -192,7 +193,7 @@ class Email implements Rule, DataAwareRule, ValidatorAwareRule
         $this->messages = [];
 
         $validator = Validator::make(
-            $this->data,
+            $this->dataForValidation($attribute),
             [$attribute => $this->buildValidationRules()],
             $this->validator->customMessages,
             $this->validator->customAttributes

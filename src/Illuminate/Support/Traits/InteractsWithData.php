@@ -92,7 +92,7 @@ trait InteractsWithData
      * @param  string  $key
      * @param  callable(mixed): TReturn  $callback
      * @param  (callable(): TReturnDefault)|null  $default
-     * @return $this|TReturn|TReturnDefault
+     * @return (TReturn is null|void ? $this : $this|TReturn)|TReturnDefault
      */
     public function whenHas($key, callable $callback, ?callable $default = null)
     {
@@ -155,7 +155,7 @@ trait InteractsWithData
      * @param  string  $key
      * @param  callable(mixed): TReturn  $callback
      * @param  (callable(): TReturnDefault)|null  $default
-     * @return $this|TReturn|TReturnDefault
+     * @return (TReturn is null|void ? $this : $this|TReturn)|TReturnDefault
      */
     public function whenFilled($key, callable $callback, ?callable $default = null)
     {
@@ -181,7 +181,7 @@ trait InteractsWithData
      * @param  class-string<TEnum>  $enumClass
      * @param  callable(TEnum):TReturn  $callback
      * @param  (callable(): TReturnDefault)|null  $default
-     * @return $this|TReturn|TReturnDefault
+     * @return (TReturn is null|void ? $this : $this|TReturn)|TReturnDefault
      */
     public function whenEnum($key, string $enumClass, callable $callback, ?callable $default = null)
     {
@@ -222,7 +222,7 @@ trait InteractsWithData
      * @param  string  $key
      * @param  callable(mixed): TReturn  $callback
      * @param  (callable(): TReturnDefault)|null  $default
-     * @return $this|TReturn|TReturnDefault
+     * @return (TReturn is null|void ? $this : $this|TReturn)|TReturnDefault
      */
     public function whenMissing($key, callable $callback, ?callable $default = null)
     {

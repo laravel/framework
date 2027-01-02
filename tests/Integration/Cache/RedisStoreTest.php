@@ -833,6 +833,24 @@ final class RedisStoreTest extends TestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
+    public function testFlushLocksKeepsOtherDataOnTheLockConnection()
+    {
+        /** @var \Illuminate\Cache\RedisStore $store */
+        $store = Cache::store('redis');
+        if (! $store->hasSeparateLockStore()) {
+            $this->markTestSkipped('A separate Redis lock connection is required to test flushing locks.');
+        }
+        $store->flush();
+
+        $store->lockConnection()->rpush('queues:default', 'job');
+        $store->lock('lock-1', 60)->acquire();
+
+        $this->assertTrue($store->flushLocks());
+
+        $this->assertSame(1, $store->lockConnection()->llen('queues:default'));
+        $this->assertTrue($store->lock('lock-1', 60)->acquire());
+    }
+
     public function testHasSeparateLockStoreReturnsTrueWhenLockConnectionDiffers()
     {
         /** @var \Illuminate\Cache\RedisStore $store */

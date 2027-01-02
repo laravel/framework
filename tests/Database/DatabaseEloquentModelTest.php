@@ -1866,6 +1866,17 @@ final class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('eloquent_model_namespaced_stubs', $namespacedModel->getTable());
     }
 
+    public function testGuessedTableNamesAreRememberedPerClass()
+    {
+        $this->assertSame('eloquent_model_without_table_stubs', (new EloquentModelWithoutTableStub)->getTable());
+        $this->assertSame('eloquent_model_without_table_child_stubs', (new EloquentModelWithoutTableChildStub)->getTable());
+
+        $model = new EloquentModelWithoutTableStub;
+        $model->setTable('custom');
+        $this->assertSame('custom', $model->getTable());
+        $this->assertSame('eloquent_model_without_table_stubs', (new EloquentModelWithoutTableStub)->getTable());
+    }
+
     public function testTheMutatorCacheIsPopulated()
     {
         $class = new EloquentModelStub;
@@ -3871,6 +3882,11 @@ class EloquentModelWithoutRelationStub extends Model
 }
 
 class EloquentModelWithoutTableStub extends Model
+{
+    //
+}
+
+class EloquentModelWithoutTableChildStub extends EloquentModelWithoutTableStub
 {
     //
 }

@@ -964,8 +964,10 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     /**
      * Union the collection with the given items.
      *
-     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TValue>|iterable<TKey, TValue>  $items
-     * @return static
+     * @template TUnionValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TUnionValue>|iterable<TKey, TUnionValue>  $items
+     * @return static<TKey, TValue|TUnionValue>
      */
     public function union($items)
     {
@@ -1200,8 +1202,10 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     /**
      * Replace the collection items with the given items.
      *
-     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TValue>|iterable<TKey, TValue>  $items
-     * @return static
+     * @template TReplaceValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TReplaceValue>|iterable<TKey, TReplaceValue>  $items
+     * @return static<TKey, TValue|TReplaceValue>
      */
     public function replace($items)
     {
@@ -1319,15 +1323,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
             return $this->newInstance();
         }
 
-        $results = [];
-
-        $collectionCount = $this->count();
-
-        foreach (range(1, min($count, $collectionCount)) as $item) {
-            $results[] = array_shift($this->items);
-        }
-
-        return $this->newInstance($results);
+        return $this->newInstance(array_values(array_splice($this->items, 0, $count)));
     }
 
     /**
@@ -1666,8 +1662,10 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
         $php86 = version_compare(PHP_VERSION, '8.6.0', '>=');
         $sortLocaleString = $php86 === true ? 5 : SORT_LOCALE_STRING;
 
-        uasort($items, function ($a, $b) use ($comparisons, $options, $php86, $sortLocaleString) {
-            foreach ($comparisons as $comparison) {
+        $resolved = [];
+
+        uksort($items, function ($a, $b) use ($items, $comparisons, $options, $php86, $sortLocaleString, &$resolved) {
+            foreach ($comparisons as $index => $comparison) {
                 $comparison = Arr::wrap($comparison);
 
                 $prop = $comparison[0];
@@ -1679,9 +1677,12 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
                 };
 
                 if (! is_string($prop) && is_callable($prop)) {
-                    $result = $prop($a, $b);
+                    $result = $prop($items[$a], $items[$b]);
                 } else {
-                    $values = [data_get($a, $prop), data_get($b, $prop)];
+                    $values = [
+                        $resolved[$index][$a] ??= data_get($items[$a], $prop),
+                        $resolved[$index][$b] ??= data_get($items[$b], $prop),
+                    ];
 
                     if ($direction === SortDirection::Descending) {
                         $values = array_reverse($values);

@@ -9,6 +9,26 @@ use RuntimeException;
 class MariaDbGrammar extends MySqlGrammar
 {
     /**
+     * Compile an insert statement with a returning clause into SQL.
+     *
+     * @return string
+     */
+    public function compileInsertReturning(Builder $query, array $values, array $returning)
+    {
+        return $this->compileInsert($query, $values).' returning '.$this->columnize($returning);
+    }
+
+    /**
+     * Determine if the grammar supports insert statements with a returning clause.
+     *
+     * @return bool
+     */
+    public function supportsInsertReturning()
+    {
+        return version_compare($this->connection->getServerVersion(), '10.5.0', '>=');
+    }
+
+    /**
      * Compile an insert or ignore statement with a returning clause into SQL.
      *
      * @return string

@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Integration\Database;
 
 use Illuminate\Support\Facades\DB;
+use Orchestra\Testbench\Attributes\RequiresDatabase;
 
 final class DatabaseTransactionsTest extends DatabaseTestCase
 {
@@ -129,6 +130,47 @@ final class DatabaseTransactionsTest extends DatabaseTestCase
 
         $this->assertFalse($afterCommitRan);
         $this->assertTrue($afterRollbackRan);
+    }
+
+    #[RequiresDatabase(['mysql', 'mariadb'])]
+    public function testOriginalExceptionIsThrownWhenTheServerAlreadyRolledBackTheTransaction(): void
+    {
+        try {
+            DB::transaction(function (): void {
+                DB::beginTransaction();
+
+                try {
+                    // A deadlock ends the transaction on the server without the connection knowing.
+                    DB::getPdo()->exec('ROLLBACK');
+
+                    throw new \RuntimeException('deadlock');
+                } catch (\RuntimeException $e) {
+                    DB::rollBack();
+
+                    throw $e;
+                }
+            });
+
+            $this->fail('The original exception was not thrown.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('deadlock', $e->getMessage());
+        }
+
+        $this->assertSame(0, DB::transactionLevel());
+    }
+
+    #[RequiresDatabase(['mysql', 'mariadb'])]
+    public function testEntireTransactionIsRolledBackWhenTheSavepointDoesNotExist(): void
+    {
+        DB::beginTransaction();
+        DB::beginTransaction();
+
+        DB::getPdo()->exec('RELEASE SAVEPOINT trans2');
+
+        DB::rollBack();
+
+        $this->assertSame(1, DB::transactionLevel());
+        $this->assertFalse(DB::getPdo()->inTransaction());
     }
 }
 

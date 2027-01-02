@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
+use Illuminate\Validation\Concerns\GathersRuleData;
 use InvalidArgumentException;
 
 use function call_user_func;
@@ -20,7 +21,7 @@ use function is_string;
 
 class File implements Rule, DataAwareRule, ValidatorAwareRule
 {
-    use Conditionable, Macroable;
+    use Conditionable, GathersRuleData, Macroable;
 
     /**
      * The MIME types that the given file should match. This array may also contain file extensions.
@@ -284,7 +285,7 @@ class File implements Rule, DataAwareRule, ValidatorAwareRule
         $this->messages = [];
 
         $validator = Validator::make(
-            $this->data,
+            $this->dataForValidation($attribute),
             [$attribute => $this->buildValidationRules()],
             $this->validator->customMessages,
             $this->validator->customAttributes

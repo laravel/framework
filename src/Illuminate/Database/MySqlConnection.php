@@ -12,7 +12,9 @@ use Illuminate\Database\Schema\MySqlSchemaState;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use PDO;
+use PDOException;
 use RuntimeException;
+use Throwable;
 
 use function call_user_func;
 use function is_null;
@@ -109,6 +111,24 @@ class MySqlConnection extends Connection
 
             return true;
         });
+    }
+
+    /**
+     * Handle an exception from a rollback.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    protected function handleRollBackException(Throwable $e)
+    {
+        if ($e instanceof PDOException && ($e->errorInfo[1] ?? null) === 1305) {
+            $this->getPdo()->exec('ROLLBACK');
+
+            return;
+        }
+
+        parent::handleRollBackException($e);
     }
 
     /**

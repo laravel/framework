@@ -191,6 +191,13 @@ class Worker
     protected static $reportCallback;
 
     /**
+     * The callback used to determine if the worker should stop.
+     *
+     * @var (callable(): bool)|null
+     */
+    protected static $stopCallback;
+
+    /**
      * Indicates if the worker should stop when a lost connection is detected.
      *
      * @var bool
@@ -446,6 +453,7 @@ class Worker
             $options->stopWhenEmptyFor && is_null($job) && $this->currentTime() - ($this->lastJobProcessedAt ?? $startTime) >= $options->stopWhenEmptyFor => [static::EXIT_SUCCESS, WorkerStopReason::QueueEmptyFor],
             $options->maxTime && $this->currentTime() - $startTime >= $options->maxTime => [static::EXIT_SUCCESS, WorkerStopReason::MaxTimeExceeded],
             $options->maxJobs && $this->jobsProcessed >= $options->maxJobs => [static::EXIT_SUCCESS, WorkerStopReason::MaxJobsExceeded],
+            static::$stopCallback && call_user_func(static::$stopCallback) => [static::EXIT_SUCCESS, WorkerStopReason::StoppedByCallback],
             default => null
         };
     }
@@ -1223,6 +1231,17 @@ class Worker
     public static function reportUsing($callback)
     {
         static::$reportCallback = $callback;
+    }
+
+    /**
+     * Register a callback to determine if the worker should stop.
+     *
+     * @param  (callable(): bool)|null  $callback
+     * @return void
+     */
+    public static function stopWhen($callback)
+    {
+        static::$stopCallback = $callback;
     }
 
     /**

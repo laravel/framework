@@ -8,6 +8,8 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function is_null;
 use function is_string;
 
 class HandleCors
@@ -108,6 +110,10 @@ class HandleCors
      */
     protected function urlMatchesPattern($request, $pattern)
     {
+        if (! str_contains($pattern, '*') && ! str_contains($pattern, '://')) {
+            return false;
+        }
+
         if (! str_contains($pattern, '?')) {
             return Str::is($pattern, $request->url());
         }

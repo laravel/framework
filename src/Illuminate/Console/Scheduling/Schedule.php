@@ -8,6 +8,7 @@ use Closure;
 use DateTimeInterface;
 use Illuminate\Bus\UniqueLock;
 use Illuminate\Console\Application;
+use Illuminate\Console\Events\ScheduledBackgroundTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Container\Container;
@@ -594,7 +595,7 @@ class Schedule
             : $threshold;
 
         Container::getInstance()->make(EventDispatcher::class)->listen(
-            [ScheduledTaskFinished::class, ScheduledTaskFailed::class],
+            [ScheduledTaskFinished::class, ScheduledTaskFailed::class, ScheduledBackgroundTaskFinished::class],
             function ($event) use ($threshold, $handler): void {
                 if ($event instanceof ScheduledTaskFinished && $event->task->exitCode != 0 && ! $event->task->runInBackground) {
                     return;

@@ -26,7 +26,7 @@ trait MassPrunable
 
         do {
             $total += $count = $softDeletable
-                ? $query->forceDelete()
+                ? $query->withoutGlobalScope(SoftDeletingScope::class)->applyScopes()->forceDelete()
                 : $query->delete();
 
             if ($count > 0) {

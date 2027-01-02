@@ -272,7 +272,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->when(true, function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->when(true, function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->when(true, function ($collection): string {
@@ -286,7 +286,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->whenEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->whenEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->whenEmpty(function ($collection): string {
@@ -300,7 +300,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->whe
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->whenNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->whenNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->whenNotEmpty(function ($collection): string {
@@ -314,7 +314,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unless(true, function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unless(true, function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unless(true, function ($collection): string {
@@ -328,7 +328,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unlessEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unlessEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unlessEmpty(function ($collection): string {
@@ -342,7 +342,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>|true', $collection->unl
 
     return true;
 }));
-assertType('Illuminate\Support\LazyCollection<int, User>|null', $collection->unlessNotEmpty(function ($collection): void {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->unlessNotEmpty(function ($collection): void {
     assertType('Illuminate\Support\LazyCollection<int, User>', $collection);
 }));
 assertType("'string'|Illuminate\Support\LazyCollection<int, User>", $collection->unlessNotEmpty(function ($collection): string {
@@ -562,6 +562,7 @@ assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([1])
 
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([1])->union([1]));
 assertType('Illuminate\Support\LazyCollection<string, string>', $collection::make(['string' => 'string'])->union(['string' => 'string']));
+assertType('Illuminate\Support\LazyCollection<string, int|string>', $collection::make(['string' => 'string'])->union(['other' => 1]));
 
 assertType('null', $collection::make()->min());
 assertType('int|null', $collection::make([1])->min());
@@ -658,6 +659,7 @@ assertType("'bar'|'foo'", $collection::make([])->reduce(static fn (): string => 
 
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([1])->replace([1]));
 assertType('Illuminate\Support\LazyCollection<int, User>', $collection->replace([new User]));
+assertType('Illuminate\Support\LazyCollection<int, int|User>', $collection->replace([1]));
 
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([1])->replaceRecursive([1]));
 assertType('Illuminate\Support\LazyCollection<int, User>', $collection->replaceRecursive([new User]));

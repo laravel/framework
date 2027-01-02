@@ -198,10 +198,10 @@ class DynamoBatchRepository implements BatchRepository
      */
     public function incrementTotalJobs(string $batchId, int $amount)
     {
-        $update = 'SET total_jobs = total_jobs + :val, pending_jobs = pending_jobs + :val';
+        $update = 'SET total_jobs = total_jobs + :val, pending_jobs = pending_jobs + :val, finished_at = :null';
 
         if ($this->ttl) {
-            $update = "SET total_jobs = total_jobs + :val, pending_jobs = pending_jobs + :val, #{$this->ttlAttribute} = :ttl";
+            $update = "SET total_jobs = total_jobs + :val, pending_jobs = pending_jobs + :val, finished_at = :null, #{$this->ttlAttribute} = :ttl";
         }
 
         $this->dynamoDbClient->updateItem(array_filter([
@@ -213,6 +213,7 @@ class DynamoBatchRepository implements BatchRepository
             'UpdateExpression' => $update,
             'ExpressionAttributeValues' => array_filter([
                 ':val' => ['N' => "$amount"],
+                ':null' => ['NULL' => true],
                 ':ttl' => array_filter(['N' => $this->getExpiryTime()]),
             ]),
             'ExpressionAttributeNames' => $this->ttlExpressionAttributeName(),

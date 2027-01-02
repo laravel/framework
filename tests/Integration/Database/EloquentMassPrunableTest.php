@@ -19,6 +19,7 @@ final class EloquentMassPrunableTest extends DatabaseTestCase
         collect([
             'mass_prunable_test_models',
             'mass_prunable_soft_delete_test_models',
+            'mass_prunable_scoped_soft_delete_test_models',
             'mass_prunable_test_model_missing_prunable_methods',
         ])->each(function ($table): void {
             Schema::create($table, function (Blueprint $table): void {
@@ -72,6 +73,42 @@ final class EloquentMassPrunableTest extends DatabaseTestCase
         $this->assertEquals(0, MassPrunableSoftDeleteTestModel::count());
         $this->assertEquals(2000, MassPrunableSoftDeleteTestModel::withTrashed()->count());
     }
+
+    public function testPruningSoftDeletableModelsRespectsGlobalScopes(): void
+    {
+        $this->insertScopedModels();
+
+        // Use a small chunk size to ensure the scopes are applied to every chunk...
+        $count = (new MassPrunableScopedSoftDeleteTestModel)->pruneAll(chunkSize: 1);
+
+        $this->assertSame(2, $count);
+        $this->assertSame(['bar', 'bar'], $this->remainingScopedModelNames());
+    }
+
+    public function testPruningSoftDeletableModelsAllowsGlobalScopesToBeRemoved(): void
+    {
+        $this->insertScopedModels();
+
+        $count = (new MassPrunableUnscopedSoftDeleteTestModel)->pruneAll();
+
+        $this->assertSame(4, $count);
+        $this->assertSame([], $this->remainingScopedModelNames());
+    }
+
+    protected function insertScopedModels(): void
+    {
+        MassPrunableScopedSoftDeleteTestModel::insert([
+            ['name' => 'foo', 'deleted_at' => null],
+            ['name' => 'foo', 'deleted_at' => Carbon::now()],
+            ['name' => 'bar', 'deleted_at' => null],
+            ['name' => 'bar', 'deleted_at' => Carbon::now()],
+        ]);
+    }
+
+    protected function remainingScopedModelNames(): array
+    {
+        return MassPrunableScopedSoftDeleteTestModel::withoutGlobalScopes()->pluck('name')->all();
+    }
 }
 
 class MassPrunableTestModel extends Model
@@ -91,6 +128,31 @@ class MassPrunableSoftDeleteTestModel extends Model
     public function prunable()
     {
         return $this->where('id', '<=', 3000);
+    }
+}
+
+class MassPrunableScopedSoftDeleteTestModel extends Model
+{
+    use MassPrunable, SoftDeletes;
+
+    protected $table = 'mass_prunable_scoped_soft_delete_test_models';
+
+    protected static function booted()
+    {
+        static::addGlobalScope('foo', fn ($query) => $query->where('name', 'foo'));
+    }
+
+    public function prunable()
+    {
+        return $this->where('id', '<=', 3000);
+    }
+}
+
+class MassPrunableUnscopedSoftDeleteTestModel extends MassPrunableScopedSoftDeleteTestModel
+{
+    public function prunable()
+    {
+        return $this->newQueryWithoutScopes()->where('id', '<=', 3000);
     }
 }
 
