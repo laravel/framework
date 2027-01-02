@@ -17,8 +17,6 @@ trait CanResetPassword
     }
 
     /**
-     * Send the password reset notification.
-     *
      * @param  string  $token
      * @return void
      */

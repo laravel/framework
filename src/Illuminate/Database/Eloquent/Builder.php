@@ -1857,8 +1857,6 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Prepare nested with relationships.
-     *
      * @param  array  $relations
      * @param  string  $prefix
      * @return array

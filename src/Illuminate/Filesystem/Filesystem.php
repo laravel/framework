@@ -660,8 +660,6 @@ class Filesystem
     }
 
     /**
-     * Ensure a directory exists.
-     *
      * @param  string  $path
      * @param  int  $mode
      * @param  bool  $recursive
@@ -693,8 +691,6 @@ class Filesystem
     }
 
     /**
-     * Move a directory.
-     *
      * @param  string  $from
      * @param  string  $to
      * @param  bool  $overwrite

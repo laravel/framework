@@ -36,8 +36,6 @@ abstract class TestCase extends BaseTestCase
     protected ?bool $withoutBootingFramework = null;
 
     /**
-     * Creates the application.
-     *
      * @return \Illuminate\Foundation\Application
      */
     public function createApplication()

@@ -545,8 +545,6 @@ class LogManager implements LoggerInterface
     }
 
     /**
-     * Flush the shared context.
-     *
      * @return $this
      */
     public function flushSharedContext()

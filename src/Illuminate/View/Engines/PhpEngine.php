@@ -60,8 +60,6 @@ class PhpEngine implements Engine
     }
 
     /**
-     * Handle a view exception.
-     *
      * @param  int  $obLevel
      * @return void
      *

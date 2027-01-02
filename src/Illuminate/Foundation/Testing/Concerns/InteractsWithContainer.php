@@ -31,8 +31,6 @@ trait InteractsWithContainer
     protected $originalMix;
 
     /**
-     * The original deferred callbacks collection.
-     *
      * @var \Illuminate\Support\Defer\DeferredCallbackCollection|null
      */
     protected $originalDeferredCallbacksCollection;

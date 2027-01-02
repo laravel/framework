@@ -212,8 +212,6 @@ class ThrottleRequests
     }
 
     /**
-     * Resolve request signature.
-     *
      * @param  \Illuminate\Http\Request  $request
      * @return string
      *

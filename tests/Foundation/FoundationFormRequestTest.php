@@ -820,8 +820,6 @@ final class FoundationFormRequestTest extends TestCase
     }
 
     /**
-     * Create a mock redirector.
-     *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Routing\Redirector
      */
@@ -839,8 +837,6 @@ final class FoundationFormRequestTest extends TestCase
     }
 
     /**
-     * Create a mock URL generator.
-     *
      * @return \Illuminate\Routing\UrlGenerator
      */
     protected function createMockUrlGenerator()
@@ -849,8 +845,6 @@ final class FoundationFormRequestTest extends TestCase
     }
 
     /**
-     * Create a mock redirect response.
-     *
      * @return \Illuminate\Http\RedirectResponse
      */
     protected function createMockRedirectResponse()

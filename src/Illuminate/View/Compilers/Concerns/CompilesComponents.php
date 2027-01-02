@@ -57,8 +57,6 @@ trait CompilesComponents
     }
 
     /**
-     * Compile a class component opening.
-     *
      * @return string
      */
     public static function compileClassComponentOpening(string $component, string $alias, string $data, string $hash)

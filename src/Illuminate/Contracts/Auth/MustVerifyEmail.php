@@ -26,8 +26,6 @@ interface MustVerifyEmail
     public function markEmailAsUnverified();
 
     /**
-     * Send the email verification notification.
-     *
      * @return void
      */
     public function sendEmailVerificationNotification();

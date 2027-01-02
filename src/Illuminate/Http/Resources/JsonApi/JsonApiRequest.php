@@ -17,9 +17,6 @@ class JsonApiRequest extends Request
      */
     protected ?array $cachedSparseFields = null;
 
-    /**
-     * Cached sparse included.
-     */
     protected ?array $cachedSparseIncluded = null;
 
     /**

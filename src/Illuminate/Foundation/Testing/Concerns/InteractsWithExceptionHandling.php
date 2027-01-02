@@ -20,8 +20,6 @@ trait InteractsWithExceptionHandling
     use ReflectsClosures;
 
     /**
-     * The original exception handler.
-     *
      * @var \Illuminate\Contracts\Debug\ExceptionHandler|null
      */
     protected $originalExceptionHandler;

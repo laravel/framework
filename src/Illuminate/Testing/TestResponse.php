@@ -75,8 +75,6 @@ class TestResponse implements ArrayAccess
     protected $streamedContent;
 
     /**
-     * The decoded response JSON.
-     *
      * @var \Illuminate\Testing\AssertableJsonString|null
      */
     protected $decodedResponseJson;

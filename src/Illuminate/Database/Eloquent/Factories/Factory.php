@@ -145,8 +145,6 @@ abstract class Factory
     protected static $modelNameResolvers = [];
 
     /**
-     * The factory name resolver.
-     *
      * @var callable|null
      */
     protected static $factoryNameResolver;

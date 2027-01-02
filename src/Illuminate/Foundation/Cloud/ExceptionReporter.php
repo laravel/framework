@@ -95,9 +95,6 @@ class ExceptionReporter
      */
     protected ?ArgvInput $currentFallbackArgvInput = null;
 
-    /**
-     * The currently running scheduled task.
-     */
     protected ?ScheduledTask $currentlyRunningScheduledTask = null;
 
     /**
@@ -1023,9 +1020,6 @@ class ExceptionReporter
         }
     }
 
-    /**
-     * The currently processing job attempt ID.
-     */
     protected function currentlyProcessingJobAttemptId(): string
     {
         return $this->currentlyProcessingJobAttemptId ??= (string) Uuid::uuid7();
@@ -1085,9 +1079,6 @@ class ExceptionReporter
         }
     }
 
-    /**
-     * Handle context dehydrating.
-     */
     public function handleContextDehydrating(ContextRepository $context): void
     {
         $this->rememberUserIdInContext($context);

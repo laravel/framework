@@ -89,9 +89,6 @@ class QueueConnector implements ConnectorInterface
         }, 'managed-queue-not-found');
     }
 
-    /**
-     * Configure the queue.
-     */
     protected function configureQueue(Queue $queue): void
     {
         $this->app['events']->listen(fn (JobQueued $event) => $event->connectionName === $queue->getConnectionName()
@@ -137,9 +134,6 @@ class QueueConnector implements ConnectorInterface
         });
     }
 
-    /**
-     * Configure the failed job provider.
-     */
     protected function configureFailedJobProvider(Queue $queue): void
     {
         $this->app['queue.failer']->setQueue($queue);

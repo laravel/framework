@@ -183,8 +183,6 @@ class RoutingServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the callable dispatcher.
-     *
      * @return void
      */
     protected function registerCallableDispatcher()
@@ -195,8 +193,6 @@ class RoutingServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the controller dispatcher.
-     *
      * @return void
      */
     protected function registerControllerDispatcher()

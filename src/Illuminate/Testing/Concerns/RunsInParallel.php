@@ -152,8 +152,6 @@ trait RunsInParallel
     }
 
     /**
-     * Creates the application.
-     *
      * @return \Illuminate\Contracts\Foundation\Application
      *
      * @throws \RuntimeException

@@ -3837,8 +3837,6 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Run a pagination count query.
-     *
      * @param  array<string|\Illuminate\Contracts\Database\Query\Expression>  $columns
      * @return array<mixed>
      */

@@ -59,8 +59,6 @@ class SimpleMessage
     public $actionText;
 
     /**
-     * The action URL.
-     *
      * @var string|null
      */
     public $actionUrl;

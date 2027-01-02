@@ -942,8 +942,6 @@ class UrlGenerator implements UrlGeneratorContract
     }
 
     /**
-     * Get the root controller namespace.
-     *
      * @return string
      */
     public function getRootControllerNamespace()
@@ -952,8 +950,6 @@ class UrlGenerator implements UrlGeneratorContract
     }
 
     /**
-     * Set the root controller namespace.
-     *
      * @param  string  $rootNamespace
      * @return $this
      */

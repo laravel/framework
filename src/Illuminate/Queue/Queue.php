@@ -71,8 +71,6 @@ abstract class Queue
     protected $dispatchAfterCommit;
 
     /**
-     * The create payload callbacks.
-     *
      * @var callable[]
      */
     protected static $createPayloadCallbacks = [];
@@ -471,8 +469,6 @@ abstract class Queue
     }
 
     /**
-     * Raise the job queueing event.
-     *
      * @param  string|null  $queue
      * @param  \Closure|string|object  $job
      * @param  string  $payload
@@ -489,8 +485,6 @@ abstract class Queue
     }
 
     /**
-     * Raise the job queued event.
-     *
      * @param  string|null  $queue
      * @param  string|int|null  $jobId
      * @param  \Closure|string|object  $job

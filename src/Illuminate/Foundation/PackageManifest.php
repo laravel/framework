@@ -21,22 +21,16 @@ class PackageManifest
     public $files;
 
     /**
-     * The base path.
-     *
      * @var string
      */
     public $basePath;
 
     /**
-     * The vendor path.
-     *
      * @var string
      */
     public $vendorPath;
 
     /**
-     * The manifest path.
-     *
      * @var string|null
      */
     public $manifestPath;

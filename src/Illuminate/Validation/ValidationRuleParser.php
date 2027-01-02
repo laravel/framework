@@ -34,8 +34,6 @@ class ValidationRuleParser
     public $data;
 
     /**
-     * The implicit attributes.
-     *
      * @var array
      */
     public $implicitAttributes = [];

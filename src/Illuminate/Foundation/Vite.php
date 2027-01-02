@@ -76,29 +76,21 @@ class Vite implements Htmlable
     protected $assetPathResolver;
 
     /**
-     * The script tag attributes resolvers.
-     *
      * @var array
      */
     protected $scriptTagAttributesResolvers = [];
 
     /**
-     * The style tag attributes resolvers.
-     *
      * @var array
      */
     protected $styleTagAttributesResolvers = [];
 
     /**
-     * The preload tag attributes resolvers.
-     *
      * @var array
      */
     protected $preloadTagAttributesResolvers = [];
 
     /**
-     * The preloaded assets.
-     *
      * @var array
      */
     protected $preloadedAssets = [];

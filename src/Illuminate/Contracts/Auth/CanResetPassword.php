@@ -12,8 +12,6 @@ interface CanResetPassword
     public function getEmailForPasswordReset();
 
     /**
-     * Send the password reset notification.
-     *
      * @param  string  $token
      * @return void
      */

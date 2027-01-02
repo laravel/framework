@@ -143,8 +143,6 @@ class ListFailedCommand extends Command
     }
 
     /**
-     * Display the failed jobs as JSON.
-     *
      * @return void
      */
     protected function displayFailedJobsAsJson(array $jobs)

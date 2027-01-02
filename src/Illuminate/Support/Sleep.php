@@ -16,8 +16,6 @@ class Sleep
     use Macroable;
 
     /**
-     * The fake sleep callbacks.
-     *
      * @var array
      */
     public static $fakeSleepCallbacks = [];

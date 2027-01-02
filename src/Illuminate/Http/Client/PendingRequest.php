@@ -1717,8 +1717,6 @@ class PendingRequest
     }
 
     /**
-     * Build the before sending handler.
-     *
      * @return \Closure
      */
     public function buildBeforeSendingHandler()
@@ -1731,8 +1729,6 @@ class PendingRequest
     }
 
     /**
-     * Build the recorder handler.
-     *
      * @return \Closure
      */
     public function buildRecorderHandler()
@@ -1756,8 +1752,6 @@ class PendingRequest
     }
 
     /**
-     * Build the stub handler.
-     *
      * @return \Closure
      *
      * @throws \Illuminate\Http\Client\StrayRequestException

@@ -12,8 +12,6 @@ trait InteractsWithTime
     /**
      * @template TReturn of mixed
      *
-     * Freeze time.
-     *
      * @param  (callable(\Illuminate\Support\Carbon): TReturn)|null  $callback
      * @return ($callback is null ? \Illuminate\Support\Carbon : TReturn)
      */

@@ -44,9 +44,6 @@ abstract class QueueTestCase extends TestCase
         parent::setUp();
     }
 
-    /**
-     * Run queue worker command.
-     */
     protected function runQueueWorkerCommand(array $options = [], int $times = 1): void
     {
         if ($this->getQueueDriver() !== 'sync' && $times > 0) {
@@ -84,9 +81,6 @@ abstract class QueueTestCase extends TestCase
         $this->markTestSkippedWhenUsingQueueDrivers(['sync']);
     }
 
-    /**
-     * Get the queue driver.
-     */
     protected function getQueueDriver(): string
     {
         return $this->driver;

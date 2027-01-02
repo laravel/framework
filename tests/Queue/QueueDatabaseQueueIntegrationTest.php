@@ -225,9 +225,6 @@ final class QueueDatabaseQueueIntegrationTest extends TestCase
         ];
     }
 
-    /**
-     * Test that the queue can be cleared.
-     */
     public function testThatQueueCanBeCleared(): void
     {
         $this->connection()

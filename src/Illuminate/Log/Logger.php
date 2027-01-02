@@ -216,8 +216,6 @@ class Logger implements LoggerInterface
     }
 
     /**
-     * Fires a log event.
-     *
      * @param  string  $level
      * @param  string  $message
      * @return void

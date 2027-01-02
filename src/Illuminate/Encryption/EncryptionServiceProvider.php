@@ -20,8 +20,6 @@ class EncryptionServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the encrypter.
-     *
      * @return void
      */
     protected function registerEncrypter()

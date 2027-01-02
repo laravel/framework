@@ -309,8 +309,6 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
     }
 
     /**
-     * Register the failed job services.
-     *
      * @return void
      */
     protected function registerFailedJobServices()

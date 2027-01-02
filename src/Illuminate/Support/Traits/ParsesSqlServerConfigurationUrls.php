@@ -9,8 +9,6 @@ use function strlen;
 trait ParsesSqlServerConfigurationUrls
 {
     /**
-     * The SQL Server DSN option aliases.
-     *
      * @var array<string, string>
      */
     protected static $sqlServerDsnOptionAliases = [

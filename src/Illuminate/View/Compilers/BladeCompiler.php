@@ -452,8 +452,6 @@ class BladeCompiler extends Compiler implements CompilerInterface
     }
 
     /**
-     * Compile the component tags.
-     *
      * @param  string  $value
      * @return string
      */

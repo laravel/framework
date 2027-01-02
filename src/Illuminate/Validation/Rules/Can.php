@@ -30,8 +30,6 @@ class Can implements Rule, ValidatorAwareRule
     protected $validator;
 
     /**
-     * Constructor.
-     *
      * @param  string  $ability
      */
     public function __construct($ability, array $arguments = [])

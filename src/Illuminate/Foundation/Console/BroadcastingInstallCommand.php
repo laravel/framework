@@ -237,8 +237,6 @@ class BroadcastingInstallCommand extends Command
     }
 
     /**
-     * Install the driver packages.
-     *
      * @return void
      */
     protected function installDriverPackages()

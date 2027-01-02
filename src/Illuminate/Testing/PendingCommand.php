@@ -59,15 +59,11 @@ class PendingCommand
     protected $parameters;
 
     /**
-     * The expected exit code.
-     *
      * @var int
      */
     protected $expectedExitCode;
 
     /**
-     * The unexpected exit code.
-     *
      * @var int
      */
     protected $unexpectedExitCode;
