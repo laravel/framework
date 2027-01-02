@@ -103,6 +103,47 @@ final class DynamoDbFailedJobProviderTest extends TestCase
         $this->assertEquals($expectedParams, $this->lastCommandParameters($handler));
     }
 
+    public function testAllFailedJobsAreRetrievedWhenResultsSpanMultiplePages(): void
+    {
+        $handler = new MockHandler;
+        $dynamoDbClient = $this->dynamoDbClient($handler);
+
+        $item = fn (string $uuid, string $queue, int $failedAt): array => [
+            'application' => ['S' => 'application'],
+            'uuid' => ['S' => $uuid],
+            'connection' => ['S' => 'connection'],
+            'queue' => ['S' => $queue],
+            'payload' => ['S' => 'payload'],
+            'exception' => ['S' => 'exception'],
+            'failed_at' => ['N' => (string) $failedAt],
+            'expires_at' => ['N' => (string) $failedAt],
+        ];
+
+        $lastEvaluatedKey = ['application' => ['S' => 'application'], 'uuid' => ['S' => 'uuid-2']];
+
+        $pages = [
+            new Result([
+                'Items' => [$item('uuid-3', 'default', 300), $item('uuid-2', 'emails', 100)],
+                'LastEvaluatedKey' => $lastEvaluatedKey,
+            ]),
+            new Result([
+                'Items' => [$item('uuid-1', 'default', 200)],
+            ]),
+        ];
+
+        $provider = new DynamoDbFailedJobProvider($dynamoDbClient, 'application', 'table');
+
+        $handler->append(...$pages);
+
+        $this->assertSame(['uuid-3', 'uuid-1', 'uuid-2'], $provider->ids());
+        $this->assertSame($lastEvaluatedKey, $this->lastCommandParameters($handler)['ExclusiveStartKey']);
+
+        $handler->append(...$pages);
+
+        $this->assertSame(['uuid-3', 'uuid-1'], $provider->ids('default'));
+        $this->assertCount(0, $handler);
+    }
+
     public function testASingleJobCanBeFound(): void
     {
         $handler = new MockHandler;

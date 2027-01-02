@@ -87,7 +87,7 @@ class DynamoDbFailedJobProvider implements FailedJobProviderInterface
      */
     public function all()
     {
-        $results = $this->dynamo->query([
+        $query = [
             'TableName' => $this->table,
             'Select' => 'ALL_ATTRIBUTES',
             'KeyConditionExpression' => 'application = :application',
@@ -95,9 +95,19 @@ class DynamoDbFailedJobProvider implements FailedJobProviderInterface
                 ':application' => ['S' => $this->applicationName],
             ],
             'ScanIndexForward' => false,
-        ]);
+        ];
 
-        return (new Collection($results['Items']))
+        $items = [];
+
+        do {
+            $results = $this->dynamo->query($query);
+
+            array_push($items, ...$results['Items']);
+
+            $query['ExclusiveStartKey'] = $results['LastEvaluatedKey'] ?? null;
+        } while (! empty($query['ExclusiveStartKey']));
+
+        return (new Collection($items))
             ->sortByDesc(fn ($result): int => (int) $result['failed_at']['N'])
             ->map(function ($result): object {
                 return (object) [
