@@ -107,24 +107,31 @@ class DynamoDbStore implements LockProvider, Store
             return $this->prefix.$key;
         }, $keys);
 
-        $response = $this->dynamo->batchGetItem([
-            'RequestItems' => [
-                $this->table => [
-                    'ConsistentRead' => false,
-                    'Keys' => (new Collection($prefixedKeys))->map(fn ($key): array => [
-                        $this->keyAttribute => [
-                            'S' => $key,
-                        ],
-                    ])->all(),
+        $items = [];
+
+        // DynamoDB allows a maximum of 100 items per batch get request...
+        foreach (array_chunk($prefixedKeys, 100) as $chunk) {
+            $response = $this->dynamo->batchGetItem([
+                'RequestItems' => [
+                    $this->table => [
+                        'ConsistentRead' => false,
+                        'Keys' => array_map(fn ($key): array => [
+                            $this->keyAttribute => [
+                                'S' => $key,
+                            ],
+                        ], $chunk),
+                    ],
                 ],
-            ],
-        ]);
+            ]);
+
+            array_push($items, ...$response['Responses'][$this->table]);
+        }
 
         $now = Carbon::now();
 
         return array_replace(
             Arr::mapWithKeys($keys, fn ($key): array => [$key => null]),
-            (new Collection($response['Responses'][$this->table]))->mapWithKeys(function ($response) use ($now): array {
+            (new Collection($items))->mapWithKeys(function ($response) use ($now): array {
                 if ($this->isExpired($response, $now)) {
                     $value = null;
                 } else {
@@ -195,27 +202,30 @@ class DynamoDbStore implements LockProvider, Store
 
         $expiration = $this->toTimestamp($seconds);
 
-        $this->dynamo->batchWriteItem([
-            'RequestItems' => [
-                $this->table => (new Collection($values))->map(function ($value, $key) use ($expiration): array {
-                    return [
-                        'PutRequest' => [
-                            'Item' => [
-                                $this->keyAttribute => [
-                                    'S' => $this->prefix.$key,
-                                ],
-                                $this->valueAttribute => [
-                                    $this->type($value) => $this->serialize($value),
-                                ],
-                                $this->expirationAttribute => [
-                                    'N' => (string) $expiration,
+        // DynamoDB allows a maximum of 25 items per batch write request...
+        foreach (array_chunk($values, 25, true) as $chunk) {
+            $this->dynamo->batchWriteItem([
+                'RequestItems' => [
+                    $this->table => (new Collection($chunk))->map(function ($value, $key) use ($expiration): array {
+                        return [
+                            'PutRequest' => [
+                                'Item' => [
+                                    $this->keyAttribute => [
+                                        'S' => $this->prefix.$key,
+                                    ],
+                                    $this->valueAttribute => [
+                                        $this->type($value) => $this->serialize($value),
+                                    ],
+                                    $this->expirationAttribute => [
+                                        'N' => (string) $expiration,
+                                    ],
                                 ],
                             ],
-                        ],
-                    ];
-                })->values()->all(),
-            ],
-        ]);
+                        ];
+                    })->values()->all(),
+                ],
+            ]);
+        }
 
         return true;
     }
