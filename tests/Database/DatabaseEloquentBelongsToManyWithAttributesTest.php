@@ -6,6 +6,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 class DatabaseEloquentBelongsToManyWithAttributesTest extends TestCase
@@ -143,6 +144,17 @@ class DatabaseEloquentBelongsToManyWithAttributesTest extends TestCase
         $post = $tag->morphedPosts()->create();
         $this->assertSame('Title!', $post->title);
         $this->assertSame($post->id, $tag->morphedPosts()->first()->id);
+    }
+
+    #[TestWith(['tags'])]
+    #[TestWith(['morphedTags'])]
+    public function testOnlyNewPivotsConvertDates(string $relation): void
+    {
+        $relation = (new ManyToManyWithAttributesPost)->{$relation}();
+        $attributes = ['created_at' => '2026-01-02 03:04:05.123456'];
+
+        $this->assertSame('2026-01-02 03:04:05', $relation->newPivot($attributes)->getRawOriginal('created_at'));
+        $this->assertSame('2026-01-02 03:04:05.123456', $relation->newExistingPivot($attributes)->getRawOriginal('created_at'));
     }
 
     protected function createSchema()

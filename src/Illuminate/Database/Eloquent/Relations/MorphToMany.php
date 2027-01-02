@@ -157,6 +157,10 @@ class MorphToMany extends BelongsToMany
     {
         $using = $this->using;
 
+        if ($exists) {
+            $using ??= MorphPivot::class;
+        }
+
         $attributes = array_merge([$this->morphType => $this->morphClass], $attributes);
 
         $pivot = $using
