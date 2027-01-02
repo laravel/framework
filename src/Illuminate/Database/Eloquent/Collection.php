@@ -443,6 +443,21 @@ class Collection extends BaseCollection implements QueueableCollection
     }
 
     /**
+     * Map a collection and flatten the result by a single level.
+     *
+     * @template TFlatMapKey of array-key
+     * @template TFlatMapValue
+     *
+     * @param  callable(TModel, TKey): (\Illuminate\Support\Collection<TFlatMapKey, TFlatMapValue>|array<TFlatMapKey, TFlatMapValue>)  $callback
+     * @return \Illuminate\Support\Collection<TFlatMapKey, TFlatMapValue>
+     */
+    #[\Override]
+    public function flatMap(callable $callback)
+    {
+        return $this->toBase()->flatMap($callback);
+    }
+
+    /**
      * Run an associative map over each of the items.
      *
      * The callback should return an associative array with a single key / value pair.

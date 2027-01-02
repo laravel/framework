@@ -116,6 +116,18 @@ assertType(
         return [new User];
     })
 );
+
+assertType(
+    'Illuminate\Support\Collection<int, string>',
+    $collection->flatMap(function ($user, $int): array {
+        assertType('User', $user);
+        assertType('int', $int);
+
+        return ['string'];
+    })
+);
+assertType('Illuminate\Support\Collection<string, User>', $collection->flatMap(fn (User $user) => collect(['key' => $user])));
+
 assertType(
     'Illuminate\Support\Collection<string, User>',
     $collection->mapWithKeys(function ($user, $int): array {
