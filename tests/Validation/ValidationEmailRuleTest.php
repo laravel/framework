@@ -2,6 +2,8 @@
 
 namespace Illuminate\Tests\Validation;
 
+use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
+use Egulias\EmailValidator\Validation\DNSRecords;
 use Illuminate\Container\Container;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Facade;
@@ -243,6 +245,36 @@ final class ValidationEmailRuleTest extends TestCase
             Rule::email()->validateMxRecord(),
             'taylor@laravel.com'
         );
+    }
+
+    #[RequiresPhpExtension('intl')]
+    public function testValidateMxRecordLooksUpEachDomainOnce(): void
+    {
+        $dns = new class extends DNSGetRecordWrapper
+        {
+            public $lookups = [];
+
+            public function getRecords(string $host, int $type): DNSRecords
+            {
+                $this->lookups[] = $host.':'.$type;
+
+                return new DNSRecords([['type' => 'A']]);
+            }
+        };
+
+        Container::getInstance()->instance(DNSGetRecordWrapper::class, $dns);
+
+        $validator = new Validator(
+            resolve('translator'),
+            ['emails' => ['taylor@laravel.com', 'jess@laravel.com', 'nuno@laravel.com']],
+            ['emails.*' => Rule::email()->validateMxRecord()]
+        );
+
+        $this->assertTrue($validator->passes());
+        $this->assertSame(['laravel.com:'.(DNS_A + DNS_MX), 'laravel.com:'.DNS_AAAA], $dns->lookups);
+
+        $this->assertTrue($validator->passes());
+        $this->assertCount(4, $dns->lookups);
     }
 
     public function testPreventSpoofing(): void

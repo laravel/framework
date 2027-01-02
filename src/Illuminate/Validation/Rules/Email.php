@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
 use Illuminate\Validation\Concerns\GathersRuleData;
+use Illuminate\Validation\Validator as ValidationValidator;
 use InvalidArgumentException;
 
 use function call_user_func;
@@ -197,6 +198,10 @@ class Email implements Rule, DataAwareRule, ValidatorAwareRule
             $this->validator->customMessages,
             $this->validator->customAttributes
         );
+
+        if ($validator instanceof ValidationValidator && $this->validator instanceof ValidationValidator) {
+            $validator->shareDnsRecordsWith($this->validator);
+        }
 
         if ($validator->fails()) {
             $this->messages = array_merge($this->messages, $validator->messages()->all());

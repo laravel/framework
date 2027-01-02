@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Validation;
 use Countable;
 use DateTime;
 use DateTimeImmutable;
+use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
+use Egulias\EmailValidator\Validation\DNSRecords;
 use Egulias\EmailValidator\Validation\NoRFCWarningsValidation;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -54,6 +56,8 @@ final class ValidationValidatorTest extends TestCase
     protected function tearDown(): void
     {
         Validator::flushState();
+
+        Container::getInstance()->forgetInstance(DNSGetRecordWrapper::class);
     }
 
     public function testNestedErrorMessagesAreRetrievedFromLocalArray()
@@ -5682,6 +5686,67 @@ final class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['x' => 'taylor@this-domain-does-not-exist.invalid'], ['x' => 'email:dns']);
         $this->assertFalse($v->passes());
+    }
+
+    #[RequiresPhpExtension('intl')]
+    public function testValidateEmailWithDnsCheckLooksUpEachDomainOnce()
+    {
+        $dns = $this->countDnsLookups(['missing.com']);
+
+        $v = new Validator($this->getIlluminateArrayTranslator(), ['emails' => [
+            'taylor@laravel.com', 'jess@laravel.com', 'nuno@LARAVEL.com', 'a@missing.com', 'b@missing.com', 'taylor@symfony.com',
+        ]], ['emails.*' => 'email:rfc,dns']);
+
+        $this->assertFalse($v->passes());
+        $this->assertSame(['emails.3', 'emails.4'], $v->errors()->keys());
+        $this->assertSame([
+            'laravel.com:'.(DNS_A + DNS_MX),
+            'laravel.com:'.DNS_AAAA,
+            'missing.com:'.(DNS_A + DNS_MX),
+            'symfony.com:'.(DNS_A + DNS_MX),
+            'symfony.com:'.DNS_AAAA,
+        ], $dns->lookups);
+    }
+
+    #[RequiresPhpExtension('intl')]
+    public function testValidateEmailWithDnsCheckLooksUpDomainsAgainOnEachRun()
+    {
+        $dns = $this->countDnsLookups();
+
+        $v = new Validator($this->getIlluminateArrayTranslator(), [
+            'emails' => ['taylor@laravel.com', 'jess@laravel.com'],
+        ], ['emails.*' => 'email:dns']);
+
+        $this->assertTrue($v->passes());
+        $this->assertCount(2, $dns->lookups);
+
+        $this->assertTrue($v->passes());
+        $this->assertCount(4, $dns->lookups);
+    }
+
+    protected function countDnsLookups(array $failingHosts = [])
+    {
+        $dns = new class($failingHosts) extends DNSGetRecordWrapper
+        {
+            public $lookups = [];
+
+            public function __construct(protected $failingHosts)
+            {
+            }
+
+            public function getRecords(string $host, int $type): DNSRecords
+            {
+                $this->lookups[] = $host.':'.$type;
+
+                return in_array($host, $this->failingHosts, true)
+                    ? new DNSRecords([], true)
+                    : new DNSRecords([['type' => 'A']]);
+            }
+        };
+
+        Container::getInstance()->instance(DNSGetRecordWrapper::class, $dns);
+
+        return $dns;
     }
 
     public function testFakedDnsLookupsCanBeToggledAndAreFlushed()
