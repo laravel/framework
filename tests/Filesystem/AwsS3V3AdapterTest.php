@@ -12,7 +12,7 @@ use League\Flysystem\PathTraversalDetected;
 use League\Flysystem\UnableToDeleteFile;
 use PHPUnit\Framework\TestCase;
 
-class AwsS3V3AdapterTest extends TestCase
+final class AwsS3V3AdapterTest extends TestCase
 {
     protected array $commands = [];
 

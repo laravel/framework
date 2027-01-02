@@ -6,7 +6,6 @@ use Aws\S3\S3Client;
 use Illuminate\Support\Traits\Conditionable;
 use League\Flysystem\FilesystemAdapter as FlysystemAdapter;
 use League\Flysystem\FilesystemOperator;
-use League\Flysystem\WhitespacePathNormalizer;
 use Throwable;
 
 use function count;
@@ -52,8 +51,9 @@ class AwsS3V3Adapter extends FilesystemAdapter
 
         $success = true;
 
-        // S3 can delete up to 1,000 files per request. When a request isn't successful, its
-        // files are deleted individually so that every failure is reported for its file.
+        // S3 is able to delete up to 1,000 files using a single request. If that request
+        // is not successful, we will delete its files one by one so that each of the
+        // failures is still reported for the exact file that couldn't be deleted.
         foreach (array_chunk($paths, 1000) as $chunk) {
             if (! $this->deleteMany($chunk) && ! parent::delete($chunk)) {
                 $success = false;
@@ -70,15 +70,11 @@ class AwsS3V3Adapter extends FilesystemAdapter
      */
     protected function deleteMany(array $paths)
     {
-        $normalizer = new WhitespacePathNormalizer;
-
         try {
             $result = $this->client->deleteObjects([
                 'Bucket' => $this->config['bucket'],
                 'Delete' => [
-                    'Objects' => array_map(fn ($path) => [
-                        'Key' => $this->prefixer->prefixPath($normalizer->normalizePath($path)),
-                    ], $paths),
+                    'Objects' => array_map(fn ($path) => ['Key' => $this->path($path)], $paths),
                     'Quiet' => true,
                 ],
             ]);
