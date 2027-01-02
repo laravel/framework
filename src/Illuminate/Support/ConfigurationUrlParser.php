@@ -54,9 +54,21 @@ class ConfigurationUrlParser
 
         $rawComponents = $this->parseUrl($url);
 
-        $decodedComponents = $this->parseStringsToNativeTypes(
-            array_map(rawurldecode(...), $rawComponents)
+        $decodedComponents = array_map(
+            fn ($value) => is_string($value) ? rawurldecode($value) : $value,
+            $rawComponents
         );
+
+        // Credentials are strings and must not be converted to native
+        // types: a password of "null" or "123456" is still a password,
+        // and converting "null" would drop it from the configuration.
+        // Other components keep the existing conversion, which the
+        // "null" host sentinel relies on.
+        foreach ($decodedComponents as $key => $value) {
+            if (! in_array($key, ['user', 'pass'], true)) {
+                $decodedComponents[$key] = $this->parseStringsToNativeTypes($value);
+            }
+        }
 
         return array_merge(
             $config,

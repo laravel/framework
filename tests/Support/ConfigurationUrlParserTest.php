@@ -14,6 +14,17 @@ final class ConfigurationUrlParserTest extends TestCase
         $this->assertEquals($expectedOutput, (new ConfigurationUrlParser)->parseConfiguration($config));
     }
 
+    public function testPrimaryUrlComponentsAreNotConvertedToNativeTypes(): void
+    {
+        $parser = new ConfigurationUrlParser;
+
+        $this->assertSame('null', $parser->parseConfiguration('mysql://root:null@localhost/baz')['password'] ?? null);
+        $this->assertSame('123456', $parser->parseConfiguration('mysql://root:123456@localhost/baz')['password'] ?? null);
+        $this->assertSame('true', $parser->parseConfiguration('mysql://root:true@localhost/baz')['password'] ?? null);
+        $this->assertSame('1234', $parser->parseConfiguration('mysql://1234:secret@localhost/baz')['username'] ?? null);
+        $this->assertSame(134, $parser->parseConfiguration('mysql://foo:bar@localhost:134/baz')['port'] ?? null);
+    }
+
     public function testDriversAliases(): void
     {
         $this->assertEquals([
