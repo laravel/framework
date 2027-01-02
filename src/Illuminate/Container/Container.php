@@ -1363,8 +1363,6 @@ class Container implements ArrayAccess, ContainerContract
     }
 
     /**
-     * Get the last parameter override.
-     *
      * @return array
      */
     protected function getLastParameterOverride()

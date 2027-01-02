@@ -191,9 +191,6 @@ trait ResolvesJsonApiElements
         ];
     }
 
-    /**
-     * Compile resource relationships.
-     */
     protected function compileResourceRelationships(JsonApiRequest $request): void
     {
         if (! is_null($this->loadedRelationshipsMap)) {

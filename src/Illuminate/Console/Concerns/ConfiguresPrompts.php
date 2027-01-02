@@ -257,8 +257,6 @@ trait ConfiguresPrompts
     }
 
     /**
-     * Select fallback.
-     *
      * @param  string  $label
      * @param  array<array-key, string>  $options
      * @param  string|int|null  $default
@@ -276,8 +274,6 @@ trait ConfiguresPrompts
     }
 
     /**
-     * Multi-select fallback.
-     *
      * @param  string  $label
      * @param  array  $options
      * @param  array  $default

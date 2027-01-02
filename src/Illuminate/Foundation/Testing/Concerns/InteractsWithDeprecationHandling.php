@@ -9,8 +9,6 @@ use function in_array;
 trait InteractsWithDeprecationHandling
 {
     /**
-     * The original deprecation handler.
-     *
      * @var callable|null
      */
     protected $originalDeprecationHandler;

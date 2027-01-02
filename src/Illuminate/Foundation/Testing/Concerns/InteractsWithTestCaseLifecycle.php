@@ -92,8 +92,6 @@ trait InteractsWithTestCaseLifecycle
     protected $setUpHasRun = false;
 
     /**
-     * Setup the test environment.
-     *
      * @internal
      */
     protected function setUpTheTestEnvironment(): void

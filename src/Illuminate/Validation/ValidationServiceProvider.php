@@ -22,8 +22,6 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
     }
 
     /**
-     * Register the validation factory.
-     *
      * @return void
      */
     protected function registerValidationFactory()

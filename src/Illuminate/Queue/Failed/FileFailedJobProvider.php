@@ -29,8 +29,6 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
     protected $limit;
 
     /**
-     * The lock provider resolver.
-     *
      * @var \Closure|null
      */
     protected $lockProviderResolver;

@@ -22,8 +22,6 @@ use function sprintf;
 abstract class AbstractRouteCollection implements Countable, IteratorAggregate, RouteCollectionInterface
 {
     /**
-     * Handle the matched route.
-     *
      * @param  \Illuminate\Routing\Route|null  $route
      * @return \Illuminate\Routing\Route
      *

@@ -43,8 +43,6 @@ trait MustVerifyEmail
     }
 
     /**
-     * Send the email verification notification.
-     *
      * @return void
      */
     public function sendEmailVerificationNotification()

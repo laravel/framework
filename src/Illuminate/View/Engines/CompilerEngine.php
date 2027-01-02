@@ -92,8 +92,6 @@ class CompilerEngine extends PhpEngine
     }
 
     /**
-     * Handle a view exception.
-     *
      * @param  int  $obLevel
      * @return void
      *

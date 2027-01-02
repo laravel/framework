@@ -27,8 +27,6 @@ class DynamoBatchRepository implements BatchRepository
     protected $dynamoDbClient;
 
     /**
-     * The application name.
-     *
      * @var string
      */
     protected $applicationName;

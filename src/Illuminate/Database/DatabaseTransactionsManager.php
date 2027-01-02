@@ -21,8 +21,6 @@ class DatabaseTransactionsManager
     protected $pendingTransactions;
 
     /**
-     * The current transaction.
-     *
      * @var array
      */
     protected $currentTransaction = [];

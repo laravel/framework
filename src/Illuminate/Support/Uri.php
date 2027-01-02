@@ -31,9 +31,6 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     protected UriInterface $uri;
 
-    /**
-     * The URL generator resolver.
-     */
     protected static ?Closure $urlGeneratorResolver = null;
 
     /**
@@ -471,9 +468,6 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
         return $this;
     }
 
-    /**
-     * Set the URL generator resolver.
-     */
     public static function setUrlGeneratorResolver(Closure $urlGeneratorResolver): void
     {
         static::$urlGeneratorResolver = $urlGeneratorResolver;

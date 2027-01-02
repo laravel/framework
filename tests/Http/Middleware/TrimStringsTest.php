@@ -8,9 +8,6 @@ use PHPUnit\Framework\TestCase;
 
 final class TrimStringsTest extends TestCase
 {
-    /**
-     * Test no zero-width space character returns the same string.
-     */
     public function test_no_zero_width_space_character_returns_the_same_string(): void
     {
         $request = new Request;

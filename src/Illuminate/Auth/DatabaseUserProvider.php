@@ -127,8 +127,6 @@ class DatabaseUserProvider implements UserProvider
     }
 
     /**
-     * Get the generic user.
-     *
      * @param  mixed  $user
      * @return \Illuminate\Auth\GenericUser|null
      */

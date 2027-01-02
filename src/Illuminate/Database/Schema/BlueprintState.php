@@ -28,29 +28,21 @@ class BlueprintState
     protected $connection;
 
     /**
-     * The columns.
-     *
      * @var \Illuminate\Database\Schema\ColumnDefinition[]
      */
     private array $columns;
 
     /**
-     * The primary key.
-     *
      * @var \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent|null
      */
     private $primaryKey;
 
     /**
-     * The indexes.
-     *
      * @var array<int, \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent>
      */
     private array $indexes;
 
     /**
-     * The foreign keys.
-     *
      * @var \Illuminate\Database\Schema\ForeignKeyDefinition[]
      */
     private array $foreignKeys;
@@ -106,8 +98,6 @@ class BlueprintState
     }
 
     /**
-     * Get the primary key.
-     *
      * @return \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent|null
      */
     public function getPrimaryKey()
@@ -116,8 +106,6 @@ class BlueprintState
     }
 
     /**
-     * Get the columns.
-     *
      * @return \Illuminate\Database\Schema\ColumnDefinition[]
      */
     public function getColumns()
@@ -126,8 +114,6 @@ class BlueprintState
     }
 
     /**
-     * Get the indexes.
-     *
      * @return array<int, \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent>
      */
     public function getIndexes()
@@ -136,8 +122,6 @@ class BlueprintState
     }
 
     /**
-     * Get the foreign keys.
-     *
      * @return \Illuminate\Database\Schema\ForeignKeyDefinition[]
      */
     public function getForeignKeys()

@@ -645,8 +645,6 @@ trait HasAttributes
     }
 
     /**
-     * Handle a lazy loading violation.
-     *
      * @param  string  $key
      * @return mixed
      *

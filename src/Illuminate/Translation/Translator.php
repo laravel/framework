@@ -398,8 +398,6 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     }
 
     /**
-     * Handle a missing translation key.
-     *
      * @param  string  $key
      * @param  array  $replace
      * @param  string|null  $locale

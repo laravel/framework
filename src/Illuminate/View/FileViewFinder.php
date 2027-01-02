@@ -174,8 +174,6 @@ class FileViewFinder implements ViewFinderInterface
     }
 
     /**
-     * Resolve the path.
-     *
      * @param  string  $path
      * @return string
      */

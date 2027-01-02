@@ -26,8 +26,6 @@ class RequirePassword
     protected $urlGenerator;
 
     /**
-     * The password timeout.
-     *
      * @var int
      */
     protected $passwordTimeout;

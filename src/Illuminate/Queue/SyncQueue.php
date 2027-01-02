@@ -272,8 +272,6 @@ class SyncQueue extends Queue implements QueueContract
     }
 
     /**
-     * Raise the job attempted event.
-     *
      * @param  float|null  $duration
      * @return void
      */
