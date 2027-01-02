@@ -10,6 +10,7 @@ use Illuminate\Log\LogManager;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Mail\Transport\CloudflareTransport;
 use Illuminate\Mail\Transport\LogTransport;
+use Illuminate\Mail\Transport\MailKiteTransport;
 use Illuminate\Mail\Transport\ResendTransport;
 use Illuminate\Mail\Transport\SesTransport;
 use Illuminate\Mail\Transport\SesV2Transport;
@@ -324,6 +325,19 @@ class MailManager implements FactoryContract
                 $config['key'] ??
                 $this->app['config']->get('services.cloudflare.token') ??
                 $this->app['config']->get('services.cloudflare.key'),
+            $this->getHttpClient($config),
+        );
+    }
+
+    /**
+     * Create an instance of the MailKite Transport driver.
+     *
+     * @return \Illuminate\Mail\Transport\MailKiteTransport
+     */
+    protected function createMailKiteTransport(array $config)
+    {
+        return new MailKiteTransport(
+            $config['key'] ?? $this->app['config']->get('services.mailkite.key'),
             $this->getHttpClient($config),
         );
     }
