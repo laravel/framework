@@ -2029,6 +2029,10 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function newPivot(self $parent, array $attributes, $table, $exists, $using = null)
     {
+        if ($exists) {
+            $using ??= Pivot::class;
+        }
+
         return $using ? $using::fromRawAttributes($parent, $attributes, $table, $exists)
             : Pivot::fromAttributes($parent, $attributes, $table, $exists);
     }
